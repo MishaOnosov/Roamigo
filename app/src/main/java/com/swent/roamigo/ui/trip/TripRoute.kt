@@ -235,6 +235,7 @@ internal fun TripRoute(
   val writableTrip =
       header?.takeUnless { readOnly }?.let { ActivityFormTrip(it.name, it.startDate, it.endDate) }
   val openActivityForm = onCreateActivity.forWritableTrip(writableTrip, ::canUseTrip)
+  var planDay by key(tripDataOwner.saveKey) { remember { mutableStateOf<LocalDate?>(null) } }
   val createVote = onCreateVote.forTripAccount(::canUseTrip)
   val editActivity = onEditActivity?.forWritableTrip(writableTrip, ::canUseTrip)
   var showAdd by key(tripDataOwner.saveKey) { rememberSaveable { mutableStateOf(false) } }
@@ -261,6 +262,7 @@ internal fun TripRoute(
                 tripStartDate = header?.startDate,
                 tripEndDate = header?.endDate,
                 onAddActivity = openActivityForm,
+                onSelectedDayChange = { planDay = it },
                 onOpenActivity = editActivity,
                 activityRemovals = scopedRemovals,
                 onOpenVotes = { openTab(TripSection.Votes) },
@@ -366,7 +368,7 @@ internal fun TripRoute(
     val suggest = onCreateSuggestion?.takeIf { canSuggest }
     AddToTripSheet(
         onDismiss = dismissAdd,
-        onActivity = { openActivityForm?.invoke(null) },
+        onActivity = { openActivityForm?.invoke(planDay) },
         onSuggestion =
             suggest?.let { create ->
               {
