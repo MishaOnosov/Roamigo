@@ -763,6 +763,7 @@ private fun RoamigoNavigation(
           onTripsClick = onTripsClick,
           onMapClick = {},
           onFriendsClick = onFriendsClick,
+          destinationRepository = destinationRepository,
       )
     }
   }
