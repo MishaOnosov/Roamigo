@@ -1276,6 +1276,8 @@ class FriendsViewModelTest {
           snapshot
         }
 
+    override fun observeFriends(limit: Int): Flow<List<Friendship>> = observeFriends()
+
     override fun observeIncomingRequests(): Flow<List<FriendRequest>> = incoming
 
     override fun observeOutgoingRequests(): Flow<List<FriendRequest>> = outgoing
