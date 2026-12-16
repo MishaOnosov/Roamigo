@@ -128,7 +128,7 @@ class FriendsViewModelTest {
         val model = viewModel()
         advanceUntilIdle()
 
-        assertEquals(FriendsState(isLoading = false), model.uiState.value)
+        assertEquals(FriendsState(isLoading = false, friendCount = 0), model.uiState.value)
         assertEquals(0, users.lookupCount)
       }
 
@@ -217,7 +217,7 @@ class FriendsViewModelTest {
 
         snapshots.outgoing.value = emptyList()
         runCurrent()
-        assertEquals(FriendsState(isLoading = false), model.uiState.value)
+        assertEquals(FriendsState(isLoading = false, friendCount = 0), model.uiState.value)
 
         snapshots.friends.value = friendships
         runCurrent()
@@ -1277,6 +1277,9 @@ class FriendsViewModelTest {
         }
 
     override fun observeFriends(limit: Int): Flow<List<Friendship>> = observeFriends()
+
+    // The total of what is observed here, since the delegate holds a different state.
+    override suspend fun countFriends(): Int = friends.value.size
 
     override fun observeIncomingRequests(): Flow<List<FriendRequest>> = incoming
 
