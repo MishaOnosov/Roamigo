@@ -1565,8 +1565,6 @@ internal class InteractionVoteRepository : VoteRepository {
 
   override suspend fun createVote(vote: Vote) = error("Not used")
 
-  override suspend fun getVotes(tripId: String): List<Vote> = error("Not used")
-
   override fun observeVote(tripId: String, voteId: String): Flow<Vote?> =
       votes
           .map { snapshot -> snapshot.firstOrNull { it.uid == voteId } }
