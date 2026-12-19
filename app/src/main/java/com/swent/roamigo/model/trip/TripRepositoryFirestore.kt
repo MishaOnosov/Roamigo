@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 private const val TAG = "TripRepository"
 
 /**
- * Firestore implementation of [TripRepository], following `model/database_structure.txt`.
+ * Firestore implementation of [TripRepository], following `docs/data-model.md`.
  *
  * @param db the Firestore instance holding the trips.
  * @param queryCache remembers server-confirmed empty results and the last plan refresh.

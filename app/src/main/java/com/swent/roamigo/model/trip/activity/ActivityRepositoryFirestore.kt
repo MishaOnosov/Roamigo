@@ -55,7 +55,7 @@ internal val ACTIVITY_CHANGE_RETENTION: Duration = Duration.ofDays(30)
 
 /**
  * Firestore activity, snapshot, and suggestion repository, following
- * `model/database_structure.txt`.
+ * `docs/data-model.md`.
  *
  * @param db the Firestore instance holding the trips.
  * @param queryCache remembers server-confirmed empty activity queries for offline reads.
