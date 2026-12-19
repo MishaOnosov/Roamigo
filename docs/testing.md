@@ -10,7 +10,7 @@ Roamigo has four layers of tests. Each protects something the others cannot, and
 | Backend tests | `tests/firestore/*.test.mjs` | Node, against the Firebase emulators | Security rules and the Cloud Functions |
 | Script tests | `.github/scripts/*.test.mjs`, `.github/scripts/*.test.sh`, `.claude/hooks/test_guard.py` | Node, bash, Python | The workflows' helper scripts (priority label, sprint sync, milestone wiki), the review gate `pr-gate.sh` (against a fake `gh`) and the agent guard hook |
 
-Shared fakes and sample data live in `app/src/testShared` and are used by both `test` and `androidTest`. Fakes record the calls they receive and can be told to fail (for example `FakeTripInvitationService`), so a test can cover failures and slow responses without a network.
+Shared fakes and sample data live in `app/src/testShared` and are used by both `test` and `androidTest`. The fake trip, activity, user and photo repositories and the fake trip deletion service live in `app/src/debug` (same packages), because the debug previews use them too; they are not part of the release build. Fakes record the calls they receive and can be told to fail (for example `FakeTripInvitationService`), so a test can cover failures and slow responses without a network.
 
 For vote closing, JVM tests drive ballot and membership confirmation independently, including
 metadata-only changes and listener failure. The linked-vote case in
