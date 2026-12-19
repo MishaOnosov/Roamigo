@@ -4,13 +4,13 @@ package com.swent.roamigo.model.trip.voting
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentSnapshot
-import com.google.firebase.firestore.EventListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
+import com.swent.roamigo.model.snapshotFlow
 import com.swent.roamigo.model.trip.activity.SUGGESTION_VOTE_PREFIX
 import com.swent.roamigo.model.trip.isBeforeLocalDate
 import com.swent.roamigo.model.trip.memberIdsFromFirestore
@@ -261,22 +261,14 @@ class VoteRepositoryFirestore(
   private fun observeQuery(
       includeMetadata: Boolean,
       collection: () -> CollectionReference,
-  ): Flow<QuerySnapshot> = callbackFlow {
-    val listener =
-        EventListener<QuerySnapshot> { snapshot, error ->
-          when {
-            error != null -> close(error)
-            snapshot != null -> trySend(snapshot)
-            else -> close(IllegalArgumentException("Missing query snapshot"))
+  ): Flow<QuerySnapshot> =
+      snapshotFlow<QuerySnapshot>("Missing query snapshot") {
+            if (includeMetadata) collection().addSnapshotListener(MetadataChanges.INCLUDE, it)
+            else collection().addSnapshotListener(it)
           }
-        }
-    val registration =
-        if (includeMetadata) collection().addSnapshotListener(MetadataChanges.INCLUDE, listener)
-        else collection().addSnapshotListener(listener)
-    awaitClose { registration.remove() }
-  }
-      // Firestore callbacks cannot suspend. Keep transitions in order while decoding catches up.
-      .buffer(Channel.UNLIMITED)
+          // Firestore callbacks cannot suspend. Keep transitions in order while decoding catches
+          // up.
+          .buffer(Channel.UNLIMITED)
 
   private fun votes(tripId: String): CollectionReference {
     requireDocumentId(tripId)
