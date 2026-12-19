@@ -155,7 +155,7 @@ numbers. See [offline.md](offline.md).
 
 ### Cloud Firestore (persistent data)
 
-Collection layout, as enforced by `firestore.rules`:
+Collection layout, as enforced by `firestore.rules`. The field-level schema, including the invitation collections that only Cloud Functions touch, is in [data-model.md](data-model.md).
 
 | Path | Content |
 |---|---|
