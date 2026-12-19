@@ -1,0 +1,272 @@
+// Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
+package com.swent.roamigo.ui.map
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.LocationOff
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.swent.roamigo.R
+import com.swent.roamigo.resources.C
+import com.swent.roamigo.ui.components.TripActionButton
+import com.swent.roamigo.ui.components.TripActionButtonPadding
+import com.swent.roamigo.ui.theme.MyLocationBlue
+import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.theme.Success
+import com.swent.roamigo.ui.theme.Warning
+import com.swent.roamigo.ui.theme.WarningBorder
+import com.swent.roamigo.ui.theme.WarningSurface
+
+internal val MyLocationDotSize = 18.dp
+internal val SHARING_ICON_SIZE = 20.dp
+internal val MyLocationDotBorderWidth = 3.dp
+
+/**
+ * The location error snackbar and the map's actions, stacked so that the snackbar never covers
+ * them. An action is shown only when its callback is not null.
+ */
+@Composable
+internal fun TripMapBottomActions(
+    snackbarHostState: SnackbarHostState,
+    showAllLocations: (() -> Unit)?,
+    onRetryActivities: (() -> Unit)?,
+    onRetryPhotos: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+  Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    SnackbarHost(
+        hostState = snackbarHostState,
+        modifier = Modifier.testTag(C.Tag.trip_map_location_error),
+    )
+    showAllLocations?.let {
+      TripMapActionButton(
+          text = R.string.trip_map_show_all_locations,
+          tag = C.Tag.trip_map_show_all_locations,
+          onClick = it,
+      )
+    }
+    onRetryActivities?.let {
+      TripMapActionButton(
+          text = R.string.trip_map_retry_activities,
+          tag = C.Tag.trip_map_retry_activities,
+          onClick = it,
+          colors =
+              ButtonDefaults.buttonColors(
+                  containerColor = MaterialTheme.colorScheme.primary,
+                  contentColor = MaterialTheme.colorScheme.onPrimary,
+              ),
+      )
+    }
+    onRetryPhotos?.let {
+      TripMapActionButton(
+          text = R.string.trip_map_retry_photos,
+          tag = C.Tag.trip_map_retry_photos,
+          onClick = it,
+      )
+    }
+  }
+}
+
+@Composable
+internal fun TripMapActionButton(
+    @StringRes text: Int,
+    tag: String,
+    onClick: () -> Unit,
+    colors: ButtonColors = ButtonDefaults.buttonColors(),
+) {
+  Button(
+      onClick = onClick,
+      shape = MaterialTheme.shapes.medium,
+      colors = colors,
+      modifier =
+          Modifier.padding(horizontal = Spacing.screenPadding, vertical = Spacing.medium)
+              .testTag(tag),
+  ) {
+    Text(stringResource(text))
+  }
+}
+
+/** The user's own position: a blue dot, unlike the members' avatar markers. */
+@Composable
+internal fun MyLocationDot() {
+  val description = stringResource(R.string.trip_map_my_location)
+  Surface(
+      modifier =
+          Modifier.size(MyLocationDotSize)
+              .semantics { contentDescription = description }
+              .testTag(C.Tag.trip_map_my_location),
+      shape = CircleShape,
+      color = MyLocationBlue,
+      border = BorderStroke(MyLocationDotBorderWidth, MaterialTheme.colorScheme.surface),
+      shadowElevation = Spacing.extraSmall,
+  ) {}
+}
+
+/**
+ * A pill over the map telling whether the user shares their location. Sharing off is tinted, since
+ * it is the state the user may want to change.
+ *
+ * Testers took the chip for a control, so tapping it acts like the bottom button: it calls
+ * [onTurnOnSharing] while sharing is off and [onPauseSharing] while it is on. Like the button, it
+ * is disabled while sharing is starting.
+ */
+@Composable
+internal fun SharingChip(
+    isSharing: Boolean,
+    isStartingSharing: Boolean,
+    onTurnOnSharing: () -> Unit,
+    onPauseSharing: () -> Unit,
+) {
+  val isStarting = isStartingSharing && !isSharing
+  // Only "off" is tinted: it is the state the user may want to change.
+  val isOff = !isSharing && !isStarting
+  val title =
+      when {
+        isSharing -> R.string.trip_map_sharing_on_title
+        isStarting -> R.string.trip_map_sharing_starting_title
+        else -> R.string.trip_map_sharing_off_title
+      }
+  val clickLabel =
+      stringResource(
+          if (isSharing) R.string.trip_map_sharing_chip_pause
+          else R.string.trip_map_sharing_chip_turn_on
+      )
+  Surface(
+      modifier =
+          Modifier.testTag(C.Tag.trip_map_sharing_banner)
+              // Before the clip and the clickable, so the ripple matches the pill while the touch
+              // target still reaches 48dp.
+              .minimumInteractiveComponentSize()
+              .then(
+                  if (isStarting) {
+                    // A disabled clickable still exposes its click action, so it is left out.
+                    // Merged like the clickable states, so TalkBack reads the title with them.
+                    Modifier.semantics(mergeDescendants = true) {
+                      role = Role.Button
+                      disabled()
+                    }
+                  } else {
+                    Modifier.clip(CircleShape)
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = clickLabel,
+                            onClick = if (isSharing) onPauseSharing else onTurnOnSharing,
+                        )
+                  }
+              ),
+      shape = CircleShape,
+      color = if (isOff) WarningSurface else MaterialTheme.colorScheme.surface,
+      border = if (isOff) BorderStroke(1.dp, WarningBorder) else null,
+  ) {
+    Row(
+        modifier = Modifier.padding(horizontal = Spacing.cardPadding, vertical = Spacing.small),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+    ) {
+      Icon(
+          imageVector = if (isOff) Icons.Outlined.LocationOff else Icons.Outlined.LocationOn,
+          contentDescription = null,
+          modifier = Modifier.size(SHARING_ICON_SIZE),
+          tint =
+              when {
+                isSharing -> Success
+                isStarting -> MaterialTheme.colorScheme.onSurfaceVariant
+                else -> Warning
+              },
+      )
+      Text(
+          text = stringResource(title),
+          style = MaterialTheme.typography.labelLarge,
+          color = if (isOff) Warning else MaterialTheme.colorScheme.onSurface,
+      )
+    }
+  }
+}
+
+/** Bottom bar holding the button that turns location sharing on or pauses it. */
+@Composable
+internal fun SharingButtonBar(
+    isSharing: Boolean,
+    isStartingSharing: Boolean,
+    onTurnOnSharing: () -> Unit,
+    onPauseSharing: () -> Unit,
+) {
+  Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.background) {
+    // Pausing stays possible once sharing is on, so only a pending start blocks clicks.
+    val isStarting = isStartingSharing && !isSharing
+    TripActionButton(
+        onClick = if (isSharing) onPauseSharing else onTurnOnSharing,
+        loading = isStarting,
+        modifier =
+            Modifier.windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(
+                        WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+                    )
+                )
+                .padding(TripActionButtonPadding)
+                .testTag(C.Tag.trip_map_sharing_button),
+    ) {
+      if (isStarting) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(SharingProgressSize).testTag(C.Tag.trip_map_sharing_loading),
+            strokeWidth = SharingProgressStrokeWidth,
+            color = LocalContentColor.current,
+        )
+        Spacer(Modifier.width(Spacing.small))
+        // Doubles as the accessible description of the button while it is loading.
+        Text(stringResource(R.string.trip_map_sharing_starting_button))
+      } else {
+        Text(
+            stringResource(
+                if (isSharing) R.string.trip_map_pause_sharing
+                else R.string.trip_map_turn_on_sharing
+            )
+        )
+      }
+    }
+  }
+}
+
+internal val SharingProgressSize = 20.dp
+internal val SharingProgressStrokeWidth = 2.dp

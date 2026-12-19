@@ -1,0 +1,57 @@
+// Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
+package com.swent.roamigo.ui.map
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.swent.roamigo.ui.theme.Spacing
+
+/** Space between the top of the map and its first banner, and on the sides of the banners. */
+internal val TripMapBannersPadding = Spacing.medium
+
+/**
+ * Padding of the Mapbox compass and scale bar, given the height of the banners stacked over the top
+ * of the map, so that they stay visible and the compass can be tapped.
+ *
+ * The ornaments sit [Spacing.medium] below the last banner, or [Spacing.medium] from the top of the
+ * map when no banner is shown, and [Spacing.medium] from its sides.
+ *
+ * @param bannersHeight height of the banners, without the padding around them, or zero if none.
+ */
+internal fun tripMapOrnamentPadding(bannersHeight: Dp): PaddingValues {
+  val top =
+      if (bannersHeight > 0.dp) TripMapBannersPadding + bannersHeight + Spacing.medium
+      else Spacing.medium
+  return PaddingValues(start = Spacing.medium, top = top, end = Spacing.medium)
+}
+
+/** Mapbox's default padding around its logo, kept so that the logo does not move. */
+internal val MapboxLogoPadding = 4.dp
+
+/**
+ * Whether a Mapbox ornament of [ornamentHeight], placed with [padding] at the top of a map of
+ * [mapHeight], ends at least [Spacing.medium] above the Mapbox logo and the actions at the bottom
+ * of the map.
+ *
+ * In a short map, such as in landscape on a small phone, the banners push the ornaments down onto
+ * the logo, which must stay visible, or off the map. The ornaments are then left out rather than
+ * drawn over the banners, the logo or the actions.
+ *
+ * @param padding padding of the ornament, from [tripMapOrnamentPadding].
+ * @param logoAreaHeight height of the logo with its padding, from the bottom of the map.
+ * @param bottomActionsHeight height of the snackbar and buttons at the bottom of the map, or zero
+ *   if none is shown.
+ */
+internal fun tripMapOrnamentFits(
+    padding: PaddingValues,
+    ornamentHeight: Dp,
+    mapHeight: Dp,
+    logoAreaHeight: Dp,
+    bottomActionsHeight: Dp,
+): Boolean {
+  val bottomContentTop = mapHeight - maxOf(logoAreaHeight, bottomActionsHeight)
+  return padding.calculateTopPadding() + ornamentHeight + Spacing.medium <= bottomContentTop
+}
