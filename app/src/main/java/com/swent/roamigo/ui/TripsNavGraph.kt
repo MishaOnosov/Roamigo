@@ -1,0 +1,166 @@
+// Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
+package com.swent.roamigo.ui
+
+import android.os.Bundle
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import com.swent.roamigo.ui.heatmap.ExploredWorldRoute
+import com.swent.roamigo.ui.map.TripOverviewMapRoute
+import com.swent.roamigo.ui.navigation.Route
+import com.swent.roamigo.ui.navigation.tripId
+import com.swent.roamigo.ui.trip.creation.CreateTripRoute
+import com.swent.roamigo.ui.trip.creation.TripReadyRoute
+import com.swent.roamigo.ui.trip.history.TripHistoryRoute
+import com.swent.roamigo.ui.trip.members.TripMembersRoute
+import com.swent.roamigo.ui.trips.TripsRoute
+
+/** Trips home, trip creation, history, the world map and the members screen. */
+internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
+  val navController = env.navController
+  composable(Route.TRIPS) { entry ->
+    val refreshRequested by
+        entry.savedStateHandle.getStateFlow(TRIP_CREATED_KEY, false).collectAsState()
+    TripsRoute(
+        refreshRequested = refreshRequested,
+        onRefreshConsumed = { entry.savedStateHandle[TRIP_CREATED_KEY] = false },
+        onMapClick = env.onMapClick,
+        tripRepository = env.tripRepository,
+        userRepository = env.userRepository,
+        destinationRepository = env.destinationRepository,
+        authRepository = env.authRepository,
+        weatherRepository = env.weatherRepository,
+        onInviteTrip = env.openInvitationSheet,
+        onJoinClick = { env.openJoinCodeDialog() },
+        onNewTripClick = { navController.navigate(Route.NEW_TRIP) },
+        onProfileClick = { navController.navigate(Route.PROFILE) },
+        onFriendsClick = env.onFriendsClick,
+        onHistoryClick = { navController.navigate(Route.TRIP_HISTORY) { launchSingleTop = true } },
+        onOpenTrip = { tripId -> navController.navigate(Route.tripDetails(tripId)) },
+    )
+  }
+  composable(Route.MEMBERS) { entry ->
+    val tripId = entry.tripId()
+    env.SignedIn { userId ->
+      TripMembersRoute(
+          tripId = tripId,
+          currentUserId = userId,
+          tripRepository = env.tripRepository,
+          userRepository = env.userRepository,
+          invitationService = env.invitationService,
+          onBack = dropUnlessResumed { navController.popBackStack() },
+          onInviteClick = { env.openInvitationSheet(tripId) },
+          // The profile source may not know the signed-in user; their account name does.
+          currentUserName = env.authRepository.getCurrentUser()?.displayName,
+          deletionService = env.tripDeletionService,
+          onTripDeleted = {
+            requestTripsRefresh(navController)
+            leaveForTrips(navController)
+          },
+      )
+    }
+  }
+  composable(Route.TRIP_HISTORY) { entry ->
+    TripHistoryRoute(
+        tripRepository = env.tripRepository,
+        countryCounts = env.countryCounts,
+        sharedOwner = entry,
+        onBackClick = dropUnlessResumed { navController.popBackStack() },
+        onMapClick = env.onMapClick,
+        onTripsClick = env.onTripsClick,
+        onOpenTrip = { tripId ->
+          navController.navigate(Route.tripDetails(tripId, readOnly = true))
+        },
+        onOpenWorldMapClick = {
+          navController.navigate(Route.EXPLORED_WORLD) { launchSingleTop = true }
+        },
+        onFriendsClick = env.onFriendsClick,
+    )
+  }
+
+  composable(Route.EXPLORED_WORLD) { entry ->
+    val historyEntry = remember(entry) { navController.getBackStackEntry(Route.TRIP_HISTORY) }
+
+    ExploredWorldRoute(
+        tripRepository = env.tripRepository,
+        countryCounts = env.countryCounts,
+        sharedOwner = historyEntry,
+        onBackClick = dropUnlessResumed { navController.popBackStack() },
+    )
+  }
+  composable(Route.TRIP_READY) { entry ->
+    val id = entry.tripId()
+    val photo by entry.savedStateHandle.getStateFlow<Bundle?>("ready_photo", null).collectAsState()
+    fun openTrip(openMap: Boolean) {
+      navController.navigate(Route.tripDetails(id, openMap = openMap)) {
+        popUpTo(Route.TRIP_READY) { inclusive = true }
+        launchSingleTop = true
+      }
+    }
+    TripReadyRoute(
+        tripRepository = env.tripRepository,
+        tripId = id,
+        photo = photo,
+        onInviteClick = { env.openInvitationSheet(id) },
+        onShareLocationClick = { openTrip(openMap = true) },
+        onOpenItineraryClick = { openTrip(openMap = false) },
+        // Repeated taps must not start another navigation while this screen is leaving.
+        onBackToTripsClick = dropUnlessResumed { leaveForTrips(navController) },
+        currentUserId = env.authRepository.getCurrentUser()?.uid.orEmpty(),
+    )
+  }
+  composable(Route.NEW_TRIP) { entry ->
+    CreateTripRoute(
+        tripRepository = env.tripRepository,
+        destinationRepository = env.destinationRepository,
+        savedStateHandle = entry.savedStateHandle,
+        onClose = dropUnlessResumed { navController.popBackStack() },
+        onSignIn = {
+          navController.navigate(Route.AUTHENTICATION) {
+            popUpTo(Route.TRIPS) { inclusive = true }
+            launchSingleTop = true
+          }
+        },
+        onTripCreated = { tripId, photo ->
+          requestTripsRefresh(navController)
+          navController.navigate(Route.tripReady(tripId)) {
+            popUpTo(Route.NEW_TRIP) { inclusive = true }
+            launchSingleTop = true
+          }
+          if (photo != null) {
+            navController.currentBackStackEntry
+                ?.savedStateHandle
+                ?.set(
+                    "ready_photo",
+                    Bundle().apply {
+                      putString("url", photo.imageUrl)
+                      putString("creator", photo.creator)
+                      putString("source", photo.sourceUrl)
+                      putString("license", photo.license)
+                      putString("licenseUrl", photo.licenseUrl)
+                      putString("title", photo.title)
+                      putString("credit", photo.credit)
+                    },
+                )
+          }
+        },
+    )
+  }
+
+  composable(Route.TRIP_OVERVIEW_MAP) {
+    TripOverviewMapRoute(
+        tripRepository = env.tripRepository,
+        onMarkerClick = { tripId ->
+          navController.navigate(Route.tripDetails(tripId, openMap = true))
+        },
+        onTripsClick = env.onTripsClick,
+        onMapClick = {},
+        onFriendsClick = env.onFriendsClick,
+        destinationRepository = env.destinationRepository,
+    )
+  }
+}
