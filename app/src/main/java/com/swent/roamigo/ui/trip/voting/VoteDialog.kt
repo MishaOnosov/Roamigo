@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.ui.components.DestructiveTextButton
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.voting.components.VoteErrorContent
 
@@ -196,15 +196,12 @@ internal fun VoteCloseConfirmation(
       },
       confirmButton = {
         if (ready?.isCreator == true && !ready.isClosing) {
-          TextButton(
+          DestructiveTextButton(
+              label = stringResource(R.string.vote_close),
+              onClick = onConfirm,
               modifier = Modifier.testTag(C.Tag.vote_close_confirm),
               enabled = ready.canClose,
-              onClick = onConfirm,
-              colors =
-                  ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-          ) {
-            Text(stringResource(R.string.vote_close))
-          }
+          )
         }
       },
       dismissButton = {
