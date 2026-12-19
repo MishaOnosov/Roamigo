@@ -4,35 +4,20 @@ package com.swent.roamigo.ui.trips
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.google.firebase.Timestamp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.TripLocation
-import com.swent.roamigo.model.atZone
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
-import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.toLocalDate
-import com.swent.roamigo.model.trip.Activity
-import com.swent.roamigo.model.trip.ActivityType
-import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripRepository
-import com.swent.roamigo.model.trip.TripStatus
-import com.swent.roamigo.model.trip.isCompletedOn
-import com.swent.roamigo.model.trip.isOrganizer
-import com.swent.roamigo.model.trip.sortedByStartDate
 import com.swent.roamigo.model.users.User
 import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.model.weather.ForecastWindow
 import com.swent.roamigo.model.weather.WeatherRepository
-import com.swent.roamigo.ui.trip.formatTripDateRange
 import java.time.Clock
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
-import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -449,232 +434,7 @@ class TripsViewModel(
 }
 
 /**
- * Selects the trip that should be highlighted on the Trips Home screen.
- *
- * An active trip takes priority, followed by an ongoing trip and then the closest upcoming trip.
- * End dates determine eligibility, even when the stored status is already COMPLETED.
- *
- * @param trips the trips available to the current user.
- * @param now the current date and time used to determine trip eligibility.
- * @return the trip to highlight, or `null` when no eligible trip exists.
- */
-internal fun selectMainTrip(
-    trips: List<Trip>,
-    now: ZonedDateTime,
-): Trip? {
-  val eligibleTrips = trips.filter { !it.isCompletedOn(now.toLocalDate(), now.zone) }
-  val activeTrip =
-      eligibleTrips
-          .filter { trip -> trip.status == TripStatus.ACTIVE }
-          .maxByOrNull { trip -> trip.startDate.seconds }
-
-  if (activeTrip != null) {
-    return activeTrip
-  }
-
-  return eligibleTrips
-      .filter { trip ->
-        val tripStartDate = trip.startDate.toLocalDate(now.zone)
-
-        tripStartDate.isBefore(now.toLocalDate())
-      }
-      .maxByOrNull { trip -> trip.startDate.seconds }
-      ?: eligibleTrips.minByOrNull { trip -> trip.startDate.seconds }
-}
-
-/**
- * Selects the closest accepted activity that has not started yet.
- *
- * Suggested activities, activities without a start time, and accepted activities in the past are
- * excluded.
- *
- * @param activities the activities belonging to the highlighted trip.
- * @param now the current date and time used to determine whether an activity is upcoming.
- * @return the closest eligible activity, or `null` when none exists.
- */
-internal fun selectNextActivity(
-    activities: List<Activity>,
-    now: ZonedDateTime,
-): Activity? =
-    activities
-        .mapNotNull { activity -> activity.startTime?.let { start -> activity to start } }
-        .filter { (activity, start) ->
-          activity.activityType == ActivityType.ACCEPTED &&
-              !start.toDomainInstant().isBefore(now.toInstant())
-        }
-        .minByOrNull { (_, start) -> start }
-        ?.first
-
-/**
- * Selects the remaining ongoing and upcoming trips that are not currently highlighted.
- *
- * The returned trips are ordered chronologically by start date.
- *
- * @param trips the trips available to the current user.
- * @param mainTrip the currently highlighted trip, or `null` when none is highlighted.
- * @param now the current date and time used to determine trip eligibility.
- * @return the remaining eligible trips in chronological order.
- */
-internal fun selectOtherTrips(
-    trips: List<Trip>,
-    mainTrip: Trip?,
-    now: ZonedDateTime,
-): List<Trip> =
-    trips
-        .filter { trip ->
-          trip.uid != mainTrip?.uid && !trip.isCompletedOn(now.toLocalDate(), now.zone)
-        }
-        .sortedByStartDate()
-
-/**
- * Converts a highlighted trip into the presentation model used by the main trip card.
- *
- * @param activities the activities belonging to the trip.
- * @param memberInitials the member initials displayed on the card.
- * @param now the current date and time used to derive the trip status label.
- * @return the presentation model for the highlighted trip.
- * @receiver the trip being converted.
- */
-private fun Trip.toMainTripUiModel(
-    activities: List<Activity>,
-    memberInitials: List<String>,
-    now: ZonedDateTime,
-    currentUserId: String,
-): MainTripUiModel {
-  val start = startDate.atZone(now.zone)
-
-  val end = endDate.atZone(now.zone)
-
-  // Both the first and last calendar day belong to the trip.
-  val durationDays =
-      ChronoUnit.DAYS.between(
-              start.toLocalDate(),
-              end.toLocalDate(),
-          )
-          .toInt() + 1
-
-  val stopCount = activities.count { activity -> activity.activityType == ActivityType.ACCEPTED }
-
-  val badge =
-      when (status) {
-        TripStatus.ACTIVE -> MainTripBadge.InProgress
-
-        TripStatus.PLANNED,
-        TripStatus.COMPLETED -> {
-          val daysUntilStart =
-              ChronoUnit.DAYS.between(
-                  now.toLocalDate(),
-                  start.toLocalDate(),
-              )
-
-          when {
-            daysUntilStart < 0 -> MainTripBadge.InProgress
-            daysUntilStart == 0L -> MainTripBadge.StartsToday
-            else -> MainTripBadge.StartsIn(daysUntilStart.toInt())
-          }
-        }
-      }
-
-  return MainTripUiModel(
-      id = uid,
-      name = name,
-      dateRange = formatTripDateRange(start.toLocalDate(), end.toLocalDate(), TRIPS_HOME_LOCALE),
-      durationDays = durationDays,
-      stopCount = stopCount,
-      memberInitials = memberInitials,
-      badge = badge,
-      canInvite = isOrganizer(currentUserId),
-  )
-}
-
-/**
- * Converts an ongoing or upcoming trip into the secondary card's presentation model.
- *
- * @param memberCount the number of members belonging to the trip.
- * @param now the local date and time used for trip dates and the ongoing indicator.
- * @return the presentation model for the secondary trip.
- * @receiver the trip being converted.
- */
-private fun Trip.toOtherTripUiModel(
-    memberCount: Int,
-    now: ZonedDateTime,
-): OtherTripUiModel {
-  val start = startDate.toLocalDate(now.zone)
-
-  val end = endDate.toLocalDate(now.zone)
-
-  return OtherTripUiModel(
-      id = uid,
-      name = name,
-      dateRange = formatTripDateRange(start, end, TRIPS_HOME_LOCALE),
-      memberCount = memberCount,
-      isInProgress = status == TripStatus.ACTIVE || !start.isAfter(now.toLocalDate()),
-  )
-}
-
-/**
- * Converts an activity into the presentation model used by the "Next up" section.
- *
- * @param trip the trip used to derive the activity's trip-day number.
- * @param start when the activity starts; only scheduled activities are shown as next.
- * @param zoneId the time zone used when formatting the activity date and time.
- * @return the presentation model for the activity.
- * @receiver the activity being converted.
- */
-private fun Activity.toUiModel(
-    trip: Trip,
-    start: Timestamp,
-    zoneId: ZoneId,
-): ActivityCardUiModel {
-  val activityDateTime = start.atZone(zoneId)
-
-  val tripStartDate = trip.startDate.toLocalDate(zoneId)
-
-  val dayNumber =
-      ChronoUnit.DAYS.between(
-              tripStartDate,
-              activityDateTime.toLocalDate(),
-          )
-          .toInt() + 1
-
-  val formatter =
-      DateTimeFormatter.ofPattern(
-          "EEE d MMM · HH:mm",
-          TRIPS_HOME_LOCALE,
-      )
-
-  return ActivityCardUiModel(
-      id = uid,
-      name = name,
-      subtitle = "Day $dayNumber · ${activityDateTime.format(formatter)}",
-  )
-}
-
-/**
- * Locale of the dates on the Trips home. The greeting and the "Day" label are written in English
- * here, so the dates match them.
- */
-private val TRIPS_HOME_LOCALE: Locale = Locale.ENGLISH
-
-/** Today's date as the Trips home header writes it, for example "Thursday, 3 December". */
-private val TODAY_FORMATTER: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("EEEE, d MMMM", TRIPS_HOME_LOCALE)
-
-/**
  * How far, in degrees of latitude and of longitude, a searched destination may be from the main
  * trip's location for its photo to be shown (about 2 km).
  */
 private const val PHOTO_MATCH_TOLERANCE_DEGREES = 0.02
-
-/**
- * Selects the greeting displayed in the screen header for the current time of day.
- *
- * @param now the current local date and time.
- * @return the greeting corresponding to the current time of day.
- */
-private fun greetingFor(now: ZonedDateTime): String =
-    when (now.hour) {
-      in 5..11 -> "Good morning"
-      in 12..17 -> "Good afternoon"
-      else -> "Good evening"
-    }
