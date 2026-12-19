@@ -28,7 +28,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,7 +36,6 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,6 +57,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
+import com.swent.roamigo.ui.components.DestructiveTextButton
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.components.rememberDayFormatter
 import com.swent.roamigo.ui.components.rememberTimeFormatter
@@ -136,18 +135,15 @@ fun ActivityFormScreen(
       afterFields = {
         if (state.isEdit) {
           // Kept apart from the primary action, as in UX-26, so a delete is never a mistaken tap.
-          TextButton(
+          DestructiveTextButton(
+              label = stringResource(R.string.activity_form_delete),
               onClick = onDelete,
               enabled = enabled,
-              colors =
-                  ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
               modifier =
                   Modifier.fillMaxWidth()
                       .testTag(ActivityFormTestTags.DELETE)
                       .markNotImplemented(onDelete),
-          ) {
-            Text(stringResource(R.string.activity_form_delete))
-          }
+          )
         }
       },
   ) {
