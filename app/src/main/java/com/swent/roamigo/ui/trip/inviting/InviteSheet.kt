@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,8 +41,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.R
@@ -48,13 +50,17 @@ import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.DestructiveConfirmationDialog
 import com.swent.roamigo.ui.components.DestructiveTextButton
-import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.theme.Spacing
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.UUID
+
+private val sheetCornerRadius = 28.dp
+private val codeCornerRadius = 12.dp
+private val segmentedTabHeight = 44.dp
+private val sheetButtonHeight = 46.dp
 
 /** Shows the public invitation link and, when provided, the direct invitation tab. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -80,7 +86,8 @@ fun InviteRoute(
   ModalBottomSheet(
       onDismissRequest = onDismiss,
       sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-      containerColor = MaterialTheme.colorScheme.background,
+      shape = RoundedCornerShape(topStart = sheetCornerRadius, topEnd = sheetCornerRadius),
+      containerColor = MaterialTheme.colorScheme.surface,
   ) {
     Column(Modifier.fillMaxWidth()) {
       if (friendsContent != null) {
@@ -89,6 +96,16 @@ fun InviteRoute(
             modifier = Modifier.padding(horizontal = Spacing.screenPadding),
             style = MaterialTheme.typography.titleLarge,
         )
+
+        val tabColors =
+            SegmentedButtonDefaults.colors(
+                activeContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                activeContentColor = MaterialTheme.colorScheme.onSurface,
+                activeBorderColor = MaterialTheme.colorScheme.outline,
+                inactiveContainerColor = MaterialTheme.colorScheme.surface,
+                inactiveContentColor = MaterialTheme.colorScheme.onSurface,
+                inactiveBorderColor = MaterialTheme.colorScheme.outline,
+            )
 
         SingleChoiceSegmentedButtonRow(
             Modifier.fillMaxWidth()
@@ -101,18 +118,29 @@ fun InviteRoute(
               selected = !showFriends,
               onClick = { showFriends = false },
               shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-              modifier = Modifier.testTag(C.Tag.invite_link_tab),
+              colors = tabColors,
+              modifier = Modifier.heightIn(min = segmentedTabHeight).testTag(C.Tag.invite_link_tab),
           ) {
-            Text(stringResource(R.string.invite_share))
+            Text(
+                stringResource(R.string.invite_share),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
           }
 
           SegmentedButton(
               selected = showFriends,
               onClick = { showFriends = true },
               shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-              modifier = Modifier.testTag(C.Tag.invite_friends_tab),
+              colors = tabColors,
+              modifier =
+                  Modifier.heightIn(min = segmentedTabHeight).testTag(C.Tag.invite_friends_tab),
           ) {
-            Text(stringResource(R.string.invite_friends_tab))
+            Text(
+                stringResource(R.string.invite_friends_tab),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
           }
         }
       }
@@ -181,7 +209,7 @@ fun InviteSheetContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Surface(
-            shape = MaterialTheme.shapes.small,
+            shape = RoundedCornerShape(codeCornerRadius),
             color = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -197,9 +225,7 @@ fun InviteSheetContent(
             Text(
                 state.token,
                 modifier = Modifier.testTag(C.Tag.invite_code),
-                style = MaterialTheme.typography.bodyLarge,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.titleSmall,
             )
           }
         }
@@ -268,7 +294,13 @@ private fun ActionButton(
     outlined: Boolean = false,
     onClick: () -> Unit,
 ) =
-    TripActionButton(onClick = onClick, modifier = Modifier.testTag(tag), outlined = outlined) {
+    InvitationButton(
+        onClick = onClick,
+        enabled = true,
+        modifier = Modifier.testTag(tag),
+        outlined = outlined,
+        minHeight = sheetButtonHeight,
+    ) {
       Text(stringResource(label))
     }
 

@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +36,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,6 +53,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.UUID
 import kotlinx.coroutines.launch
+
+private val invitationCardGap = 10.dp
 
 /** Binds the screen to the account that originally opened the destination. */
 @Composable
@@ -161,7 +165,12 @@ internal fun IncomingInvitationsScreen(
       modifier = modifier.fillMaxSize().testTag(C.Tag.incoming_invites_screen),
       topBar = {
         TopAppBar(
-            title = { Text(stringResource(R.string.incoming_invites_title)) },
+            title = {
+              Text(
+                  stringResource(R.string.incoming_invites_title),
+                  style = MaterialTheme.typography.headlineMedium,
+              )
+            },
             navigationIcon = {
               IconButton(onClick = onBack) {
                 Icon(
@@ -187,7 +196,13 @@ internal fun IncomingInvitationsScreen(
         return@LazyColumn
       }
 
-      item { Text(stringResource(R.string.incoming_invites_description)) }
+      item {
+        Text(
+            stringResource(R.string.incoming_invites_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
 
       invitationStateItems(
           loadState = state.loadState,
@@ -245,19 +260,29 @@ private fun IncomingInvitationCard(
   val acceptLabel = stringResource(R.string.incoming_invites_accept_for, tripName)
   val declineLabel = stringResource(R.string.incoming_invites_decline_for, tripName)
 
-  Card(Modifier.fillMaxWidth().testTag(C.Tag.incoming_invites_row_prefix + id)) {
+  Card(
+      Modifier.fillMaxWidth().testTag(C.Tag.incoming_invites_row_prefix + id),
+      shape = MaterialTheme.shapes.small,
+      colors =
+          CardDefaults.cardColors(
+              containerColor = MaterialTheme.colorScheme.surfaceVariant,
+              contentColor = MaterialTheme.colorScheme.onSurface,
+          ),
+  ) {
     Column(
-        Modifier.padding(Spacing.cardPadding),
-        verticalArrangement = Arrangement.spacedBy(Spacing.small),
+        Modifier.padding(horizontal = Spacing.cardPadding, vertical = Spacing.large),
+        verticalArrangement = Arrangement.spacedBy(invitationCardGap),
     ) {
       Text(tripName, style = MaterialTheme.typography.titleMedium)
       Text(
           if (inviter == null) stringResource(R.string.notifications_trip_inviter_unknown)
-          else stringResource(R.string.notifications_trip_invited_by, inviter)
+          else stringResource(R.string.notifications_trip_invited_by, inviter),
+          style = MaterialTheme.typography.bodyMedium,
       )
       Text(
           stringResource(R.string.incoming_invites_expires, expiresAt),
           style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       if (processing) Text(stringResource(R.string.direct_invite_working))
 
