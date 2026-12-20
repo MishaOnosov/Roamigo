@@ -2,14 +2,15 @@
 package com.swent.roamigo.ui.photos
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PhotoCamera
@@ -92,16 +94,23 @@ fun PhotosScreen(
             .padding(horizontal = Spacing.screenPadding, vertical = Spacing.medium),
         verticalArrangement = Arrangement.spacedBy(Spacing.large),
     ) {
-      if (photoCount != null && memberCount != null) {
+      Column(verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
         Text(
-            stringResource(
-                R.string.trip_photo_summary,
-                pluralStringResource(R.plurals.trip_photo_count, photoCount, photoCount),
-                pluralStringResource(R.plurals.trip_person_count, memberCount, memberCount),
-            ),
-            modifier = Modifier.testTag(C.Tag.photos_summary),
-            style = MaterialTheme.typography.bodyMedium,
+            stringResource(R.string.photos_title),
+            style = MaterialTheme.typography.titleLarge,
         )
+        if (photoCount != null && memberCount != null) {
+          Text(
+              stringResource(
+                  R.string.trip_photo_summary,
+                  pluralStringResource(R.plurals.trip_photo_count, photoCount, photoCount),
+                  pluralStringResource(R.plurals.trip_person_count, memberCount, memberCount),
+              ),
+              modifier = Modifier.testTag(C.Tag.photos_summary),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
       }
       PhotosBanner(state, canTakePhotos = !readOnly)
       FailedUploadsBanner(state, onRetryAllClick)
@@ -190,12 +199,18 @@ private fun PhotosBanner(state: PhotosUiState, canTakePhotos: Boolean) {
         else -> pluralStringResource(R.plurals.photos_waiting_online, count, count) to Warning
       }
   Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-    Text(
-        text,
-        modifier = Modifier.testTag(C.Tag.photos_banner),
-        style = MaterialTheme.typography.bodySmall,
-        color = color,
-    )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+    ) {
+      Box(Modifier.size(8.dp).background(color, CircleShape))
+      Text(
+          text,
+          modifier = Modifier.testTag(C.Tag.photos_banner),
+          style = MaterialTheme.typography.labelMedium,
+          color = color,
+      )
+    }
     if (uploading && state.isOnline) {
       LinearProgressIndicator(Modifier.fillMaxWidth().testTag(C.Tag.photos_progress))
     }
@@ -336,13 +351,13 @@ private fun ReadError(
 private fun UploadedTile(photo: TripPhoto, currentUserId: String?, onClick: (String) -> Unit) {
   Column(
       Modifier.clickable { onClick(photo.id) }.testTag(C.Tag.photos_uploaded_prefix + photo.id),
-      verticalArrangement = Arrangement.spacedBy(Spacing.small),
+      verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
     TripPhotoImage(
         photo = photo,
         contentDescription =
             stringResource(R.string.photos_uploaded_description, photo.takenAtText()),
-        modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)),
+        modifier = Modifier.fillMaxWidth().height(120.dp).clip(MaterialTheme.shapes.small),
     )
     Text(
         uploadedByText(photo, currentUserId),
