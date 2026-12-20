@@ -2,25 +2,29 @@ package com.swent.roamigo.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Roamigo brighter palette (proposal #341, "Brighter palette" page of the Figma file): a lagoon
-// teal brand, sun and coral accents, and warm cream surfaces. Text pairs meet WCAG AA (4.5:1).
-val Lagoon = Color(0xFF0B7A82)
-val LagoonPressed = Color(0xFF0B6B72)
-val LagoonMist = Color(0xFFE4F4F3)
-val LagoonLight = Color(0xFF7ECFD3)
-val Sun = Color(0xFFFFB020)
-val SunSoft = Color(0xFFFFF1D6)
+// Roamigo palette from the Figma variables (brand/primary, bg/surface, accent/sun, ...): a slate
+// brand on warm off-white surfaces with sun accents. Token names predate the slate rebrand, so
+// Lagoon* is the slate brand and Canvas/Paper are the off-white backgrounds. Every text pair in the
+// light and dark schemes meets WCAG AA (4.5:1), checked by ThemeContrastTest. Two values are
+// darker than Figma so that they pass: InkMuted (Figma text/secondary #737b80 is 4.2:1 on
+// bg/surface) and the dark primary (Figma #6f7e89 with on-brand text is 4.1:1).
+val Lagoon = Color(0xFF404B53) // brand/primary
+val LagoonPressed = Color(0xFF2C353B)
+val LagoonMist = Color(0xFFECEEEC) // brand/soft
+val LagoonLight = Color(0xFF8A99A4)
+val Sun = Color(0xFFE2A04A) // accent/sun
+val SunSoft = Color(0xFFFAF0DF) // accent/sun-soft
 val SunText = Color(0xFF7A4B00)
-val Coral = Color(0xFFF2603E)
-val CoralSoft = Color(0xFFFFE9E1)
+val Coral = Color(0xFFB04A3A)
+val CoralSoft = Color(0xFFFAEAE4)
 val CoralText = Color(0xFF9E3216)
-val Ink = Color(0xFF1B2A30)
-val InkMuted = Color(0xFF4F6168)
-val Paper = Color(0xFFFFFFFF)
-val PaperSubtle = Color(0xFFF7F0E4)
-val Canvas = Color(0xFFFFF8EE)
-val CanvasDeep = Color(0xFFEFE6D6)
-val Border = Color(0xFFE8DFD0)
+val Ink = Color(0xFF2C353B) // text/primary
+val InkMuted = Color(0xFF5F686D) // text/secondary, darkened for AA
+val Paper = Color(0xFFFDFDFA) // bg/surface, text/on-brand
+val PaperSubtle = Color(0xFFF3F3EE) // bg/subtle
+val Canvas = Color(0xFFFDFDFA)
+val CanvasDeep = Color(0xFFECEEEC)
+val Border = Color(0xFFE1E2DB) // border/default
 val Danger = Color(0xFFC0392B)
 val DangerSoft = Color(0xFFFBE4E0)
 
