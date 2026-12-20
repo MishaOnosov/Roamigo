@@ -103,7 +103,11 @@ fun JoinTripScreen(
         }
         // The route leaves this screen as soon as the trip is joined.
         is JoinTripUiState.Joined -> CircularProgressIndicator(Modifier.testTag(C.Tag.join_loading))
-        JoinTripUiState.Invalid -> Message(R.string.join_invalid, title = true)
+        JoinTripUiState.Invalid -> {
+          Message(R.string.join_invalid, title = true)
+          Message(R.string.join_invalid_description)
+          TripActionButton(onClick = onClose) { Text(stringResource(R.string.join_back_to_trips)) }
+        }
         JoinTripUiState.NotAllowed -> Message(R.string.join_not_allowed, title = true)
         is JoinTripUiState.Full -> {
           Invitation(state.preview)

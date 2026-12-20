@@ -7,13 +7,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -87,12 +90,15 @@ internal fun ClosedVoteCard(
               VoteCardPrimaryButton(onClick = action) { Text(stringResource(R.string.vote_revote)) }
             }
             onOwnerDecides?.let { action ->
-              OutlinedButton(
+              Button(
                   onClick = action,
-                  border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary),
+                  modifier = Modifier.heightIn(min = 48.dp),
+                  shape = CircleShape,
+                  contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                   colors =
-                      ButtonDefaults.outlinedButtonColors(
-                          contentColor = MaterialTheme.colorScheme.onPrimary
+                      ButtonDefaults.buttonColors(
+                          containerColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f),
+                          contentColor = MaterialTheme.colorScheme.onPrimary,
                       ),
               ) {
                 Text(stringResource(R.string.vote_owner_decides))

@@ -100,7 +100,9 @@ class ProfileScreenTest {
   fun emailLineSaysItIsAGoogleAccount() {
     show()
 
-    composeRule.onNodeWithTag(C.Tag.profile_email).assertTextEquals("sam@epfl.ch · Google account")
+    composeRule
+        .onNodeWithTag(C.Tag.profile_email)
+        .assertTextEquals("sam@epfl.ch · Signed in with Google")
   }
 
   @Test

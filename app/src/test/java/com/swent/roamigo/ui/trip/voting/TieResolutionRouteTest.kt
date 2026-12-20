@@ -573,7 +573,7 @@ class TieResolutionRouteTest {
         )
       }
     }
-    composeRule.onNodeWithText("Tie · no final decision").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed · tied").assertIsDisplayed()
     composeRule.onNodeWithText("Revote").assertDoesNotExist()
     composeRule.onNodeWithText("Owner decides").assertDoesNotExist()
   }
