@@ -88,7 +88,7 @@ class DestinationScreenTest {
     showRoute(FakeDestinationRepository())
     val london = PopularDestinations.all.first { it.name == "London" }
 
-    composeRule.onNodeWithText("Popular destinations").assertIsDisplayed()
+    composeRule.onNodeWithText("Popular with students").assertIsDisplayed()
     composeRule
         .onNodeWithTag(
             DestinationCardTestTags.forDestination(PopularDestinations.all.first().stableId)
@@ -164,7 +164,7 @@ class DestinationScreenTest {
     search("Paris")
     waitForTag(DestinationCardTestTags.forDestination(paris.stableId))
 
-    composeRule.onNodeWithText("Popular destinations").assertDoesNotExist()
+    composeRule.onNodeWithText("Popular with students").assertDoesNotExist()
   }
 
   @Test

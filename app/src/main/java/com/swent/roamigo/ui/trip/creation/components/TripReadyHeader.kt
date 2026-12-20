@@ -3,7 +3,16 @@ package com.swent.roamigo.ui.trip.creation.components
 
 import android.os.Bundle
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,7 +50,7 @@ internal fun TripReadyHeader(dateSummary: String, photo: Bundle?) {
   var imageLoaded by remember(photo?.getString("url")) { mutableStateOf(false) }
   var showPhotoCredits by remember { mutableStateOf(false) }
 
-  Box(Modifier.fillMaxWidth().height(280.dp)) {
+  Box(Modifier.fillMaxWidth().height(330.dp)) {
     AsyncImage(
         model = photo?.getString("url"),
         contentDescription = null,
@@ -52,16 +61,40 @@ internal fun TripReadyHeader(dateSummary: String, photo: Bundle?) {
         onSuccess = { imageLoaded = photo != null },
         onError = { imageLoaded = false },
     )
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
-    Column(Modifier.align(Alignment.BottomStart).padding(24.dp)) {
+    Box(
+        Modifier.fillMaxSize()
+            .background(
+                Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f)))
+            )
+    )
+    Column(
+        Modifier.align(Alignment.BottomStart).padding(start = 24.dp, end = 24.dp, bottom = 26.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Box(
+          Modifier.size(52.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+          contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+            Icons.Outlined.Check,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.size(26.dp),
+        )
+      }
       Text(
           stringResource(R.string.trip_ready_title),
           modifier = Modifier.semantics { testTag = TripReadyTestTags.TITLE },
           color = Color.White,
-          style = MaterialTheme.typography.headlineMedium,
+          style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp),
           fontWeight = FontWeight.Bold,
       )
-      Text(dateSummary, color = Color.White)
+      Text(
+          dateSummary,
+          color = Color.White,
+          style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
+          fontWeight = FontWeight.Medium,
+      )
     }
     if (imageLoaded && photo != null)
         TextButton(
