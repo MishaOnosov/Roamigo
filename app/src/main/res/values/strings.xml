@@ -619,7 +619,7 @@
     <string name="itinerary_loading">Loading the plan…</string>
     <string name="itinerary_load_failed">We couldn\'t load the plan. Check your connection and try again.</string>
     <string name="itinerary_trip_not_found">We couldn\'t open this trip. It may be private or no longer available.</string>
-    <string name="itinerary_offline_banner">You’re offline. The plan is saved on this device, and your edits sync when you’re back online.</string>
+    <string name="itinerary_offline_banner">You’re offline · the plan is saved on this device. Live locations, votes and new updates need internet; your edits sync when you’re back online.</string>
     <string name="itinerary_sync_failure_permission">Not saved: you can no longer change this trip.</string>
     <string name="itinerary_sync_failure_invalid">Not saved: these details were refused.</string>
     <string name="itinerary_sync_failure_not_found">Not saved: someone else removed this activity.</string>
