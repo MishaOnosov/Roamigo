@@ -546,8 +546,13 @@
     <string name="incoming_invites_declined">Invitation declined.</string>
 
     <string name="join_loading">Checking the invitation…</string>
-    <string name="join_invited_by">%1$s invited you to join</string>
-    <string name="join_invited">You are invited to join</string>
+    <string name="join_invited_by">%1$s invited you</string>
+    <string name="join_invited">You are invited</string>
+    <string name="join_decline">Decline</string>
+    <string name="join_summary_shared">Shared itinerary</string>
+    <string name="join_summary_shared_detail">Edit, suggest places and vote together</string>
+    <string name="join_summary_private">Private to members</string>
+    <string name="join_summary_private_detail">Only invited travelers can open this trip</string>
     <string name="join_button">Join trip</string>
     <string name="join_open_trip">Open trip</string>
     <string name="join_already_member">You are already on this trip.</string>
