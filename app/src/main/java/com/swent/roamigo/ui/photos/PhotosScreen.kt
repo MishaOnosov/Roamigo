@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -88,56 +89,63 @@ fun PhotosScreen(
       modifier = modifier.testTag(C.Tag.photos_screen),
       containerColor = MaterialTheme.colorScheme.background,
   ) { padding ->
-    Column(
-        Modifier.fillMaxSize()
-            .padding(padding)
-            .padding(horizontal = Spacing.screenPadding, vertical = Spacing.medium),
-        verticalArrangement = Arrangement.spacedBy(Spacing.large),
-    ) {
-      Column(verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
-        Text(
-            stringResource(R.string.photos_title),
-            style = MaterialTheme.typography.titleLarge,
-        )
-        if (photoCount != null && memberCount != null) {
-          Text(
-              stringResource(
-                  R.string.trip_photo_summary,
-                  pluralStringResource(R.plurals.trip_photo_count, photoCount, photoCount),
-                  pluralStringResource(R.plurals.trip_person_count, memberCount, memberCount),
-              ),
-              modifier = Modifier.testTag(C.Tag.photos_summary),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
+    BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+      // The heading is dropped in a short window, such as a landscape phone, to keep the action.
+      val showHeading = maxHeight >= HEADING_MIN_HEIGHT
+      Column(
+          Modifier.fillMaxSize()
+              .padding(horizontal = Spacing.screenPadding, vertical = Spacing.medium),
+          verticalArrangement = Arrangement.spacedBy(Spacing.large),
+      ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
+          if (showHeading) {
+            Text(
+                stringResource(R.string.photos_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+          }
+          if (photoCount != null && memberCount != null) {
+            Text(
+                stringResource(
+                    R.string.trip_photo_summary,
+                    pluralStringResource(R.plurals.trip_photo_count, photoCount, photoCount),
+                    pluralStringResource(R.plurals.trip_person_count, memberCount, memberCount),
+                ),
+                modifier = Modifier.testTag(C.Tag.photos_summary),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
         }
-      }
-      PhotosBanner(state, canTakePhotos = !readOnly)
-      FailedUploadsBanner(state, onRetryAllClick)
-      PhotosContent(
-          state,
-          fileOf,
-          onRetryClick,
-          onPendingRetryClick,
-          onPhotoClick,
-          onGalleryRetryClick,
-          Modifier.weight(1f).fillMaxWidth(),
-      )
-      if (!readOnly) {
-        TripActionButton(
-            onClick = onTakePhotoClick,
-            modifier = Modifier.testTag(C.Tag.photos_take_photo),
-        ) {
-          Icon(Icons.Outlined.PhotoCamera, contentDescription = null)
-          Text(
-              stringResource(R.string.photos_take_photo),
-              modifier = Modifier.padding(start = Spacing.small),
-          )
+        PhotosBanner(state, canTakePhotos = !readOnly)
+        FailedUploadsBanner(state, onRetryAllClick)
+        PhotosContent(
+            state,
+            fileOf,
+            onRetryClick,
+            onPendingRetryClick,
+            onPhotoClick,
+            onGalleryRetryClick,
+            Modifier.weight(1f).fillMaxWidth(),
+        )
+        if (!readOnly) {
+          TripActionButton(
+              onClick = onTakePhotoClick,
+              modifier = Modifier.testTag(C.Tag.photos_take_photo),
+          ) {
+            Icon(Icons.Outlined.PhotoCamera, contentDescription = null)
+            Text(
+                stringResource(R.string.photos_take_photo),
+                modifier = Modifier.padding(start = Spacing.small),
+            )
+          }
         }
       }
     }
   }
 }
+
+private val HEADING_MIN_HEIGHT = 420.dp
 
 /** Summarises the photos that failed to upload, with one action to retry them all. */
 @Composable
