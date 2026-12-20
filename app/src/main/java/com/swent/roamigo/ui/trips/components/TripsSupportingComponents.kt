@@ -27,10 +27,10 @@ internal fun StatusPill(text: String) {
         text = text,
         modifier =
             Modifier.padding(
-                horizontal = 10.dp,
-                vertical = 6.dp,
+                horizontal = 8.dp,
+                vertical = 3.dp,
             ),
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
   }
@@ -42,7 +42,7 @@ internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
   Text(
       text = text,
       modifier = modifier,
-      style = MaterialTheme.typography.headlineSmall,
+      style = MaterialTheme.typography.titleMedium,
       fontWeight = FontWeight.SemiBold,
       color = MaterialTheme.colorScheme.onBackground,
   )

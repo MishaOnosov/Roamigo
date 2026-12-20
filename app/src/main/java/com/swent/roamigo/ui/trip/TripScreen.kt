@@ -189,7 +189,7 @@ private fun TripHeaderRow(
     }
     Column(Modifier.weight(1f)) {
       if (trip != null) {
-        Text(trip.name, style = MaterialTheme.typography.headlineMedium)
+        Text(trip.name, style = MaterialTheme.typography.headlineLarge)
         val locale = LocalConfiguration.current.locales[0]
         val formatter = DateTimeFormatter.ofPattern("EEE d MMM", locale)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
@@ -197,6 +197,7 @@ private fun TripHeaderRow(
               "${formatter.format(trip.startDate)} – ${formatter.format(trip.endDate)}",
               modifier = Modifier.align(Alignment.CenterVertically),
               style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           inlineSyncStatus?.invoke(Modifier.align(Alignment.CenterVertically))
         }

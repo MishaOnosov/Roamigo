@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Place
@@ -128,27 +127,7 @@ fun TripOverviewMapScreen(
       val isLandscape = maxWidth > maxHeight
       Column(
           modifier = Modifier.fillMaxSize(),
-          verticalArrangement = Arrangement.spacedBy(Spacing.large),
       ) {
-        Column(
-            modifier =
-                Modifier.padding(
-                    start = Spacing.screenPadding,
-                    end = Spacing.screenPadding,
-                    top = Spacing.large,
-                ),
-            verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
-        ) {
-          Text(
-              stringResource(R.string.trip_overview_map_title),
-              style = MaterialTheme.typography.headlineMedium,
-          )
-          Text(
-              stringResource(R.string.trip_overview_map_subtitle),
-              style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
         // In landscape the list goes beside the map: stacked below it, the list would take the
         // whole height and the map would disappear.
         if (isLandscape) {
@@ -161,9 +140,7 @@ fun TripOverviewMapScreen(
                 onMarkerClick,
                 onRetry,
                 today,
-                Modifier.weight(1f)
-                    .fillMaxHeight()
-                    .padding(start = Spacing.screenPadding, bottom = Spacing.medium),
+                Modifier.weight(1f).fillMaxHeight(),
             )
             TripRows(
                 uiState.markers,
@@ -182,7 +159,7 @@ fun TripOverviewMapScreen(
               onMarkerClick,
               onRetry,
               today,
-              Modifier.weight(1f).fillMaxWidth().padding(horizontal = Spacing.screenPadding),
+              Modifier.weight(1f).fillMaxWidth(),
           )
           TripRows(
               uiState.markers,
@@ -206,7 +183,7 @@ private fun OverviewMapCard(
     today: LocalDate,
     modifier: Modifier = Modifier,
 ) {
-  Box(modifier = modifier.clip(RoundedCornerShape(MAP_CARD_RADIUS))) {
+  Box(modifier = modifier) {
     MapboxMap(
         modifier = Modifier.fillMaxSize(),
         mapViewportState = rememberTripDestinationsMapViewport(uiState.markers),
@@ -237,6 +214,28 @@ private fun OverviewMapCard(
               status = pinStatus(marker, today),
           )
         }
+      }
+    }
+
+    Surface(
+        modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(Spacing.medium),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = Spacing.extraSmall,
+    ) {
+      Column(
+          modifier = Modifier.padding(horizontal = Spacing.cardPadding, vertical = Spacing.medium),
+          verticalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
+        Text(
+            stringResource(R.string.trip_overview_map_subtitle),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(
+            stringResource(R.string.trip_overview_map_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
       }
     }
 
@@ -419,8 +418,6 @@ internal object TripRowTestTags {
 private val THUMBNAIL_SIZE = 48.dp
 private val CREDIT_BUTTON_SIZE = 36.dp
 private val CREDIT_ICON_SIZE = 18.dp
-
-private val MAP_CARD_RADIUS = 20.dp
 
 /**
  * The line under a trip's name: its dates and where it stands ("Sat 12 Oct – Sat 19 Oct · in 3

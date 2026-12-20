@@ -137,8 +137,8 @@
         <item quantity="other">%d travelers</item>
     </plurals>
     <!-- Trip overview map -->
-    <string name="trip_overview_map_title">Map</string>
     <string name="trip_overview_map_subtitle">All your trips</string>
+    <string name="trip_overview_map_hint">Tap a marker to open the trip</string>
     <string name="trip_schedule_past">past</string>
     <string name="trip_schedule_in_progress">in progress</string>
     <plurals name="trip_schedule_starts_in">
