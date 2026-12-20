@@ -109,7 +109,8 @@
     <string name="trips_retry">Retry</string>
     <string name="trips_load_error">Unable to load trips.</string>
     <string name="trips_refresh_error">Unable to refresh trips.</string>
-    <string name="trips_empty">No upcoming trips yet. Create a trip to get started.</string>
+    <string name="trips_empty_title">No trips yet</string>
+    <string name="trips_empty">Plan your first trip with friends, or open an invite link a friend sent you.</string>
     <string name="trips_invite">Invite</string>
     <string name="trips_confirmed">Confirmed</string>
     <string name="trips_shared">Shared</string>
@@ -553,7 +554,9 @@
     <string name="join_joining">Joining…</string>
     <string name="join_failed">Unable to join the trip. Please try again.</string>
     <string name="join_check_failed">Unable to check the invitation. Check your connection and try again.</string>
-    <string name="join_invalid">This invitation is no longer valid. Ask for a new link.</string>
+    <string name="join_invalid">This invite link isn’t valid</string>
+    <string name="join_invalid_description">It may have expired or been withdrawn. Ask the person who invited you to send a new one.</string>
+    <string name="join_back_to_trips">Back to trips</string>
     <string name="join_not_allowed">This invitation cannot be used with your account. Ask for a new link.</string>
     <string name="join_full">This trip is full, so you cannot join it.</string>
     <string name="join_back">Back</string>
