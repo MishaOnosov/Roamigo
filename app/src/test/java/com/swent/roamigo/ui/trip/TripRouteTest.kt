@@ -835,7 +835,7 @@ class TripRouteTest {
     composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performClick()
     dialogText("Market").performClick()
     dialogText("Submit vote").performClick()
-    composeRule.onNodeWithText("Change vote").performClick()
+    composeRule.onNodeWithText("Change my vote").performClick()
     dialogText("Restaurant").performClick()
     val submit =
         checkNotNull(

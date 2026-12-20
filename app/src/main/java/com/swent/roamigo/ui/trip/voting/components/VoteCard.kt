@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,11 +21,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -175,17 +177,22 @@ private fun LiveVoteCard(
                         else -> R.string.votes_cast_vote
                       }
                   ),
+                  style = VoteCardButtonText,
               )
             }
         if (summary?.isCreator == true && onCloseVote != null) {
-          OutlinedButton(
+          Button(
               onClick = onCloseVote,
               modifier = Modifier.heightIn(min = 48.dp).testTag(C.Tag.closeVote(vote.uid)),
               shape = CircleShape,
-              border = BorderStroke(1.dp, foreground),
-              colors = ButtonDefaults.outlinedButtonColors(contentColor = foreground),
+              contentPadding = VoteCardButtonPadding,
+              colors =
+                  ButtonDefaults.buttonColors(
+                      containerColor = foreground.copy(alpha = 0.16f),
+                      contentColor = foreground,
+                  ),
           ) {
-            Text(stringResource(R.string.vote_close))
+            Text(stringResource(R.string.vote_close), style = VoteCardButtonText)
           }
         }
       }
@@ -204,10 +211,17 @@ internal fun VoteCardPrimaryButton(
       onClick = onClick,
       modifier = modifier.heightIn(min = 48.dp),
       shape = CircleShape,
+      contentPadding = VoteCardButtonPadding,
       colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Ink),
-      content = content,
-  )
+  ) {
+    CompositionLocalProvider(LocalTextStyle provides VoteCardButtonText) { content() }
+  }
 }
+
+/** Figma pill buttons on a vote card: 14dp by 8dp around 12sp semibold text. */
+private val VoteCardButtonPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+private val VoteCardButtonText
+  @Composable get() = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
 
 @Composable
 private fun VoteCountRow(name: String, count: Int, tag: String) {

@@ -574,7 +574,7 @@ class VotesNavigationTest {
     composeRule.onNodeWithTag(C.Tag.vote_close_dialog).assertDoesNotExist()
     dialogText("Market").performClick()
     composeRule.onNodeWithText("Submit vote").performClick()
-    composeRule.onNodeWithText("Change vote").performClick()
+    composeRule.onNodeWithText("Change my vote").performClick()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.vote_close_dialog).assertDoesNotExist()
     composeRule.runOnIdle {
@@ -868,13 +868,13 @@ class VotesNavigationTest {
     composeRule.onNodeWithContentDescription("Dismiss").performClick()
     composeRule.onNodeWithText("Vote saved").assertDoesNotExist()
     composeRule.onNodeWithText(vote.question).assertIsDisplayed()
-    composeRule.onNodeWithText("Change vote").assertIsDisplayed().performClick()
+    composeRule.onNodeWithText("Change my vote").assertIsDisplayed().performClick()
     dialogText("Market").assertIsSelected()
     dialogText("Restaurant").performClick()
     composeRule.onNodeWithText("Update vote").performClick()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
     assertCounts(0, 1)
-    composeRule.onNodeWithText("Change vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Change my vote").assertIsDisplayed()
     composeRule.runOnIdle { assertEquals(1, repository.activeBallotObservers[vote.uid]) }
     composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
     composeRule.onNodeWithTag(C.Tag.trips_screen).assertIsDisplayed()
@@ -896,12 +896,12 @@ class VotesNavigationTest {
     dialogText("Market").performClick()
     composeRule.onNodeWithText("Submit vote").performClick()
     assertCounts(1, 0)
-    composeRule.onNodeWithText("Change vote").performClick()
+    composeRule.onNodeWithText("Change my vote").performClick()
     dialogText("Market").assertIsSelected()
     dialogText("Restaurant").performClick()
     dialogText("Back").performClick()
     assertCounts(1, 0)
-    composeRule.onNodeWithText("Change vote").performClick()
+    composeRule.onNodeWithText("Change my vote").performClick()
     dialogText("Market").assertIsSelected()
     composeRule.runOnIdle { assertEquals(1, repository.submissions.size) }
   }
@@ -1029,10 +1029,10 @@ class VotesNavigationTest {
     composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performClick()
     dialogText("Yes").performClick()
     dialogText("Submit vote").performClick()
-    composeRule.onNodeWithText("Change vote").assertIsDisplayed().performClick()
+    composeRule.onNodeWithText("Change my vote").assertIsDisplayed().performClick()
     dialogText("No").performClick()
     dialogText("Update vote").performClick()
-    composeRule.onNodeWithText("Change vote").assertIsDisplayed().performClick()
+    composeRule.onNodeWithText("Change my vote").assertIsDisplayed().performClick()
     composeRule.runOnIdle {
       assertEquals(listOf("YES", "NO"), repository.submissions.map { it.third.optionId })
       activityPayload.value =
@@ -1047,7 +1047,7 @@ class VotesNavigationTest {
     composeRule.onNodeWithText("Added to the itinerary").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).assertDoesNotExist()
     composeRule.runOnIdle { activityPayload.value = listOf(pair.activity) }
-    composeRule.onNodeWithText("Change vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Change my vote").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
     composeRule.runOnIdle { assertEquals(1, activityPayload.subscriptionCount.value) }
   }

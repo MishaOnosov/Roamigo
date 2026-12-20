@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -25,9 +26,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -53,7 +54,11 @@ import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.DiscardChangesDialog
+import com.swent.roamigo.ui.components.TripActionButton
+import com.swent.roamigo.ui.components.TripActionButtonMinHeight
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.activity.LabeledField
+import com.swent.roamigo.ui.trip.activity.formFieldColors
 
 /** Connects [voteRepository] to [CreateVoteScreen] for the current trip and member. */
 @Composable
@@ -145,13 +150,21 @@ fun CreateVoteScreen(
       verticalArrangement = Arrangement.spacedBy(Spacing.large),
   ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+      Column(Modifier.weight(1f)) {
+        Text(
+            stringResource(if (state.isRevote) R.string.vote_revote else R.string.vote_new),
+            style = MaterialTheme.typography.headlineLarge,
+        )
+        Text(
+            stringResource(R.string.vote_new_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
       IconButton(onClick = onBack, enabled = !state.isSubmitting) {
         Icon(Icons.Default.Close, stringResource(R.string.close))
       }
-      Text(
-          stringResource(if (state.isRevote) R.string.vote_revote else R.string.vote_new),
-          style = MaterialTheme.typography.headlineSmall,
-      )
     }
     Column(
         Modifier.weight(1f).verticalScroll(rememberScrollState()),
@@ -165,11 +178,6 @@ fun CreateVoteScreen(
           characterLimit =
               CreateVoteViewModel.MAX_NEW_VOTE_QUESTION_LENGTH.takeUnless { state.isRevote },
           modifier = Modifier.testTag(C.Tag.vote_question),
-      )
-      Text(
-          stringResource(R.string.vote_options_hint),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       state.options.forEachIndexed { index, option ->
         VoteTextField(
@@ -187,8 +195,19 @@ fun CreateVoteScreen(
             },
         )
       }
-      TextButton(onClick = onAddOption, enabled = state.canAddOption) {
-        Text(stringResource(R.string.vote_add_option))
+      Surface(
+          onClick = onAddOption,
+          enabled = state.canAddOption,
+          shape = CircleShape,
+          color = MaterialTheme.colorScheme.surfaceVariant,
+          contentColor = MaterialTheme.colorScheme.primary,
+      ) {
+        Text(
+            stringResource(R.string.vote_add_option),
+            modifier = Modifier.padding(horizontal = Spacing.cardPadding, vertical = 9.dp),
+            style = MaterialTheme.typography.labelLarge,
+            fontSize = 13.sp,
+        )
       }
     }
     state.error?.let { error ->
@@ -210,13 +229,20 @@ fun CreateVoteScreen(
     Button(
         onClick = onSubmit,
         enabled = state.canSubmit && (eligibility == null || eligibility.canResolve),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag(C.Tag.vote_submit),
+        shape = MaterialTheme.shapes.small,
+        modifier =
+            Modifier.fillMaxWidth()
+                .heightIn(min = TripActionButtonMinHeight)
+                .testTag(C.Tag.vote_submit),
     ) {
       if (state.isSubmitting) {
         CircularProgressIndicator(Modifier.size(Spacing.extraLarge), strokeWidth = 2.dp)
         Spacer(Modifier.width(Spacing.small))
       }
       Text(stringResource(if (state.isSubmitting) R.string.vote_creating else R.string.vote_start))
+    }
+    TripActionButton(onClick = onBack, outlined = true, loading = state.isSubmitting) {
+      Text(stringResource(R.string.vote_cancel))
     }
   }
 }
@@ -231,25 +257,21 @@ private fun VoteTextField(
     modifier: Modifier = Modifier,
     trailingIcon: @Composable (() -> Unit)? = null,
 ) {
-  OutlinedTextField(
-      value = value,
-      onValueChange = onValueChange,
-      label = { Text(label) },
-      enabled = enabled,
-      modifier = modifier.fillMaxWidth(),
-      shape = MaterialTheme.shapes.small,
-      textStyle = MaterialTheme.typography.bodyLarge,
-      trailingIcon = trailingIcon,
-      supportingText =
-          if (characterLimit == null) null
-          else {
-            { Text(stringResource(R.string.vote_text_count, value.length, characterLimit)) }
-          },
-      colors =
-          OutlinedTextFieldDefaults.colors(
-              focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-              unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-              unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-          ),
-  )
+  LabeledField(label, error = null, announceLabel = true) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        enabled = enabled,
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
+        shape = MaterialTheme.shapes.small,
+        textStyle = MaterialTheme.typography.bodyLarge,
+        trailingIcon = trailingIcon,
+        supportingText =
+            if (characterLimit == null) null
+            else {
+              { Text(stringResource(R.string.vote_text_count, value.length, characterLimit)) }
+            },
+        colors = formFieldColors(),
+    )
+  }
 }
