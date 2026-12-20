@@ -18,6 +18,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -44,6 +45,7 @@ internal fun InitialAvatar(
     userId: String,
     profilePictureUrl: String? = null,
     compact: Boolean = false,
+    size: Dp? = null,
 ) {
   val initial = displayName.trim().firstOrNull()?.uppercase() ?: "?"
 
@@ -55,7 +57,7 @@ internal fun InitialAvatar(
 
   Box(
       modifier =
-          Modifier.size(if (compact) compactAvatarSize else defaultAvatarSize)
+          Modifier.size(size ?: if (compact) compactAvatarSize else defaultAvatarSize)
               .background(
                   color = avatarColor,
                   shape = CircleShape,

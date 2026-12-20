@@ -3,7 +3,7 @@ package com.swent.roamigo.ui.profile
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -48,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
@@ -291,12 +293,14 @@ fun ProfileScreen(
             stringResource(R.string.profile_display_name),
             state.user.displayName,
             onClick = onEditNameClick?.takeIf { canLeave },
+            actionLabel = R.string.profile_action_edit,
         )
         ProfileCardRow(
             R.drawable.ic_camera,
             stringResource(R.string.profile_picture),
             stringResource(R.string.profile_picture_description),
             onClick = onChangePictureClick?.takeIf { canLeave },
+            actionLabel = R.string.profile_action_change,
         )
         ProfileCardRow(
             R.drawable.ic_map_marker,
@@ -314,6 +318,7 @@ fun ProfileScreen(
               stringResource(R.string.incoming_invites_profile_description),
               Modifier.testTag(C.Tag.incoming_invites_profile),
               onClick = onIncomingInvitationsClick,
+              actionLabel = R.string.profile_action_view,
           )
         }
       }
@@ -390,21 +395,22 @@ private fun ProfileCardRow(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     chevronTag: String? = null,
+    @StringRes actionLabel: Int? = null,
     trailing: @Composable () -> Unit = {},
 ) {
   val content: @Composable () -> Unit = {
     Row(
         modifier =
             Modifier.heightIn(min = 64.dp)
-                .padding(horizontal = Spacing.cardPadding + 1.dp, vertical = Spacing.medium),
+                .padding(horizontal = Spacing.cardPadding, vertical = Spacing.medium),
         horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
       Icon(
           painterResource(icon),
           contentDescription = null,
-          modifier = Modifier.size(20.dp),
-          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.size(22.dp),
+          tint = MaterialTheme.colorScheme.onSurface,
       )
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
         Text(title, style = MaterialTheme.typography.titleSmall)
@@ -415,7 +421,21 @@ private fun ProfileCardRow(
         )
       }
       trailing()
-      if (onClick != null) {
+      if (onClick != null && actionLabel != null) {
+        Surface(
+            modifier = if (chevronTag != null) Modifier.testTag(chevronTag) else Modifier,
+            shape = RoundedCornerShape(6.dp),
+            color = MaterialTheme.colorScheme.primaryContainer,
+        ) {
+          Text(
+              stringResource(actionLabel),
+              modifier = Modifier.padding(horizontal = Spacing.small, vertical = 3.dp),
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.primary,
+              fontWeight = FontWeight.SemiBold,
+          )
+        }
+      } else if (onClick != null) {
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
@@ -426,17 +446,17 @@ private fun ProfileCardRow(
       }
     }
   }
-  val shape = MaterialTheme.shapes.medium
-  val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+  val shape = MaterialTheme.shapes.small
+  val color = MaterialTheme.colorScheme.surfaceVariant
   if (onClick != null) {
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = shape,
-        border = border,
+        color = color,
         content = content,
     )
   } else {
-    Surface(modifier = modifier.fillMaxWidth(), shape = shape, border = border, content = content)
+    Surface(modifier = modifier.fillMaxWidth(), shape = shape, color = color, content = content)
   }
 }
