@@ -2,29 +2,29 @@
 package com.swent.roamigo.ui.trip.creation
 
 import android.os.Bundle
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.Icon
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -216,7 +216,7 @@ private fun TripReadySuccessContent(
             title = stringResource(R.string.trip_ready_invite),
             detail = stringResource(R.string.trip_ready_invite_detail),
             tag = "invite",
-          icon = Icons.Outlined.Group,
+            icon = Icons.Outlined.Group,
             onClick = onInviteClick,
         )
       }
@@ -225,7 +225,7 @@ private fun TripReadySuccessContent(
             title = stringResource(R.string.trip_ready_suggest),
             detail = stringResource(R.string.trip_ready_suggest_detail),
             tag = "suggest",
-          icon = Icons.Outlined.Check,
+            icon = Icons.Outlined.Check,
             onClick = onSuggestClick,
         )
       }
