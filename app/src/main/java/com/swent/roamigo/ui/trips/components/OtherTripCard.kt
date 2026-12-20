@@ -37,14 +37,14 @@ internal fun OtherTripCard(trip: OtherTripUiModel, onClick: () -> Unit) {
           ),
   ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
       Column(modifier = Modifier.weight(1f)) {
         Text(
             text = trip.name,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -54,7 +54,7 @@ internal fun OtherTripCard(trip: OtherTripUiModel, onClick: () -> Unit) {
           StatusPill(stringResource(R.string.trips_in_progress))
         }
 
-        Spacer(modifier = Modifier.height(3.dp))
+        Spacer(modifier = Modifier.height(2.dp))
 
         val travelersText =
             pluralStringResource(
@@ -65,13 +65,13 @@ internal fun OtherTripCard(trip: OtherTripUiModel, onClick: () -> Unit) {
 
         Text(
             text = "${trip.dateRange} · $travelersText",
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
 
       if (trip.memberCount > 1) {
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(12.dp))
         StatusPill(stringResource(R.string.trips_shared))
       }
     }
