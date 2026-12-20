@@ -558,7 +558,7 @@ class VoteScreenTest {
     composeRule.onAllNodes(isSelectable()).assertCountEquals(0)
     composeRule.onNodeWithText("Submit vote").assertDoesNotExist()
     composeRule.onNodeWithText("Update vote").assertDoesNotExist()
-    composeRule.onNodeWithText("Change vote").assertDoesNotExist()
+    composeRule.onNodeWithText("Change my vote").assertDoesNotExist()
     composeRule.onNodeWithText("Back").performClick()
     composeRule.runOnIdle { assertEquals(1, backs) }
   }

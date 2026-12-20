@@ -92,7 +92,7 @@ class ClosedVoteCardTest {
   private fun noControls() {
     listOf(
             "Vote",
-            "Change vote",
+            "Change my vote",
             "Close vote",
             "Submit vote",
             "Update vote",
@@ -286,7 +286,7 @@ class ClosedVoteCardTest {
         )
       }
     }
-    composeRule.onNodeWithText("Change vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Change my vote").assertIsDisplayed()
     composeRule.runOnIdle { backend.snapshots.value = Result.success(listOf(vote)) }
     composeRule.onNodeWithText("Decided").assertDoesNotExist()
     composeRule.onNodeWithText("Vote closed · loading results…").assertIsDisplayed()
@@ -337,7 +337,7 @@ class ClosedVoteCardTest {
         )
       }
     }
-    composeRule.onNodeWithText("Change vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Change my vote").assertIsDisplayed()
     composeRule.runOnIdle { backend.snapshots.value = Result.success(listOf(vote)) }
     composeRule.onNodeWithText("Tie · no final decision").assertIsDisplayed()
     composeRule.onNodeWithText("Decided").assertDoesNotExist()

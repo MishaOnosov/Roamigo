@@ -23,18 +23,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,8 +55,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.swent.roamigo.R
-import com.swent.roamigo.ui.components.DestructiveTextButton
+import com.swent.roamigo.ui.components.TripActionButton
+import com.swent.roamigo.ui.components.TripActionButtonMinHeight
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.components.rememberDayFormatter
 import com.swent.roamigo.ui.components.rememberTimeFormatter
@@ -68,11 +69,14 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-/** Minimum height of the primary action, large enough to tap with a thumb. */
-private val PRIMARY_ACTION_MIN_HEIGHT = 50.dp
+/** Minimum height of a form field: 13dp of padding around a 15sp line. */
+private val FIELD_MIN_HEIGHT = 48.dp
 
-/** Minimum height of a picker field, matching an outlined text field. */
-private val FIELD_MIN_HEIGHT = 56.dp
+/** Horizontal padding inside a form field. */
+private val FIELD_HORIZONTAL_PADDING = 14.dp
+
+/** Size of the icon inside a field. */
+private val FIELD_ICON_SIZE = 18.dp
 
 /** Size of the progress indicator inside the primary action. */
 private val PROGRESS_SIZE = 24.dp
@@ -135,15 +139,13 @@ fun ActivityFormScreen(
       afterFields = {
         if (state.isEdit) {
           // Kept apart from the primary action, as in UX-26, so a delete is never a mistaken tap.
-          DestructiveTextButton(
-              label = stringResource(R.string.activity_form_delete),
+          TripActionButton(
               onClick = onDelete,
-              enabled = enabled,
-              modifier =
-                  Modifier.fillMaxWidth()
-                      .testTag(ActivityFormTestTags.DELETE)
-                      .markNotImplemented(onDelete),
-          )
+              outlined = true,
+              modifier = Modifier.testTag(ActivityFormTestTags.DELETE).markNotImplemented(onDelete),
+          ) {
+            Text(stringResource(R.string.activity_form_delete))
+          }
         }
       },
   ) {
@@ -260,8 +262,9 @@ internal fun ActivityFormContent(
         enabled = enabled,
         modifier =
             Modifier.fillMaxWidth()
-                .heightIn(min = PRIMARY_ACTION_MIN_HEIGHT)
+                .heightIn(min = TripActionButtonMinHeight)
                 .testTag(ActivityFormTestTags.SUBMIT),
+        shape = MaterialTheme.shapes.small,
     ) {
       if (isSaving) {
         CircularProgressIndicator(
@@ -295,7 +298,7 @@ internal fun ActivityFormDateField(
       label = stringResource(label),
       value = date?.format(dayFormat) ?: stringResource(R.string.suggestion_date_hint),
       isPlaceholder = date == null,
-      icon = Icons.Outlined.CalendarToday,
+      icon = null,
       onClick = { pickingDate = true },
       enabled = enabled,
       tag = ActivityFormTestTags.DATE,
@@ -372,7 +375,7 @@ internal fun ActivityFormTimeField(
         label = stringResource(label),
         value = time?.format(timeFormat) ?: stringResource(R.string.activity_form_time_placeholder),
         isPlaceholder = time == null,
-        icon = Icons.Outlined.Schedule,
+        icon = null,
         onClick = { pickingTime = true },
         enabled = enabled,
         tag = ActivityFormTestTags.TIME,
@@ -420,25 +423,26 @@ private val SUGGESTED_START_TIMES: List<LocalTime> =
 @Composable
 private fun Header(title: String, subtitle: String, closeEnabled: Boolean, onClose: () -> Unit) {
   Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f)) {
+      Text(
+          title,
+          style = MaterialTheme.typography.headlineLarge,
+      )
+      Text(
+          subtitle,
+          style = MaterialTheme.typography.bodyMedium,
+          fontSize = 13.sp,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          maxLines = SUBTITLE_MAX_LINES,
+          overflow = TextOverflow.Ellipsis,
+      )
+    }
     IconButton(
         onClick = onClose,
         enabled = closeEnabled,
         modifier = Modifier.testTag(ActivityFormTestTags.CLOSE),
     ) {
       Icon(Icons.Default.Close, stringResource(R.string.close))
-    }
-    Column(Modifier.padding(start = Spacing.small)) {
-      Text(
-          title,
-          style = MaterialTheme.typography.headlineSmall,
-      )
-      Text(
-          subtitle,
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = SUBTITLE_MAX_LINES,
-          overflow = TextOverflow.Ellipsis,
-      )
     }
   }
 }
@@ -467,7 +471,8 @@ internal fun FormTextField(
         singleLine = singleLine,
         minLines = if (singleLine) 1 else DESCRIPTION_MIN_LINES,
         shape = MaterialTheme.shapes.small,
-        modifier = Modifier.fillMaxWidth().testTag(tag),
+        colors = formFieldColors(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = FIELD_MIN_HEIGHT).testTag(tag),
     )
   }
 }
@@ -477,7 +482,7 @@ internal fun FormTextField(
 internal fun PickerField(
     label: String,
     value: String,
-    icon: ImageVector,
+    icon: ImageVector?,
     onClick: () -> Unit,
     enabled: Boolean,
     tag: String,
@@ -487,12 +492,16 @@ internal fun PickerField(
 ) {
   val colors = MaterialTheme.colorScheme
   LabeledField(label, error) {
-    OutlinedCard(
+    Surface(
         onClick = onClick,
         enabled = enabled,
         shape = MaterialTheme.shapes.small,
+        color = colors.surfaceVariant,
         border =
-            BorderStroke(FIELD_BORDER_WIDTH, if (error != null) colors.error else colors.outline),
+            BorderStroke(
+                FIELD_BORDER_WIDTH,
+                if (error != null) colors.error else colors.outlineVariant,
+            ),
         modifier =
             Modifier.fillMaxWidth().heightIn(min = FIELD_MIN_HEIGHT).testTag(tag).semantics {
               contentDescription = label
@@ -502,15 +511,23 @@ internal fun PickerField(
     ) {
       Row(
           Modifier.heightIn(min = FIELD_MIN_HEIGHT)
-              .padding(start = Spacing.large, end = Spacing.small),
+              .padding(start = FIELD_HORIZONTAL_PADDING, end = FIELD_HORIZONTAL_PADDING),
+          horizontalArrangement = Arrangement.spacedBy(Spacing.small),
           verticalAlignment = Alignment.CenterVertically,
       ) {
-        Icon(icon, contentDescription = null, tint = colors.onSurfaceVariant)
+        icon?.let {
+          Icon(
+              it,
+              contentDescription = null,
+              tint = colors.onSurfaceVariant,
+              modifier = Modifier.size(FIELD_ICON_SIZE),
+          )
+        }
         Text(
             value,
             color = if (isPlaceholder) colors.onSurfaceVariant else colors.onSurface,
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f).padding(horizontal = Spacing.medium),
+            modifier = Modifier.weight(1f),
         )
         trailing?.invoke()
       }
@@ -518,18 +535,30 @@ internal fun PickerField(
   }
 }
 
+/** Colours of a filled form field: a subtle fill with the default border, as in Figma. */
 @Composable
-private fun LabeledField(
+internal fun formFieldColors() =
+    OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+    )
+
+@Composable
+internal fun LabeledField(
     label: String,
     @StringRes error: Int?,
     modifier: Modifier = Modifier,
     announceLabel: Boolean = false,
     field: @Composable () -> Unit,
 ) {
-  Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+  Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Text(
         label,
         style = MaterialTheme.typography.labelLarge,
+        fontSize = 13.sp,
+        color = MaterialTheme.colorScheme.primary,
         // Unless announced here, the field itself carries the label for accessibility services.
         modifier = if (announceLabel) Modifier else Modifier.clearAndSetSemantics {},
     )

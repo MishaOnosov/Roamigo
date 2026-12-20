@@ -287,7 +287,7 @@ class VotesScreenTest {
       composeRule.onNodeWithText(vote.question).onParent().assertHasNoClickAction()
     }
     composeRule.onNodeWithText("Vote").performClick()
-    composeRule.onNodeWithText("Change vote").performClick()
+    composeRule.onNodeWithText("Change my vote").performClick()
     composeRule.runOnIdle { assertEquals(listOf(live.uid, other.uid), opened) }
   }
 
@@ -466,7 +466,7 @@ class VotesScreenTest {
     composeRule.onAllNodesWithText("Time Out Market").assertCountEquals(1)
     composeRule.onNodeWithText("First round").assertDoesNotExist()
     composeRule.onNodeWithText("Should we go?").assertDoesNotExist()
-    composeRule.onNodeWithText("Change vote").performClick()
+    composeRule.onNodeWithText("Change my vote").performClick()
     composeRule.runOnIdle { assertEquals(listOf(linked.uid), opened) }
   }
 
@@ -1068,7 +1068,7 @@ class VotesScreenTest {
         onOpenVote = opened::add,
     )
     composeRule.onNodeWithText("Vote").performClick()
-    composeRule.onNodeWithText("Change vote").performClick()
+    composeRule.onNodeWithText("Change my vote").performClick()
     composeRule.onNodeWithText(closed.question).performScrollTo().performClick()
     composeRule.runOnIdle { assertEquals(listOf(live.uid, other.uid, closed.uid), opened) }
   }
