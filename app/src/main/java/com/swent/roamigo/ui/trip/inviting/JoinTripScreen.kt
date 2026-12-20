@@ -106,9 +106,7 @@ fun JoinTripScreen(
         JoinTripUiState.Invalid -> {
           Message(R.string.join_invalid, title = true)
           Message(R.string.join_invalid_description)
-          TripActionButton(onClick = onClose) {
-            Text(stringResource(R.string.join_back_to_trips))
-          }
+          TripActionButton(onClick = onClose) { Text(stringResource(R.string.join_back_to_trips)) }
         }
         JoinTripUiState.NotAllowed -> Message(R.string.join_not_allowed, title = true)
         is JoinTripUiState.Full -> {

@@ -78,7 +78,7 @@ class TripHistoryScreenTest {
 
     show(TripHistoryUiState.Success(listOf(rome, paris)))
 
-    composeRule.onNodeWithText("2 completed trips").assertIsDisplayed()
+    composeRule.onNodeWithText("Completed trips · 2").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.trip_history_card_prefix + "rome").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.trip_history_card_prefix + "paris").assertIsDisplayed()
     composeRule.onNodeWithText("Summer in Italy").assertIsDisplayed()
@@ -189,7 +189,7 @@ class TripHistoryScreenTest {
   fun displaysEmptyHistoryAndHeatmap() {
     show(TripHistoryUiState.Success(emptyList()))
 
-    composeRule.onNodeWithText("0 completed trips").assertIsDisplayed()
+    composeRule.onNodeWithText("Completed trips · 0").assertIsDisplayed()
 
     composeRule.onNodeWithTag(C.Tag.trip_history_empty).assertIsDisplayed()
 

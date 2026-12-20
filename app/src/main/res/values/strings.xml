@@ -234,7 +234,7 @@
     <string name="vote_submission_error">Unable to create the vote. Please try again.</string>
 
     <!-- Trip History -->
-    <string name="trip_history_title">History</string>
+    <string name="trip_history_title">Trip history</string>
     <plurals name="trip_history_countries_explored">
         <item quantity="one">%1$d country explored</item>
         <item quantity="other">%1$d countries explored</item>
@@ -244,8 +244,8 @@
     <string name="trip_history_back">Back</string>
 
     <plurals name="trip_history_count">
-        <item quantity="one">%1$d completed trip</item>
-        <item quantity="other">%1$d completed trips</item>
+        <item quantity="one">Completed trips · %1$d</item>
+        <item quantity="other">Completed trips · %1$d</item>
     </plurals>
 
     <string name="trips_history">History</string>
@@ -404,7 +404,7 @@
     <string name="vote_result_pending_count">—</string>
     <string name="vote_option_yours">%1$s · your vote</string>
     <string name="vote_tie_title">It’s a tie</string>
-    <string name="vote_tie_description">The highlighted options received the same highest number of votes. There is no single winner.</string>
+    <string name="vote_tie_description">Start a revote, or the trip owner can pick the winner.</string>
     <string name="vote_decided_summary">Decided · %1$s</string>
 
     <string name="create_trip_sign_in">Sign in</string>
@@ -444,7 +444,7 @@
     <string name="create_trip_discard_message">The destinations you chose will not be saved.</string>
     <string name="profile_log_out">Log out</string>
     <string name="profile_signing_out">Signing out…</string>
-    <string name="profile_email">%1$s · Google account</string>
+    <string name="profile_email">%1$s · Signed in with Google</string>
     <!-- In-app notifications -->
     <string name="notifications_title">Notifications</string>
     <string name="notifications_profile_description">Trip votes</string>
@@ -795,7 +795,7 @@
     <string name="vote_owner_decides">Owner decides</string>
     <string name="vote_owner_decided">Owner decided</string>
     <string name="vote_owner_outcome">Owner selected: %1$s</string>
-    <string name="vote_tie_unresolved">Tie · no final decision</string>
+    <string name="vote_tie_unresolved">Vote closed · tied</string>
     <string name="vote_resolution_confirm">Confirm decision</string>
     <string name="vote_resolution_error">Unable to resolve this vote. It may already have been resolved. Check the latest results and try again.</string>
     <string name="vote_resolution_checking">Checking vote-resolution permissions…</string>
