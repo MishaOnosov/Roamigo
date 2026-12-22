@@ -125,9 +125,9 @@ tasks.withType<Test>().configureEach { javaLauncher.set(testJavaLauncher) }
 
 sonar {
   properties {
-    property("sonar.projectKey", "Swent-Roamigo_Roamigo")
+    property("sonar.projectKey", "MishaOnosov_Roamigo")
     property("sonar.projectName", "Roamigo")
-    property("sonar.organization", "swent-roamigo")
+    property("sonar.organization", "mishaonosov")
     property("sonar.host.url", "https://sonarcloud.io")
     // Comma-separated paths to the various directories containing the *.xml JUnit report files.
     // Each path may be absolute or relative to the project base directory.
