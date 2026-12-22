@@ -5,15 +5,17 @@ The CI workflow (`.github/workflows/ci.yml`) runs JVM and connected-test checks 
 
 ## Where the time goes
 
-The workflow runs three jobs, plus the `CI` job that the branch ruleset requires:
+`Checks` was later split into two jobs, and a fourth shard added: with about twice the tests of the measurements below, `Checks` took 13 minutes and the slowest of three shards 14. The historical sections below describe the three-job layout.
+
+The workflow runs four jobs, plus the `CI` job that the branch ruleset requires:
 
 ```
-Checks (unit tests, lint, build) ----------------\
-                                                  +--> Coverage report --> CI
-Connected tests, shards 0..2 (emulator tests) ---/
+Checks (formatting, unit tests) -----------------\
+Build and lint (debug and release APKs, lint) ----+--> Coverage report --> CI
+Connected tests, shards 0..3 (emulator tests) ---/
 ```
 
-The coverage report needs the coverage from Checks and every connected-test shard. The time to green depends on the longer of Checks and the slowest shard, followed by the report and the required `CI` check.
+The coverage report needs the coverage from Checks, the lint results and every connected-test shard. The time to green depends on the slowest of the first three jobs, followed by the report and the required `CI` check.
 
 ## Robolectric cache and connected-test retries
 

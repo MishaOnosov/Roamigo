@@ -62,8 +62,9 @@ jobs:
           key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: robolectric-
 
-      - name: Run formatting, debug, and JVM checks
-        run: ./gradlew ktfmtCheck assembleDebug assembleRelease lintDebug check --build-cache
+      # Lint and the debug and release builds run in the build job, at the same time as this one.
+      - name: Run formatting and JVM tests
+        run: ./gradlew ktfmtCheck testDebugUnitTest --build-cache
 
       # The report job reads these, but it does not recompile or rerun the unit tests.
       - name: Collect unit test coverage inputs
@@ -72,7 +73,6 @@ jobs:
           tar czf checks-outputs.tgz --ignore-failed-read \
             app/build/outputs/unit_test_code_coverage \
             app/build/test-results/testDebugUnitTest \
-            app/build/reports/lint-results-debug.xml \
             app/build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes \
             app/build/tmp/kotlin-classes/debug
 
@@ -83,6 +83,32 @@ jobs:
           name: checks-outputs
           if-no-files-found: warn
           path: checks-outputs.tgz
+
+  build:
+    name: Build and lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Set up Android build
+        uses: ./.github/actions/setup-android-build
+        with:
+          google-services: ${{ secrets.GOOGLE_SERVICES }}
+
+      - name: Build and lint
+        run: ./gradlew assembleDebug assembleRelease lintDebug --build-cache
+
+      # The report job passes these findings to Sonar.
+      - name: Upload lint results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-results
+          if-no-files-found: warn
+          path: app/build/reports/lint-results-debug.xml
 
       # A release stack trace can only be decoded with the mapping file of the same build.
       - name: Upload release mapping
@@ -104,7 +130,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3]
     steps:
       - name: Validate Mapbox access token
         run: |
@@ -298,7 +324,7 @@ jobs:
   # Merges both coverage sources and sends them to SonarCloud once both jobs have passed.
   report:
     name: Coverage report
-    needs: [checks, connected-tests]
+    needs: [checks, build, connected-tests]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -316,6 +342,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: checks-outputs
+
+      - name: Download lint results
+        uses: actions/download-artifact@v4
+        with:
+          name: lint-results
+          path: app/build/reports
 
       - name: Download connected test coverage
         uses: actions/download-artifact@v4
@@ -345,15 +377,16 @@ jobs:
   # even when a needed job fails or is skipped: a skipped required check would count as passing.
   ci:
     name: CI
-    needs: [checks, connected-tests, report]
+    needs: [checks, build, connected-tests, report]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Require every job to succeed
         env:
           CHECKS: ${{ needs.checks.result }}
+          BUILD: ${{ needs.build.result }}
           CONNECTED: ${{ needs.connected-tests.result }}
           REPORT: ${{ needs.report.result }}
         run: |
-          echo "checks=$CHECKS connected-tests=$CONNECTED report=$REPORT"
-          [ "$CHECKS" = success ] && [ "$CONNECTED" = success ] && [ "$REPORT" = success ]
+          echo "checks=$CHECKS build=$BUILD connected-tests=$CONNECTED report=$REPORT"
+          [ "$CHECKS" = success ] && [ "$BUILD" = success ] && [ "$CONNECTED" = success ] && [ "$REPORT" = success ]
