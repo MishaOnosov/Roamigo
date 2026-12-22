@@ -229,7 +229,8 @@ private const val TRIP_CONTENT_PRIORITY = 0L
 internal const val ACTIVITY_POPUP_PRIORITY = 1L
 
 /**
- * Below this map height, as in landscape on a phone, the banners take as little room as they can.
+ * Below this map height, scaled with the font size, the banners take as little room as they can, as
+ * in a short map such as in landscape, or with large text.
  */
 private val COMPACT_BANNERS_MAP_HEIGHT = 360.dp
 
@@ -518,7 +519,8 @@ fun TripMapScreen(
         // Stacked so that the status overlays never cover the sharing chip.
         Column(modifier = Modifier.fillMaxSize()) {
           TripMapStatusBanners(
-              compact = mapHeight > 0.dp && mapHeight < COMPACT_BANNERS_MAP_HEIGHT,
+              compact =
+                  mapHeight > 0.dp && mapHeight < COMPACT_BANNERS_MAP_HEIGHT * density.fontScale,
               readOnly = readOnly,
               isSharing = isSharing,
               isStartingSharing = isStartingSharing,
