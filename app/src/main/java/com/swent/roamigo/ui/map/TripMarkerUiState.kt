@@ -2,11 +2,14 @@
 package com.swent.roamigo.ui.map
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -14,6 +17,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -156,18 +161,21 @@ fun List<Activity>.toTripMarkerUiStates(
  * above it, so a marker can be read without opening it. A long [label] is shortened and the
  * [status] stays whole. The pill sits above the pin because the annotation is anchored at the pin's
  * tip.
+ *
+ * @param isOutlined whether the pin is outlined rather than filled, by default for suggestions.
+ * @param isSelected whether the marker is the one whose card is open, which highlights its label.
  */
 @Composable
-fun TripMarkerIcon(label: String, kind: TripMarkerKind, status: String? = null) {
-  val iconRes =
-      when (kind) {
-        TripMarkerKind.DESTINATION -> R.drawable.ic_map_marker
-        TripMarkerKind.ACTIVITY -> R.drawable.ic_map_marker_activity
-        TripMarkerKind.SUGGESTION -> R.drawable.ic_map_marker_monochrome
-      }
+fun TripMarkerIcon(
+    label: String,
+    kind: TripMarkerKind,
+    status: String? = null,
+    isOutlined: Boolean = kind == TripMarkerKind.SUGGESTION,
+    isSelected: Boolean = false,
+) {
   val name =
       if (status == null) label else stringResource(R.string.trip_overview_pin_label, label, status)
-  // A suggestion's pin differs from an activity's only by its colour, so its name says it too.
+  // The outline of a suggestion's pin cannot be heard, so its name says it too.
   val description =
       when (kind) {
         TripMarkerKind.SUGGESTION ->
@@ -183,7 +191,9 @@ fun TripMarkerIcon(label: String, kind: TripMarkerKind, status: String? = null) 
   ) {
     Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface,
+        color =
+            if (isSelected) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.surface,
         shadowElevation = Spacing.extraSmall,
     ) {
       Row(
@@ -196,7 +206,9 @@ fun TripMarkerIcon(label: String, kind: TripMarkerKind, status: String? = null) 
             text = label,
             modifier = Modifier.weight(1f, fill = false),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface,
+            color =
+                if (isSelected) MaterialTheme.colorScheme.onPrimary
+                else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -211,14 +223,38 @@ fun TripMarkerIcon(label: String, kind: TripMarkerKind, status: String? = null) 
         }
       }
     }
-    Icon(
-        painter = painterResource(id = iconRes),
-        // The label already carries the name, so the pill is not read twice.
-        contentDescription = null,
-        tint = Color.Unspecified,
-    )
+    TripPin(isOutlined)
   }
 }
 
+/**
+ * The pin of a marker, also drawn by [TripMapLegend]. Filled and outlined pins differ by their
+ * shape, so they can be told apart without seeing their colour. The outlined one has a white body,
+ * so the map does not show through it. It is decorative: the marker or the legend names it.
+ */
+@Composable
+internal fun TripPin(isOutlined: Boolean, modifier: Modifier = Modifier) {
+  Box(
+      modifier.drawBehind {
+        // The pin has a hole around its dot, at (12, 9) of its 24 x 24 grid.
+        if (isOutlined) {
+          drawCircle(Color.White, size.width / 6, Offset(size.width / 2, size.height * 3 / 8))
+        }
+      }
+  ) {
+    Icon(
+        painter = painterResource(R.drawable.ic_map_marker),
+        contentDescription = null,
+        tint = if (isOutlined) Color.White else MAP_PIN_COLOR,
+    )
+    if (isOutlined) {
+      Icon(imageVector = Icons.Outlined.Place, contentDescription = null, tint = MAP_PIN_COLOR)
+    }
+  }
+}
+
+// Figma's map accent (2101:33). The basemap is light in both themes, so the pins do not follow
+// the theme.
+private val MAP_PIN_COLOR = Color(0xFF0B8D7B)
 private val MARKER_LABEL_MAX_WIDTH = 140.dp
 private val MARKER_LABEL_VERTICAL_PADDING = 3.dp

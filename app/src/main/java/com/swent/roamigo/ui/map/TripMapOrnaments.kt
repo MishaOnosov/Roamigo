@@ -33,15 +33,15 @@ internal val MapboxLogoPadding = 4.dp
 
 /**
  * Whether a Mapbox ornament of [ornamentHeight], placed with [padding] at the top of a map of
- * [mapHeight], ends at least [Spacing.medium] above the Mapbox logo and the actions at the bottom
- * of the map.
+ * [mapHeight], ends at least [Spacing.medium] above the Mapbox logo at the bottom of the map and
+ * the actions stacked over that logo.
  *
  * In a short map, such as in landscape on a small phone, the banners push the ornaments down onto
  * the logo, which must stay visible, or off the map. The ornaments are then left out rather than
  * drawn over the banners, the logo or the actions.
  *
  * @param padding padding of the ornament, from [tripMapOrnamentPadding].
- * @param logoAreaHeight height of the logo with its padding, from the bottom of the map.
+ * @param logoAreaHeight height of the band kept free for the logo, from the bottom of the map.
  * @param bottomActionsHeight height of the snackbar and buttons at the bottom of the map, or zero
  *   if none is shown.
  */
@@ -52,6 +52,30 @@ internal fun tripMapOrnamentFits(
     logoAreaHeight: Dp,
     bottomActionsHeight: Dp,
 ): Boolean {
-  val bottomContentTop = mapHeight - maxOf(logoAreaHeight, bottomActionsHeight)
+  val bottomContentTop = mapHeight - logoAreaHeight - bottomActionsHeight
   return padding.calculateTopPadding() + ornamentHeight + Spacing.medium <= bottomContentTop
 }
+
+/**
+ * Whether the legend, stacked over the Mapbox logo and the actions, stays [Spacing.medium] below
+ * the compass and scale bar. On a shorter map the legend is left out first, so that it never takes
+ * the place of an ornament.
+ *
+ * @param ornamentsHeight height of the taller of the compass and the scale bar.
+ * @param legendHeight height of the legend, or zero before it is first measured.
+ */
+internal fun tripMapLegendFits(
+    padding: PaddingValues,
+    ornamentsHeight: Dp,
+    legendHeight: Dp,
+    mapHeight: Dp,
+    logoAreaHeight: Dp,
+    bottomActionsHeight: Dp,
+): Boolean =
+    tripMapOrnamentFits(
+        padding = padding,
+        ornamentHeight = ornamentsHeight,
+        mapHeight = mapHeight,
+        logoAreaHeight = logoAreaHeight,
+        bottomActionsHeight = bottomActionsHeight + legendHeight,
+    )

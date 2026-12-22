@@ -75,7 +75,13 @@ internal fun TripMapStatusBanners(
     if (isOffline) {
       OfflineBanner()
     }
-    if (loaded != null) {
+    // Without photos there is nothing to act on, so that pill is the first to make room on a short
+    // map shared with a card.
+    val hidesEmptyPhotos =
+        compact &&
+            loaded?.selectedActivity != null &&
+            loaded.photosLoadState == PhotosLoadState.LOADED
+    if (loaded != null && !hidesEmptyPhotos) {
       PhotosStatusPill(
           state = loaded.photosLoadState,
           hasMarkers = loaded.photoMarkers.isNotEmpty(),

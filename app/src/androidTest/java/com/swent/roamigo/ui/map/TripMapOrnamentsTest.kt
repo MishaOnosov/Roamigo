@@ -29,6 +29,7 @@ import com.swent.roamigo.model.trip.TripStatus
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.theme.Spacing
+import java.time.LocalDateTime
 import kotlin.math.abs
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -48,6 +49,9 @@ import org.junit.runner.RunWith
  *
  * Short maps, as in landscape on a phone, check that the ornaments never reach the Mapbox logo,
  * which must stay visible: they are left out when there is no room for them under the banners.
+ *
+ * The legend and the card of the selected stop are checked with them: the card shortens the map,
+ * and the legend is the first to be left out.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -82,6 +86,25 @@ class TripMapOrnamentsTest {
           activitiesLoadState = ActivitiesLoadState.LOADED,
           photosLoadState = PhotosLoadState.LOADING,
       )
+  private val stop =
+      TripMarkerUiState(
+          id = "stop",
+          tripId = trip.uid,
+          title = "Explore LX Factory",
+          locationName = "LX Factory",
+          latitude = 38.7034,
+          longitude = -9.1787,
+          snippet = "Meet at the main gate",
+          kind = TripMarkerKind.ACTIVITY,
+          start = LocalDateTime.of(2026, 12, 12, 17, 30),
+      )
+  // Both kinds of pins, so that the legend is shown, and the card of one of them.
+  private val stateWithLegend =
+      loadedState.copy(
+          activityMarkers =
+              listOf(stop, stop.copy(id = "suggestion", kind = TripMarkerKind.SUGGESTION))
+      )
+  private val stateWithLegendAndCard = stateWithLegend.copy(selectedActivityId = stop.id)
   private val uiState = mutableStateOf<TripMapUiState>(TripMapUiState.Loading)
   private val isSharing = mutableStateOf(false)
   private var turnOnRequests = 0
@@ -146,12 +169,77 @@ class TripMapOrnamentsTest {
     assertLogoUncovered(banners)
   }
 
+  @Test
+  fun legend_staysClearOfTheLogoTheOrnamentsAndTheBanners() {
+    setScreen(sharing = false, state = stateWithLegend)
+
+    composeRule.onNodeWithTag(C.Tag.trip_map_legend).assertIsDisplayed()
+    assertOrnamentsClearOfTheBanners()
+    assertNothingOverlapsOnTheMap()
+    assertCompassResetsTheBearing()
+  }
+
+  @Test
+  fun card_leavesTheMapItsLogoAndKeepsTheSharingButton() {
+    setScreen(sharing = false, isOffline = false, state = stateWithLegendAndCard)
+
+    composeRule.onNodeWithTag(C.Tag.trip_map_activity_popup).assertIsDisplayed()
+    assertNothingOverlapsOnTheMap()
+    assertSharingButtonCalls(expectedTurnOn = 1, expectedPause = 0)
+  }
+
+  /** The least room there is: every banner, the legend and the card, all with large text. */
+  @Test
+  fun largeFontScaleWithEverythingShown_keepsTheLogoUncovered() {
+    setScreen(
+        sharing = false,
+        fontScale = LARGE_FONT_SCALE,
+        expectCompass = false,
+        state = stateWithLegendAndCard,
+    )
+
+    composeRule.onNodeWithTag(C.Tag.trip_map_activity_popup).assertIsDisplayed()
+    assertNothingOverlapsOnTheMap()
+    assertSharingButtonCalls(expectedTurnOn = 1, expectedPause = 0)
+  }
+
+  @Test
+  fun shortMapWithTheLegend_leavesTheLegendOutBeforeTheOrnaments() {
+    setScreen(
+        sharing = false,
+        isOffline = false,
+        screenHeight = FITTING_SCREEN_HEIGHT,
+        state = stateWithLegend,
+    )
+
+    composeRule.onNodeWithTag(C.Tag.trip_map_scale_bar).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.trip_map_legend).assertDoesNotExist()
+    assertNothingOverlapsOnTheMap()
+    assertCompassResetsTheBearing()
+  }
+
+  @Test
+  fun shortMapWithTheCard_keepsTheLogoUncovered() {
+    setScreen(
+        sharing = false,
+        isOffline = false,
+        screenHeight = FITTING_SCREEN_HEIGHT,
+        expectCompass = false,
+        state = stateWithLegendAndCard,
+    )
+
+    composeRule.onNodeWithTag(C.Tag.trip_map_activity_popup).assertIsDisplayed()
+    assertNothingOverlapsOnTheMap()
+    assertSharingButtonCalls(expectedTurnOn = 1, expectedPause = 0)
+  }
+
   private fun setScreen(
       sharing: Boolean,
       fontScale: Float = 1f,
       isOffline: Boolean = true,
       screenHeight: Dp? = null,
       expectCompass: Boolean = true,
+      state: TripMapUiState.Loaded = loadedState,
   ) {
     isSharing.value = sharing
     composeRule.setContent {
@@ -172,7 +260,7 @@ class TripMapOrnamentsTest {
       }
     }
     composeRule.loadLocalMapStyle()
-    composeRule.runOnIdle { uiState.value = loadedState }
+    composeRule.runOnIdle { uiState.value = state }
     composeRule.waitUntil(MAP_TEST_TIMEOUT_MILLIS) {
       abs(composeRule.runOnIdle { camera().zoom } - SINGLE_POINT_ZOOM) < CAMERA_TOLERANCE
     }
@@ -198,6 +286,30 @@ class TripMapOrnamentsTest {
     composeRule.onNodeWithTag(C.Tag.trip_map_logo).assertIsDisplayed()
     assertTrue("The logo at $logo lies outside the map at $map", map.contains(logo))
     banners.forEach { assertDoNotIntersect(C.Tag.trip_map_logo, it) }
+  }
+
+  /**
+   * The logo is shown, and nothing drawn over or below the map overlaps it or anything else. What
+   * the map is too short for may be missing.
+   */
+  private fun assertNothingOverlapsOnTheMap() {
+    val shown =
+        listOf(
+                C.Tag.trip_map_sharing_banner,
+                C.Tag.trip_map_offline,
+                C.Tag.trip_map_photos_loading,
+                C.Tag.trip_map_compass,
+                C.Tag.trip_map_scale_bar,
+                C.Tag.trip_map_legend,
+                C.Tag.trip_map_logo,
+                C.Tag.trip_map_activity_popup,
+                C.Tag.trip_map_sharing_button,
+            )
+            .filter { composeRule.onAllNodesWithTag(it).fetchSemanticsNodes().isNotEmpty() }
+    assertLogoUncovered(banners = emptyList())
+    shown.forEachIndexed { index, first ->
+      shown.drop(index + 1).forEach { second -> assertDoNotIntersect(first, second) }
+    }
   }
 
   private fun assertOrnamentsClearOfTheBanners() {
@@ -308,8 +420,11 @@ class TripMapOrnamentsTest {
     const val ROTATED_BEARING = 45.0
     const val BEARING_TOLERANCE = 0.5
     const val LARGE_FONT_SCALE = 2f
-    // Heights of the whole screen, sharing button included, chosen so that the map is about as
-    // tall as in landscape on a medium phone (TOO_SHORT) or a little taller (FITTING).
+    // Heights of the whole screen, whose bottom 76 dp hold the sharing button. The banners end
+    // 104 dp below the top of the map, the ornaments need up to 59 dp and a 12 dp gap on each side,
+    // and the logo 29 dp: the 224 dp of FITTING fit them, but not a 30 dp legend too, and the
+    // 154 dp of TOO_SHORT do not even fit the 22 dp scale bar. The card then takes FITTING's map
+    // down to the 120 dp that the sharing chip and the logo need.
     val TOO_SHORT_SCREEN_HEIGHT = 230.dp
     val FITTING_SCREEN_HEIGHT = 300.dp
     // Paddings are rounded to whole pixels, so a measured gap may differ slightly from its dp
