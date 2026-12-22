@@ -14,7 +14,12 @@
     <string name="auth_brand">roamigo</string>
     <string name="auth_signing_in">Signing in with Google</string>
     <string name="auth_heading">Decide together. Stay together.</string>
-    <string name="auth_description">Shared itineraries, live voting and a group map for friends travelling together, even offline.</string>
+    <string name="auth_benefit_plan_title">Plan with your friends</string>
+    <string name="auth_benefit_plan">One shared itinerary, edited together</string>
+    <string name="auth_benefit_vote_title">Decide together</string>
+    <string name="auth_benefit_vote">Live votes on where to go</string>
+    <string name="auth_benefit_find_title">Find each other</string>
+    <string name="auth_benefit_find">Share location only when you choose</string>
     <string name="auth_google_sign_in">Continue with Google</string>
     <string name="auth_sign_in_failed">Sign-in failed. Try again.</string>
     <string name="auth_sign_in_cancelled">Sign-in cancelled</string>
@@ -93,17 +98,15 @@
     <string name="trips_title">Your trips</string>
     <string name="trips_next_up">Next up</string>
     <string name="trips_other_trips">Other trips</string>
+    <string name="trips_no_other_trips">No other trips planned yet.</string>
+    <string name="trips_explored_view">View</string>
+    <!-- Members of the main trip beyond the initials shown, as in "+2". -->
+    <string name="trips_more_members">+%1$d</string>
     <string name="trips_in_progress">In progress</string>
     <string name="trips_starts_today">Starts today</string>
     <plurals name="trips_starts_in_days">
         <item quantity="one">Starts in %1$d day</item>
         <item quantity="other">Starts in %1$d days</item>
-    </plurals>
-    <string name="trips_countdown_today">%1$s starts today</string>
-    <string name="trips_countdown_in_progress">%1$s is in progress</string>
-    <plurals name="trips_countdown_in_days">
-        <item quantity="one">%1$s in %2$d day</item>
-        <item quantity="other">%1$s in %2$d days</item>
     </plurals>
     <string name="trips_new_trip">New trip</string>
     <string name="trips_retry">Retry</string>

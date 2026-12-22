@@ -1,6 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.authentication
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,10 +24,14 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -42,6 +47,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -64,12 +71,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
-import com.swent.roamigo.ui.theme.AuthErrorBody
-import com.swent.roamigo.ui.theme.AuthErrorBorder
-import com.swent.roamigo.ui.theme.AuthErrorSurface
-import com.swent.roamigo.ui.theme.AuthErrorTitle
-import com.swent.roamigo.ui.theme.AuthNoticeBorder
-import com.swent.roamigo.ui.theme.AuthNoticeSurface
+import com.swent.roamigo.ui.theme.Lagoon
 import com.swent.roamigo.ui.theme.Spacing
 
 /** Connects [authRepository] to [AuthenticationScreen] and forwards successful sign-in. */
@@ -111,9 +113,14 @@ fun AuthenticationScreen(
   ) {
     val density = LocalDensity.current
     var heroHeight by remember { mutableStateOf(0.dp) }
+    // One row of photos leaves the text and the button closer on short screens.
+    val showSights = maxHeight >= TALL_SCREEN_MIN_HEIGHT
     val contentMinHeight = (maxHeight - heroHeight).coerceAtLeast(0.dp)
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-      AuthenticationHero(Modifier.onSizeChanged { heroHeight = with(density) { it.height.toDp() } })
+      AuthenticationHero(
+          showSights = showSights,
+          Modifier.onSizeChanged { heroHeight = with(density) { it.height.toDp() } },
+      )
       Column(
           Modifier.fillMaxWidth()
               .heightIn(min = contentMinHeight)
@@ -127,13 +134,23 @@ fun AuthenticationScreen(
               color = MaterialTheme.colorScheme.onSurface,
               style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
           )
-          Text(
-              stringResource(R.string.auth_description),
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              style = MaterialTheme.typography.bodyMedium,
+          BenefitRow(
+              painterResource(R.drawable.ic_users),
+              R.string.auth_benefit_plan_title,
+              R.string.auth_benefit_plan,
+          )
+          BenefitRow(
+              rememberVectorPainter(Icons.Default.Check),
+              R.string.auth_benefit_vote_title,
+              R.string.auth_benefit_vote,
+          )
+          BenefitRow(
+              painterResource(R.drawable.ic_pin),
+              R.string.auth_benefit_find_title,
+              R.string.auth_benefit_find,
           )
         }
-        Spacer(Modifier.height(Spacing.extraLarge * 2))
+        Spacer(Modifier.height(Spacing.large))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
           uiState.errorMessageRes?.let { AuthenticationFeedback(it) }
           GoogleSignInButton(uiState, onSignInClick)
@@ -147,6 +164,47 @@ fun AuthenticationScreen(
           )
         }
       }
+    }
+  }
+}
+
+/** Below this window height the hero keeps a single row of photos. */
+private val TALL_SCREEN_MIN_HEIGHT = 600.dp
+
+/** One reason to use the app: a decorative [icon], a [title] and one line of [text]. */
+@Composable
+private fun BenefitRow(icon: Painter, @StringRes title: Int, @StringRes text: Int) {
+  Row(
+      Modifier.fillMaxWidth()
+          .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)
+          .heightIn(min = 56.dp)
+          .padding(horizontal = Spacing.cardPadding, vertical = Spacing.small)
+          .semantics(mergeDescendants = true) {},
+      horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
+      verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Box(
+        Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+      Icon(
+          icon,
+          contentDescription = null,
+          modifier = Modifier.size(20.dp),
+          tint = MaterialTheme.colorScheme.onPrimaryContainer,
+      )
+    }
+    Column(Modifier.weight(1f)) {
+      Text(
+          stringResource(title),
+          color = MaterialTheme.colorScheme.onSurface,
+          style = MaterialTheme.typography.titleSmall,
+      )
+      Text(
+          stringResource(text),
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          style = MaterialTheme.typography.bodySmall,
+      )
     }
   }
 }
@@ -200,10 +258,11 @@ private fun GoogleSignInButton(uiState: AuthenticationUiState, onSignInClick: ()
 private fun AuthenticationFeedback(messageRes: Int) {
   val cancelled = messageRes == R.string.auth_sign_in_cancelled
   val shape = MaterialTheme.shapes.small
+  val colors = MaterialTheme.colorScheme
   Column(
       Modifier.fillMaxWidth()
-          .background(if (cancelled) AuthNoticeSurface else AuthErrorSurface, shape)
-          .border(1.dp, if (cancelled) AuthNoticeBorder else AuthErrorBorder, shape)
+          .background(if (cancelled) colors.surfaceVariant else colors.errorContainer, shape)
+          .border(1.dp, if (cancelled) colors.outlineVariant else colors.error, shape)
           .semantics { liveRegion = LiveRegionMode.Polite }
           .padding(horizontal = 17.dp, vertical = 15.dp),
       verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -212,7 +271,7 @@ private fun AuthenticationFeedback(messageRes: Int) {
         stringResource(
             if (cancelled) R.string.auth_sign_in_cancelled else R.string.auth_error_title
         ),
-        color = if (cancelled) MaterialTheme.colorScheme.onSurface else AuthErrorTitle,
+        color = if (cancelled) colors.onSurface else colors.onErrorContainer,
         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
     )
     val body =
@@ -224,19 +283,20 @@ private fun AuthenticationFeedback(messageRes: Int) {
     Text(
         stringResource(body),
         modifier = Modifier.testTag(AuthenticationScreenTestTags.errorMessage),
-        color = if (cancelled) MaterialTheme.colorScheme.onSurfaceVariant else AuthErrorBody,
+        color = if (cancelled) colors.onSurfaceVariant else colors.onErrorContainer,
         style = MaterialTheme.typography.bodySmall,
     )
   }
 }
 
 @Composable
-private fun AuthenticationHero(modifier: Modifier = Modifier) {
+private fun AuthenticationHero(showSights: Boolean, modifier: Modifier = Modifier) {
   Column(
       modifier
           .fillMaxWidth()
           .clipToBounds()
-          .background(MaterialTheme.colorScheme.primary)
+          // The logo and the text are drawn for the brand slate, which is not the dark primary.
+          .background(Lagoon)
           .padding(top = 14.dp, bottom = 36.dp),
   ) {
     TravelPhotoRow(
@@ -250,18 +310,20 @@ private fun AuthenticationHero(modifier: Modifier = Modifier) {
         ),
         offset = (-20).dp,
     )
-    Spacer(Modifier.height(Spacing.medium))
-    TravelPhotoRow(
-        listOf(
-            R.drawable.auth_belem to R.string.auth_belem,
-            R.drawable.auth_market to R.string.auth_market,
-            R.drawable.auth_lx_factory to R.string.auth_lx_factory,
-            R.drawable.auth_monte to R.string.auth_monte,
-            R.drawable.auth_tram to R.string.auth_tram,
-            R.drawable.auth_bridge to R.string.auth_bridge,
-        ),
-        offset = (-380).dp,
-    )
+    if (showSights) {
+      Spacer(Modifier.height(Spacing.medium))
+      TravelPhotoRow(
+          listOf(
+              R.drawable.auth_belem to R.string.auth_belem,
+              R.drawable.auth_market to R.string.auth_market,
+              R.drawable.auth_lx_factory to R.string.auth_lx_factory,
+              R.drawable.auth_monte to R.string.auth_monte,
+              R.drawable.auth_tram to R.string.auth_tram,
+              R.drawable.auth_bridge to R.string.auth_bridge,
+          ),
+          offset = (-380).dp,
+      )
+    }
     Column(
         Modifier.padding(start = 28.dp, end = 28.dp, top = 17.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -283,7 +345,7 @@ private fun AuthenticationHero(modifier: Modifier = Modifier) {
       }
       Text(
           stringResource(R.string.auth_tagline),
-          color = MaterialTheme.colorScheme.onPrimary,
+          color = Color.White,
           style =
               MaterialTheme.typography.bodyLarge.copy(
                   fontSize = 18.sp,
@@ -320,7 +382,7 @@ private fun TravelPhotoRow(photos: List<Pair<Int, Int>>, offset: Dp) {
           )
           Text(
               stringResource(label),
-              color = MaterialTheme.colorScheme.onPrimary,
+              color = Color.White,
               style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
               modifier =
                   Modifier.align(Alignment.BottomStart)

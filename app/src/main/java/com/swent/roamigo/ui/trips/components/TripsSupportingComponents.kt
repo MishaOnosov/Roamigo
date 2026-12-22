@@ -11,17 +11,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /** Displays a compact status label for trip cards. */
 @Composable
-internal fun StatusPill(text: String) {
+internal fun StatusPill(
+    text: String,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
   Surface(
       shape = MaterialTheme.shapes.small,
-      color = MaterialTheme.colorScheme.surfaceVariant,
+      color = containerColor,
   ) {
     Text(
         text = text,
@@ -31,7 +38,7 @@ internal fun StatusPill(text: String) {
                 vertical = 3.dp,
             ),
         style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = contentColor,
     )
   }
 }
@@ -41,7 +48,7 @@ internal fun StatusPill(text: String) {
 internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
   Text(
       text = text,
-      modifier = modifier,
+      modifier = modifier.semantics { heading() },
       style = MaterialTheme.typography.titleMedium,
       fontWeight = FontWeight.SemiBold,
       color = MaterialTheme.colorScheme.onBackground,

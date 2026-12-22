@@ -8,6 +8,7 @@ import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripStatus
+import com.swent.roamigo.model.trip.isCompletedOn
 import com.swent.roamigo.model.trip.isOrganizer
 import com.swent.roamigo.ui.trip.formatTripDateRange
 import java.time.ZoneId
@@ -21,6 +22,7 @@ import java.util.Locale
  *
  * @param activities the activities belonging to the trip.
  * @param memberInitials the member initials displayed on the card.
+ * @param memberCount how many members the trip has.
  * @param now the current date and time used to derive the trip status label.
  * @return the presentation model for the highlighted trip.
  * @receiver the trip being converted.
@@ -28,6 +30,7 @@ import java.util.Locale
 internal fun Trip.toMainTripUiModel(
     activities: List<Activity>,
     memberInitials: List<String>,
+    memberCount: Int,
     now: ZonedDateTime,
     currentUserId: String,
 ): MainTripUiModel {
@@ -74,6 +77,22 @@ internal fun Trip.toMainTripUiModel(
       memberInitials = memberInitials,
       badge = badge,
       canInvite = isOrganizer(currentUserId),
+      memberCount = memberCount,
+  )
+}
+
+/**
+ * Summarises the completed trips among these, from the trips alone.
+ *
+ * Trips created before destinations stored their country need a network lookup, which the Trips
+ * home does not make: the country count is then left out rather than shown too low.
+ */
+internal fun List<Trip>.toExploredWorldUiModel(now: ZonedDateTime): ExploredWorldUiModel {
+  val completed = filter { it.isCompletedOn(now.toLocalDate(), now.zone) }
+  val countryCodes = completed.flatMap { trip -> trip.destinations.map { it.countryCode } }
+  return ExploredWorldUiModel(
+      completedTripCount = completed.size,
+      countryCount = countryCodes.toSet().size.takeIf { it > 0 && null !in countryCodes },
   )
 }
 

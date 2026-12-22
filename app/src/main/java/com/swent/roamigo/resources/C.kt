@@ -85,7 +85,10 @@ object C {
     const val trips_navigation_friends = "trips_navigation_friends"
     const val trips_profile_avatar = "trips_profile_avatar"
     const val trips_today = "trips_today"
-    const val trips_countdown = "trips_countdown"
+    const val trips_main_trip_name = "trips_main_trip_name"
+    const val trips_main_trip_dates = "trips_main_trip_dates"
+    const val trips_member_avatars = "trips_member_avatars"
+    const val trips_explored_world = "trips_explored_world"
     const val trips_profile_photo = "trips_profile_photo"
 
     const val friends_screen = "friends_screen"

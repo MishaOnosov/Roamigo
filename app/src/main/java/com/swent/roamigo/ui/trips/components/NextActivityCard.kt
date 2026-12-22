@@ -71,7 +71,12 @@ internal fun NextActivityCard(
 
       Spacer(modifier = Modifier.width(8.dp))
 
-      StatusPill(stringResource(R.string.trips_confirmed))
+      StatusPill(
+          stringResource(R.string.trips_confirmed),
+          // The default would not stand out from this card, which has the same colour.
+          containerColor = MaterialTheme.colorScheme.primaryContainer,
+          contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+      )
     }
   }
 }
