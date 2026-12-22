@@ -43,6 +43,7 @@ import com.swent.roamigo.ui.theme.Warning
  */
 @Composable
 internal fun TripMapStatusBanners(
+    compact: Boolean,
     readOnly: Boolean,
     isSharing: Boolean,
     isStartingSharing: Boolean,
@@ -64,6 +65,7 @@ internal fun TripMapStatusBanners(
   ) {
     if (!readOnly) {
       SharingChip(
+          compact = compact,
           isSharing = isSharing,
           isStartingSharing = isStartingSharing,
           onTurnOnSharing = onTurnOnSharing,

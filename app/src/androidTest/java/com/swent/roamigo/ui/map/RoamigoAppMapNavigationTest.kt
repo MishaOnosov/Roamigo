@@ -199,6 +199,9 @@ class RoamigoAppMapNavigationTest {
     composeRule.onNodeWithTag(C.Tag.trip_map_map).assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.trip_map_error).assertDoesNotExist()
 
+    // Back leaves the map for the trip's Details, and Back again leaves the trip.
+    pressBack()
+    composeRule.waitForIdle()
     pressBack()
     waitForRoute(Route.TRIPS)
   }
@@ -278,6 +281,9 @@ class RoamigoAppMapNavigationTest {
           navController.currentBackStackEntry?.arguments?.getString("tripId"),
       )
     }
+    // Back leaves the map for the trip's Details, and Back again leaves the trip.
+    pressBack()
+    composeRule.waitForIdle()
     pressBack()
     waitForRoute(Route.TRIPS)
     composeRule.onNodeWithTag(C.Tag.trips_navigation_trips).assertIsSelected()

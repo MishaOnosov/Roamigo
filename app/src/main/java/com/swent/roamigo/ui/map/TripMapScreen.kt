@@ -229,6 +229,11 @@ private const val TRIP_CONTENT_PRIORITY = 0L
 internal const val ACTIVITY_POPUP_PRIORITY = 1L
 
 /**
+ * Below this map height, as in landscape on a phone, the banners take as little room as they can.
+ */
+private val COMPACT_BANNERS_MAP_HEIGHT = 360.dp
+
+/**
  * Renders the trip map with its activity markers and the other members' locations for [uiState],
  * with a chip telling whether the user shares their location and a button, both of which turn
  * sharing on or pause it. The map stays interactive and visible underneath the loading and error
@@ -513,6 +518,7 @@ fun TripMapScreen(
         // Stacked so that the status overlays never cover the sharing chip.
         Column(modifier = Modifier.fillMaxSize()) {
           TripMapStatusBanners(
+              compact = mapHeight > 0.dp && mapHeight < COMPACT_BANNERS_MAP_HEIGHT,
               readOnly = readOnly,
               isSharing = isSharing,
               isStartingSharing = isStartingSharing,
