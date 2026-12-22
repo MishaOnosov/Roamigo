@@ -257,7 +257,7 @@ internal const val ACTIVITY_POPUP_PRIORITY = 1L
  * @param onLocationErrorAction called when the user taps the snackbar action.
  * @param isOffline whether member locations cannot be refreshed because the device is offline.
  * @param nowMillis current time, in milliseconds since the epoch, used to tell how old each member
- *   location is. Refreshed every second by default while member locations are shown.
+ *   location is. When null, each member marker refreshes its own every second.
  * @param onRetry called when the user asks to load the trip again after an error.
  * @param onRetryActivities called when the user retries loading activities and suggestions.
  * @param onTurnOnSharing called when the user asks to start sharing their location.
@@ -298,7 +298,7 @@ fun TripMapScreen(
     @StringRes locationErrorActionLabel: Int? = null,
     onLocationErrorAction: () -> Unit = {},
     isOffline: Boolean = false,
-    nowMillis: Long = rememberCurrentTimeMillis(isTicking = memberLocations.isNotEmpty()),
+    nowMillis: Long? = null,
     isStartingSharing: Boolean = false,
     cameraState: TripMapCameraState = rememberTripMapCameraState(),
 ) {
@@ -476,7 +476,9 @@ fun TripMapScreen(
                         members.getOrElse(location.userId) {
                           memberDisplayInfo(location.userId, null)
                         },
-                    nowMillis = nowMillis,
+                    // The clock is read inside the marker's content, so each tick redraws the
+                    // markers and not the whole screen.
+                    nowMillis = nowMillis ?: rememberCurrentTimeMillis(isTicking = true),
                     isStale = location.userId in staleMemberIds,
                 )
               }
