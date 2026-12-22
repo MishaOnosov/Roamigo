@@ -13,6 +13,8 @@ on:
       - opened
       - synchronize
       - reopened
+      # Changing a pull request's base to main must run the emulator tests it skipped so far.
+      - edited
 
   merge_group:
 
@@ -24,9 +26,47 @@ env:
   MAPBOX_ACCESS_TOKEN: ${{ secrets.MAPBOX_ACCESS_TOKEN }}
 
 jobs:
+  # Decides what else runs. Documentation-only pull requests skip every heavy job, and pull requests
+  # stacked on another branch skip the emulator tests until their base is main.
+  changes:
+    name: Select jobs
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.select.outputs.code }}
+      device: ${{ steps.select.outputs.device }}
+    steps:
+      - name: Select jobs
+        id: select
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+          FILES: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files
+        run: |
+          set -euo pipefail
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            changed=$(gh api "$FILES" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
+            # Any path outside docs/ that is not Markdown counts as code.
+            if [ -n "$changed" ] && ! grep -qvE '^docs/|\.md$' <<<"$changed"; then
+              code=false
+            fi
+          fi
+          device=$code
+          if [ "$EVENT" = pull_request ] && [ "$BASE" != main ]; then
+            device=false
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "device=$device" >> "$GITHUB_OUTPUT"
+
   # Fast checks that need neither Node, Firebase, KVM, nor an Android emulator.
   checks:
     name: Checks
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -64,7 +104,7 @@ jobs:
 
       # Lint and the debug and release builds run in the build job, at the same time as this one.
       - name: Run formatting and JVM tests
-        run: ./gradlew ktfmtCheck testDebugUnitTest --build-cache
+        run: ./gradlew ktfmtCheck testDebugUnitTest --build-cache --configuration-cache
 
       # The report job reads these, but it does not recompile or rerun the unit tests.
       - name: Collect unit test coverage inputs
@@ -86,6 +126,8 @@ jobs:
 
   build:
     name: Build and lint
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -99,7 +141,7 @@ jobs:
           google-services: ${{ secrets.GOOGLE_SERVICES }}
 
       - name: Build and lint
-        run: ./gradlew assembleDebug assembleRelease lintDebug --build-cache
+        run: ./gradlew assembleDebug assembleRelease lintDebug --build-cache --configuration-cache
 
       # The report job passes these findings to Sonar.
       - name: Upload lint results
@@ -124,6 +166,8 @@ jobs:
   # job below aggregates them, so renaming these jobs does not affect branch protection.
   connected-tests:
     name: Connected tests (shard ${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.device == 'true'
     env:
       VOTE_FUNCTIONS_URL: http://127.0.0.1:5001/demo-roamigo/europe-west1
     runs-on: ubuntu-latest
@@ -324,7 +368,8 @@ jobs:
   # Merges both coverage sources and sends them to SonarCloud once both jobs have passed.
   report:
     name: Coverage report
-    needs: [checks, build, connected-tests]
+    needs: [changes, checks, build, connected-tests]
+    if: needs.changes.outputs.device == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -373,20 +418,29 @@ jobs:
         run: ./gradlew sonar --build-cache
 
   # Branch protection requires a status check named "CI", which was the single job before the
-  # split. This job keeps that name and passes only if every job above succeeded. It must run
-  # even when a needed job fails or is skipped: a skipped required check would count as passing.
+  # split. This job keeps that name and passes only if every job ended as expected: successful, or
+  # skipped because the job selection ruled it out. It must run even when a needed job fails or is
+  # skipped: a skipped required check would count as passing.
   ci:
     name: CI
-    needs: [checks, build, connected-tests, report]
+    needs: [changes, checks, build, connected-tests, report]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Require every job to succeed
+      - name: Require every selected job to succeed
         env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          DEVICE: ${{ needs.changes.outputs.device }}
           CHECKS: ${{ needs.checks.result }}
           BUILD: ${{ needs.build.result }}
           CONNECTED: ${{ needs.connected-tests.result }}
           REPORT: ${{ needs.report.result }}
         run: |
-          echo "checks=$CHECKS build=$BUILD connected-tests=$CONNECTED report=$REPORT"
-          [ "$CHECKS" = success ] && [ "$BUILD" = success ] && [ "$CONNECTED" = success ] && [ "$REPORT" = success ]
+          echo "changes=$CHANGES code=$CODE device=$DEVICE checks=$CHECKS build=$BUILD connected-tests=$CONNECTED report=$REPORT"
+          [ "$CHANGES" = success ]
+          expected() { if [ "$1" = true ]; then echo success; else echo skipped; fi; }
+          [ "$CHECKS" = "$(expected "$CODE")" ]
+          [ "$BUILD" = "$(expected "$CODE")" ]
+          [ "$CONNECTED" = "$(expected "$DEVICE")" ]
+          [ "$REPORT" = "$(expected "$DEVICE")" ]
