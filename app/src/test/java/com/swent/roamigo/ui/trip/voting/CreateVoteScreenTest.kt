@@ -64,7 +64,7 @@ class CreateVoteScreenTest {
       }
     }
 
-    composeRule.onNodeWithText("Cancel").assertDoesNotExist()
+    composeRule.onNodeWithText("Cancel").assertIsDisplayed()
     composeRule.onNodeWithContentDescription("Close").performClick()
     composeRule.runOnIdle { assertEquals(1, closed) }
   }

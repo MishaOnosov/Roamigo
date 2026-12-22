@@ -45,7 +45,7 @@ internal fun DestinationList(
         columns = GridCells.Fixed(DESTINATION_GRID_COLUMNS),
         modifier = Modifier.weight(1f).fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       items(destinations, key = { it.stableId }) { destination ->
         DestinationCard(
