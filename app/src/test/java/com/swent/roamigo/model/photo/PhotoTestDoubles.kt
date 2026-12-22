@@ -2,6 +2,7 @@
 package com.swent.roamigo.model.photo
 
 import java.io.File
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -81,6 +82,33 @@ class FakePhotoScheduler : PhotoScheduler {
 
   override fun schedule() {
     calls++
+  }
+}
+
+/** [PhotoImporter] that writes a stand-in picture, and fails or waits when a test asks it to. */
+class FakePhotoImporter : PhotoImporter {
+  /** The sources asked for, in order. */
+  val sources = mutableListOf<String>()
+
+  /** The files written into, in order. */
+  val targets = mutableListOf<File>()
+
+  /** When the next photo says it was taken, or null if it does not say. */
+  var takenAtMillis: Long? = null
+
+  /** Thrown after the file was partly written, when set. */
+  var error: Exception? = null
+
+  /** Awaited before the copy ends, when set. */
+  var gate: CompletableDeferred<Unit>? = null
+
+  override suspend fun import(source: String, target: File): Long? {
+    sources += source
+    targets += target
+    target.writeText("picked")
+    gate?.await()
+    error?.let { throw it }
+    return takenAtMillis
   }
 }
 

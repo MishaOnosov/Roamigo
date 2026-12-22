@@ -718,6 +718,13 @@
     </plurals>
     <string name="photos_title">Trip photos</string>
     <string name="photos_take_photo">Take a photo</string>
+    <string name="photos_add_from_gallery">Add from gallery</string>
+    <string name="photos_no_picker">No app on this device can choose a photo.</string>
+    <string name="photos_importing">Opening the photo…</string>
+    <string name="photos_import_cancel">Cancel</string>
+    <string name="photos_import_failed">This photo could not be opened. Choose another one.</string>
+    <string name="photos_import_too_large">This photo is too large to share. Choose a smaller one.</string>
+    <string name="photos_filter_all">All</string>
     <string name="photos_no_camera">No camera app is available on this device.</string>
     <string name="photos_no_settings">The settings cannot be opened here. Allow the camera for Roamigo in your device settings.</string>
     <string name="photos_offline_empty">You’re offline · photos you take are saved on this phone</string>
@@ -740,7 +747,7 @@
     <string name="photos_failed_offline_hint">No connection. We\'ll retry when you\'re back online.</string>
     <string name="photos_retry_all">Retry all</string>
     <string name="photos_empty_title">No photos yet</string>
-    <string name="photos_empty_description">Photos you take are shared with the trip, and uploaded by themselves once you are online.</string>
+    <string name="photos_empty_description">Photos you take or add from your gallery are shared with the trip, and uploaded by themselves once you are online.</string>
     <string name="photos_item_description">Photo taken at %1$s</string>
     <string name="photos_status_waiting">%1$s · Waiting to upload</string>
     <string name="photos_status_uploading">%1$s · Uploading…</string>
@@ -748,9 +755,7 @@
     <string name="photos_retry">Retry</string>
     <string name="photos_retry_failed">The photo could not be queued again. Please try again.</string>
     <string name="photos_pending_error">Could not read the photos waiting to upload.</string>
-    <string name="photos_uploaded_title">Shared with the trip</string>
-    <string name="photos_uploaded_by_you">You · %1$s</string>
-    <string name="photos_uploaded_by_member">A member · %1$s</string>
+    <string name="photos_uploaded_on_map">%1$s · on the map</string>
     <string name="photos_uploaded_description">Photo taken at %1$s</string>
     <string name="photos_gallery_loading">Loading the trip’s photos…</string>
     <string name="photos_gallery_error">Could not load the trip’s photos.</string>
@@ -773,6 +778,10 @@
     <string name="camera_blocked_description">Turn it on in Settings › Permissions › Camera to take photos.</string>
     <string name="camera_blocked_open_settings">Open Settings</string>
     <string name="photo_preview_description">The photo you just took</string>
+    <string name="photo_preview_gallery_description">The photo you picked</string>
+    <string name="photo_preview_from_gallery">From your gallery</string>
+    <string name="photo_preview_share_gallery">Share with the group</string>
+    <string name="photo_preview_choose_another">Choose another photo</string>
     <string name="photo_preview_cancel">Cancel</string>
     <string name="photo_preview_offline">You’re offline · it will be saved on this phone</string>
     <string name="photo_preview_note_online">Shared with the group once saved</string>
@@ -785,6 +794,7 @@
     <string name="photo_preview_location_attached">Location attached</string>
     <string name="photo_preview_location_unavailable">Location unavailable</string>
     <string name="photo_preview_location_off">Location off · Turn on in Map</string>
+    <string name="photo_preview_location_gallery">No location · it won’t appear on the trip map</string>
     <string name="photo_preview_location_open_map">Open the trip map</string>
     <string name="photo_preview_location_next_photo">Location is on for your next photo · Retake to add it</string>
     <string name="photo_preview_location_retake">Retake the photo with location</string>

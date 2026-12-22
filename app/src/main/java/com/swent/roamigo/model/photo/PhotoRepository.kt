@@ -23,18 +23,18 @@ interface PhotoRepository {
    */
   fun tripPhotos(tripId: String): Flow<List<TripPhoto>>
 
-  /** An empty file in the app's photo folder, for the camera to write a new photo into. */
+  /** An empty file in the app's photo folder, to write a new photo into. */
   fun newPhotoFile(): File
 
   /** The file of a waiting photo, e.g. to show it. */
   fun fileOf(photo: PendingPhoto): File
 
   /**
-   * Keeps [file], which the camera wrote, as a photo of the trip and schedules its upload. Saving
-   * the same file again replaces the queued photo instead of adding a second one, so it is safe to
-   * retry, for example after process death.
+   * Keeps [file], a photo just taken or picked from the gallery, as a photo of the trip and
+   * schedules its upload. Saving the same file again replaces the queued photo instead of adding a
+   * second one, so it is safe to retry, for example after process death.
    *
-   * @param takenAtMillis when the camera returned the photo, in epoch milliseconds.
+   * @param takenAtMillis when the photo was taken, in epoch milliseconds.
    * @param coordinates where the photo was taken, or null if the position is unknown. It is stored
    *   as missing, never as a made-up position.
    * @throws IllegalStateException if no user is signed in, or [file] is empty.

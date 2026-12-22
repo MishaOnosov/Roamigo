@@ -110,19 +110,8 @@ fun PhotoViewer(
   val photo = photos[index]
   LaunchedEffect(photo.id) { selectedId = photo.id }
 
-  // The names include the signed-in user's own, so "You" is checked first.
   val photographer =
-      if (photo.uploadedBy == currentUserId) stringResource(R.string.photo_viewer_you)
-      else
-          photographerNames[photo.uploadedBy]?.trim()?.takeIf { it.isNotEmpty() }
-              ?: stringResource(
-                  when (photographerNamesState) {
-                    PhotographerNamesState.LOADING -> R.string.photo_viewer_photographer_loading
-                    PhotographerNamesState.LOADED -> R.string.photo_viewer_unknown_photographer
-                    PhotographerNamesState.UNAVAILABLE ->
-                        R.string.photo_viewer_photographer_unavailable
-                  }
-              )
+      photographerText(photo.uploadedBy, currentUserId, photographerNames, photographerNamesState)
   val locale = LocalConfiguration.current.locales[0]
   val dateTime =
       DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale)
@@ -241,11 +230,23 @@ private suspend fun AwaitPointerEventScope.consumeGesture() {
   } while (event.changes.any { it.pressed })
 }
 
-/** Who took the photo, and when. */
+/** Who took a photo: "You", the member's name, or why the name is missing. */
 @Composable
-internal fun uploadedByText(photo: TripPhoto, currentUserId: String?): String =
-    stringResource(
-        if (photo.uploadedBy == currentUserId) R.string.photos_uploaded_by_you
-        else R.string.photos_uploaded_by_member,
-        photo.takenAtText(),
-    )
+internal fun photographerText(
+    uploadedBy: String,
+    currentUserId: String?,
+    photographerNames: Map<String, String>,
+    photographerNamesState: PhotographerNamesState,
+): String =
+    // The names include the signed-in user's own, so "You" is checked first.
+    if (uploadedBy == currentUserId) stringResource(R.string.photo_viewer_you)
+    else
+        photographerNames[uploadedBy]?.trim()?.takeIf { it.isNotEmpty() }
+            ?: stringResource(
+                when (photographerNamesState) {
+                  PhotographerNamesState.LOADING -> R.string.photo_viewer_photographer_loading
+                  PhotographerNamesState.LOADED -> R.string.photo_viewer_unknown_photographer
+                  PhotographerNamesState.UNAVAILABLE ->
+                      R.string.photo_viewer_photographer_unavailable
+                }
+            )
