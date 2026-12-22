@@ -58,7 +58,6 @@ import com.swent.roamigo.ui.theme.Success
 import com.swent.roamigo.ui.theme.Warning
 
 internal val MyLocationDotSize = 18.dp
-internal val SHARING_ICON_SIZE = 20.dp
 internal val MyLocationDotBorderWidth = 3.dp
 
 /**
