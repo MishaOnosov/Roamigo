@@ -5,8 +5,9 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,6 +53,7 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.AppBottomBar
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
+import com.swent.roamigo.ui.trips.components.ExploredWorldCard
 import com.swent.roamigo.ui.trips.components.HistoryButton
 import com.swent.roamigo.ui.trips.components.JoinTripButton
 import com.swent.roamigo.ui.trips.components.MainTripCard
@@ -85,6 +87,8 @@ import java.time.Clock
  * @param refreshRequested whether a completed creation requires fresh trip data.
  * @param onRefreshConsumed clears the one-time creation result after starting the refresh.
  * @param onOpenTrip opens the selected trip's details.
+ * @param onExploredWorldClick opens the map of the visited countries. Its card is only shown when
+ *   this is set.
  */
 @Composable
 fun TripsRoute(
@@ -107,6 +111,7 @@ fun TripsRoute(
     onRefreshConsumed: () -> Unit = {},
     onHistoryClick: () -> Unit = rememberNotImplementedAction(),
     onOpenTrip: (String) -> Unit = {},
+    onExploredWorldClick: (() -> Unit)? = null,
 ) {
   val viewModel: TripsViewModel =
       viewModel(
@@ -153,6 +158,7 @@ fun TripsRoute(
       onOpenTrip = onOpenTrip,
       onRetryClick = viewModel::refresh,
       onPhotoLoadError = viewModel::onPhotoLoadError,
+      onExploredWorldClick = onExploredWorldClick,
   )
 }
 
@@ -174,6 +180,8 @@ fun TripsRoute(
  * @param onProfileClick invoked when the user selects their profile avatar.
  * @param onHistoryClick invoked when the user opens Trip History.
  * @param onOpenTrip opens the selected trip's details.
+ * @param onExploredWorldClick opens the map of the visited countries. Its card is only shown when
+ *   this is set.
  * @param onRetryClick retries loading trips after an error.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -193,7 +201,9 @@ fun TripsScreen(
     onOpenTrip: (String) -> Unit = {},
     onRetryClick: () -> Unit = {},
     onPhotoLoadError: (DestinationPhoto) -> Unit = {},
+    onExploredWorldClick: (() -> Unit)? = null,
 ) {
+  val hasTrips = uiState.mainTrip != null || uiState.otherTrips.isNotEmpty()
   Scaffold(
       modifier = Modifier.fillMaxSize().semantics { testTag = C.Tag.trips_screen },
       containerColor = MaterialTheme.colorScheme.background,
@@ -227,9 +237,11 @@ fun TripsScreen(
         item {
           TripsHeader(
               greeting = uiState.greeting,
-              todayLabel = uiState.todayLabel,
-              mainTripName = uiState.mainTrip?.name,
-              mainTripBadge = uiState.mainTrip?.badge,
+              // The badge on the main trip card already says how far today is from the trip.
+              todayLabel =
+                  uiState.todayLabel
+                      .takeIf { !uiState.isLoading && uiState.mainTrip?.badge == null }
+                      .orEmpty(),
               userName = uiState.currentUserName,
               userInitial = uiState.currentUserInitial,
               photoUrl = uiState.currentUserPhotoUrl,
@@ -263,30 +275,8 @@ fun TripsScreen(
           }
 
           if (uiState.errorMessage == null) {
-            if (uiState.mainTrip == null && uiState.otherTrips.isEmpty()) {
-              item {
-                Column(
-                    modifier =
-                        Modifier.fillMaxWidth().padding(vertical = 48.dp).semantics {
-                          testTag = C.Tag.trips_empty
-                        },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                  Text(
-                      text = stringResource(R.string.trips_empty_title),
-                      style = MaterialTheme.typography.titleMedium,
-                      color = MaterialTheme.colorScheme.onSurface,
-                      textAlign = TextAlign.Center,
-                  )
-                  Text(
-                      text = stringResource(R.string.trips_empty),
-                      style = MaterialTheme.typography.bodyMedium,
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
-                      textAlign = TextAlign.Center,
-                  )
-                }
-              }
+            if (!hasTrips) {
+              item { TripsEmptyState(onJoinClick = onJoinClick, onHistoryClick = onHistoryClick) }
             }
             uiState.mainTrip?.let { trip ->
               item {
@@ -317,26 +307,22 @@ fun TripsScreen(
             }
           }
 
-          item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-              if (uiState.errorMessage == null && uiState.otherTrips.isNotEmpty()) {
-                // The title gives way to the buttons on narrow screens or with large fonts.
-                SectionTitle(stringResource(R.string.trips_other_trips), Modifier.weight(1f))
-              } else {
-                Spacer(modifier = Modifier.weight(1f))
-              }
-
-              Row(verticalAlignment = Alignment.CenterVertically) {
-                if (onJoinClick != null) JoinTripButton(onClick = onJoinClick)
-                HistoryButton(onClick = onHistoryClick)
+          if (uiState.errorMessage != null) {
+            // Joining and the history do not depend on the list that failed to load.
+            item { TripsActions(onJoinClick = onJoinClick, onHistoryClick = onHistoryClick) }
+          } else {
+            if (hasTrips) {
+              item { OtherTripsHeading(onJoinClick = onJoinClick, onHistoryClick = onHistoryClick) }
+            }
+            if (uiState.mainTrip != null && uiState.otherTrips.isEmpty()) {
+              item {
+                Text(
+                    text = stringResource(R.string.trips_no_other_trips),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
               }
             }
-          }
-          if (uiState.errorMessage == null) {
             items(
                 items = uiState.otherTrips,
                 key = { trip -> trip.id },
@@ -346,10 +332,68 @@ fun TripsScreen(
                   onClick = { onOpenTrip(trip.id) },
               )
             }
+            // Someone without any trip has nothing explored yet either: one empty state is enough.
+            uiState.exploredWorld
+                ?.takeIf { hasTrips || it.completedTripCount > 0 }
+                ?.let { explored ->
+                  if (onExploredWorldClick != null) {
+                    item { ExploredWorldCard(explored, onClick = onExploredWorldClick) }
+                  }
+                }
           }
         }
       }
     }
+  }
+}
+
+/** The heading of the secondary trips. The actions move below it when the row is too narrow. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OtherTripsHeading(onJoinClick: (() -> Unit)?, onHistoryClick: () -> Unit) {
+  FlowRow(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      itemVerticalAlignment = Alignment.CenterVertically,
+  ) {
+    SectionTitle(stringResource(R.string.trips_other_trips))
+    TripsActions(onJoinClick = onJoinClick, onHistoryClick = onHistoryClick)
+  }
+}
+
+/** Joining someone else's trip, when it is available, and the history of completed trips. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TripsActions(onJoinClick: (() -> Unit)?, onHistoryClick: () -> Unit) {
+  FlowRow {
+    if (onJoinClick != null) JoinTripButton(onClick = onJoinClick)
+    HistoryButton(onClick = onHistoryClick)
+  }
+}
+
+@Composable
+private fun TripsEmptyState(onJoinClick: (() -> Unit)?, onHistoryClick: () -> Unit) {
+  Column(
+      modifier =
+          Modifier.fillMaxWidth().padding(vertical = 48.dp).semantics {
+            testTag = C.Tag.trips_empty
+          },
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Text(
+        text = stringResource(R.string.trips_empty_title),
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center,
+    )
+    Text(
+        text = stringResource(R.string.trips_empty),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
+    TripsActions(onJoinClick = onJoinClick, onHistoryClick = onHistoryClick)
   }
 }
 

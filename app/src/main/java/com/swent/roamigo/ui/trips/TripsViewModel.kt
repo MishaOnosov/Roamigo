@@ -369,6 +369,7 @@ class TripsViewModel(
                 mainTrip?.toMainTripUiModel(
                     activities = mainActivities,
                     memberInitials = memberInitials,
+                    memberCount = mainMembers.size,
                     now = now,
                     currentUserId = currentUserId,
                 ),
@@ -383,6 +384,7 @@ class TripsViewModel(
                   null
                 },
             otherTrips = otherTripUiModels,
+            exploredWorld = trips.toExploredWorldUiModel(now),
         )
     val days = mainTrip?.let {
       it.startDate.toLocalDate(now.zone)..it.endDate.toLocalDate(now.zone)

@@ -21,6 +21,7 @@ import java.time.LocalDate
  * @property mainTrip the trip highlighted on the screen, or `null` when none is available.
  * @property nextActivity the next accepted activity of the highlighted trip, or `null` when absent.
  * @property otherTrips the remaining ongoing and upcoming trips below the highlighted trip.
+ * @property exploredWorld what the completed trips add up to, or `null` until the trips are loaded.
  */
 data class TripsUiState(
     val isLoading: Boolean = true,
@@ -35,6 +36,7 @@ data class TripsUiState(
     val mainTrip: MainTripUiModel? = null,
     val nextActivity: ActivityCardUiModel? = null,
     val otherTrips: List<OtherTripUiModel> = emptyList(),
+    val exploredWorld: ExploredWorldUiModel? = null,
     val mainTripPhoto: DestinationPhoto? = null,
     val mainTripPhotoAttempt: Int = 0,
     /** The forecast chip on the main trip card, or null when there is none to show. */
@@ -52,6 +54,7 @@ data class TripsUiState(
  * @property memberInitials up to three member initials displayed on the trip card.
  * @property badge the trip's presentation status, or `null` when no badge should be displayed.
  * @property canInvite whether the current user is the trip organizer.
+ * @property memberCount how many members the trip has, including those without an initial to show.
  */
 data class MainTripUiModel(
     val id: String,
@@ -62,6 +65,19 @@ data class MainTripUiModel(
     val memberInitials: List<String>,
     val badge: MainTripBadge?,
     val canInvite: Boolean = false,
+    val memberCount: Int = memberInitials.size,
+)
+
+/**
+ * Summarises the completed trips on the "Explored world" card.
+ *
+ * @property completedTripCount how many trips are over.
+ * @property countryCount how many countries they went to, or `null` when it is not known without
+ *   looking a destination up; the explored-world screen does that lookup.
+ */
+data class ExploredWorldUiModel(
+    val completedTripCount: Int,
+    val countryCount: Int?,
 )
 
 /**

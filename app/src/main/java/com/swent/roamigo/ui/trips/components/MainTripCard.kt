@@ -9,21 +9,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -33,16 +33,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.swent.roamigo.R
@@ -72,12 +84,11 @@ internal fun MainTripCard(
   Box(
       modifier =
           Modifier.fillMaxWidth()
-              .height(190.dp)
               .clip(MaterialTheme.shapes.large)
               .clickable(onClick = onOpenTrip)
               .semantics { testTag = C.Tag.trips_main_trip_card }
   ) {
-    TripImage(imageRes = imageRes, modifier = Modifier.fillMaxSize())
+    TripImage(imageRes = imageRes, modifier = Modifier.matchParentSize())
     if (photo != null) {
       key(photoAttempt) {
         AsyncImage(
@@ -87,7 +98,7 @@ internal fun MainTripCard(
                     .crossfade(PHOTO_FADE_IN_MILLIS)
                     .build(),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.matchParentSize(),
             contentScale = ContentScale.Crop,
             onSuccess = { imageLoaded = true },
             onError = {
@@ -98,54 +109,35 @@ internal fun MainTripCard(
       }
     }
 
-    Box(
-        modifier =
-            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.28f))
-    )
-
-    if (imageLoaded && photo != null) {
-      TextButton(onClick = { showCredits = true }, modifier = Modifier.align(Alignment.TopEnd)) {
-        Text(
-            stringResource(R.string.trip_ready_photo_credit),
-            color = MaterialTheme.colorScheme.onPrimary,
-        )
-      }
-    }
+    // The card grows with its text, so nothing is cut at large font sizes.
     Column(
-        modifier = Modifier.fillMaxSize().padding(20.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 192.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-      trip.badge?.let { badge ->
-        Surface(
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.secondaryContainer,
-        ) {
-          Text(
-              text =
-                  when (badge) {
-                    MainTripBadge.InProgress -> stringResource(R.string.trips_in_progress)
-                    MainTripBadge.StartsToday -> stringResource(R.string.trips_starts_today)
-                    is MainTripBadge.StartsIn ->
-                        pluralStringResource(R.plurals.trips_starts_in_days, badge.days, badge.days)
-                  },
-              modifier =
-                  Modifier.padding(
-                      horizontal = 8.dp,
-                      vertical = 3.dp,
-                  ),
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSecondaryContainer,
-          )
+      Row(
+          // Above the scrim, which starts higher than the text and would dim the badge.
+          modifier =
+              Modifier.zIndex(1f).fillMaxWidth().padding(start = 20.dp, top = 8.dp, end = 8.dp),
+          horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Box(modifier = Modifier.weight(1f).padding(top = 12.dp, end = 8.dp)) {
+          trip.badge?.let { TripBadge(it) }
         }
+        if (imageLoaded && photo != null) PhotoCreditsButton(onClick = { showCredits = true })
       }
 
-      Column {
+      Column(
+          modifier =
+              Modifier.fillMaxWidth()
+                  .photoTextScrim()
+                  .padding(start = 20.dp, top = SCRIM_PADDING, end = 20.dp, bottom = 14.dp)
+      ) {
         Text(
             text = trip.name,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onPrimary,
-            maxLines = 1,
+            modifier = Modifier.testTag(C.Tag.trips_main_trip_name),
+            style = MaterialTheme.typography.headlineMedium,
+            color = PhotoTextColor,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
 
@@ -167,17 +159,18 @@ internal fun MainTripCard(
 
         Text(
             text = "${trip.dateRange} · $durationText · $stopsText",
+            modifier = Modifier.testTag(C.Tag.trips_main_trip_dates),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onPrimary,
+            color = PhotoTextColor,
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         CardFooter(
             weather = weather?.let { chip -> { WeatherChip(chip) } },
         ) {
           Row(verticalAlignment = Alignment.CenterVertically) {
-            MemberAvatars(trip.memberInitials)
+            MemberAvatars(trip.memberInitials, trip.memberCount)
 
             if (trip.canInvite) {
               Spacer(modifier = Modifier.width(12.dp))
@@ -234,46 +227,139 @@ internal fun MainTripCard(
   }
 }
 
+/** How soon the trip starts, or that it is under way. */
 @Composable
-private fun MemberAvatars(initials: List<String>) {
-  if (initials.isEmpty()) {
-    return
-  }
-
-  val avatarSize = 32.dp
-  val avatarSpacing = 24.dp
-
-  Box(
-      modifier = Modifier.width(avatarSize + avatarSpacing * (initials.size - 1)).height(avatarSize)
+private fun TripBadge(badge: MainTripBadge) {
+  Surface(
+      shape = RoundedCornerShape(8.dp),
+      color = MaterialTheme.colorScheme.secondaryContainer,
   ) {
-    initials.forEachIndexed { index, initial ->
-      val avatarColors =
-          when (index % 3) {
-            0 -> MaterialTheme.colorScheme.secondary to MaterialTheme.colorScheme.onSecondary
-            1 -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
-            else -> MaterialTheme.colorScheme.tertiary to MaterialTheme.colorScheme.onTertiary
-          }
+    Text(
+        text =
+            when (badge) {
+              MainTripBadge.InProgress -> stringResource(R.string.trips_in_progress)
+              MainTripBadge.StartsToday -> stringResource(R.string.trips_starts_today)
+              is MainTripBadge.StartsIn ->
+                  pluralStringResource(R.plurals.trips_starts_in_days, badge.days, badge.days)
+            },
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
+    )
+  }
+}
 
-      Box(
-          modifier =
-              Modifier.offset(x = avatarSpacing * index)
-                  .size(avatarSize)
-                  .clip(CircleShape)
-                  .background(avatarColors.first)
-                  .border(
-                      width = 2.dp,
-                      color = MaterialTheme.colorScheme.surface,
-                      shape = CircleShape,
-                  ),
-          contentAlignment = Alignment.Center,
-      ) {
-        Text(
-            text = initial,
-            style = MaterialTheme.typography.labelMedium,
-            color = avatarColors.second,
-        )
+/** Opens the credits of the photo. It sits above the scrim, so it brings its own background. */
+@Composable
+private fun PhotoCreditsButton(onClick: () -> Unit) {
+  Box(
+      modifier =
+          Modifier.minimumInteractiveComponentSize()
+              .clip(CircleShape)
+              .background(MaterialTheme.colorScheme.scrim.copy(alpha = PHOTO_TEXT_SCRIM_ALPHA))
+              .clickable(role = Role.Button, onClick = onClick)
+              .padding(horizontal = 10.dp, vertical = 5.dp)
+  ) {
+    Text(
+        text = stringResource(R.string.trip_ready_photo_credit),
+        style = MaterialTheme.typography.labelSmall,
+        color = PhotoTextColor,
+    )
+  }
+}
+
+/**
+ * Overlapping circles with the initials of the first members, and how many more there are. Members
+ * without a known name have no initial and are only counted.
+ */
+@Composable
+private fun MemberAvatars(initials: List<String>, memberCount: Int) {
+  if (initials.isEmpty()) return
+
+  val travelers = pluralStringResource(R.plurals.trips_traveler_count, memberCount, memberCount)
+  Row(
+      modifier =
+          Modifier.clearAndSetSemantics {
+            contentDescription = travelers
+            testTag = C.Tag.trips_member_avatars
+          },
+      horizontalArrangement = Arrangement.spacedBy((-8).dp),
+  ) {
+    val colors = MaterialTheme.colorScheme
+    initials.forEachIndexed { index, initial ->
+      when (index % 3) {
+        0 -> MemberCircle(initial, colors.secondary, colors.onSecondary)
+        1 -> MemberCircle(initial, colors.primary, colors.onPrimary)
+        else -> MemberCircle(initial, colors.tertiary, colors.onTertiary)
       }
     }
+    val others = memberCount - initials.size
+    if (others > 0) {
+      MemberCircle(
+          stringResource(R.string.trips_more_members, others),
+          colors.surfaceVariant,
+          colors.onSurfaceVariant,
+      )
+    }
+  }
+}
+
+@Composable
+private fun MemberCircle(text: String, color: Color, contentColor: Color) {
+  // The circle follows the font size, so its text is not cut when the user enlarges it.
+  val size = with(LocalDensity.current) { maxOf(32.dp, 28.sp.toDp()) }
+  Box(
+      modifier =
+          Modifier.size(size)
+              .clip(CircleShape)
+              .background(color)
+              .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape),
+      contentAlignment = Alignment.Center,
+  ) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = contentColor,
+        maxLines = 1,
+    )
+  }
+}
+
+/**
+ * Text over a photo is light in both schemes: the scrim under it is dark in both, while the "on"
+ * roles of the dark scheme are dark.
+ */
+internal val PhotoTextColor = Color.White
+
+/** Darkens even a white photo enough for [PhotoTextColor] to reach 4.5:1 on it. */
+internal const val PHOTO_TEXT_SCRIM_ALPHA = 0.6f
+
+/** The space kept above the text, by the end of which the scrim is at its full strength. */
+private val SCRIM_PADDING = 28.dp
+
+/** How far above that space the scrim starts, so that it fades in without a visible edge. */
+private val SCRIM_OVERHANG = 56.dp
+
+/**
+ * Darkens what is behind the text. It is drawn from the height of the text, not of the card, so
+ * that all of the text is on the full scrim at any font size.
+ */
+@Composable
+private fun Modifier.photoTextScrim(): Modifier {
+  val scrim = MaterialTheme.colorScheme.scrim
+  return drawBehind {
+    val top = -SCRIM_OVERHANG.toPx()
+    drawRect(
+        Brush.verticalGradient(
+            listOf(scrim.copy(alpha = 0f), scrim.copy(alpha = PHOTO_TEXT_SCRIM_ALPHA)),
+            startY = top,
+            endY = SCRIM_PADDING.toPx(),
+        ),
+        topLeft = Offset(0f, top),
+        size = Size(size.width, size.height - top),
+    )
   }
 }
 

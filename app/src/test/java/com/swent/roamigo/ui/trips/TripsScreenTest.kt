@@ -385,8 +385,8 @@ class TripsScreenTest {
   }
 
   @Test
-  fun theHeaderShowsTodayAndHowSoonTheMainTripIs() {
-    val badge = mutableStateOf<MainTripBadge?>(MainTripBadge.StartsIn(12))
+  fun theHeaderShowsTodayUnlessTheCardSaysHowSoonTheTripIs() {
+    val badge = mutableStateOf<MainTripBadge?>(null)
     composeTestRule.setContent {
       MaterialTheme {
         TripsScreen(
@@ -401,27 +401,17 @@ class TripsScreenTest {
     }
     composeTestRule.onNodeWithTag(C.Tag.trips_today).assertTextEquals("Thursday, 8 October")
 
-    val expectations =
-        listOf(
-            MainTripBadge.StartsIn(12) to "Barcelona in 12 days",
-            MainTripBadge.StartsIn(1) to "Barcelona in 1 day",
-            MainTripBadge.StartsToday to "Barcelona starts today",
-            MainTripBadge.InProgress to "Barcelona is in progress",
-        )
-    for ((state, text) in expectations) {
-      composeTestRule.runOnIdle { badge.value = state }
-      composeTestRule.onNodeWithTag(C.Tag.trips_countdown).assertTextEquals(text)
-    }
-    composeTestRule.runOnIdle { badge.value = null }
-    composeTestRule.onNodeWithTag(C.Tag.trips_countdown).assertDoesNotExist()
+    composeTestRule.runOnIdle { badge.value = MainTripBadge.StartsIn(12) }
+
+    composeTestRule.onNodeWithTag(C.Tag.trips_today).assertDoesNotExist()
+    composeTestRule.onNodeWithText("Starts in 12 days").assertIsDisplayed()
   }
 
   @Test
-  fun withoutADateOrATripTheHeaderShowsNeitherDateNorCountdown() {
+  fun withoutADateTheHeaderShowsNone() {
     composeTestRule.setContent { MaterialTheme { TripsScreen(TripsUiState(isLoading = false)) } }
 
     composeTestRule.onNodeWithTag(C.Tag.trips_today).assertDoesNotExist()
-    composeTestRule.onNodeWithTag(C.Tag.trips_countdown).assertDoesNotExist()
   }
 
   @Test
@@ -536,7 +526,7 @@ class TripsScreenTest {
   }
 
   @Test
-  fun featuredTripWithoutOtherTripsHidesHeadingButKeepsHistory() {
+  fun featuredTripWithoutOtherTripsSaysSoUnderTheHeadingAndKeepsHistory() {
     var clicks = 0
     composeTestRule.setContent {
       MaterialTheme {
@@ -551,7 +541,8 @@ class TripsScreenTest {
         )
       }
     }
-    composeTestRule.onNodeWithText("Other trips").assertDoesNotExist()
+    composeTestRule.onNodeWithText("Other trips").assertIsDisplayed()
+    composeTestRule.onNodeWithText("No other trips planned yet.").assertIsDisplayed()
     composeTestRule.onNodeWithTag(C.Tag.trips_history_button).assertIsDisplayed().performClick()
     assertEquals(1, clicks)
   }
