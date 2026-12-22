@@ -15,6 +15,7 @@ import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.navigation.tripId
 import com.swent.roamigo.ui.trip.creation.CreateTripRoute
 import com.swent.roamigo.ui.trip.creation.TripReadyRoute
+import com.swent.roamigo.ui.trip.creation.toBundle
 import com.swent.roamigo.ui.trip.history.TripHistoryRoute
 import com.swent.roamigo.ui.trip.members.TripMembersRoute
 import com.swent.roamigo.ui.trips.TripsRoute
@@ -120,6 +121,7 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
         // Repeated taps must not start another navigation while this screen is leaving.
         onBackToTripsClick = dropUnlessResumed { leaveForTrips(navController) },
         currentUserId = env.authRepository.getCurrentUser()?.uid.orEmpty(),
+        destinationRepository = env.destinationRepository,
     )
   }
   composable(Route.NEW_TRIP) { entry ->
@@ -145,15 +147,7 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
                 ?.savedStateHandle
                 ?.set(
                     "ready_photo",
-                    Bundle().apply {
-                      putString("url", photo.imageUrl)
-                      putString("creator", photo.creator)
-                      putString("source", photo.sourceUrl)
-                      putString("license", photo.license)
-                      putString("licenseUrl", photo.licenseUrl)
-                      putString("title", photo.title)
-                      putString("credit", photo.credit)
-                    },
+                    photo.toBundle(),
                 )
           }
         },

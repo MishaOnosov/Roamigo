@@ -157,7 +157,7 @@ class RoamigoAppInjectionTest {
           Bundle().apply {
             putString(
                 "url",
-                "android.resource://com.swent.roamigo/${R.drawable.destination_placeholder}",
+                "android.resource://com.swent.roamigo/${R.drawable.auth_lisbon}",
             )
             putString("title", "Late photo")
             putString("license", "CC BY")
@@ -248,7 +248,7 @@ class RoamigoAppInjectionTest {
     val destination = sampleDestination("Lisbon")
     val photo =
         DestinationPhoto(
-            imageUrl = "android.resource://com.swent.roamigo/${R.drawable.destination_placeholder}",
+            imageUrl = "android.resource://com.swent.roamigo/${R.drawable.auth_lisbon}",
             creator = "Photographer",
             sourceUrl = "https://example.com/photo",
             license = "CC BY",

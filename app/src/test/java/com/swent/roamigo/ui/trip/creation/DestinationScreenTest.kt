@@ -201,7 +201,7 @@ class DestinationScreenTest {
     val photo =
         DestinationPhoto(
             imageUrl =
-                "android.resource://com.swent.roamigo/${com.swent.roamigo.R.drawable.destination_placeholder}",
+                "android.resource://com.swent.roamigo/${com.swent.roamigo.R.drawable.auth_lisbon}",
             creator = "A. Photographer",
             sourceUrl = "https://commons.wikimedia.org/wiki/File:Example.jpg",
             license = "CC BY-SA 4.0",
@@ -241,7 +241,7 @@ class DestinationScreenTest {
     val photo =
         DestinationPhoto(
             imageUrl =
-                "android.resource://com.swent.roamigo/${com.swent.roamigo.R.drawable.destination_placeholder}",
+                "android.resource://com.swent.roamigo/${com.swent.roamigo.R.drawable.auth_lisbon}",
             creator = "Photographer",
             sourceUrl = "https://example.org/photo",
             license = "CC BY 4.0",
@@ -294,7 +294,7 @@ class DestinationScreenTest {
     val photo =
         DestinationPhoto(
             imageUrl =
-                "android.resource://com.swent.roamigo/${com.swent.roamigo.R.drawable.destination_placeholder}",
+                "android.resource://com.swent.roamigo/${com.swent.roamigo.R.drawable.auth_lisbon}",
             creator = null,
             sourceUrl = "https://commons.wikimedia.org/wiki/File:Lisbon.jpg",
             license = "Public domain",

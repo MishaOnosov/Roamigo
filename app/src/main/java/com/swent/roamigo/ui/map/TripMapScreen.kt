@@ -314,8 +314,6 @@ fun TripMapScreen(
   // Until the trip is loaded the camera keeps its position, so the map stays usable underneath.
   val viewport = (uiState as? TripMapUiState.Loaded)?.viewport ?: TripMapViewport.None
   val mapState = rememberTripMapGesturesState { cameraState.onCameraGesture(viewport) }
-  val mapViewportState =
-      rememberTripMapViewportState(viewport, autoFrame = !cameraState.hasUserMovedCamera)
   val activityMarkerClickLabel = stringResource(R.string.trip_map_activity_marker_open)
   val members = (uiState as? TripMapUiState.Loaded)?.members.orEmpty()
   val snackbarHostState = remember { SnackbarHostState() }
@@ -346,6 +344,13 @@ fun TripMapScreen(
   var bannersHeight by remember { mutableStateOf(0.dp) }
   val ornamentPadding = tripMapOrnamentPadding(bannersHeight)
   var mapHeight by remember { mutableStateOf(0.dp) }
+  val mapViewportState =
+      rememberTripMapViewportState(
+          viewport,
+          autoFrame = !cameraState.hasUserMovedCamera,
+          topInset =
+              with(density) { tripMapCameraTopInset(bannersHeight, mapHeight).toPx() }.toDouble(),
+      )
   var logoHeight by remember { mutableStateOf(0.dp) }
   // Mapbox's padding on both sides of its logo.
   val logoAreaHeight = MapboxLogoPadding + logoHeight + MapboxLogoPadding

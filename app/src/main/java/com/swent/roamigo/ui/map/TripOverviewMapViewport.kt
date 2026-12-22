@@ -29,16 +29,21 @@ internal fun rememberTripDestinationsMapViewport(
   )
 }
 
-/** Applies changing bounds only while [autoFrame] allows automatic camera movement. */
+/**
+ * Applies changing bounds only while [autoFrame] allows automatic camera movement.
+ *
+ * @param topInset height in pixels of what covers the top of the map, kept free of fitted points.
+ */
 @Composable
 internal fun rememberTripMapViewportState(
     viewport: TripMapViewport,
     autoFrame: Boolean = true,
+    topInset: Double = 0.0,
 ): MapViewportState {
   val mapViewportState = rememberMapViewportState()
 
-  LaunchedEffect(viewport, autoFrame, mapViewportState) {
-    if (autoFrame) mapViewportState.apply(viewport)
+  LaunchedEffect(viewport, autoFrame, topInset, mapViewportState) {
+    if (autoFrame) mapViewportState.apply(viewport, topInset)
   }
 
   return mapViewportState
@@ -70,12 +75,12 @@ internal fun rememberTripMapGesturesState(onCameraGesture: () -> Unit): MapState
   return mapState
 }
 
-private suspend fun MapViewportState.apply(viewport: TripMapViewport) {
+private suspend fun MapViewportState.apply(viewport: TripMapViewport, topInset: Double) {
   when (viewport) {
     TripMapViewport.None -> Unit
     // Fitting one point would zoom in as far as the map allows, to street level.
     is TripMapViewport.Centered -> setCameraOptions(viewport.toCameraOptions())
-    is TripMapViewport.FitAll -> fitCoordinates(viewport.coordinates)
+    is TripMapViewport.FitAll -> fitCoordinates(viewport.coordinates, topInset)
   }
 }
 
@@ -90,11 +95,14 @@ internal fun TripMapViewport.Centered.toCameraOptions(): CameraOptions =
         .build()
 
 // Camera fitting depends on the rendered map's dimensions and stays beside the SDK viewport.
-private suspend fun MapViewportState.fitCoordinates(coordinates: List<MapCoordinate>) {
+private suspend fun MapViewportState.fitCoordinates(
+    coordinates: List<MapCoordinate>,
+    topInset: Double,
+) {
   val cameraOptions =
       cameraForCoordinates(
           coordinates = coordinates.map { Point.fromLngLat(it.longitude, it.latitude) },
-          coordinatesPadding = EdgeInsets(100.0, 50.0, 100.0, 50.0),
+          coordinatesPadding = EdgeInsets(100.0 + topInset, 50.0, 100.0, 50.0),
       )
   val adjustedCameraOptions =
       cameraOptions.zoom.let { zoom -> cameraOptions.toBuilder().zoom(zoom?.minus(0.3)).build() }

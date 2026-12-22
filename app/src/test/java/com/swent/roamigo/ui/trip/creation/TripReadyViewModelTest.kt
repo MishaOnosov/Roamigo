@@ -1,11 +1,16 @@
 package com.swent.roamigo.ui.trip.creation
 
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.destination.Destination
+import com.swent.roamigo.model.destination.DestinationKind
+import com.swent.roamigo.model.destination.DestinationPhoto
+import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripDraft
 import com.swent.roamigo.model.trip.TripRepository
+import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.CompletableDeferred
@@ -35,6 +40,59 @@ class TripReadyViewModelTest {
   fun cleanup() {
     Dispatchers.resetMain()
   }
+
+  private val munich =
+      Destination("munich", DestinationKind.CITY, "Munich", "Germany", "DE", 48.14, 11.58, 1)
+
+  /** Finds [results] by name and has a photo named after each destination's id. */
+  private class Destinations(
+      private val results: List<Destination>,
+      private val failure: Exception? = null,
+  ) : DestinationRepository {
+    override suspend fun searchDestinations(query: String): List<Destination> {
+      failure?.let { throw it }
+      return results
+    }
+
+    override suspend fun findPhoto(destination: Destination) =
+        DestinationPhoto(destination.stableId, null, "source", "CC0", null)
+  }
+
+  private suspend fun munichTrip(): FakeTripRepository {
+    val start = LocalDate.of(2027, 1, 10).atStartOfDay(ZoneId.systemDefault()).toInstant()
+    val city = TripLocation(48.14, 11.58, "Munich", "DE")
+    return FakeTripRepository().apply {
+      createTrip(
+          "trip",
+          TripDraft("Munich", listOf(city), start, start, false, TravelMode.SOLO, 1),
+      )
+    }
+  }
+
+  @Test
+  fun showsThePhotoOfTheTripsOwnCityAndNotOfANamesake() =
+      runTest(dispatcher) {
+        val namesake = munich.copy(stableId = "us", countryCode = "US", latitude = 48.67)
+        val vm =
+            TripReadyViewModel(munichTrip(), "trip", null, Destinations(listOf(namesake, munich)))
+        advanceUntilIdle()
+        assertEquals("munich", vm.photo.value?.imageUrl)
+
+        val onlyNamesake =
+            TripReadyViewModel(munichTrip(), "trip", null, Destinations(listOf(namesake)))
+        advanceUntilIdle()
+        assertNull(onlyNamesake.photo.value)
+      }
+
+  @Test
+  fun aFailedPhotoLookupStillShowsTheTrip() =
+      runTest(dispatcher) {
+        val offline = Destinations(emptyList(), IOException("offline"))
+        val vm = TripReadyViewModel(munichTrip(), "trip", null, offline)
+        advanceUntilIdle()
+        assertNull(vm.photo.value)
+        assertTrue(vm.state.value is TripReadyState.Ready)
+      }
 
   @Test
   fun loadsTheRequestedTripWithItsOrderedRouteAndDateRange() =

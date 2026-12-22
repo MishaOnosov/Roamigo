@@ -144,4 +144,11 @@ class TripMapOrnamentPaddingTest {
     val LOGO_AREA_HEIGHT = 29.dp
     val SCALE_BAR_HEIGHT = 22.dp
   }
+
+  @Test
+  fun cameraKeepsTheBannersClearButLeavesRoomOnAShortMap() {
+    assertEquals(0.dp, tripMapCameraTopInset(0.dp, 700.dp))
+    assertEquals(TripMapBannersPadding + 120.dp, tripMapCameraTopInset(120.dp, 700.dp))
+    assertEquals(70f, tripMapCameraTopInset(120.dp, 200.dp).value, 0.01f)
+  }
 }

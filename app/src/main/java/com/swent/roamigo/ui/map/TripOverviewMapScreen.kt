@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
@@ -426,8 +427,8 @@ private fun TripThumbnail(tripId: String, photo: DestinationPhoto?) {
           // Decorative: the row already names the trip.
           contentDescription = null,
           contentScale = ContentScale.Crop,
-          placeholder = painterResource(R.drawable.destination_placeholder),
-          error = painterResource(R.drawable.destination_placeholder),
+          placeholder = ColorPainter(MaterialTheme.colorScheme.surfaceVariant),
+          error = ColorPainter(MaterialTheme.colorScheme.surfaceVariant),
           // The tag is on the image itself, so it disappears if the image is ever removed.
           modifier = Modifier.fillMaxSize().testTag(TripRowTestTags.photo(tripId)),
       )

@@ -9,6 +9,7 @@ import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
+import com.swent.roamigo.model.destination.findPhotoOf
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.users.User
@@ -245,31 +246,7 @@ class TripsViewModel(
     if (key == null || previousPhoto != null || destinationRepository == null) return
 
     try {
-      // A trip that stores its city's id reads the photo kept for it, without searching.
-      key.location.destinationId?.let { id ->
-        destinationRepository.findCachedPhoto(id)?.let { photo ->
-          cachedPhoto = key to photo
-          _uiState.update {
-            it.copy(mainTripPhoto = photo, mainTripPhotoAttempt = it.mainTripPhotoAttempt + 1)
-          }
-          return
-        }
-      }
-      val destination =
-          destinationRepository
-              .searchDestinations(key.location.name)
-              .filter {
-                (key.location.countryCode == null || it.countryCode == key.location.countryCode) &&
-                    kotlin.math.abs(it.latitude - key.location.latitude) <
-                        PHOTO_MATCH_TOLERANCE_DEGREES &&
-                    kotlin.math.abs(it.longitude - key.location.longitude) <
-                        PHOTO_MATCH_TOLERANCE_DEGREES
-              }
-              .minByOrNull {
-                kotlin.math.abs(it.latitude - key.location.latitude) +
-                    kotlin.math.abs(it.longitude - key.location.longitude)
-              }
-      val photo = destination?.let { destinationRepository.findPhoto(it) }
+      val photo = destinationRepository.findPhotoOf(key.location)
       if (photo != null) cachedPhoto = key to photo
       _uiState.update {
         it.copy(mainTripPhoto = photo, mainTripPhotoAttempt = it.mainTripPhotoAttempt + 1)
@@ -439,4 +416,3 @@ class TripsViewModel(
  * How far, in degrees of latitude and of longitude, a searched destination may be from the main
  * trip's location for its photo to be shown (about 2 km).
  */
-private const val PHOTO_MATCH_TOLERANCE_DEGREES = 0.02

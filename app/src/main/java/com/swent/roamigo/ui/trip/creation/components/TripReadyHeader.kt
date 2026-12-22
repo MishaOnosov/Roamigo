@@ -28,8 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.swent.roamigo.R
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
+import com.swent.roamigo.ui.theme.Lagoon
 import com.swent.roamigo.ui.trip.creation.TripReadyTestTags
 
 /**
@@ -54,8 +55,9 @@ internal fun TripReadyHeader(dateSummary: String, photo: Bundle?) {
     AsyncImage(
         model = photo?.getString("url"),
         contentDescription = null,
-        placeholder = painterResource(R.drawable.destination_placeholder),
-        error = painterResource(R.drawable.destination_placeholder),
+        // Never another city's photo. White text is drawn on it, so it is dark in both themes.
+        placeholder = ColorPainter(Lagoon),
+        error = ColorPainter(Lagoon),
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize(),
         onSuccess = { imageLoaded = photo != null },

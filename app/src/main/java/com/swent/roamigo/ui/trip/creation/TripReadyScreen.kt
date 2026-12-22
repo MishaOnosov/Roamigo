@@ -31,6 +31,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -41,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.R
+import com.swent.roamigo.model.destination.DestinationPhoto
+import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.ui.components.PhotoCreditsDialogTestTags
 import com.swent.roamigo.ui.components.markNotImplemented
@@ -74,6 +77,8 @@ internal object TripReadyTestTags {
 /**
  * Connects [tripRepository] to [TripReadyScreen] for the selected [tripId].
  *
+ * @param photo The city's photo when the creation flow already had it; otherwise it is looked up in
+ *   [destinationRepository].
  * @param onInviteClick Opens the invitation sheet; the action is only shown when the current user
  *   is eligible to invite.
  * @param onSuggestClick Opens place suggestions; the card is hidden while it is null.
@@ -92,17 +97,19 @@ fun TripReadyRoute(
     onSuggestClick: (() -> Unit)? = null,
     onShareTripClick: (() -> Unit)? = null,
     currentUserId: String,
+    destinationRepository: DestinationRepository? = null,
 ) {
   val viewModel =
       viewModel<TripReadyViewModel>(
           key = "trip_ready_${tripId}_$currentUserId",
       ) {
-        TripReadyViewModel(tripRepository, tripId, currentUserId)
+        TripReadyViewModel(tripRepository, tripId, currentUserId, destinationRepository)
       }
   val state by key(viewModel) { viewModel.state.collectAsStateWithLifecycle() }
+  val foundPhoto by key(viewModel) { viewModel.photo.collectAsStateWithLifecycle() }
   TripReadyScreen(
       state = state,
-      photo = photo,
+      photo = photo ?: remember(foundPhoto) { foundPhoto?.toBundle() },
       onRetry = viewModel::retry,
       onInviteClick = onInviteClick,
       onSuggestClick = onSuggestClick,
@@ -272,3 +279,15 @@ private fun TripReadySuccessContent(
     }
   }
 }
+
+/** The photo as the trip-ready screen keeps it in its saved state. */
+internal fun DestinationPhoto.toBundle(): Bundle =
+    Bundle().apply {
+      putString("url", imageUrl)
+      putString("creator", creator)
+      putString("source", sourceUrl)
+      putString("license", license)
+      putString("licenseUrl", licenseUrl)
+      putString("title", title)
+      putString("credit", credit)
+    }

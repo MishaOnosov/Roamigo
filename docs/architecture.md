@@ -220,3 +220,7 @@ The Android side calls callables through a service interface (for example `TripI
 - [offline.md](offline.md): the cache, the write queue, sync, conflicts and removal with Undo.
 - [trip-invitations.md](trip-invitations.md): the invitation flows in detail.
 - [ci-performance.md](ci-performance.md): how CI is organised and timed.
+
+## Photos added from the gallery
+
+`PhotoImporter` copies the image picked in the system photo picker into the app's photo folder and checks that it can be decoded. From there it follows the same compress, queue and upload path as a camera photo, also offline. The picker needs no storage permission, and a picked photo never gets the phone's current position.

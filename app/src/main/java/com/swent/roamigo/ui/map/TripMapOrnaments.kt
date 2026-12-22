@@ -28,6 +28,16 @@ internal fun tripMapOrnamentPadding(bannersHeight: Dp): PaddingValues {
   return PaddingValues(start = Spacing.medium, top = top, end = Spacing.medium)
 }
 
+/**
+ * The height at the top of the map that the camera keeps free, so that the banners do not hide the
+ * pins it frames. It is limited to a part of [mapHeight]: a short map would have no room left.
+ */
+internal fun tripMapCameraTopInset(bannersHeight: Dp, mapHeight: Dp): Dp =
+    if (bannersHeight <= 0.dp) 0.dp
+    else (TripMapBannersPadding + bannersHeight).coerceAtMost(mapHeight * MAX_CAMERA_TOP_INSET)
+
+private const val MAX_CAMERA_TOP_INSET = 0.35f
+
 /** Mapbox's default padding around its logo, kept so that the logo does not move. */
 internal val MapboxLogoPadding = 4.dp
 
