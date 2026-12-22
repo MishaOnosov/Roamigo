@@ -72,7 +72,7 @@ firebase emulators:exec --only auth,database,firestore,functions --project demo-
 
 If another program already holds a port (Docker commonly holds 9000), do not stop it. Copy `firebase.json` to `firebase.local.json`, change the port there and pass `--config firebase.local.json`. Keep that copy out of git.
 
-CI runs the connected tests in three shards; shard 0 also runs the backend tests. A shard that fails is retried once, and its first-attempt logs are uploaded. See [ci-performance.md](ci-performance.md) for how to read a run.
+CI runs the connected tests in four shards; shard 0 also runs the backend tests. A shard that fails is retried once, and its first-attempt logs are uploaded. See [ci-performance.md](ci-performance.md) for how to read a run.
 
 ## What a good test looks like
 

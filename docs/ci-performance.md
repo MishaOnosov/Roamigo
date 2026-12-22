@@ -3,17 +3,23 @@
 
 The CI workflow (`.github/workflows/ci.yml`) runs JVM and connected-test checks in parallel. This page explains where CI spends its time, how to investigate shard retries, and which optimizations were adopted, omitted or reverted. It also records historical timings from GitHub-hosted `ubuntu-latest` runners and explains how to repeat the measurements.
 
+## What a pull request runs
+
+A first job selects the others. A pull request that only changes `docs/` or Markdown files skips all of them. One based on another branch than `main` runs `Checks` and `Build and lint` only, so it has no coverage or SonarCloud result. Changing its base to `main` starts a full run. In both cases the `CI` check still reports.
+
 ## Where the time goes
 
-The workflow runs three jobs, plus the `CI` job that the branch ruleset requires:
+`Checks` was later split into two jobs, and a fourth shard added: with about twice the tests of the measurements below, `Checks` took 13 minutes and the slowest of three shards 14. The historical sections below describe the three-job layout.
+
+The workflow runs four jobs, plus the `CI` job that the branch ruleset requires:
 
 ```
-Checks (unit tests, lint, build) ----------------\
-                                                  +--> Coverage report --> CI
-Connected tests, shards 0..2 (emulator tests) ---/
+Checks (formatting, unit tests) -----------------\
+Build and lint (debug and release APKs, lint) ----+--> Coverage report --> CI
+Connected tests, shards 0..3 (emulator tests) ---/
 ```
 
-The coverage report needs the coverage from Checks and every connected-test shard. The time to green depends on the longer of Checks and the slowest shard, followed by the report and the required `CI` check.
+The coverage report needs the coverage from Checks, the lint results and every connected-test shard. The time to green depends on the slowest of the first three jobs, followed by the report and the required `CI` check.
 
 ## Robolectric cache and connected-test retries
 
@@ -86,7 +92,7 @@ For a shard of about 373s (2 shards, before the caches):
 - **Skip CI for documentation-only changes.** A skipped workflow leaves the required `CI` check pending and blocks the merge.
 - **Remove `lintDebug` from the Checks command.** `check` already runs it, so Gradle runs it once.
 - **A second Sonar analysis with unit-test coverage only.** Sonar keeps one analysis per PR, so it would overwrite the real one.
-- **Gradle configuration cache.** It could save 10-20s, but it has not been tested with this build's Android Gradle plugin, Jacoco and Sonar setup, and may break it.
+- **Gradle configuration cache for the connected tests and the report.** `Checks` and `Build and lint` use it so that their tasks can run in parallel. It is not stored between runs, and it has not been tried with the connected tests, `jacocoTestReport` or `sonar`.
 - **Starting the report job early and waiting for the artifacts.** GitHub Actions has no clean way to do this, and polling for artifacts is fragile.
 
 ## Tried and reverted

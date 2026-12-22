@@ -13,6 +13,8 @@ on:
       - opened
       - synchronize
       - reopened
+      # Changing a pull request's base to main must run the emulator tests it skipped so far.
+      - edited
 
   merge_group:
 
@@ -24,9 +26,47 @@ env:
   MAPBOX_ACCESS_TOKEN: ${{ secrets.MAPBOX_ACCESS_TOKEN }}
 
 jobs:
+  # Decides what else runs. Documentation-only pull requests skip every heavy job, and pull requests
+  # stacked on another branch skip the emulator tests until their base is main.
+  changes:
+    name: Select jobs
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.select.outputs.code }}
+      device: ${{ steps.select.outputs.device }}
+    steps:
+      - name: Select jobs
+        id: select
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+          FILES: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files
+        run: |
+          set -euo pipefail
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            changed=$(gh api "$FILES" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
+            # Any path outside docs/ that is not Markdown counts as code.
+            if [ -n "$changed" ] && ! grep -qvE '^docs/|\.md$' <<<"$changed"; then
+              code=false
+            fi
+          fi
+          device=$code
+          if [ "$EVENT" = pull_request ] && [ "$BASE" != main ]; then
+            device=false
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "device=$device" >> "$GITHUB_OUTPUT"
+
   # Fast checks that need neither Node, Firebase, KVM, nor an Android emulator.
   checks:
     name: Checks
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -62,8 +102,9 @@ jobs:
           key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: robolectric-
 
-      - name: Run formatting, debug, and JVM checks
-        run: ./gradlew ktfmtCheck assembleDebug assembleRelease lintDebug check --build-cache
+      # Lint and the debug and release builds run in the build job, at the same time as this one.
+      - name: Run formatting and JVM tests
+        run: ./gradlew ktfmtCheck testDebugUnitTest --build-cache --configuration-cache
 
       # The report job reads these, but it does not recompile or rerun the unit tests.
       - name: Collect unit test coverage inputs
@@ -72,7 +113,6 @@ jobs:
           tar czf checks-outputs.tgz --ignore-failed-read \
             app/build/outputs/unit_test_code_coverage \
             app/build/test-results/testDebugUnitTest \
-            app/build/reports/lint-results-debug.xml \
             app/build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes \
             app/build/tmp/kotlin-classes/debug
 
@@ -83,6 +123,34 @@ jobs:
           name: checks-outputs
           if-no-files-found: warn
           path: checks-outputs.tgz
+
+  build:
+    name: Build and lint
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Set up Android build
+        uses: ./.github/actions/setup-android-build
+        with:
+          google-services: ${{ secrets.GOOGLE_SERVICES }}
+
+      - name: Build and lint
+        run: ./gradlew assembleDebug assembleRelease lintDebug --build-cache --configuration-cache
+
+      # The report job passes these findings to Sonar.
+      - name: Upload lint results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-results
+          if-no-files-found: warn
+          path: app/build/reports/lint-results-debug.xml
 
       # A release stack trace can only be decoded with the mapping file of the same build.
       - name: Upload release mapping
@@ -98,13 +166,15 @@ jobs:
   # job below aggregates them, so renaming these jobs does not affect branch protection.
   connected-tests:
     name: Connected tests (shard ${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.device == 'true'
     env:
       VOTE_FUNCTIONS_URL: http://127.0.0.1:5001/demo-roamigo/europe-west1
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3]
     steps:
       - name: Validate Mapbox access token
         run: |
@@ -298,7 +368,8 @@ jobs:
   # Merges both coverage sources and sends them to SonarCloud once both jobs have passed.
   report:
     name: Coverage report
-    needs: [checks, connected-tests]
+    needs: [changes, checks, build, connected-tests]
+    if: needs.changes.outputs.device == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -316,6 +387,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: checks-outputs
+
+      - name: Download lint results
+        uses: actions/download-artifact@v4
+        with:
+          name: lint-results
+          path: app/build/reports
 
       - name: Download connected test coverage
         uses: actions/download-artifact@v4
@@ -341,19 +418,29 @@ jobs:
         run: ./gradlew sonar --build-cache
 
   # Branch protection requires a status check named "CI", which was the single job before the
-  # split. This job keeps that name and passes only if every job above succeeded. It must run
-  # even when a needed job fails or is skipped: a skipped required check would count as passing.
+  # split. This job keeps that name and passes only if every job ended as expected: successful, or
+  # skipped because the job selection ruled it out. It must run even when a needed job fails or is
+  # skipped: a skipped required check would count as passing.
   ci:
     name: CI
-    needs: [checks, connected-tests, report]
+    needs: [changes, checks, build, connected-tests, report]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Require every job to succeed
+      - name: Require every selected job to succeed
         env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          DEVICE: ${{ needs.changes.outputs.device }}
           CHECKS: ${{ needs.checks.result }}
+          BUILD: ${{ needs.build.result }}
           CONNECTED: ${{ needs.connected-tests.result }}
           REPORT: ${{ needs.report.result }}
         run: |
-          echo "checks=$CHECKS connected-tests=$CONNECTED report=$REPORT"
-          [ "$CHECKS" = success ] && [ "$CONNECTED" = success ] && [ "$REPORT" = success ]
+          echo "changes=$CHANGES code=$CODE device=$DEVICE checks=$CHECKS build=$BUILD connected-tests=$CONNECTED report=$REPORT"
+          [ "$CHANGES" = success ]
+          expected() { if [ "$1" = true ]; then echo success; else echo skipped; fi; }
+          [ "$CHECKS" = "$(expected "$CODE")" ]
+          [ "$BUILD" = "$(expected "$CODE")" ]
+          [ "$CONNECTED" = "$(expected "$DEVICE")" ]
+          [ "$REPORT" = "$(expected "$DEVICE")" ]
