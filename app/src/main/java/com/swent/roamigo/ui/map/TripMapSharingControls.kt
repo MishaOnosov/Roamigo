@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,8 +56,6 @@ import com.swent.roamigo.ui.theme.MyLocationBlue
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.theme.Success
 import com.swent.roamigo.ui.theme.Warning
-import com.swent.roamigo.ui.theme.WarningBorder
-import com.swent.roamigo.ui.theme.WarningSurface
 
 internal val MyLocationDotSize = 18.dp
 internal val SHARING_ICON_SIZE = 20.dp
@@ -187,7 +186,7 @@ internal fun SharingChip(
                       disabled()
                     }
                   } else {
-                    Modifier.clip(CircleShape)
+                    Modifier.clip(MaterialTheme.shapes.medium)
                         .clickable(
                             role = Role.Button,
                             onClickLabel = clickLabel,
@@ -195,31 +194,49 @@ internal fun SharingChip(
                         )
                   }
               ),
-      shape = CircleShape,
-      color = if (isOff) WarningSurface else MaterialTheme.colorScheme.surface,
-      border = if (isOff) BorderStroke(1.dp, WarningBorder) else null,
+      shape = MaterialTheme.shapes.medium,
+      color = MaterialTheme.colorScheme.surface,
   ) {
     Row(
-        modifier = Modifier.padding(horizontal = Spacing.cardPadding, vertical = Spacing.small),
+        modifier =
+            Modifier.fillMaxWidth()
+                .padding(horizontal = Spacing.cardPadding, vertical = Spacing.medium),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
-      Icon(
-          imageVector = if (isOff) Icons.Outlined.LocationOff else Icons.Outlined.LocationOn,
-          contentDescription = null,
-          modifier = Modifier.size(SHARING_ICON_SIZE),
-          tint =
-              when {
-                isSharing -> Success
-                isStarting -> MaterialTheme.colorScheme.onSurfaceVariant
-                else -> Warning
-              },
-      )
-      Text(
-          text = stringResource(title),
-          style = MaterialTheme.typography.labelLarge,
-          color = if (isOff) Warning else MaterialTheme.colorScheme.onSurface,
-      )
+      Surface(
+          modifier = Modifier.size(36.dp),
+          shape = CircleShape,
+          color = MaterialTheme.colorScheme.surfaceVariant,
+      ) {
+        Box(contentAlignment = Alignment.Center) {
+          Icon(
+              imageVector = if (isOff) Icons.Outlined.LocationOff else Icons.Outlined.LocationOn,
+              contentDescription = null,
+              modifier = Modifier.size(18.dp),
+              tint =
+                  when {
+                    isSharing -> Success
+                    isStarting -> MaterialTheme.colorScheme.onSurfaceVariant
+                    else -> Warning
+                  },
+          )
+        }
+      }
+      Column(verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
+        Text(
+            text = stringResource(title),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        if (isOff) {
+          Text(
+              text = stringResource(R.string.trip_map_sharing_off_description),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
     }
   }
 }

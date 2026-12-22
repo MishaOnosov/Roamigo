@@ -157,13 +157,14 @@
     <string name="trip_map_show_all_locations">Show all locations</string>
     <string name="trip_map_trip_load_error">Unable to load this trip. Please try again.</string>
     <string name="trip_unavailable_offline">This trip is unavailable offline. Reconnect and try again.</string>
-    <string name="trip_map_sharing_off_title">Location off</string>
+    <string name="trip_map_sharing_off_title">Location sharing is off</string>
+    <string name="trip_map_sharing_off_description">The rest of the app works. Turn it on to appear.</string>
     <string name="trip_map_sharing_chip_turn_on">Turn on location sharing</string>
     <string name="trip_map_sharing_chip_pause">Pause location sharing</string>
     <string name="trip_map_sharing_on_title">Sharing location</string>
     <string name="trip_map_sharing_starting_title">Turning on sharing…</string>
     <string name="trip_map_sharing_starting_button">Turning on…</string>
-    <string name="trip_map_turn_on_sharing">Turn on</string>
+    <string name="trip_map_turn_on_sharing">Turn on sharing</string>
     <string name="trip_map_pause_sharing">Pause sharing</string>
     <string name="trip_map_offline">You are offline · saved plan only. Live locations, votes and new updates need internet.</string>
     <string name="trip_map_freshness_live">live</string>
@@ -687,6 +688,7 @@
         <item quantity="one">%d person</item>
         <item quantity="other">%d people</item>
     </plurals>
+    <string name="photos_title">Trip photos</string>
     <string name="photos_take_photo">Take a photo</string>
     <string name="photos_no_camera">No camera app is available on this device.</string>
     <string name="photos_no_settings">The settings cannot be opened here. Allow the camera for Roamigo in your device settings.</string>

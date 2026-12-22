@@ -9,14 +9,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -182,7 +185,7 @@ private fun CloseButton(saving: Boolean, onClose: () -> Unit) {
       enabled = !saving,
       colors =
           ButtonDefaults.textButtonColors(
-              containerColor = Color.Black.copy(alpha = 0.6f),
+              containerColor = Color.Black.copy(alpha = 0.5f),
               contentColor = Color.White,
               disabledContainerColor = Color.Black.copy(alpha = 0.3f),
               disabledContentColor = Color.White.copy(alpha = 0.5f),
@@ -202,8 +205,10 @@ private fun SaveButton(isOnline: Boolean, saving: Boolean, onSave: () -> Unit, m
       onClick = onSave,
       enabled = !saving,
       modifier = modifier.testTag(C.Tag.photo_preview_save),
-      shape = MaterialTheme.shapes.medium,
+      shape = MaterialTheme.shapes.small,
   ) {
+    Icon(Icons.Outlined.PhotoCamera, contentDescription = null)
+    Spacer(Modifier.width(Spacing.small))
     Text(
         stringResource(
             if (isOnline) R.string.photo_preview_save_online
@@ -219,7 +224,7 @@ private fun RetakeButton(saving: Boolean, onRetake: () -> Unit, modifier: Modifi
       onClick = onRetake,
       enabled = !saving,
       modifier = modifier.testTag(C.Tag.photo_preview_retake),
-      shape = MaterialTheme.shapes.medium,
+      shape = MaterialTheme.shapes.small,
       colors =
           ButtonDefaults.buttonColors(
               containerColor = MaterialTheme.colorScheme.background,
@@ -240,7 +245,7 @@ private fun Pill(text: String, tag: String, color: Color = Color.White) {
       text,
       modifier =
           Modifier.testTag(tag)
-              .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(50))
+              .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(50))
               .padding(horizontal = Spacing.large, vertical = Spacing.small),
       style = MaterialTheme.typography.bodySmall,
       color = color,
