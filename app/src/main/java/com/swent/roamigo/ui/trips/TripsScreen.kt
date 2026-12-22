@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -221,7 +222,7 @@ fun TripsScreen(
                   end = 20.dp,
                   bottom = 28.dp,
               ),
-          verticalArrangement = Arrangement.spacedBy(20.dp),
+          verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         item {
           TripsHeader(
@@ -264,12 +265,27 @@ fun TripsScreen(
           if (uiState.errorMessage == null) {
             if (uiState.mainTrip == null && uiState.otherTrips.isEmpty()) {
               item {
-                Text(
-                    text = stringResource(R.string.trips_empty),
-                    modifier = Modifier.semantics { testTag = C.Tag.trips_empty },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(
+                    modifier =
+                        Modifier.fillMaxWidth().padding(vertical = 48.dp).semantics {
+                          testTag = C.Tag.trips_empty
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                  Text(
+                      text = stringResource(R.string.trips_empty_title),
+                      style = MaterialTheme.typography.titleMedium,
+                      color = MaterialTheme.colorScheme.onSurface,
+                      textAlign = TextAlign.Center,
+                  )
+                  Text(
+                      text = stringResource(R.string.trips_empty),
+                      style = MaterialTheme.typography.bodyMedium,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                      textAlign = TextAlign.Center,
+                  )
+                }
               }
             }
             uiState.mainTrip?.let { trip ->
@@ -361,7 +377,7 @@ private fun NewTripButton(onClick: () -> Unit) {
       modifier =
           Modifier.fillMaxWidth()
               .padding(horizontal = 20.dp, vertical = 8.dp)
-              .height(50.dp)
+              .height(52.dp)
               .markNotImplemented(onClick)
               .semantics { testTag = C.Tag.trips_new_trip_button },
       shape = MaterialTheme.shapes.medium,
@@ -375,7 +391,7 @@ private fun NewTripButton(onClick: () -> Unit) {
     Spacer(modifier = Modifier.width(8.dp))
     Text(
         text = stringResource(R.string.trips_new_trip),
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleSmall,
     )
   }
 }

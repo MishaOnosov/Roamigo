@@ -75,7 +75,7 @@ class AuthenticationScreenTest {
     render(AuthenticationUiState(errorMessageRes = R.string.auth_sign_in_failed))
     composeRule.onNodeWithText("Sign-in didn’t work").performScrollTo().assertIsDisplayed()
     composeRule
-        .onNodeWithText("We couldn’t sign you in with Google. Please try again.")
+        .onNodeWithText("We couldn’t sign you in with Google. Check your connection and try again.")
         .assertIsDisplayed()
     assertSignInAccessible("Try again")
   }

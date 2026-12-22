@@ -6,7 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -199,6 +199,9 @@ class RoamigoAppMapNavigationTest {
     composeRule.onNodeWithTag(C.Tag.trip_map_map).assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.trip_map_error).assertDoesNotExist()
 
+    // Back leaves the map for the trip's Details, and Back again leaves the trip.
+    pressBack()
+    composeRule.waitForIdle()
     pressBack()
     waitForRoute(Route.TRIPS)
   }
@@ -278,6 +281,9 @@ class RoamigoAppMapNavigationTest {
           navController.currentBackStackEntry?.arguments?.getString("tripId"),
       )
     }
+    // Back leaves the map for the trip's Details, and Back again leaves the trip.
+    pressBack()
+    composeRule.waitForIdle()
     pressBack()
     waitForRoute(Route.TRIPS)
     composeRule.onNodeWithTag(C.Tag.trips_navigation_trips).assertIsSelected()
@@ -292,6 +298,7 @@ class RoamigoAppMapNavigationTest {
     composeRule.runOnIdle { locationRepository.sharing.value = true }
     composeRule.onNodeWithText(pause).assertIsDisplayed()
 
+    leaveTripSection()
     composeRule.onNodeWithText("Votes").performClick()
     composeRule.onNodeWithText(pause).performClick()
 
@@ -361,10 +368,12 @@ class RoamigoAppMapNavigationTest {
     composeRule.onNodeWithTag(C.Tag.trip_map_sharing_banner).assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.trip_map_sharing_button).assertDoesNotExist()
 
+    leaveTripSection()
     composeRule.onNodeWithText("Votes").performClick()
     composeRule.onNodeWithText("New vote").assertDoesNotExist()
 
-    composeRule.onNodeWithText("Photos").performClick()
+    composeRule.onNodeWithText("Details").performClick()
+    composeRule.onNodeWithTag(C.Tag.trip_overview_photos).performScrollTo().performClick()
     waitForTag(C.Tag.photos_screen)
     composeRule.onNodeWithTag(C.Tag.photos_take_photo).assertDoesNotExist()
     composeRule.runOnIdle {
@@ -374,6 +383,9 @@ class RoamigoAppMapNavigationTest {
       )
     }
 
+    // Back leaves the photos for Details, and Back again leaves the trip.
+    pressBack()
+    composeRule.waitForIdle()
     pressBack()
     waitForRoute(Route.TRIPS)
     composeRule.onNodeWithTag(C.Tag.trips_screen).assertIsDisplayed()
@@ -430,10 +442,14 @@ class RoamigoAppMapNavigationTest {
     composeRule.onNodeWithText(mainTrip.name).assertIsDisplayed()
   }
 
-  // The trip's Map tab comes before the global Map destination of the bottom bar.
   private fun openTripMapTab() {
+    composeRule.onNodeWithTag(C.Tag.trip_overview_map).performScrollTo().performClick()
+  }
+
+  // The map and the photos have no tab row; Back returns to the trip's tabs.
+  private fun leaveTripSection() {
     composeRule
-        .onAllNodesWithText(composeRule.activity.getString(R.string.trips_nav_map))[0]
+        .onNodeWithContentDescription(composeRule.activity.getString(R.string.trip_details_back))
         .performClick()
   }
 

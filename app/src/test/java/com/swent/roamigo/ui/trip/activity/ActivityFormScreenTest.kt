@@ -126,7 +126,7 @@ class ActivityFormScreenTest {
     compose.onNodeWithText("Add a start time").assertExists()
     compose.onNodeWithText("Choose a place").assertExists()
     compose.onNodeWithTag(ActivityFormTestTags.TIME_CLEAR).assertDoesNotExist()
-    compose.onNodeWithTag(ActivityFormTestTags.SUBMIT).assertTextContains("Add activity")
+    compose.onNodeWithTag(ActivityFormTestTags.SUBMIT).assertTextContains("Save activity")
     compose.onNodeWithTag(ActivityFormTestTags.DELETE).assertDoesNotExist()
     compose.onNodeWithText("Delete activity").assertDoesNotExist()
   }

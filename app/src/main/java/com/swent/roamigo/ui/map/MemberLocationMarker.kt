@@ -35,8 +35,8 @@ import com.swent.roamigo.model.location.MemberLocation
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.Spacing
 
-private val AvatarSize = 40.dp
-private val AvatarBorderWidth = 2.dp
+private val AvatarSize = 34.dp
+private val AvatarBorderWidth = 3.dp
 private const val STALE_ALPHA = 0.5f
 
 /**

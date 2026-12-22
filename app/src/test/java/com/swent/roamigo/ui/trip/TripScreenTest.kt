@@ -293,12 +293,12 @@ class TripScreenTest {
   fun tripTabsAndPrimaryActionsStayReachableOnSmallDisplays() {
     show()
 
-    composeRule.onNodeWithText("Photos").assertIsDisplayed().performClick().assertIsSelected()
+    composeRule.onNodeWithText("Itinerary").assertIsDisplayed().performClick().assertIsSelected()
     composeRule.onNodeWithText("Primary action").assertIsDisplayed().performClick()
     composeRule.onNodeWithTag(C.Tag.trips_navigation_trips).assertIsDisplayed().performClick()
 
     composeRule.runOnIdle {
-      assertEquals(TripSection.Photos, selectedTab)
+      assertEquals(TripSection.Itinerary, selectedTab)
       assertEquals(1, primaryClicks)
       assertEquals(1, tripsClicks)
     }
@@ -318,13 +318,13 @@ class TripScreenTest {
     composeRule.onNodeWithText("Pause sharing").assertIsDisplayed().performClick()
     composeRule.onNodeWithText("Primary action").assertIsDisplayed().performClick()
     composeRule.onNodeWithContentDescription("Members").assertIsDisplayed()
-    composeRule.onNodeWithText("Photos").assertIsDisplayed().performClick().assertIsSelected()
+    composeRule.onNodeWithText("Itinerary").assertIsDisplayed().performClick().assertIsSelected()
 
     composeRule.runOnIdle {
       assertEquals(1, addClicks)
       assertEquals(1, pauseClicks)
       assertEquals(1, primaryClicks)
-      assertEquals(TripSection.Photos, selectedTab)
+      assertEquals(TripSection.Itinerary, selectedTab)
     }
   }
 

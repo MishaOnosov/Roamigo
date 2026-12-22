@@ -1,6 +1,7 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.inviting
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -21,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +40,8 @@ import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.friends.InitialAvatar
 import com.swent.roamigo.ui.theme.Spacing
+
+private val inviteAvatarSize = 36.dp
 
 /** One sheet owns both tab ViewModels and observes a single account session. */
 @Composable
@@ -160,6 +165,7 @@ internal fun InviteFriendsScreen(
         loadState = state.loadState,
         isProcessing = state.processingUserId != null,
         onRefresh = onRefresh,
+        plain = true,
     )
 
     items(state.friends, key = { "friend/${it.userId}" }) { friend ->
@@ -196,6 +202,7 @@ private fun InviteFriendItem(
         friend.userId,
         friend.photoUrl,
         compact = true,
+        size = inviteAvatarSize,
     )
 
     Column(Modifier.weight(1f)) {
@@ -225,6 +232,8 @@ private fun InviteFriendItem(
         OutlinedButton(
             onClick = onRevoke,
             enabled = enabled,
+            shape = CircleShape,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             modifier =
                 Modifier.testTag(C.Tag.invite_friend_revoke_prefix + friend.userId).semantics {
                   contentDescription = label
@@ -238,6 +247,7 @@ private fun InviteFriendItem(
         Button(
             onClick = onSend,
             enabled = sendEnabled,
+            shape = CircleShape,
             modifier =
                 Modifier.testTag(C.Tag.invite_friend_send_prefix + friend.userId).semantics {
                   contentDescription = label

@@ -3,11 +3,8 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.ui
 
-import android.content.Context
 import android.content.Intent
-import android.os.Bundle
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.LocalActivity
@@ -16,9 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -34,16 +29,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
-import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navDeepLink
-import com.swent.roamigo.R
 import com.swent.roamigo.RoamigoApplication
 import com.swent.roamigo.model.authentication.AccountSignOut
 import com.swent.roamigo.model.authentication.AuthRepository
@@ -52,8 +43,6 @@ import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.friends.FriendRepository
 import com.swent.roamigo.model.location.LocationRepository
-import com.swent.roamigo.model.notification.Notification
-import com.swent.roamigo.model.notification.NotificationEvent
 import com.swent.roamigo.model.notification.NotificationRepository
 import com.swent.roamigo.model.photo.PhotoRepository
 import com.swent.roamigo.model.place.PlacePhotoRepository
@@ -69,55 +58,17 @@ import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.model.weather.WeatherRepository
-import com.swent.roamigo.ui.authentication.AuthenticationRoute
 import com.swent.roamigo.ui.components.LocalHasPendingFriendRequests
-import com.swent.roamigo.ui.friends.FriendsRoute
-import com.swent.roamigo.ui.friends.FriendsSearchRoute
 import com.swent.roamigo.ui.friends.PendingFriendRequestsViewModel
-import com.swent.roamigo.ui.heatmap.ExploredWorldRoute
 import com.swent.roamigo.ui.heatmap.VisitedCountryCounts
 import com.swent.roamigo.ui.map.LocationSharingRestoreViewModel
-import com.swent.roamigo.ui.map.TripOverviewMapRoute
 import com.swent.roamigo.ui.navigation.Route
-import com.swent.roamigo.ui.navigation.activityFormDay
-import com.swent.roamigo.ui.navigation.activityFormTrip
-import com.swent.roamigo.ui.navigation.activityId
-import com.swent.roamigo.ui.navigation.highlightedVoteId
-import com.swent.roamigo.ui.navigation.isReadOnly
-import com.swent.roamigo.ui.navigation.opensMap
 import com.swent.roamigo.ui.navigation.token
 import com.swent.roamigo.ui.navigation.tripId
-import com.swent.roamigo.ui.navigation.tripIdOrNull
-import com.swent.roamigo.ui.navigation.voteId
-import com.swent.roamigo.ui.notifications.NotificationsRoute
-import com.swent.roamigo.ui.notifications.inboxViewModel
-import com.swent.roamigo.ui.permissions.PermissionsScreen
-import com.swent.roamigo.ui.profile.ProfileRoute
 import com.swent.roamigo.ui.profile.isProfileSigningOut
-import com.swent.roamigo.ui.trip.TripRoute
-import com.swent.roamigo.ui.trip.TripScopeStore
-import com.swent.roamigo.ui.trip.activity.ActivityFormMode
-import com.swent.roamigo.ui.trip.activity.ActivityFormRoute
-import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
-import com.swent.roamigo.ui.trip.activity.EditActivityRoute
-import com.swent.roamigo.ui.trip.creation.CreateTripRoute
-import com.swent.roamigo.ui.trip.creation.TripReadyRoute
-import com.swent.roamigo.ui.trip.history.TripHistoryRoute
 import com.swent.roamigo.ui.trip.inviting.DirectInvitationSheetRoute
-import com.swent.roamigo.ui.trip.inviting.IncomingInvitationsRoute
-import com.swent.roamigo.ui.trip.inviting.IncomingInvitationsViewModel
-import com.swent.roamigo.ui.trip.inviting.JoinTripRoute
 import com.swent.roamigo.ui.trip.inviting.JoinWithCodeDialog
 import com.swent.roamigo.ui.trip.itinerary.ActivityRemovalViewModel
-import com.swent.roamigo.ui.trip.itinerary.PendingActivityRemoval
-import com.swent.roamigo.ui.trip.itinerary.activityRemovalUndoWindowMillis
-import com.swent.roamigo.ui.trip.members.TripMembersRoute
-import com.swent.roamigo.ui.trip.suggestion.SuggestionFormRoute
-import com.swent.roamigo.ui.trip.suggestion.SuggestionFormSession
-import com.swent.roamigo.ui.trip.voting.CreateVoteRoute
-import com.swent.roamigo.ui.trip.voting.VoteRoute
-import com.swent.roamigo.ui.trips.TripsRoute
-import java.io.Serializable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -308,478 +259,51 @@ private fun RoamigoNavigation(
       remember(authRepository) {
         if (authRepository.getCurrentUser() == null) Route.AUTHENTICATION else Route.TRIPS
       }
-  NavHost(navController = navController, startDestination = startDestination) {
-    composable(Route.PERMISSIONS) {
-      PermissionsScreen(
-          onContinue = {
-            navController.navigate(Route.TRIPS) {
-              popUpTo(Route.PERMISSIONS) { inclusive = true }
-              launchSingleTop = true
-            }
-            pendingJoinToken?.let { token ->
-              pendingJoinToken = null
-              navController.navigate(Route.join(token))
-            }
-          }
-      )
-    }
-    composable(Route.AUTHENTICATION) {
-      AuthenticationRoute(
-          authRepository = authRepository,
-          credentialManager = credentialManager,
-          onSignedIn = {
-            scope.launch { publishProfileSafely(userRepository) }
-
-            // Back from trips must not return to authentication or permissions.
-            navController.navigate(Route.PERMISSIONS) {
-              popUpTo(Route.AUTHENTICATION) { inclusive = true }
-              launchSingleTop = true
-            }
-          },
-      )
-    }
-    composable(Route.TRIPS) { entry ->
-      val refreshRequested by
-          entry.savedStateHandle.getStateFlow(TRIP_CREATED_KEY, false).collectAsState()
-      TripsRoute(
-          refreshRequested = refreshRequested,
-          onRefreshConsumed = { entry.savedStateHandle[TRIP_CREATED_KEY] = false },
-          onMapClick = onMapClick,
-          tripRepository = tripRepository,
-          userRepository = userRepository,
-          destinationRepository = destinationRepository,
-          authRepository = authRepository,
-          weatherRepository = weatherRepository,
-          onInviteTrip = { tripId -> inviteTripId = tripId },
-          onJoinClick = { joinCodeOpen = true },
-          onNewTripClick = { navController.navigate(Route.NEW_TRIP) },
-          onProfileClick = { navController.navigate(Route.PROFILE) },
-          onFriendsClick = onFriendsClick,
-          onHistoryClick = {
-            navController.navigate(Route.TRIP_HISTORY) { launchSingleTop = true }
-          },
-          onOpenTrip = { tripId -> navController.navigate(Route.tripDetails(tripId)) },
-      )
-    }
-    composable(Route.VOTE) { entry ->
-      val tripId = entry.tripId()
-      val voteId = entry.voteId()
-      SignedIn(authRepository, navController) { userId ->
-        val store = viewModel<TripScopeStore>(factory = TripScopeStore.factory(authRepository))
-        val session by store.session.collectAsStateWithLifecycle()
-        if (session.userId != userId) return@SignedIn
-        key(session) {
-          CompositionLocalProvider(
-              LocalViewModelStoreOwner provides store.ownerFor(tripId, entry)
-          ) {
-            VoteRoute(
-                userRepository = userRepository,
-                voteRepository = voteRepository,
-                tripId = tripId,
-                voteId = voteId,
-                currentUserId = userId,
-                onBack = dropUnlessResumed { navController.popBackStack() },
-                readOnly = entry.isReadOnly(),
-            )
-          }
-        }
-      }
-    }
-    composable(Route.NEW_VOTE) { entry ->
-      val tripId = entry.tripId()
-      SignedIn(authRepository, navController) { userId ->
-        // Ignores a second back or save during the exit animation, which would also pop the trip.
-        val leave = dropUnlessResumed { navController.popBackStack() }
-        CreateVoteRoute(
-            voteRepository = voteRepository,
-            tripId = tripId,
-            currentUserId = userId,
-            onBack = leave,
-            onVoteCreated = { leave() },
-        )
-      }
-    }
-    composable(Route.NEW_ACTIVITY) { entry ->
-      val tripId = entry.tripId()
-      val trip = remember(entry) { entry.activityFormTrip() }
-      val day = remember(entry) { entry.activityFormDay() }
-      val places = rememberPlaceRepository(placeRepository)
-      SignedIn(authRepository, navController) {
-        // Ignores a second ✕ or back during the exit animation, which would also pop the trip.
-        val leave = dropUnlessResumed { navController.popBackStack() }
-        ActivityFormRoute(
-            activityRepository = activityRepository,
-            tripRepository = tripRepository,
-            placeRepository = places,
-            mode = ActivityFormMode.Create(tripId, defaultDate = day),
-            trip = trip,
-            onClose = leave,
-            onActivitySaved = { leave() },
-            placePhotos = placePhotoRepository,
-            popularPlaces = popularPlaceRepository,
-            connectivityRepository = connectivityRepository,
-        )
-      }
-    }
-    composable(Route.NEW_SUGGESTION) { entry ->
-      SuggestionDestination(
-          entry,
-          navController,
-          authRepository,
-          tripRepository,
-          suggestionVoteRepository,
-          rememberPlaceRepository(placeRepository),
-      )
-    }
-    composable(Route.EDIT_ACTIVITY) { entry ->
-      val tripId = entry.tripId()
-      val activityId = entry.activityId()
-      val trip = remember(entry) { entry.activityFormTrip() }
-      val places = rememberPlaceRepository(placeRepository)
-      val undoWindow = activityRemovalUndoWindowMillis()
-      SignedIn(authRepository, navController) {
-        val leave = dropUnlessResumed { navController.popBackStack() }
-        EditActivityRoute(
-            activityRepository = activityRepository,
-            tripRepository = tripRepository,
-            placeRepository = places,
-            tripId = tripId,
-            activityId = activityId,
-            trip = trip,
-            onClose = leave,
-            onActivitySaved = { leave() },
-            onActivityDeleted = { activity ->
-              activityRemovals.remove(
-                  PendingActivityRemoval(tripId, activity.uid, activity.name),
-                  undoWindow,
-              )
-              leave()
-            },
-        )
-      }
-    }
-    composable(Route.MEMBERS) { entry ->
-      val tripId = entry.tripId()
-      SignedIn(authRepository, navController) { userId ->
-        TripMembersRoute(
-            tripId = tripId,
-            currentUserId = userId,
-            tripRepository = tripRepository,
-            userRepository = userRepository,
-            invitationService = invitationService,
-            onBack = dropUnlessResumed { navController.popBackStack() },
-            onInviteClick = { inviteTripId = tripId },
-            // The profile source may not know the signed-in user; their account name does.
-            currentUserName = authRepository.getCurrentUser()?.displayName,
-            deletionService = tripDeletionService,
-            onTripDeleted = {
-              requestTripsRefresh(navController)
-              leaveForTrips(navController)
-            },
-        )
-      }
-    }
-    composable(Route.FRIENDS) {
-      SignedIn(authRepository, navController) { userId ->
-        FriendsRoute(
-            friendRepository = friendRepository,
-            userRepository = userRepository,
-            authRepository = authRepository,
-            currentUserId = userId,
-            onSessionEnded = { redirectToAuthentication(navController) },
-            onTripsClick = onTripsClick,
-            onMapClick = onMapClick,
-            onAddFriendClick = { navController.navigate(Route.FRIENDS_SEARCH) },
-            tripRepository = tripRepository,
-        )
-      }
-    }
-
-    composable(Route.FRIENDS_SEARCH) {
-      SignedIn(authRepository, navController) { userId ->
-        FriendsSearchRoute(
-            userRepository = userRepository,
-            friendRepository = friendRepository,
-            authRepository = authRepository,
-            currentUserId = userId,
-            onBack = dropUnlessResumed { navController.popBackStack() },
-            onSessionEnded = { redirectToAuthentication(navController) },
-        )
-      }
-    }
-    composable(Route.PROFILE) {
-      ProfileRoute(
-          authRepository = authRepository,
-          notificationRepository = notificationRepository,
-          locationRepository = locationRepository,
-          onNotificationsClick =
-              dropUnlessResumed {
-                navController.navigate(Route.NOTIFICATIONS) { launchSingleTop = true }
-              },
-          endSession = endProfileSession,
-          onSignedOut = {
-            navController.navigate(Route.AUTHENTICATION) {
-              popUpTo(navController.graph.id)
-              launchSingleTop = true
-            }
-          },
-          onStillSignedIn = {
-            pendingJoinToken?.let { token ->
-              pendingJoinToken = null
-              if (authRepository.getCurrentUser() != null) {
-                navController.navigate(Route.join(token)) { launchSingleTop = true }
-              }
-            }
-          },
-          onTripsClick = onTripsClick,
-          onMapClick = onMapClick,
-          onFriendsClick = onFriendsClick,
-          onIncomingInvitationsClick =
-              dropUnlessResumed {
-                navController.navigate(Route.INCOMING_INVITATIONS) { launchSingleTop = true }
-              },
-      )
-    }
-
-    composable(Route.NOTIFICATIONS) {
-      SignedIn(authRepository, navController) { userId ->
-        NotificationsRoute(
-            notificationRepository = notificationRepository,
-            authRepository = authRepository,
-            currentUserId = userId,
-            onBack = dropUnlessResumed { navController.popBackStack() },
-            onSessionEnded = { redirectToAuthentication(navController) },
-            onOpenNotification = { notification ->
-              openNotification(
-                  navController,
-                  authRepository,
-                  userId,
-                  notification,
-              )
-            },
-        )
-      }
-    }
-
-    composable(Route.INCOMING_INVITATIONS) { entry ->
-      IncomingInvitationsDestination(
-          entry = entry,
+  val env =
+      NavGraphEnvironment(
           navController = navController,
-          authRepository = authRepository,
-          invitationService = invitationService,
-      )
-    }
-
-    composable(Route.TRIP_HISTORY) { entry ->
-      TripHistoryRoute(
-          tripRepository = tripRepository,
-          countryCounts = countryCounts,
-          sharedOwner = entry,
-          onBackClick = dropUnlessResumed { navController.popBackStack() },
-          onMapClick = onMapClick,
-          onTripsClick = onTripsClick,
-          onOpenTrip = { tripId ->
-            navController.navigate(Route.tripDetails(tripId, readOnly = true))
-          },
-          onOpenWorldMapClick = {
-            navController.navigate(Route.EXPLORED_WORLD) { launchSingleTop = true }
-          },
-          onFriendsClick = onFriendsClick,
-      )
-    }
-
-    composable(Route.EXPLORED_WORLD) { entry ->
-      val historyEntry = remember(entry) { navController.getBackStackEntry(Route.TRIP_HISTORY) }
-
-      ExploredWorldRoute(
-          tripRepository = tripRepository,
-          countryCounts = countryCounts,
-          sharedOwner = historyEntry,
-          onBackClick = dropUnlessResumed { navController.popBackStack() },
-      )
-    }
-
-    @Composable
-    fun TripDetailsDestination(
-        entry: NavBackStackEntry,
-        markHighlightedVoteRead: (() -> Unit)? = null,
-    ) {
-      val tripId = entry.tripId()
-      val fromHistory = entry.isReadOnly()
-      val suggestionAuthor by
-          entry.savedStateHandle
-              .getStateFlow<String?>(SUGGESTION_CREATED_KEY, null)
-              .collectAsStateWithLifecycle()
-      TripRoute(
-          tripId = tripId,
-          entryOwner = entry,
-          fromHistory = fromHistory,
-          openMap = entry.opensMap(),
-          highlightedVoteId = entry.highlightedVoteId(),
-          onHighlightedVoteVisible = suggestionAwareVoteRead(entry, markHighlightedVoteRead),
-          onVotesTabSelected = {
-            if (markHighlightedVoteRead != null) {
-              entry.savedStateHandle[SUGGESTION_RETURN_KEY] = false
-            }
-          },
-          authRepository = authRepository,
+          context = context,
+          voteRepository = voteRepository,
+          friendRepository = friendRepository,
           tripRepository = tripRepository,
           activityRepository = activityRepository,
+          suggestionVoteRepository = suggestionVoteRepository,
           userRepository = userRepository,
-          voteRepository = voteRepository,
+          authRepository = authRepository,
+          credentialManager = credentialManager,
+          destinationRepository = destinationRepository,
           photoRepository = photoRepository,
           connectivityRepository = connectivityRepository,
-          locationRepository = locationRepository,
           tripSyncRepository = tripSyncRepository,
+          locationRepository = locationRepository,
+          placeRepository = placeRepository,
           weatherRepository = weatherRepository,
           placePhotoRepository = placePhotoRepository,
-          onBack = dropUnlessResumed { navController.leaveTripDetails(entry) },
-          onAuthenticationRequired = { redirectToAuthentication(navController) },
-          onOpenVote = { voteId, readOnly ->
-            navController.navigate(Route.vote(tripId, voteId, readOnly))
-          },
-          onCreateVote = { navController.navigate(Route.newVote(tripId)) },
-          onCreateActivity = { trip, day ->
-            navController.openTripForm(entry, Route.newActivity(tripId, trip, day))
-          },
-          consumeSuggestionResult =
-              suggestionAuthor?.let { { consumeSuggestionResult(entry, authRepository, context) } },
-          onCreateSuggestion = { trip, author ->
-            openSuggestionForm(entry, navController, author, trip)
-          },
-          onEditActivity = { trip, activityId ->
-            navController.openTripForm(entry, Route.editActivity(tripId, activityId, trip))
-          },
+          popularPlaceRepository = popularPlaceRepository,
+          countryCounts = countryCounts,
+          invitationService = invitationService,
+          tripDeletionService = tripDeletionService,
+          notificationRepository = notificationRepository,
           activityRemovals = activityRemovals,
-          onMembersClick = { navController.navigate(Route.members(tripId)) },
-          onInviteClick = { inviteTripId = tripId },
-          onTripsClick = onTripsClick,
+          endProfileSession = endProfileSession,
+          publishProfile = { scope.launch { publishProfileSafely(userRepository) } },
+          getPendingJoinToken = { pendingJoinToken },
+          setPendingJoinToken = { pendingJoinToken = it },
+          openInvitationSheet = { inviteTripId = it },
+          openJoinCodeDialog = { joinCodeOpen = true },
           onMapClick = onMapClick,
           onFriendsClick = onFriendsClick,
-      )
-    }
-    composable(Route.TRIP_DETAILS) { TripDetailsDestination(it) }
-    composable(Route.TRIP_DETAILS_FOR_VOTE) { entry ->
-      TripDetailsDestination(
-          entry,
-          voteNotificationReadAction(entry, navController, notificationRepository, authRepository),
-      )
-    }
-
-    composable(Route.TRIP_READY) { entry ->
-      val id = entry.tripId()
-      val photo by
-          entry.savedStateHandle.getStateFlow<Bundle?>("ready_photo", null).collectAsState()
-      fun openTrip(openMap: Boolean) {
-        navController.navigate(Route.tripDetails(id, openMap = openMap)) {
-          popUpTo(Route.TRIP_READY) { inclusive = true }
-          launchSingleTop = true
-        }
-      }
-      TripReadyRoute(
-          tripRepository = tripRepository,
-          tripId = id,
-          photo = photo,
-          onInviteClick = { inviteTripId = id },
-          onShareLocationClick = { openTrip(openMap = true) },
-          onOpenItineraryClick = { openTrip(openMap = false) },
-          // Repeated taps must not start another navigation while this screen is leaving.
-          onBackToTripsClick = dropUnlessResumed { leaveForTrips(navController) },
-          currentUserId = authRepository.getCurrentUser()?.uid.orEmpty(),
-      )
-    }
-
-    composable(
-        Route.JOIN,
-        deepLinks =
-            listOf(
-                navDeepLink {
-                  uriPattern = "${InvitationLinks.SCHEME}://${InvitationLinks.HOST}/{token}"
-                }
-            ),
-    ) { entry ->
-      val token = entry.token()
-      if (authRepository.getCurrentUser() == null) {
-        LaunchedEffect(token) {
-          pendingJoinToken = token
-          redirectToAuthentication(navController)
-        }
-      } else {
-        JoinTripRoute(
-            token = token,
-            service = invitationService,
-            onJoined = { tripId ->
-              // The join screen is removed, not the trips list below it, which can be missing (a
-              // link
-              // opened while Permissions was showing). Otherwise back would return to a joined
-              // screen that joins again.
-              // Trips home does not know the trip yet. Creating a trip refreshes it the same way.
-              requestTripsRefresh(navController)
-              navController.navigate(Route.tripDetails(tripId)) {
-                popUpTo(Route.JOIN) { inclusive = true }
-                launchSingleTop = true
-              }
-            },
-            onClose =
-                dropUnlessResumed {
-                  if (!navController.popBackStack()) {
-                    navController.navigate(Route.TRIPS) { launchSingleTop = true }
-                  }
-                },
-        )
-      }
-    }
-
-    composable(Route.NEW_TRIP) { entry ->
-      CreateTripRoute(
-          tripRepository = tripRepository,
-          destinationRepository = destinationRepository,
-          savedStateHandle = entry.savedStateHandle,
-          onClose = dropUnlessResumed { navController.popBackStack() },
-          onSignIn = {
-            navController.navigate(Route.AUTHENTICATION) {
-              popUpTo(Route.TRIPS) { inclusive = true }
-              launchSingleTop = true
-            }
-          },
-          onTripCreated = { tripId, photo ->
-            requestTripsRefresh(navController)
-            navController.navigate(Route.tripReady(tripId)) {
-              popUpTo(Route.NEW_TRIP) { inclusive = true }
-              launchSingleTop = true
-            }
-            if (photo != null) {
-              navController.currentBackStackEntry
-                  ?.savedStateHandle
-                  ?.set(
-                      "ready_photo",
-                      Bundle().apply {
-                        putString("url", photo.imageUrl)
-                        putString("creator", photo.creator)
-                        putString("source", photo.sourceUrl)
-                        putString("license", photo.license)
-                        putString("licenseUrl", photo.licenseUrl)
-                        putString("title", photo.title)
-                        putString("credit", photo.credit)
-                      },
-                  )
-            }
-          },
-      )
-    }
-
-    composable(Route.TRIP_OVERVIEW_MAP) {
-      TripOverviewMapRoute(
-          tripRepository = tripRepository,
-          onMarkerClick = { tripId ->
-            navController.navigate(Route.tripDetails(tripId, openMap = true))
-          },
           onTripsClick = onTripsClick,
-          onMapClick = {},
-          onFriendsClick = onFriendsClick,
-          destinationRepository = destinationRepository,
       )
-    }
+  NavHost(navController = navController, startDestination = startDestination) {
+    authGraph(env)
+    tripsGraph(env)
+    tripDetailsGraph(env)
+    voteGraph(env)
+    activityFormsGraph(env)
+    friendsGraph(env)
+    profileGraph(env)
+    invitationsGraph(env)
   }
   // After the NavHost, so that it is asked first (the last handler added is).
   IgnoreSystemBackWhileNavigating(navController)
@@ -845,225 +369,6 @@ private fun IgnoreSystemBackWhileNavigating(navController: NavHostController) {
   }
 }
 
-/** Returns [injected], or the app-wide place repository when none was injected. */
-@Composable
-private fun rememberPlaceRepository(injected: PlaceRepository?): PlaceRepository {
-  val context = LocalContext.current
-  return injected
-      ?: remember(context) { (context.applicationContext as RoamigoApplication).placeRepository }
-}
-
-private fun NavHostController.leaveTripDetails(entry: NavBackStackEntry) {
-  if (currentBackStackEntry != entry) return
-  if (entry.isReadOnly()) popBackStack() else popBackStack(Route.TRIPS, inclusive = false)
-}
-
-private fun NavHostController.openTripForm(
-    origin: NavBackStackEntry,
-    route: String,
-): NavBackStackEntry? {
-  // A second tap during the transition would stack another form above the first one.
-  if (currentBackStackEntry != origin) return null
-  navigate(route)
-  return currentBackStackEntry
-}
-
-private fun openSuggestionForm(
-    origin: NavBackStackEntry,
-    navController: NavHostController,
-    author: String,
-    trip: ActivityFormTrip,
-) {
-  val form =
-      navController.openTripForm(origin, Route.newSuggestion(origin.tripId(), trip)) ?: return
-  // Persist the opening account and entry rather than inferring them during restoration.
-  form.savedStateHandle[SUGGESTION_ORIGIN_KEY] = origin.id
-  form.savedStateHandle[SUGGESTION_AUTHOR_KEY] = author
-}
-
-@Composable
-private fun suggestionAwareVoteRead(
-    entry: NavBackStackEntry,
-    markRead: (() -> Unit)?,
-): (() -> Unit)? {
-  if (markRead == null) return null
-  val suppressed = entry.savedStateHandle.getStateFlow(SUGGESTION_RETURN_KEY, false)
-  val returningFromSuggestion by suppressed.collectAsStateWithLifecycle()
-  if (returningFromSuggestion) return null
-  return { if (!suppressed.value) markRead() }
-}
-
-@Composable
-private fun SuggestionDestination(
-    entry: NavBackStackEntry,
-    navController: NavHostController,
-    authRepository: AuthRepository,
-    tripRepository: TripRepository,
-    repository: SuggestionVoteRepository,
-    places: PlaceRepository,
-) {
-  val tripId = entry.tripId()
-  val trip = remember(entry) { entry.activityFormTrip() }
-  val session =
-      SuggestionFormSession(
-          authRepository,
-          tripRepository,
-          entry.savedStateHandle.get<String>(SUGGESTION_AUTHOR_KEY),
-          readOnly = suggestionOrigin(entry, navController)?.isReadOnly() == true,
-      )
-  val leave = dropUnlessResumed {
-    if (navController.currentBackStackEntry == entry) {
-      val returnedToTrip =
-          suggestionOrigin(entry, navController) != null && navController.popBackStack()
-      if (!returnedToTrip) leaveForTrips(navController)
-    }
-  }
-  SuggestionFormRoute(
-      repository = repository,
-      placeRepository = places,
-      tripId = tripId,
-      trip = trip,
-      session = session,
-      onClose = leave,
-      isCurrent = { navController.currentBackStackEntry == entry },
-      onAccountInvalidated = leaveInvalidSuggestion(navController, authRepository),
-      onSaved = {
-        // A confirmed write without a matching origin must not notify another trip.
-        suggestionOrigin(entry, navController)?.let {
-          it.savedStateHandle[SUGGESTION_CREATED_KEY] = session.userId
-          // The automatic return to Votes is independent of the notification read action.
-          if (it.destination.route == Route.TRIP_DETAILS_FOR_VOTE) {
-            it.savedStateHandle[SUGGESTION_RETURN_KEY] = true
-          }
-        }
-        leave()
-      },
-  )
-}
-
-private fun leaveInvalidSuggestion(
-    navController: NavHostController,
-    authRepository: AuthRepository,
-): () -> Unit = {
-  if (authRepository.getCurrentUser() == null) redirectToAuthentication(navController)
-  else leaveForTrips(navController)
-}
-
-private fun consumeSuggestionResult(
-    entry: NavBackStackEntry,
-    authRepository: AuthRepository,
-    context: Context,
-): Boolean {
-  val author = entry.savedStateHandle.get<String>(SUGGESTION_CREATED_KEY) ?: return false
-  entry.savedStateHandle[SUGGESTION_CREATED_KEY] = null
-  if (authRepository.getCurrentUser()?.uid != author) return false
-  // Selecting Votes takes the Plan tab's Undo snackbar host out of composition.
-  Toast.makeText(context, R.string.suggestion_added, Toast.LENGTH_SHORT).show()
-  return true
-}
-
-private fun suggestionOrigin(entry: NavBackStackEntry, navController: NavController) =
-    navController.previousBackStackEntry?.takeIf {
-      it.id == entry.savedStateHandle.get<String>(SUGGESTION_ORIGIN_KEY) &&
-          it.tripIdOrNull() == entry.tripId() &&
-          (it.destination.route == Route.TRIP_DETAILS ||
-              it.destination.route == Route.TRIP_DETAILS_FOR_VOTE)
-    }
-
-private fun leaveForTrips(navController: NavHostController) {
-  if (!navController.popBackStack(Route.TRIPS, inclusive = false)) {
-    navController.navigate(Route.TRIPS) {
-      popUpTo(navController.graph.id)
-      launchSingleTop = true
-    }
-  }
-}
-
-@Composable
-private fun IncomingInvitationsDestination(
-    entry: NavBackStackEntry,
-    navController: NavHostController,
-    authRepository: AuthRepository,
-    invitationService: TripInvitationService,
-) {
-  SignedIn(authRepository, navController) { userId ->
-    // Keep an in-flight response and its recovery when the invitation destination is popped.
-    val owner =
-        remember(entry) {
-          try {
-            navController.getBackStackEntry(Route.TRIPS)
-          } catch (_: IllegalArgumentException) {
-            null
-          }
-        }
-    if (owner == null) {
-      // A restored or malformed stack without Trips cannot own a recipient operation.
-      LaunchedEffect(entry) {
-        if (navController.currentBackStackEntry == entry) leaveForTrips(navController)
-      }
-      return@SignedIn
-    }
-    val refreshHandle = owner.savedStateHandle
-    val model: IncomingInvitationsViewModel =
-        viewModel(
-            viewModelStoreOwner = owner,
-            key = "incoming_invitations_$userId",
-            factory =
-                IncomingInvitationsViewModel.factory(userId, invitationService, authRepository) {
-                  refreshHandle[TRIP_CREATED_KEY] = true
-                },
-        )
-    IncomingInvitationsRoute(
-        sharedModel = model,
-        service = invitationService,
-        authRepository = authRepository,
-        currentUserId = userId,
-        onBack = dropUnlessResumed { navController.popBackStack() },
-        onSessionEnded = {
-          if (navController.currentBackStackEntry == entry) {
-            redirectToAuthentication(navController)
-          }
-        },
-        onAccepted = { tripId ->
-          if (
-              authRepository.getCurrentUser()?.uid == userId &&
-                  navController.currentBackStackEntry == entry
-          ) {
-            navController.navigate(Route.tripDetails(tripId)) {
-              popUpTo(Route.TRIPS)
-              launchSingleTop = true
-            }
-          }
-        },
-    )
-  }
-}
-
-/**
- * Shows [content] for the signed-in user, or sends the user to authentication when the session is
- * gone, so routes that need an account do not each repeat the check.
- */
-@Composable
-private fun SignedIn(
-    authRepository: AuthRepository,
-    navController: NavHostController,
-    content: @Composable (userId: String) -> Unit,
-) {
-  val userId = authRepository.getCurrentUser()?.uid
-  if (userId == null) {
-    LaunchedEffect(Unit) { redirectToAuthentication(navController) }
-  } else {
-    content(userId)
-  }
-}
-
-private fun redirectToAuthentication(navController: NavHostController) {
-  navController.navigate(Route.AUTHENTICATION) {
-    popUpTo(navController.graph.id)
-    launchSingleTop = true
-  }
-}
-
 /** Signs the account out, then clears its saved credentials, within [accountSignOut]. */
 private fun accountSessionEnd(
     accountSignOut: AccountSignOut,
@@ -1077,13 +382,6 @@ private fun accountSessionEnd(
     } catch (e: ClearCredentialException) {
       Log.w("RoamigoApp", "Could not clear credential state", e)
     }
-  }
-}
-
-private fun navigateRoot(navController: NavHostController, route: String) {
-  navController.navigate(route) {
-    popUpTo(Route.TRIPS)
-    launchSingleTop = true
   }
 }
 
@@ -1133,97 +431,5 @@ private suspend fun publishProfileSafely(userRepository: UserRepository) {
     throw error
   } catch (error: Exception) {
     Log.w("RoamigoApp", "Could not publish user directory profile", error)
-  }
-}
-
-/** The account that opened the form, stored on the suggestion form entry. */
-internal const val SUGGESTION_AUTHOR_KEY = "suggestion_author"
-
-/** The originating trip entry ID, stored on the suggestion form entry. */
-internal const val SUGGESTION_ORIGIN_KEY = "suggestion_origin"
-
-/** The author of the saved suggestion, stored on the trip entry until confirmation is consumed. */
-internal const val SUGGESTION_CREATED_KEY = "suggestion_created"
-
-/**
- * Stored on the notification trip entry so the automatic return to Votes leaves its highlighted
- * notification unread until the user explicitly selects Votes.
- */
-internal const val SUGGESTION_RETURN_KEY = "suggestion_return"
-
-/** The saved-state key that asks Trips home to reload, after a trip was created or joined. */
-private const val TRIP_CREATED_KEY = "trip_created"
-private const val VOTE_NOTIFICATION_CONTEXT = "vote_notification_context"
-
-private data class OpenedVoteNotification(val notificationId: String, val userId: String) :
-    Serializable
-
-private fun openNotification(
-    navController: NavController,
-    authRepository: AuthRepository,
-    userId: String,
-    notification: Notification,
-) {
-  // The account can switch before the inbox's auth observer clears its rows.
-  if (
-      authRepository.getCurrentUser()?.uid != userId ||
-          navController.currentDestination?.route != Route.NOTIFICATIONS
-  )
-      return
-
-  when (val event = notification.event) {
-    is NotificationEvent.TripVoteCreated ->
-        openVoteNotification(
-            navController,
-            userId,
-            notification.uid,
-            event,
-        )
-
-    is NotificationEvent.TripInvitationReceived ->
-        navController.navigate(Route.INCOMING_INVITATIONS) { launchSingleTop = true }
-  }
-}
-
-private fun openVoteNotification(
-    navController: NavController,
-    userId: String,
-    notificationId: String,
-    vote: NotificationEvent.TripVoteCreated,
-) {
-  navController.navigate(Route.tripDetailsForVote(vote.tripId, vote.voteId))
-
-  navController
-      .getBackStackEntry(Route.TRIP_DETAILS_FOR_VOTE)
-      .savedStateHandle[VOTE_NOTIFICATION_CONTEXT] = OpenedVoteNotification(notificationId, userId)
-}
-
-@Composable
-private fun voteNotificationReadAction(
-    entry: NavBackStackEntry,
-    navController: NavController,
-    notificationRepository: NotificationRepository,
-    authRepository: AuthRepository,
-): (() -> Unit)? {
-  val notification by
-      entry.savedStateHandle
-          .getStateFlow<OpenedVoteNotification?>(VOTE_NOTIFICATION_CONTEXT, null)
-          .collectAsStateWithLifecycle()
-  val opened = notification ?: return null
-  // The inbox stays on the back stack when it opens a vote notification.
-  val inboxEntry = remember(entry) { navController.getBackStackEntry(Route.NOTIFICATIONS) }
-  val inbox = inboxViewModel(notificationRepository, authRepository, opened.userId, inboxEntry)
-  return { inbox.markAsReadAfterViewing(opened.notificationId) }
-}
-
-/**
- * Asks Trips home to reload. Trips home is missing from the back stack only when a link was opened
- * while Permissions was still showing; it then loads fresh when it is opened.
- */
-private fun requestTripsRefresh(navController: NavHostController) {
-  try {
-    navController.getBackStackEntry(Route.TRIPS).savedStateHandle[TRIP_CREATED_KEY] = true
-  } catch (_: IllegalArgumentException) {
-    // Trips home is not on the back stack.
   }
 }

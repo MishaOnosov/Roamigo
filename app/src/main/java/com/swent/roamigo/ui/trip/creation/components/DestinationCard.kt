@@ -133,7 +133,7 @@ fun DestinationCard(
     if (selected) {
       Box(
           Modifier.align(Alignment.TopEnd)
-              .padding(8.dp)
+              .padding(10.dp)
               .size(24.dp)
               .clip(CircleShape)
               .background(colors.primary),
@@ -146,14 +146,14 @@ fun DestinationCard(
       Text(
           destination.name,
           color = colors.onPrimary,
-          style = MaterialTheme.typography.titleSmall,
+          style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
       )
       Text(
           destination.countryName,
           color = colors.onPrimary,
-          style = MaterialTheme.typography.labelSmall,
+          style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
       )

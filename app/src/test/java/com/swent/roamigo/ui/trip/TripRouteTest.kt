@@ -104,6 +104,9 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.map.TripMapUiState
 import com.swent.roamigo.ui.map.TripMapViewModel
 import com.swent.roamigo.ui.map.toTripMarkerUiState
+import com.swent.roamigo.ui.openItinerary
+import com.swent.roamigo.ui.openTripMap
+import com.swent.roamigo.ui.openTripPhotos
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
 import com.swent.roamigo.ui.trip.itinerary.ActivityRemovalViewModel
@@ -186,12 +189,13 @@ class TripRouteTest {
       }
     }
 
+    composeRule.openItinerary()
     composeRule
         .onNodeWithText("We couldn't load the plan. Check your connection and try again.")
         .assertIsDisplayed()
     composeRule.onNodeWithText("Votes").performClick()
     composeRule.onNodeWithText("New vote").assertDoesNotExist()
-    composeRule.onNodeWithText("Photos").performClick()
+    composeRule.openTripPhotos()
     composeRule.onNodeWithText("Take a photo").assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.photos_screen).assertIsDisplayed()
   }
@@ -234,18 +238,12 @@ class TripRouteTest {
     composeRule.runOnIdle { assertTrue(photoRequests.isEmpty()) }
 
     // The trip's tab row comes before the app's bottom bar, which also has a Map item.
-    composeRule
-        .onAllNodesWithText(composeRule.activity.getString(R.string.trips_nav_map))[0]
-        .performClick()
+    composeRule.openTripMap()
     composeRule.onNodeWithTag(C.Tag.trip_map_map).assertIsDisplayed()
     composeRule.runOnIdle { assertEquals(listOf(trip.uid), photoRequests) }
 
-    composeRule
-        .onNodeWithText(composeRule.activity.getString(R.string.trip_details_tab))
-        .performClick()
-    composeRule
-        .onAllNodesWithText(composeRule.activity.getString(R.string.trips_nav_map))[0]
-        .performClick()
+    composeRule.openItinerary()
+    composeRule.openTripMap()
     composeRule.runOnIdle { assertEquals(listOf(trip.uid), photoRequests) }
   }
 
@@ -300,9 +298,7 @@ class TripRouteTest {
       assertEquals(listOf(trip.uid), photoRequests)
     }
 
-    composeRule
-        .onNodeWithText(composeRule.activity.getString(R.string.trip_details_tab))
-        .performClick()
+    composeRule.openItinerary()
     composeRule.onNodeWithTag(C.Tag.trip_add_button).assertIsDisplayed()
   }
 
@@ -340,9 +336,7 @@ class TripRouteTest {
     composeRule.onNodeWithTag(C.Tag.photo_preview_location).performClick()
     composeRule.onNodeWithTag(C.Tag.trip_map_sharing_button).assertIsDisplayed()
     locations.hasPermission = true
-    composeRule
-        .onNodeWithText(composeRule.activity.getString(R.string.trips_nav_photos))
-        .performClick()
+    composeRule.openTripPhotos()
 
     composeRule.onNodeWithTag(C.Tag.photo_preview).assertIsDisplayed()
     composeRule.waitUntil(5_000) {
@@ -484,9 +478,7 @@ class TripRouteTest {
       }
     }
 
-    composeRule
-        .onNodeWithText(composeRule.activity.getString(R.string.trips_nav_photos))
-        .performClick()
+    composeRule.openTripPhotos()
     composeRule.onNodeWithTag(C.Tag.photos_take_photo).assertIsDisplayed().performClick()
     composeRule.waitUntil(5_000) {
       runCatching {
@@ -552,6 +544,7 @@ class TripRouteTest {
       }
     }
 
+    composeRule.openItinerary()
     composeRule
         .onNodeWithText("We couldn't load the plan. Check your connection and try again.")
         .assertIsDisplayed()
@@ -560,7 +553,7 @@ class TripRouteTest {
     composeRule.onNodeWithText(trip.name).assertIsDisplayed()
     composeRule.onNodeWithText("Votes").performClick()
     composeRule.onNodeWithText("Start a vote").assertIsDisplayed()
-    composeRule.onNodeWithText("Photos").performClick()
+    composeRule.openTripPhotos()
     composeRule.onNodeWithText("Take a photo").assertIsDisplayed()
   }
 
@@ -623,7 +616,7 @@ class TripRouteTest {
     val photos = countingPhotos(photoRequests, listOf(tripPhoto("a"), tripPhoto("b")))
     showRoute(fromHistory = false, photoRepository = photos)
 
-    composeRule.onNodeWithText("Photos").performClick()
+    composeRule.openTripPhotos()
 
     composeRule.onNodeWithTag(C.Tag.photos_summary).assertTextEquals("2 photos · 1 person")
     composeRule.runOnIdle { assertEquals(listOf("trip-id"), photoRequests) }
@@ -674,7 +667,7 @@ class TripRouteTest {
     photos.setUploaded(listOf(tripPhoto("a", uploadedBy = uploaderId)))
     showRoute(fromHistory = false, users = users, photoRepository = photos, ownerId = uploaderId)
 
-    composeRule.onNodeWithText("Photos").performClick()
+    composeRule.openTripPhotos()
     composeRule.onNodeWithTag(C.Tag.photos_uploaded_prefix + "a").performClick()
   }
 
@@ -835,7 +828,7 @@ class TripRouteTest {
     composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performClick()
     dialogText("Market").performClick()
     dialogText("Submit vote").performClick()
-    composeRule.onNodeWithText("Change vote").performClick()
+    composeRule.onNodeWithText("Change my vote").performClick()
     dialogText("Restaurant").performClick()
     val submit =
         checkNotNull(
@@ -1048,6 +1041,7 @@ class TripRouteTest {
     composeRule.runOnIdle {
       auth.setCurrentAccount(AuthenticatedUser("other", "Other", "other@example.com", null))
     }
+    composeRule.openItinerary()
     composeRule.onNodeWithTag(C.Tag.itineraryActivity("old")).assertDoesNotExist()
     composeRule.runOnIdle {
       assertEquals(listOf("trip-id", "trip-id"), activities.requests.map { it.first })
@@ -1059,6 +1053,7 @@ class TripRouteTest {
     composeRule.onNodeWithTag(C.Tag.itineraryActivity("obsolete-account")).assertDoesNotExist()
 
     composeRule.runOnIdle { currentTrip.value = "another-trip" }
+    composeRule.openItinerary()
     composeRule.onNodeWithTag(C.Tag.itineraryActivity("new-account")).assertDoesNotExist()
     composeRule.runOnIdle {
       assertEquals("another-trip", activities.requests.last().first)
@@ -1100,6 +1095,7 @@ class TripRouteTest {
     }
 
     composeRule.onNodeWithText("Open trip").performClick()
+    composeRule.openItinerary()
     val tomorrow = today().plusDays(1)
     val lunch = lunchOn(tomorrow).toActivity("lunch", "trip-id", "member", Timestamp(900, 0))
     val markerId = lunch.toTripMarkerUiState().id
@@ -1138,6 +1134,7 @@ class TripRouteTest {
     composeRule.onNodeWithText("Open trip").assertIsDisplayed()
     composeRule.runOnIdle { assertEquals(0, activities.active) }
     composeRule.onNodeWithText("Open trip").performClick()
+    composeRule.openItinerary()
     composeRule.runOnIdle {
       assertTrue(originalModel !== modelForEntry())
       assertEquals(2, activities.requests.size)
@@ -1160,6 +1157,7 @@ class TripRouteTest {
         onEditActivity = { _, _ -> nav.navigate("edit") },
     )
     composeRule.onNodeWithText("Open trip").performClick()
+    composeRule.openItinerary()
     composeRule.runOnIdle { activities.emit(0, listOf(activities.activity("old"))) }
     composeRule.onNode(clickableInRow("old")).performClick()
     composeRule.onNodeWithText("Editing activity").assertIsDisplayed()
@@ -1172,6 +1170,7 @@ class TripRouteTest {
       activities.emit(0, listOf(activities.activity("obsolete")))
       nav.popBackStack()
     }
+    composeRule.openItinerary()
     composeRule.onNodeWithTag(C.Tag.itineraryActivity("old")).assertDoesNotExist()
     composeRule.runOnIdle {
       assertEquals(2, activities.requests.size)
@@ -1183,15 +1182,11 @@ class TripRouteTest {
   }
 
   private fun openMapTab() {
-    composeRule
-        .onAllNodesWithText(composeRule.activity.getString(R.string.trips_nav_map))[0]
-        .performClick()
+    composeRule.openTripMap()
   }
 
   private fun openPlanTab() {
-    composeRule
-        .onNodeWithText(composeRule.activity.getString(R.string.trip_details_tab))
-        .performClick()
+    composeRule.openItinerary()
   }
 
   private inner class ControlledTripActivities : PayloadActivityRepository() {
@@ -1354,6 +1349,7 @@ class TripRouteTest {
         }
       }
     }
+    if (onNavReady == null && highlightedVoteId == null) composeRule.openItinerary()
   }
 
   @Test
@@ -1430,6 +1426,7 @@ class TripRouteTest {
     composeRule.runOnIdle { second.sent.tryEmit(TripSentWork(photos = 2)) }
     composeRule.onNodeWithText("Back online · sent 2 photos").assertIsDisplayed()
     composeRule.runOnIdle { second.state.value = TripSyncState.Offline(0) }
+    composeRule.openItinerary()
     composeRule.waitUntil(timeoutMillis = 5_000) { offlineBanners() == 1 }
   }
 
@@ -1541,6 +1538,7 @@ class TripRouteTest {
     lateinit var nav: NavHostController
     showRoute(fromHistory = false, tripSync = sync, onNavReady = { nav = it })
     composeRule.onNodeWithText("Open trip").performClick()
+    composeRule.openItinerary()
     composeRule.onNodeWithText("Synced").assertIsDisplayed()
     composeRule.runOnIdle { nav.navigate("edit") }
     composeRule.onNodeWithText("Editing activity").assertIsDisplayed()
@@ -2017,6 +2015,7 @@ class TripRouteTest {
     composeRule.onNodeWithTag(C.Tag.itineraryActivity("old")).assertDoesNotExist()
 
     composeRule.runOnIdle { reported.value = next }
+    composeRule.openItinerary()
     composeRule.runOnIdle {
       assertEquals(2, activities.requests.size)
       activities.emit(1, listOf(activities.activity("current")))
@@ -2291,6 +2290,7 @@ class TripRouteTest {
         onAuthenticationRequired = { authenticationRequests++ },
     )
 
+    composeRule.onNodeWithText("1 suggestion waiting for votes").assertIsDisplayed()
     auth.signOut()
     composeRule.onNodeWithText("1 suggestion waiting for votes").performClick()
 

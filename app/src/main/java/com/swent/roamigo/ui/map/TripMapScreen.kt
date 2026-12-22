@@ -10,15 +10,10 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,28 +21,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material.icons.outlined.LocationOff
-import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,14 +45,10 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.disabled
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -92,15 +66,8 @@ import com.mapbox.maps.viewannotation.viewAnnotationOptions
 import com.swent.roamigo.R
 import com.swent.roamigo.model.location.MemberLocation
 import com.swent.roamigo.resources.C
-import com.swent.roamigo.ui.components.TripActionButton
-import com.swent.roamigo.ui.components.TripActionButtonPadding
 import com.swent.roamigo.ui.photos.PhotoViewer
-import com.swent.roamigo.ui.theme.MyLocationBlue
 import com.swent.roamigo.ui.theme.Spacing
-import com.swent.roamigo.ui.theme.Success
-import com.swent.roamigo.ui.theme.Warning
-import com.swent.roamigo.ui.theme.WarningBorder
-import com.swent.roamigo.ui.theme.WarningSurface
 
 /**
  * Connects the trip and location ViewModels to [TripMapScreen] using caller-provided factories.
@@ -246,10 +213,7 @@ private fun startSettingsOrTellUser(
   }
 }
 
-private val MyLocationDotSize = 18.dp
 private val MapCardShape = RoundedCornerShape(20.dp)
-private val SHARING_ICON_SIZE = 20.dp
-private val MyLocationDotBorderWidth = 3.dp
 
 // Stacking order of the trip map annotations: Mapbox draws a higher priority in front. Equal
 // priorities follow the order in which annotations were added, which changes as members start
@@ -263,6 +227,12 @@ private const val MEMBER_LOCATION_PRIORITY = -2L
 private const val MY_LOCATION_PRIORITY = -1L
 private const val TRIP_CONTENT_PRIORITY = 0L
 internal const val ACTIVITY_POPUP_PRIORITY = 1L
+
+/**
+ * Below this map height, scaled with the font size, the banners take as little room as they can, as
+ * in a short map such as in landscape, or with large text.
+ */
+private val COMPACT_BANNERS_MAP_HEIGHT = 360.dp
 
 /**
  * Renders the trip map with its activity markers and the other members' locations for [uiState],
@@ -293,7 +263,7 @@ internal const val ACTIVITY_POPUP_PRIORITY = 1L
  * @param onLocationErrorAction called when the user taps the snackbar action.
  * @param isOffline whether member locations cannot be refreshed because the device is offline.
  * @param nowMillis current time, in milliseconds since the epoch, used to tell how old each member
- *   location is. Refreshed every second by default while member locations are shown.
+ *   location is. When null, each member marker refreshes its own every second.
  * @param onRetry called when the user asks to load the trip again after an error.
  * @param onRetryActivities called when the user retries loading activities and suggestions.
  * @param onTurnOnSharing called when the user asks to start sharing their location.
@@ -334,7 +304,7 @@ fun TripMapScreen(
     @StringRes locationErrorActionLabel: Int? = null,
     onLocationErrorAction: () -> Unit = {},
     isOffline: Boolean = false,
-    nowMillis: Long = rememberCurrentTimeMillis(isTicking = memberLocations.isNotEmpty()),
+    nowMillis: Long? = null,
     isStartingSharing: Boolean = false,
     cameraState: TripMapCameraState = rememberTripMapCameraState(),
 ) {
@@ -512,7 +482,9 @@ fun TripMapScreen(
                         members.getOrElse(location.userId) {
                           memberDisplayInfo(location.userId, null)
                         },
-                    nowMillis = nowMillis,
+                    // The clock is read inside the marker's content, so each tick redraws the
+                    // markers and not the whole screen.
+                    nowMillis = nowMillis ?: rememberCurrentTimeMillis(isTicking = true),
                     isStale = location.userId in staleMemberIds,
                 )
               }
@@ -547,6 +519,8 @@ fun TripMapScreen(
         // Stacked so that the status overlays never cover the sharing chip.
         Column(modifier = Modifier.fillMaxSize()) {
           TripMapStatusBanners(
+              compact =
+                  mapHeight > 0.dp && mapHeight < COMPACT_BANNERS_MAP_HEIGHT * density.fontScale,
               readOnly = readOnly,
               isSharing = isSharing,
               isStartingSharing = isStartingSharing,
@@ -658,434 +632,4 @@ private fun PhotoMarkerAnnotation(marker: PhotoMarkerUiState, onClick: (MapCoord
   }
 }
 
-/** Space between the top of the map and its first banner, and on the sides of the banners. */
-private val TripMapBannersPadding = Spacing.medium
-
-/**
- * Padding of the Mapbox compass and scale bar, given the height of the banners stacked over the top
- * of the map, so that they stay visible and the compass can be tapped.
- *
- * The ornaments sit [Spacing.medium] below the last banner, or [Spacing.medium] from the top of the
- * map when no banner is shown, and [Spacing.medium] from its sides.
- *
- * @param bannersHeight height of the banners, without the padding around them, or zero if none.
- */
-internal fun tripMapOrnamentPadding(bannersHeight: Dp): PaddingValues {
-  val top =
-      if (bannersHeight > 0.dp) TripMapBannersPadding + bannersHeight + Spacing.medium
-      else Spacing.medium
-  return PaddingValues(start = Spacing.medium, top = top, end = Spacing.medium)
-}
-
-/** Mapbox's default padding around its logo, kept so that the logo does not move. */
-private val MapboxLogoPadding = 4.dp
-
-/**
- * Whether a Mapbox ornament of [ornamentHeight], placed with [padding] at the top of a map of
- * [mapHeight], ends at least [Spacing.medium] above the Mapbox logo and the actions at the bottom
- * of the map.
- *
- * In a short map, such as in landscape on a small phone, the banners push the ornaments down onto
- * the logo, which must stay visible, or off the map. The ornaments are then left out rather than
- * drawn over the banners, the logo or the actions.
- *
- * @param padding padding of the ornament, from [tripMapOrnamentPadding].
- * @param logoAreaHeight height of the logo with its padding, from the bottom of the map.
- * @param bottomActionsHeight height of the snackbar and buttons at the bottom of the map, or zero
- *   if none is shown.
- */
-internal fun tripMapOrnamentFits(
-    padding: PaddingValues,
-    ornamentHeight: Dp,
-    mapHeight: Dp,
-    logoAreaHeight: Dp,
-    bottomActionsHeight: Dp,
-): Boolean {
-  val bottomContentTop = mapHeight - maxOf(logoAreaHeight, bottomActionsHeight)
-  return padding.calculateTopPadding() + ornamentHeight + Spacing.medium <= bottomContentTop
-}
-
-/**
- * The banners stacked at the top of the map, in their own column placed above the status overlays
- * so that these never cover the sharing chip.
- *
- * [modifier] is applied inside the banners' padding, so a size it measures is the height that
- * [tripMapOrnamentPadding] expects: zero when no banner is shown.
- */
-@Composable
-private fun TripMapStatusBanners(
-    readOnly: Boolean,
-    isSharing: Boolean,
-    isStartingSharing: Boolean,
-    onTurnOnSharing: () -> Unit,
-    onPauseSharing: () -> Unit,
-    isOffline: Boolean,
-    loaded: TripMapUiState.Loaded?,
-    modifier: Modifier,
-) {
-  Column(
-      modifier =
-          Modifier.padding(
-                  start = TripMapBannersPadding,
-                  top = TripMapBannersPadding,
-                  end = TripMapBannersPadding,
-              )
-              .then(modifier),
-      verticalArrangement = Arrangement.spacedBy(Spacing.small),
-  ) {
-    if (!readOnly) {
-      SharingChip(
-          isSharing = isSharing,
-          isStartingSharing = isStartingSharing,
-          onTurnOnSharing = onTurnOnSharing,
-          onPauseSharing = onPauseSharing,
-      )
-    }
-    if (isOffline) {
-      OfflineBanner()
-    }
-    if (loaded != null) {
-      PhotosStatusPill(
-          state = loaded.photosLoadState,
-          hasMarkers = loaded.photoMarkers.isNotEmpty(),
-      )
-    }
-  }
-}
-
-/**
- * The location error snackbar and the map's actions, stacked so that the snackbar never covers
- * them. An action is shown only when its callback is not null.
- */
-@Composable
-private fun TripMapBottomActions(
-    snackbarHostState: SnackbarHostState,
-    showAllLocations: (() -> Unit)?,
-    onRetryActivities: (() -> Unit)?,
-    onRetryPhotos: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
-  Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-    SnackbarHost(
-        hostState = snackbarHostState,
-        modifier = Modifier.testTag(C.Tag.trip_map_location_error),
-    )
-    showAllLocations?.let {
-      TripMapActionButton(
-          text = R.string.trip_map_show_all_locations,
-          tag = C.Tag.trip_map_show_all_locations,
-          onClick = it,
-      )
-    }
-    onRetryActivities?.let {
-      TripMapActionButton(
-          text = R.string.trip_map_retry_activities,
-          tag = C.Tag.trip_map_retry_activities,
-          onClick = it,
-          colors =
-              ButtonDefaults.buttonColors(
-                  containerColor = MaterialTheme.colorScheme.primary,
-                  contentColor = MaterialTheme.colorScheme.onPrimary,
-              ),
-      )
-    }
-    onRetryPhotos?.let {
-      TripMapActionButton(
-          text = R.string.trip_map_retry_photos,
-          tag = C.Tag.trip_map_retry_photos,
-          onClick = it,
-      )
-    }
-  }
-}
-
-@Composable
-private fun TripMapActionButton(
-    @StringRes text: Int,
-    tag: String,
-    onClick: () -> Unit,
-    colors: ButtonColors = ButtonDefaults.buttonColors(),
-) {
-  Button(
-      onClick = onClick,
-      shape = MaterialTheme.shapes.medium,
-      colors = colors,
-      modifier =
-          Modifier.padding(horizontal = Spacing.screenPadding, vertical = Spacing.medium)
-              .testTag(tag),
-  ) {
-    Text(stringResource(text))
-  }
-}
-
-/**
- * Tells whether the trip's photos are loading, missing or failed, without covering the map. Nothing
- * is shown once photo markers are displayed, except a failure, which keeps them visible.
- */
-@Composable
-private fun PhotosStatusPill(state: PhotosLoadState, hasMarkers: Boolean) {
-  val (tag, text) =
-      when (state) {
-        PhotosLoadState.LOADING -> C.Tag.trip_map_photos_loading to R.string.trip_map_photos_loading
-        PhotosLoadState.ERROR -> C.Tag.trip_map_photos_error to R.string.trip_map_photos_error
-        PhotosLoadState.LOADED ->
-            if (hasMarkers) return
-            else C.Tag.trip_map_photos_empty to R.string.trip_map_photos_empty
-      }
-  Surface(
-      modifier = Modifier.testTag(tag).semantics { liveRegion = LiveRegionMode.Polite },
-      shape = CircleShape,
-      color = MaterialTheme.colorScheme.surface,
-  ) {
-    Row(
-        modifier = Modifier.padding(horizontal = Spacing.cardPadding, vertical = Spacing.small),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.small),
-    ) {
-      if (state == PhotosLoadState.LOADING) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(SharingProgressSize),
-            strokeWidth = SharingProgressStrokeWidth,
-        )
-      }
-      Text(
-          text = stringResource(text),
-          style = MaterialTheme.typography.labelLarge,
-          color =
-              if (state == PhotosLoadState.ERROR) MaterialTheme.colorScheme.error
-              else MaterialTheme.colorScheme.onSurface,
-      )
-    }
-  }
-}
-
-/** Tells the user that member locations cannot be refreshed while the device is offline. */
-@Composable
-private fun OfflineBanner() {
-  Surface(
-      modifier =
-          Modifier.fillMaxWidth().testTag(C.Tag.trip_map_offline).semantics {
-            liveRegion = LiveRegionMode.Polite
-          },
-      shape = MaterialTheme.shapes.medium,
-      color = MaterialTheme.colorScheme.surface,
-  ) {
-    Row(
-        modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.small),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Icon(imageVector = Icons.Outlined.CloudOff, contentDescription = null, tint = Warning)
-      Text(
-          text = stringResource(R.string.trip_map_offline),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurface,
-      )
-    }
-  }
-}
-
-/** The user's own position: a blue dot, unlike the members' avatar markers. */
-@Composable
-internal fun MyLocationDot() {
-  val description = stringResource(R.string.trip_map_my_location)
-  Surface(
-      modifier =
-          Modifier.size(MyLocationDotSize)
-              .semantics { contentDescription = description }
-              .testTag(C.Tag.trip_map_my_location),
-      shape = CircleShape,
-      color = MyLocationBlue,
-      border = BorderStroke(MyLocationDotBorderWidth, MaterialTheme.colorScheme.surface),
-      shadowElevation = Spacing.extraSmall,
-  ) {}
-}
-
-@Composable
-private fun TripStatusOverlay(uiState: TripMapUiState, onRetry: () -> Unit) {
-  val overlayModifier = Modifier.padding(Spacing.screenPadding)
-  when (uiState) {
-    TripMapUiState.Loading ->
-        TripMapStatusCard(modifier = overlayModifier.testTag(C.Tag.trip_map_loading)) {
-          CircularProgressIndicator()
-          Text(
-              text = stringResource(R.string.trip_map_trip_loading),
-              style = MaterialTheme.typography.bodyMedium,
-              textAlign = TextAlign.Center,
-          )
-        }
-    is TripMapUiState.Error ->
-        // The ViewModel's message is not localized, so a fixed string resource is shown instead.
-        TripMapStatusCard(
-            modifier =
-                overlayModifier.testTag(C.Tag.trip_map_error).semantics {
-                  liveRegion = LiveRegionMode.Polite
-                }
-        ) {
-          Text(
-              text =
-                  stringResource(
-                      if (uiState.unavailableOffline) R.string.trip_unavailable_offline
-                      else R.string.trip_map_trip_load_error
-                  ),
-              style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.error,
-              textAlign = TextAlign.Center,
-          )
-          Button(onClick = onRetry, modifier = Modifier.testTag(C.Tag.trip_map_retry)) {
-            Text(stringResource(R.string.trip_map_retry))
-          }
-        }
-    is TripMapUiState.Loaded -> Unit
-  }
-}
-
-/**
- * A pill over the map telling whether the user shares their location. Sharing off is tinted, since
- * it is the state the user may want to change.
- *
- * Testers took the chip for a control, so tapping it acts like the bottom button: it calls
- * [onTurnOnSharing] while sharing is off and [onPauseSharing] while it is on. Like the button, it
- * is disabled while sharing is starting.
- */
-@Composable
-private fun SharingChip(
-    isSharing: Boolean,
-    isStartingSharing: Boolean,
-    onTurnOnSharing: () -> Unit,
-    onPauseSharing: () -> Unit,
-) {
-  val isStarting = isStartingSharing && !isSharing
-  // Only "off" is tinted: it is the state the user may want to change.
-  val isOff = !isSharing && !isStarting
-  val title =
-      when {
-        isSharing -> R.string.trip_map_sharing_on_title
-        isStarting -> R.string.trip_map_sharing_starting_title
-        else -> R.string.trip_map_sharing_off_title
-      }
-  val clickLabel =
-      stringResource(
-          if (isSharing) R.string.trip_map_sharing_chip_pause
-          else R.string.trip_map_sharing_chip_turn_on
-      )
-  Surface(
-      modifier =
-          Modifier.testTag(C.Tag.trip_map_sharing_banner)
-              // Before the clip and the clickable, so the ripple matches the pill while the touch
-              // target still reaches 48dp.
-              .minimumInteractiveComponentSize()
-              .then(
-                  if (isStarting) {
-                    // A disabled clickable still exposes its click action, so it is left out.
-                    // Merged like the clickable states, so TalkBack reads the title with them.
-                    Modifier.semantics(mergeDescendants = true) {
-                      role = Role.Button
-                      disabled()
-                    }
-                  } else {
-                    Modifier.clip(CircleShape)
-                        .clickable(
-                            role = Role.Button,
-                            onClickLabel = clickLabel,
-                            onClick = if (isSharing) onPauseSharing else onTurnOnSharing,
-                        )
-                  }
-              ),
-      shape = CircleShape,
-      color = if (isOff) WarningSurface else MaterialTheme.colorScheme.surface,
-      border = if (isOff) BorderStroke(1.dp, WarningBorder) else null,
-  ) {
-    Row(
-        modifier = Modifier.padding(horizontal = Spacing.cardPadding, vertical = Spacing.small),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.small),
-    ) {
-      Icon(
-          imageVector = if (isOff) Icons.Outlined.LocationOff else Icons.Outlined.LocationOn,
-          contentDescription = null,
-          modifier = Modifier.size(SHARING_ICON_SIZE),
-          tint =
-              when {
-                isSharing -> Success
-                isStarting -> MaterialTheme.colorScheme.onSurfaceVariant
-                else -> Warning
-              },
-      )
-      Text(
-          text = stringResource(title),
-          style = MaterialTheme.typography.labelLarge,
-          color = if (isOff) Warning else MaterialTheme.colorScheme.onSurface,
-      )
-    }
-  }
-}
-
-/** Bottom bar holding the button that turns location sharing on or pauses it. */
-@Composable
-private fun SharingButtonBar(
-    isSharing: Boolean,
-    isStartingSharing: Boolean,
-    onTurnOnSharing: () -> Unit,
-    onPauseSharing: () -> Unit,
-) {
-  Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.background) {
-    // Pausing stays possible once sharing is on, so only a pending start blocks clicks.
-    val isStarting = isStartingSharing && !isSharing
-    TripActionButton(
-        onClick = if (isSharing) onPauseSharing else onTurnOnSharing,
-        loading = isStarting,
-        modifier =
-            Modifier.windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(
-                        WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
-                    )
-                )
-                .padding(TripActionButtonPadding)
-                .testTag(C.Tag.trip_map_sharing_button),
-    ) {
-      if (isStarting) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(SharingProgressSize).testTag(C.Tag.trip_map_sharing_loading),
-            strokeWidth = SharingProgressStrokeWidth,
-            color = LocalContentColor.current,
-        )
-        Spacer(Modifier.width(Spacing.small))
-        // Doubles as the accessible description of the button while it is loading.
-        Text(stringResource(R.string.trip_map_sharing_starting_button))
-      } else {
-        Text(
-            stringResource(
-                if (isSharing) R.string.trip_map_pause_sharing
-                else R.string.trip_map_turn_on_sharing
-            )
-        )
-      }
-    }
-  }
-}
-
 private val PhotoMarkerGap = 4.dp
-private val SharingProgressSize = 20.dp
-private val SharingProgressStrokeWidth = 2.dp
-
-/** Floating card drawn over the map, styled like the map's notification banner. */
-@Composable
-private fun TripMapStatusCard(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-  Surface(
-      modifier = modifier,
-      shape = MaterialTheme.shapes.medium,
-      color = MaterialTheme.colorScheme.surface,
-      shadowElevation = Spacing.extraSmall,
-  ) {
-    Column(
-        modifier = Modifier.padding(horizontal = Spacing.cardPadding, vertical = Spacing.medium),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-        content = content,
-    )
-  }
-}

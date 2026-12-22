@@ -349,7 +349,7 @@ class RoamigoAppTest {
         .performClick()
     waitForTag("trip_ready")
     composeRule.onNodeWithText("Open trip detail").performScrollTo().performClick()
-    waitForTag("itinerary_screen")
+    waitForTag(C.Tag.trip_overview_map)
     composeRule.onAllNodesWithTag(DatesScreenTestTags.SCREEN).assertCountEquals(0)
     pressBack()
     waitForTag(C.Tag.trips_main_trip_card)
@@ -464,7 +464,7 @@ class RoamigoAppTest {
 
     composeRule.onNodeWithTag(cardTag).performClick()
 
-    waitForTag("itinerary_screen")
+    waitForTag(C.Tag.trip_overview_map)
     composeRule.waitUntil(5_000) {
       composeRule.onAllNodesWithText("Summer in Italy").fetchSemanticsNodes().isNotEmpty()
     }

@@ -274,7 +274,7 @@ class VotesNavigationTest {
     composeRule.onNodeWithText(label(R.string.vote_not_found)).assertIsDisplayed()
     assertVoteNotificationUnread()
     val origin = composeRule.runOnIdle { navController.currentBackStackEntry }
-    composeRule.onNodeWithText(label(R.string.trip_details_tab)).performClick()
+    composeRule.onNodeWithText(label(R.string.trip_itinerary_tab)).performClick()
     composeRule.onNodeWithTag(C.Tag.trip_add_button).performClick()
     composeRule.onNodeWithText(label(R.string.trip_add_suggestion)).performClick()
     composeRule.runOnIdle {
@@ -574,7 +574,7 @@ class VotesNavigationTest {
     composeRule.onNodeWithTag(C.Tag.vote_close_dialog).assertDoesNotExist()
     dialogText("Market").performClick()
     composeRule.onNodeWithText("Submit vote").performClick()
-    composeRule.onNodeWithText("Change vote").performClick()
+    composeRule.onNodeWithText("Change my vote").performClick()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.vote_close_dialog).assertDoesNotExist()
     composeRule.runOnIdle {
@@ -620,16 +620,16 @@ class VotesNavigationTest {
   fun detailTabFromVotesReturnsToSelectedTripAndBackReturnsToTrips() {
     openVotes()
 
-    composeRule.onNodeWithText("Plan").performClick()
+    composeRule.openItinerary()
 
     composeRule.onNodeWithTag("itinerary_screen").assertIsDisplayed()
     composeRule.onNodeWithText(tripName).assertIsDisplayed()
-    composeRule.onNodeWithText("Plan").assertIsSelected()
+    composeRule.onNodeWithText("Itinerary").assertIsSelected()
     composeRule.runOnIdle {
       assertEquals(Route.TRIP_DETAILS, navController.currentBackStackEntry?.destination?.route)
       assertEquals(tripId, navController.currentBackStackEntry?.arguments?.getString("tripId"))
-      // The Votes listener is released; the remaining one counts the Plan's waiting suggestions.
-      assertEquals(listOf(tripId, tripId), repository.observedTrips)
+      // Details, Votes and then Itinerary observed the trip; only the last listener remains.
+      assertEquals(listOf(tripId, tripId, tripId), repository.observedTrips)
       assertEquals(1, repository.activeObservers)
     }
 
@@ -686,7 +686,7 @@ class VotesNavigationTest {
   fun membersOpensFromTheHeaderAndBackReturnsToThePlan() {
     openVotes()
 
-    composeRule.onNodeWithText("Plan").performClick()
+    composeRule.openItinerary()
     composeRule.onNodeWithTag(C.Tag.trip_member_avatars).performClick()
     composeRule.onNodeWithTag(C.Tag.trip_members_screen).assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.trip_members_back).performClick()
@@ -696,7 +696,7 @@ class VotesNavigationTest {
   @Test
   fun backTappedTwiceDuringTheExitOnlyLeavesTheMembersScreen() {
     openVotes()
-    composeRule.onNodeWithText("Plan").performClick()
+    composeRule.openItinerary()
     composeRule.onNodeWithTag(C.Tag.trip_member_avatars).performClick()
     composeRule.onNodeWithTag(C.Tag.trip_members_screen).assertIsDisplayed()
 
@@ -740,7 +740,7 @@ class VotesNavigationTest {
   @Test
   fun systemBackPressedTwiceDuringTheExitOnlyLeavesTheMembersScreen() {
     openVotes()
-    composeRule.onNodeWithText("Plan").performClick()
+    composeRule.openItinerary()
     composeRule.onNodeWithTag(C.Tag.trip_member_avatars).performClick()
     composeRule.onNodeWithTag(C.Tag.trip_members_screen).assertIsDisplayed()
 
@@ -800,7 +800,7 @@ class VotesNavigationTest {
   @Test
   fun systemBackStillLeavesOneScreenAtATimeOnceEachHasArrived() {
     openVotes()
-    composeRule.onNodeWithText("Plan").performClick()
+    composeRule.openItinerary()
     composeRule.onNodeWithTag(C.Tag.trip_member_avatars).performClick()
     composeRule.onNodeWithTag(C.Tag.trip_members_screen).assertIsDisplayed()
 
@@ -868,13 +868,13 @@ class VotesNavigationTest {
     composeRule.onNodeWithContentDescription("Dismiss").performClick()
     composeRule.onNodeWithText("Vote saved").assertDoesNotExist()
     composeRule.onNodeWithText(vote.question).assertIsDisplayed()
-    composeRule.onNodeWithText("Change vote").assertIsDisplayed().performClick()
+    composeRule.onNodeWithText("Change my vote").assertIsDisplayed().performClick()
     dialogText("Market").assertIsSelected()
     dialogText("Restaurant").performClick()
     composeRule.onNodeWithText("Update vote").performClick()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
     assertCounts(0, 1)
-    composeRule.onNodeWithText("Change vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Change my vote").assertIsDisplayed()
     composeRule.runOnIdle { assertEquals(1, repository.activeBallotObservers[vote.uid]) }
     composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
     composeRule.onNodeWithTag(C.Tag.trips_screen).assertIsDisplayed()
@@ -896,12 +896,12 @@ class VotesNavigationTest {
     dialogText("Market").performClick()
     composeRule.onNodeWithText("Submit vote").performClick()
     assertCounts(1, 0)
-    composeRule.onNodeWithText("Change vote").performClick()
+    composeRule.onNodeWithText("Change my vote").performClick()
     dialogText("Market").assertIsSelected()
     dialogText("Restaurant").performClick()
     dialogText("Back").performClick()
     assertCounts(1, 0)
-    composeRule.onNodeWithText("Change vote").performClick()
+    composeRule.onNodeWithText("Change my vote").performClick()
     dialogText("Market").assertIsSelected()
     composeRule.runOnIdle { assertEquals(1, repository.submissions.size) }
   }
@@ -1029,10 +1029,10 @@ class VotesNavigationTest {
     composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performClick()
     dialogText("Yes").performClick()
     dialogText("Submit vote").performClick()
-    composeRule.onNodeWithText("Change vote").assertIsDisplayed().performClick()
+    composeRule.onNodeWithText("Change my vote").assertIsDisplayed().performClick()
     dialogText("No").performClick()
     dialogText("Update vote").performClick()
-    composeRule.onNodeWithText("Change vote").assertIsDisplayed().performClick()
+    composeRule.onNodeWithText("Change my vote").assertIsDisplayed().performClick()
     composeRule.runOnIdle {
       assertEquals(listOf("YES", "NO"), repository.submissions.map { it.third.optionId })
       activityPayload.value =
@@ -1047,7 +1047,7 @@ class VotesNavigationTest {
     composeRule.onNodeWithText("Added to the itinerary").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).assertDoesNotExist()
     composeRule.runOnIdle { activityPayload.value = listOf(pair.activity) }
-    composeRule.onNodeWithText("Change vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Change my vote").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
     composeRule.runOnIdle { assertEquals(1, activityPayload.subscriptionCount.value) }
   }
@@ -1320,7 +1320,11 @@ class VotesNavigationTest {
   fun selectingAnotherTripObservesItsVotesAndReleasesPreviousListener() {
     openVotes()
     assertTripAcrossDetailAndPhotos(tripId, tripName)
-    composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+    // Back leaves the photos for Details, and Back again leaves the trip.
+    repeat(2) {
+      composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+      composeRule.waitForIdle()
+    }
     composeRule.onNodeWithText("Other trip").performScrollTo().performClick()
     composeRule.onNodeWithText("Votes").performClick()
     composeRule.onNodeWithText("Other trip vote?").assertIsDisplayed()
@@ -1335,8 +1339,8 @@ class VotesNavigationTest {
   }
 
   private fun assertTripAcrossDetailAndPhotos(expectedId: String, expectedName: String) {
-    for (label in listOf("Plan", "Photos")) {
-      composeRule.onNodeWithText(label).performClick()
+    for (open in listOf(composeRule::openItinerary, composeRule::openTripPhotos)) {
+      open()
       composeRule.onNodeWithText(expectedName).assertIsDisplayed()
       composeRule.runOnIdle {
         assertEquals(
@@ -1397,7 +1401,7 @@ class VotesNavigationTest {
   fun expiredSessionRedirectsSwitchingTripTabsToAuthentication() {
     openVotes(authRepository = authBeforeObserverUpdate())
     composeRule.runOnIdle { auth.signOut() }
-    composeRule.onNodeWithText("Photos").performClick()
+    composeRule.onNodeWithText("Details").performClick()
 
     composeRule
         .onNodeWithTag(com.swent.roamigo.ui.authentication.AuthenticationScreenTestTags.heading)
@@ -1446,6 +1450,6 @@ class VotesNavigationTest {
 
   private companion object {
     /** The Plan's and the Votes tab's listeners overlap only while switching tabs. */
-    const val PLAN_AND_VOTES_OBSERVERS = 2
+    const val PLAN_AND_VOTES_OBSERVERS = 1
   }
 }

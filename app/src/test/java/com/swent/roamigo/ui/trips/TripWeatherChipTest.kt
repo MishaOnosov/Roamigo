@@ -137,7 +137,7 @@ class TripWeatherChipTest {
   @Test
   fun theChipMovesBelowTheInviteButtonOnANarrowScreenWithALargeFont() {
     var invited = 0
-    showNarrow(widthDp = 320, fontScale = 1.5f) { invited++ }
+    showNarrow(widthDp = 280, fontScale = 2f) { invited++ }
 
     // Still shown, so that people on small screens or with large text get the weather too, on a
     // second line, at the far end, and without covering the button.

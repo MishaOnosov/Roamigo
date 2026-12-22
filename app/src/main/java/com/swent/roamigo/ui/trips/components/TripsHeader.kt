@@ -58,11 +58,11 @@ internal fun TripsHeader(
                     greeting,
                     userName,
                 ),
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(2.dp))
       }
 
       Text(
@@ -96,7 +96,7 @@ internal fun TripsHeader(
       Surface(
           onClick = onProfileClick,
           modifier =
-              Modifier.size(52.dp).markNotImplemented(onProfileClick).semantics {
+              Modifier.size(40.dp).markNotImplemented(onProfileClick).semantics {
                 testTag = C.Tag.trips_profile_avatar
                 contentDescription = openProfileLabel
               },
@@ -106,7 +106,7 @@ internal fun TripsHeader(
         Box(contentAlignment = Alignment.Center) {
           Text(
               text = userInitial,
-              style = MaterialTheme.typography.titleLarge,
+              style = MaterialTheme.typography.titleSmall,
               color = MaterialTheme.colorScheme.onSecondary,
           )
           if (!photoUrl.isNullOrBlank()) {

@@ -112,7 +112,7 @@ internal fun MainTripCard(
       }
     }
     Column(
-        modifier = Modifier.fillMaxSize().padding(18.dp),
+        modifier = Modifier.fillMaxSize().padding(20.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
       trip.badge?.let { badge ->
@@ -130,10 +130,10 @@ internal fun MainTripCard(
                   },
               modifier =
                   Modifier.padding(
-                      horizontal = 10.dp,
-                      vertical = 6.dp,
+                      horizontal = 8.dp,
+                      vertical = 3.dp,
                   ),
-              style = MaterialTheme.typography.bodyMedium,
+              style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSecondaryContainer,
           )
         }
@@ -142,7 +142,7 @@ internal fun MainTripCard(
       Column {
         Text(
             text = trip.name,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onPrimary,
             maxLines = 1,
@@ -167,7 +167,7 @@ internal fun MainTripCard(
 
         Text(
             text = "${trip.dateRange} · $durationText · $stopsText",
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onPrimary,
         )
 
@@ -180,7 +180,7 @@ internal fun MainTripCard(
             MemberAvatars(trip.memberInitials)
 
             if (trip.canInvite) {
-              Spacer(modifier = Modifier.width(14.dp))
+              Spacer(modifier = Modifier.width(12.dp))
 
               Surface(
                   onClick = onInviteClick,
@@ -194,15 +194,15 @@ internal fun MainTripCard(
                 Row(
                     modifier =
                         Modifier.padding(
-                            horizontal = 14.dp,
-                            vertical = 8.dp,
+                            horizontal = 12.dp,
+                            vertical = 6.dp,
                         ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                   Icon(
                       imageVector = Icons.Default.Add,
                       contentDescription = null,
-                      modifier = Modifier.size(20.dp),
+                      modifier = Modifier.size(14.dp),
                       tint = MaterialTheme.colorScheme.primary,
                   )
 
@@ -210,8 +210,8 @@ internal fun MainTripCard(
 
                   Text(
                       text = stringResource(R.string.trips_invite),
-                      style = MaterialTheme.typography.bodyLarge,
-                      color = MaterialTheme.colorScheme.onSurface,
+                      style = MaterialTheme.typography.labelMedium,
+                      color = MaterialTheme.colorScheme.primary,
                   )
                 }
               }
@@ -240,8 +240,8 @@ private fun MemberAvatars(initials: List<String>) {
     return
   }
 
-  val avatarSize = 40.dp
-  val avatarSpacing = 30.dp
+  val avatarSize = 32.dp
+  val avatarSpacing = 24.dp
 
   Box(
       modifier = Modifier.width(avatarSize + avatarSpacing * (initials.size - 1)).height(avatarSize)
@@ -269,7 +269,7 @@ private fun MemberAvatars(initials: List<String>) {
       ) {
         Text(
             text = initial,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelMedium,
             color = avatarColors.second,
         )
       }

@@ -163,6 +163,7 @@ class SuggestionFormNavigationTest {
     if (restoration == null) compose.setContent(content) else restoration.setContent(content)
     compose.runOnIdle { nav.navigate(Route.tripDetails(tripId, readOnly = readOnly)) }
     compose.onNodeWithText(trip.name).assertIsDisplayed()
+    compose.openItinerary()
   }
 
   private fun text(id: Int) = compose.activity.getString(id)
@@ -223,7 +224,7 @@ class SuggestionFormNavigationTest {
         runBlocking { activities.observeActivities(tripId).first() },
     )
 
-    compose.onNodeWithText(text(R.string.trip_details_tab)).performClick()
+    compose.onNodeWithText(text(R.string.trip_itinerary_tab)).performClick()
     val waiting =
         compose.activity.resources.getQuantityString(
             R.plurals.itinerary_waiting_suggestions,
@@ -362,7 +363,7 @@ class SuggestionFormNavigationTest {
 
     compose.onNodeWithTag(ActivityFormTestTags.CLOSE).performClick()
 
-    compose.onNodeWithText(text(R.string.trip_details_tab)).assertIsSelected()
+    compose.onNodeWithText(text(R.string.trip_itinerary_tab)).assertIsSelected()
     compose.onNodeWithTag(C.Tag.trip_add_sheet).assertDoesNotExist()
   }
 
@@ -594,7 +595,7 @@ class SuggestionFormNavigationTest {
 
     resumeWithPendingFeedback { origin.savedStateHandle[SUGGESTION_CREATED_KEY] = null }
 
-    compose.onNodeWithText(text(R.string.trip_details_tab)).assertIsSelected()
+    compose.onNodeWithText(text(R.string.trip_itinerary_tab)).assertIsSelected()
     compose.runOnIdle {
       assertSame(origin, nav.currentBackStackEntry)
       assertEquals(0, ShadowToast.shownToastCount())
@@ -640,7 +641,7 @@ class SuggestionFormNavigationTest {
 
     pressBack()
     compose.onNodeWithTag(ActivityFormTestTags.DISCARD_CONFIRM).performClick()
-    compose.onNodeWithText(text(R.string.trip_details_tab)).assertIsSelected()
+    compose.onNodeWithText(text(R.string.trip_itinerary_tab)).assertIsSelected()
     compose.runOnIdle { assertSame(origin, nav.currentBackStackEntry) }
   }
 
@@ -779,7 +780,7 @@ class SuggestionFormNavigationTest {
     pressBack()
 
     compose.onNodeWithText(text(R.string.suggestion_discard)).assertDoesNotExist()
-    compose.onNodeWithText(text(R.string.trip_details_tab)).assertIsSelected()
+    compose.onNodeWithText(text(R.string.trip_itinerary_tab)).assertIsSelected()
     compose.runOnIdle {
       assertSame(origin, nav.currentBackStackEntry)
       assertEquals(0, submissions)
@@ -819,7 +820,7 @@ class SuggestionFormNavigationTest {
   @Test
   fun restoredSaveReturnsToTheExactOriginAndConfirmsOnceWithoutResubmitting() {
     showTrip()
-    compose.onNodeWithText(text(R.string.trip_details_tab)).assertIsSelected()
+    compose.onNodeWithText(text(R.string.trip_itinerary_tab)).assertIsSelected()
     val origin = compose.runOnIdle { checkNotNull(nav.currentBackStackEntry) }
     val form = compose.runOnIdle {
       restoreSuggestion(SuggestionSubmission.SAVED) { entry ->

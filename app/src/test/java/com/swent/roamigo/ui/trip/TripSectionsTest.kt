@@ -143,7 +143,7 @@ class TripSectionsTest {
             votesReadOnly = true,
         )
     composeRule.setContent {
-      TripDetailSection(
+      TripItinerarySection(
           tripId = "trip",
           shared = shared,
           voteRepository = InMemoryVoteRepository(),
