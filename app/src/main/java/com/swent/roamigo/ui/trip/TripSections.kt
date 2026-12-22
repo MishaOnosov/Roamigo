@@ -80,7 +80,7 @@ internal fun TripSectionHost(
 
 /** The trip's plan, sharing the trip's activity listener with the map. */
 @Composable
-internal fun TripDetailSection(
+internal fun TripItinerarySection(
     tripId: String,
     shared: TripSharedState,
     voteRepository: VoteRepository,

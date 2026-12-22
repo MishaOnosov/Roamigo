@@ -106,6 +106,7 @@ class ActivityFormNavigationTest {
     composeRule.waitForTag(C.Tag.trips_main_trip_card)
     composeRule.onNodeWithTag(C.Tag.trips_main_trip_card).performClick()
     composeRule.waitForTag(C.Tag.trip_add_button)
+    composeRule.openItinerary()
   }
 
   private fun chooseAddAnActivity() {

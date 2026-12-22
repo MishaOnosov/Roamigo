@@ -39,6 +39,7 @@ import com.swent.roamigo.ui.photos.PhotosRoute
 import com.swent.roamigo.ui.photos.rememberPhotoUri
 import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
 import com.swent.roamigo.ui.trip.components.AddToTripSheet
+import com.swent.roamigo.ui.trip.details.TripDetailsRoute
 import com.swent.roamigo.ui.trip.itinerary.ActivityRemovalViewModel
 import java.io.File
 import java.time.Clock
@@ -149,7 +150,9 @@ internal fun TripRoute(
       )
 
   // Actions: each one checks again that the account that opened the trip is still signed in.
-  BackHandler(onBack = onBack)
+  // The map and the photos are opened from the Details tab, so Back returns there first.
+  val back = { if (tab.isTab) onBack() else tab = TripSection.Detail }
+  BackHandler(onBack = back)
   fun canUseTrip(): Boolean {
     val current = authRepository.getCurrentUser()?.uid
     if (current == null) onAuthenticationRequired()
@@ -163,10 +166,7 @@ internal fun TripRoute(
   val createVote = onCreateVote.forTripAccount(::canUseTrip)
   val editActivity = onEditActivity?.forWritableTrip(writableTrip, ::canUseTrip)
   var showAdd by key(tripDataOwner.saveKey) { rememberSaveable { mutableStateOf(false) } }
-  val openAdd =
-      writableTrip
-          ?.takeIf { tab == TripSection.Detail || tab == TripSection.Votes }
-          ?.let { { showAdd = true } }
+  val openAdd = writableTrip?.takeIf { tab.isTab }?.let { { showAdd = true } }
   val openTab = { section: TripSection -> if (canUseTrip()) tab = section }
   ShowSuggestionResult(consumeSuggestionResult) { openTab(TripSection.Votes) }
 
@@ -174,7 +174,7 @@ internal fun TripRoute(
   // waits until the Plan has told its removal message.
   val removalMessage =
       scopedRemovals?.uiState?.collectAsStateWithLifecycle()?.value?.messageFor(tripId)
-  val planTellsRemoval = tab == TripSection.Detail && removalMessage != null
+  val planTellsRemoval = tab == TripSection.Itinerary && removalMessage != null
 
   // Header, tabs and the selected section.
   TripScreen(
@@ -185,7 +185,7 @@ internal fun TripRoute(
       lastConfirmedAt = shared.lastConfirmedAt,
       today = shared.today,
       zone = shared.zone,
-      onBack = onBack,
+      onBack = back,
       onTabSelected = { section ->
         if (canUseTrip()) {
           if (section == TripSection.Votes) onVotesTabSelected()
@@ -212,7 +212,27 @@ internal fun TripRoute(
     ) { section ->
       when (section) {
         TripSection.Detail ->
-            TripDetailSection(
+            TripDetailsRoute(
+                tripId = tripId,
+                activityObservation = shared.model,
+                voteRepository = voteRepository,
+                memberCount = header?.memberCount,
+                tripError = shared.error?.toTripLoadError(),
+                onRetryTrip = shared.model::retryTrip,
+                isSharing = sharing.isSharing,
+                onMembersClick = onMembersClick.forTripAccount(::canUseTrip),
+                onInviteClick =
+                    onInviteClick
+                        ?.takeIf { loaded?.trip?.isOrganizer(currentUserId) == true }
+                        ?.forTripAccount(::canUseTrip),
+                onPlacesClick = { openTab(TripSection.Itinerary) },
+                onVotesClick = { openTab(TripSection.Votes) },
+                onPhotosClick = { openTab(TripSection.Photos) },
+                onMapClick = { openTab(TripSection.Map) },
+                clock = clock,
+            )
+        TripSection.Itinerary ->
+            TripItinerarySection(
                 tripId = tripId,
                 shared = shared,
                 voteRepository = voteRepository,

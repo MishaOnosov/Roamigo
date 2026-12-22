@@ -236,6 +236,7 @@ class SuggestionEndToEndTest {
     assertEquals(suggestion.get("location"), accepted.get("location"))
     assertNull(accepted.getString("linkedVoteId"))
 
+    compose.onNodeWithText(text(R.string.trip_itinerary_tab)).performClick()
     val row = C.Tag.itineraryActivity(accepted.id)
     scrollToListItem(hasTestTag(C.Tag.itinerary_list), accepted.id)
     val context = compose.activity
@@ -475,7 +476,7 @@ class SuggestionEndToEndTest {
   }
 
   private fun assertEmptyPlan(suggestionId: String) {
-    compose.onNodeWithText(text(R.string.trip_details_tab)).performClick()
+    compose.onNodeWithText(text(R.string.trip_itinerary_tab)).performClick()
     assertDisplayedAfterScroll(hasText(text(R.string.itinerary_empty_trip)))
     compose.onNodeWithTag(C.Tag.itineraryActivity(suggestionId)).assertDoesNotExist()
   }

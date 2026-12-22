@@ -65,12 +65,16 @@ internal data class TripHeaderUiState(
     val members: List<MemberDisplayInfo> = emptyList(),
 )
 
-/** The sections of the trip screen, with the string resource of each tab label. */
-internal enum class TripSection(val label: Int) {
+/**
+ * The sections of the trip screen, with the string resource of each one's title. Sections with
+ * [isTab] have a tab; the others are opened from the Details tab and left with Back.
+ */
+internal enum class TripSection(val label: Int, val isTab: Boolean = true) {
   Detail(R.string.trip_details_tab),
-  Map(R.string.trips_nav_map),
+  Itinerary(R.string.trip_itinerary_tab),
   Votes(R.string.trip_details_votes),
-  Photos(R.string.trips_nav_photos),
+  Map(R.string.trips_nav_map, isTab = false),
+  Photos(R.string.trips_nav_photos, isTab = false),
 }
 
 /**
@@ -146,7 +150,7 @@ internal fun TripScreen(
               .padding(horizontal = Spacing.screenPadding, vertical = Spacing.small),
       )
     }
-    TripTabRow(selectedTab, onTabSelected)
+    if (selectedTab.isTab) TripTabRow(selectedTab, onTabSelected)
     Box(Modifier.weight(1f)) {
       content()
       SnackbarHost(
@@ -221,20 +225,22 @@ private fun TripHeaderRow(
   }
 }
 
-/** One tab per [TripSection], on the same background as the header above it. */
+/** The tabs of the trip, on the same background as the header above it. */
 @Composable
 private fun TripTabRow(selectedTab: TripSection, onTabSelected: (TripSection) -> Unit) {
   SecondaryTabRow(
       selectedTabIndex = selectedTab.ordinal,
       containerColor = MaterialTheme.colorScheme.background,
   ) {
-    TripSection.entries.forEach { section ->
-      Tab(
-          selected = section == selectedTab,
-          onClick = { onTabSelected(section) },
-          text = { Text(stringResource(section.label)) },
-      )
-    }
+    TripSection.entries
+        .filter { it.isTab }
+        .forEach { section ->
+          Tab(
+              selected = section == selectedTab,
+              onClick = { onTabSelected(section) },
+              text = { Text(stringResource(section.label)) },
+          )
+        }
   }
 }
 
