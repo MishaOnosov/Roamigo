@@ -10,6 +10,7 @@ import com.swent.roamigo.model.location.DeviceLocation
 import com.swent.roamigo.model.location.FakeLocationRepository
 import com.swent.roamigo.model.location.LocationRepository
 import com.swent.roamigo.model.photo.DefaultPhotoLocator
+import com.swent.roamigo.model.photo.FakePhotoImporter
 import com.swent.roamigo.model.photo.FakePhotoLocator
 import com.swent.roamigo.model.photo.PHOTO_LOCATION_TIMEOUT
 import com.swent.roamigo.model.photo.PendingPhoto
@@ -59,6 +60,7 @@ class PhotosViewModelTest {
   private val dispatcher = UnconfinedTestDispatcher()
   private val connectivity = FakeConnectivityRepository()
   private val locator = FakePhotoLocator()
+  private val importer = FakePhotoImporter()
   private val clock = { dispatcher.scheduler.currentTime }
   private lateinit var repository: TestPhotoRepository
   private lateinit var viewModel: PhotosViewModel
@@ -74,6 +76,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             locator,
+            importer,
             savedStateHandle = SavedStateHandle(),
             clock = clock,
         )
@@ -108,6 +111,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             locator,
+            importer,
             savedStateHandle = SavedStateHandle(),
             clock = clock,
         )
@@ -131,6 +135,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             locator,
+            importer,
             savedStateHandle = SavedStateHandle(),
             clock = clock,
         )
@@ -155,6 +160,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             locator,
+            importer,
             savedStateHandle = SavedStateHandle(),
             clock = clock,
         )
@@ -524,14 +530,29 @@ class PhotosViewModelTest {
   fun aPictureTakenAfterTheAppWasRecreatedIsShown() {
     val handle = SavedStateHandle()
     var model =
-        PhotosViewModel(repository, connectivity, "trip", locator, savedStateHandle = handle)
+        PhotosViewModel(
+            repository,
+            connectivity,
+            "trip",
+            locator,
+            importer,
+            savedStateHandle = handle,
+        )
     model.effects.onEach { effects += it }.launchIn(kotlinx.coroutines.CoroutineScope(dispatcher))
     model.onTakePhotoClick(permissionGranted = true)
     val file = (effects.last() as PhotosEffect.LaunchCamera).file
     file.writeText("jpeg")
 
     // Android killed the process while the camera was open: a new view model gets the same state.
-    model = PhotosViewModel(repository, connectivity, "trip", locator, savedStateHandle = handle)
+    model =
+        PhotosViewModel(
+            repository,
+            connectivity,
+            "trip",
+            locator,
+            importer,
+            savedStateHandle = handle,
+        )
     model.onPictureTaken(true)
 
     assertEquals(file, model.uiState.value.preview)
@@ -541,12 +562,19 @@ class PhotosViewModelTest {
   fun aCancelledPictureAfterTheAppWasRecreatedDiscardsTheFile() {
     val handle = SavedStateHandle()
     val first =
-        PhotosViewModel(repository, connectivity, "trip", locator, savedStateHandle = handle)
+        PhotosViewModel(
+            repository,
+            connectivity,
+            "trip",
+            locator,
+            importer,
+            savedStateHandle = handle,
+        )
     first.effects.onEach { effects += it }.launchIn(kotlinx.coroutines.CoroutineScope(dispatcher))
     first.onTakePhotoClick(permissionGranted = true)
     val file = (effects.last() as PhotosEffect.LaunchCamera).file
 
-    PhotosViewModel(repository, connectivity, "trip", locator, savedStateHandle = handle)
+    PhotosViewModel(repository, connectivity, "trip", locator, importer, savedStateHandle = handle)
         .onPictureTaken(false)
 
     assertEquals(listOf(file), repository.discarded)
@@ -629,7 +657,14 @@ class PhotosViewModelTest {
   fun aPictureTakenAfterTheProcessWasKilledIsShown() {
     val handle = SavedStateHandle()
     val first =
-        PhotosViewModel(repository, connectivity, "trip", locator, savedStateHandle = handle)
+        PhotosViewModel(
+            repository,
+            connectivity,
+            "trip",
+            locator,
+            importer,
+            savedStateHandle = handle,
+        )
     first.effects.onEach { effects += it }.launchIn(kotlinx.coroutines.CoroutineScope(dispatcher))
     first.onTakePhotoClick(permissionGranted = true)
     val file = (effects.last() as PhotosEffect.LaunchCamera).file
@@ -642,7 +677,14 @@ class PhotosViewModelTest {
     val restored = SavedStateHandle.createHandle(parcel.readBundle(javaClass.classLoader), null)
     parcel.recycle()
     val second =
-        PhotosViewModel(repository, connectivity, "trip", locator, savedStateHandle = restored)
+        PhotosViewModel(
+            repository,
+            connectivity,
+            "trip",
+            locator,
+            importer,
+            savedStateHandle = restored,
+        )
     second.onPictureTaken(true)
 
     assertEquals(file, second.uiState.value.preview)
@@ -666,6 +708,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             locator,
+            importer,
             savedStateHandle = SavedStateHandle(),
         )
 
@@ -685,6 +728,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             locator,
+            importer,
             savedStateHandle = SavedStateHandle(),
         )
 
@@ -700,6 +744,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             locator,
+            importer,
             savedStateHandle = SavedStateHandle(),
         )
     repository.galleryError = null
@@ -727,6 +772,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             locator,
+            importer,
             currentUserId = "me",
             savedStateHandle = SavedStateHandle(),
         )
@@ -743,6 +789,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             locator,
+            importer,
             savedStateHandle = SavedStateHandle(),
         )
 
@@ -759,6 +806,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             locator,
+            importer,
             savedStateHandle = SavedStateHandle(),
         )
     repository.galleryError = null
@@ -943,6 +991,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             stuck,
+            importer,
             clock = clock,
             savedStateHandle = SavedStateHandle(),
         )
@@ -978,6 +1027,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             failingFallback,
+            importer,
             clock = clock,
             savedStateHandle = SavedStateHandle(),
         )
@@ -1018,6 +1068,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             failing,
+            importer,
             clock = clock,
             savedStateHandle = SavedStateHandle(),
         )
@@ -1109,6 +1160,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             DefaultPhotoLocator(repository),
+            importer,
             clock = clock,
             savedStateHandle = SavedStateHandle(),
         )
@@ -1219,6 +1271,7 @@ class PhotosViewModelTest {
               connectivity,
               "trip",
               locator,
+              importer,
               savedStateHandle = handle,
               clock = clock,
           )
@@ -1288,6 +1341,7 @@ class PhotosViewModelTest {
             connectivity,
             "trip",
             stubborn,
+            importer,
             clock = clock,
             savedStateHandle = SavedStateHandle(),
         )

@@ -80,6 +80,15 @@ class PhotoLocationPillTest {
   }
 
   @Test
+  fun saysThatAGalleryPhotoHasNoLocation() {
+    status.value = PhotoLocationStatus.GalleryPhoto
+    setPill()
+
+    pill().assertTextEquals("No location · it won’t appear on the trip map")
+    pill().assertHasNoClickAction()
+  }
+
+  @Test
   fun offPillIsAButtonThatOpensTheMap() {
     status.value = PhotoLocationStatus.Off
     setPill()

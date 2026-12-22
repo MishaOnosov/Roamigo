@@ -1,12 +1,20 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.photos
 
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasScrollToKeyAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.model.photo.PhotoUploadStatus
 import com.swent.roamigo.model.photo.pendingPhoto
@@ -14,10 +22,17 @@ import com.swent.roamigo.model.photo.tripPhoto
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import java.io.File
+import java.text.DateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.Date
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment.setFontScale
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class PhotosScreenTest {
@@ -25,19 +40,30 @@ class PhotosScreenTest {
 
   private val taps = mutableListOf<String>()
 
-  private fun show(state: PhotosUiState, readOnly: Boolean = false, memberCount: Int? = null) {
+  private fun show(
+      state: PhotosUiState,
+      readOnly: Boolean = false,
+      memberCount: Int? = null,
+      photographerNames: Map<String, String> = emptyMap(),
+      photographerNamesState: PhotographerNamesState = PhotographerNamesState.LOADED,
+  ) {
     composeRule.setContent {
       RoamigoTheme {
         PhotosScreen(
             state = state,
             fileOf = { File("/nowhere/${it.fileName}") },
             onTakePhotoClick = { taps += "take" },
+            onAddFromGalleryClick = { taps += "gallery" },
+            onImportCancelClick = { taps += "cancel import" },
+            onDaySelect = { taps += "day $it" },
             onRetryClick = { taps += "retry $it" },
             onRetryAllClick = { taps += "retry all" },
             onPendingRetryClick = { taps += "pending retry" },
             onPhotoClick = { taps += "photo $it" },
             onGalleryRetryClick = { taps += "gallery retry" },
             memberCount = memberCount,
+            photographerNames = photographerNames,
+            photographerNamesState = photographerNamesState,
             readOnly = readOnly,
         )
       }
@@ -225,14 +251,18 @@ class PhotosScreenTest {
             uploaded =
                 listOf(tripPhoto("a", uploadedBy = "me"), tripPhoto("b", uploadedBy = "sam")),
             currentUserId = "me",
-        )
+        ),
+        photographerNames = mapOf("me" to "Alex", "sam" to "Sam"),
     )
 
-    composeRule.onNodeWithTag(C.Tag.photos_uploaded_title).assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.photos_uploaded_prefix + "a").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.photos_uploaded_prefix + "b").assertIsDisplayed()
-    composeRule.onNodeWithText("You ·", substring = true).assertIsDisplayed()
-    composeRule.onNodeWithText("A member ·", substring = true).assertIsDisplayed()
+    composeRule
+        .onNodeWithTag(C.Tag.photos_uploaded_prefix + "a")
+        .assertTextEquals("You", timeOf(1_000L))
+    composeRule
+        .onNodeWithTag(C.Tag.photos_uploaded_prefix + "b")
+        .assertTextEquals("Sam", timeOf(1_000L))
     composeRule.onNodeWithTag(C.Tag.photos_empty).assertDoesNotExist()
   }
 
@@ -256,13 +286,6 @@ class PhotosScreenTest {
 
     composeRule.onNodeWithTag(C.Tag.photos_item_prefix + "p0").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.photos_uploaded_prefix + "a").assertIsDisplayed()
-  }
-
-  @Test
-  fun hidesTheUploadedTitleWhenThereAreNoUploadedPhotos() {
-    show(PhotosUiState(photos = waiting(1)))
-
-    composeRule.onNodeWithTag(C.Tag.photos_uploaded_title).assertDoesNotExist()
   }
 
   @Test
@@ -401,5 +424,173 @@ class PhotosScreenTest {
     show(PhotosUiState(uploaded = listOf(tripPhoto("a"))))
 
     composeRule.onNodeWithTag(C.Tag.photos_gallery_error).assertDoesNotExist()
+  }
+
+  private fun timeOf(millis: Long) =
+      DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(millis))
+
+  @Test
+  fun aCaptionSaysWhenThePhotoIsOnTheMap() {
+    show(PhotosUiState(uploaded = listOf(tripPhoto("a", latitude = 38.7, longitude = -9.2))))
+
+    composeRule
+        .onNodeWithTag(C.Tag.photos_uploaded_prefix + "a")
+        .assertTextEquals("Unknown photographer", "${timeOf(1_000L)} · on the map")
+  }
+
+  @Test
+  fun aCaptionDoesNotCallThePhotographerUnknownWhileNamesLoad() {
+    show(
+        PhotosUiState(uploaded = listOf(tripPhoto("a"))),
+        photographerNamesState = PhotographerNamesState.LOADING,
+    )
+
+    composeRule
+        .onNodeWithTag(C.Tag.photos_uploaded_prefix + "a")
+        .assertTextEquals("Loading photographer…", timeOf(1_000L))
+  }
+
+  private val twoDays =
+      PhotosUiState(
+          photos = listOf(pendingPhoto("w", takenAtMillis = millisAt("2027-05-13T08:00:00Z"))),
+          uploaded =
+              listOf(
+                  tripPhoto("late", takenAtMillis = millisAt("2027-05-13T10:00:00Z")),
+                  tripPhoto("early", takenAtMillis = millisAt("2027-05-12T10:00:00Z")),
+              ),
+          zone = ZoneOffset.UTC,
+      )
+
+  private fun millisAt(instant: String) = Instant.parse(instant).toEpochMilli()
+
+  @Test
+  fun offersAllAndEachDayWithPhotosAndSelectsOneOfThem() {
+    show(twoDays)
+
+    composeRule.onNodeWithTag(C.Tag.photos_filter_all).assertIsSelected().assertTextEquals("All")
+    composeRule
+        .onNodeWithTag(C.Tag.photos_filter_day_prefix + "2027-05-12")
+        .assertIsNotSelected()
+        .assertTextEquals("Wed, May 12")
+        .performClick()
+    composeRule.onNodeWithTag(C.Tag.photos_filter_all).performClick()
+
+    assertEquals(listOf("day 2027-05-12", "day null"), taps)
+  }
+
+  @Test
+  fun aSelectedDayShowsOnlyItsPhotos() {
+    show(twoDays.copy(requestedDay = LocalDate.parse("2027-05-12")))
+
+    composeRule.onNodeWithTag(C.Tag.photos_filter_day_prefix + "2027-05-12").assertIsSelected()
+    composeRule.onNodeWithTag(C.Tag.photos_filter_all).assertIsNotSelected()
+    composeRule.onNodeWithTag(C.Tag.photos_uploaded_prefix + "early").assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.photos_uploaded_prefix + "late").assertDoesNotExist()
+    composeRule.onNodeWithTag(C.Tag.photos_item_prefix + "w").assertDoesNotExist()
+  }
+
+  @Test
+  fun tellsTheYearWhenThePhotosSpanSeveral() {
+    show(
+        twoDays.copy(
+            uploaded = listOf(tripPhoto("a", takenAtMillis = millisAt("2025-01-02T10:00:00Z")))
+        )
+    )
+
+    composeRule
+        .onNodeWithTag(C.Tag.photos_filter_day_prefix + "2025-01-02")
+        .assertTextEquals("Jan 2, 2025")
+  }
+
+  @Test
+  fun hasNoFiltersWithoutPhotos() {
+    show(PhotosUiState())
+
+    composeRule.onNodeWithTag(C.Tag.photos_filters).assertDoesNotExist()
+  }
+
+  @Test
+  fun addingFromTheGalleryIsOneTapAway() {
+    show(PhotosUiState())
+
+    composeRule
+        .onNodeWithTag(C.Tag.photos_add_from_gallery)
+        .assertContentDescriptionEquals("Add from gallery")
+        .performClick()
+
+    assertEquals(listOf("gallery"), taps)
+  }
+
+  @Test
+  fun readOnlyHidesTheGalleryToo() {
+    show(PhotosUiState(), readOnly = true)
+
+    composeRule.onNodeWithTag(C.Tag.photos_add_from_gallery).assertDoesNotExist()
+  }
+
+  @Test
+  fun whileAPhotoIsReadItCanOnlyBeCancelled() {
+    show(PhotosUiState(importing = true))
+
+    composeRule.onNodeWithTag(C.Tag.photos_importing).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.photos_take_photo).assertIsNotEnabled()
+    composeRule.onNodeWithTag(C.Tag.photos_add_from_gallery).assertIsNotEnabled()
+    composeRule.onNodeWithTag(C.Tag.photos_import_cancel).performClick()
+
+    assertEquals(listOf("cancel import"), taps)
+  }
+
+  @Test
+  @Config(qualifiers = "w320dp-h480dp")
+  fun theActionsAndPhotosStayInReachOnASmallScreenWithLargeText() {
+    setFontScale(2f)
+    assertUsable()
+  }
+
+  @Test
+  @Config(qualifiers = "w640dp-h360dp-land")
+  fun theActionsAndPhotosStayInReachInLandscape() = assertUsable()
+
+  private fun assertUsable() {
+    show(
+        twoDays.copy(
+            photos =
+                listOf(pendingPhoto("w", status = PhotoUploadStatus.FAILED, takenAtMillis = 1_000L))
+        ),
+        memberCount = 3,
+    )
+
+    composeRule.onNodeWithTag(C.Tag.photos_title).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.photos_filter_all).assertIsDisplayed()
+    composeRule
+        .onNode(hasScrollToKeyAction() and hasTestTag(C.Tag.photos_filters).not())
+        .performScrollToNode(hasTestTag(C.Tag.photos_uploaded_prefix + "early"))
+    composeRule.onNodeWithTag(C.Tag.photos_uploaded_prefix + "early").assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.photos_add_from_gallery).assertIsDisplayed().performClick()
+    composeRule.onNodeWithTag(C.Tag.photos_take_photo).assertIsDisplayed().performClick()
+    assertEquals(listOf("gallery", "take"), taps)
+  }
+
+  @Test
+  @Config(qualifiers = "w640dp-h360dp-land")
+  fun anEmptyTripKeepsItsActionsInLandscape() {
+    show(PhotosUiState(isOnline = false))
+
+    composeRule.onNodeWithTag(C.Tag.photos_empty).assertExists()
+    composeRule.onNodeWithTag(C.Tag.photos_banner).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.photos_take_photo).assertIsDisplayed()
+  }
+
+  @Test
+  @Config(qualifiers = "night")
+  fun theDarkThemeKeepsTheStatusOfPhotosOnTheirWay() {
+    show(
+        PhotosUiState(
+            photos = waiting(1, PhotoUploadStatus.UPLOADING) + waiting(1).map { it.copy(id = "z") }
+        )
+    )
+
+    bannerText("Uploading 2 photos…")
+    composeRule.onNodeWithTag(C.Tag.photos_status_prefix + "z").assertIsDisplayed()
   }
 }
