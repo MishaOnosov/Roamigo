@@ -184,7 +184,11 @@ private fun TripHeaderRow(
     onPauseSharing: () -> Unit,
     inlineSyncStatus: (@Composable (Modifier) -> Unit)?,
 ) {
-  Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+  // The end padding keeps the members visible on sections without an add button.
+  Row(
+      Modifier.fillMaxWidth().padding(end = Spacing.small),
+      horizontalArrangement = Arrangement.SpaceBetween,
+  ) {
     IconButton(onClick = onBack) {
       Icon(
           Icons.AutoMirrored.Filled.ArrowBack,
