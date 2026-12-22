@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CardTravel
 import androidx.compose.material.icons.outlined.HowToVote
@@ -65,7 +64,7 @@ private val backButtonSize = 48.dp
 private val backChevronSize = 24.dp
 private val headerTitleGap = 4.dp
 private val notificationBorderWidth = 1.dp
-private val notificationIconContainerSize = 40.dp
+private val notificationIconSize = 24.dp
 private val markReadProgressSize = 20.dp
 private val markReadProgressStrokeWidth = 2.dp
 
@@ -178,7 +177,7 @@ private fun NotificationsHeader(onBack: () -> Unit) {
     Text(
         stringResource(R.string.notifications_title),
         modifier = Modifier.padding(start = headerTitleGap).semantics { heading() },
-        style = MaterialTheme.typography.titleLarge,
+        style = MaterialTheme.typography.headlineMedium,
     )
   }
 }
@@ -208,11 +207,14 @@ private fun NotificationRow(
 
   Surface(
       modifier = Modifier.fillMaxWidth(),
-      shape = MaterialTheme.shapes.medium,
+      shape = MaterialTheme.shapes.small,
       color =
           if (entry.isRead) MaterialTheme.colorScheme.surface
           else MaterialTheme.colorScheme.surfaceVariant,
-      border = BorderStroke(notificationBorderWidth, MaterialTheme.colorScheme.outlineVariant),
+      border =
+          if (entry.isRead) {
+            BorderStroke(notificationBorderWidth, MaterialTheme.colorScheme.outlineVariant)
+          } else null,
   ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Row(
@@ -225,17 +227,12 @@ private fun NotificationRow(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
       ) {
-        Box(
-            Modifier.size(notificationIconContainerSize)
-                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-          Icon(
-              painter = presentation.icon,
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.onPrimaryContainer,
-          )
-        }
+        Icon(
+            painter = presentation.icon,
+            contentDescription = null,
+            modifier = Modifier.size(notificationIconSize),
+            tint = MaterialTheme.colorScheme.onSurface,
+        )
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
@@ -246,7 +243,11 @@ private fun NotificationRow(
               fontWeight = if (entry.isRead) FontWeight.Medium else FontWeight.Bold,
           )
           presentation.subtitle?.let { subtitle ->
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
           }
           Text(
               timestamp,

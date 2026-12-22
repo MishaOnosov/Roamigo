@@ -2,17 +2,21 @@
 package com.swent.roamigo.ui.trip.inviting
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +24,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButtonMinHeight
@@ -55,23 +61,32 @@ internal fun InvitationError(
   )
 }
 
-/** A full-width invitation action with consistent styling and real disabled feedback. */
+/**
+ * A full-width pill-shaped invitation action with consistent styling and real disabled feedback.
+ */
 @Composable
 internal fun InvitationButton(
     onClick: () -> Unit,
     enabled: Boolean,
     modifier: Modifier = Modifier,
     outlined: Boolean = false,
+    minHeight: Dp = TripActionButtonMinHeight,
     content: @Composable RowScope.() -> Unit,
 ) {
-  val buttonModifier = modifier.fillMaxWidth().heightIn(min = TripActionButtonMinHeight)
+  val buttonModifier = modifier.fillMaxWidth().heightIn(min = minHeight)
 
   if (outlined) {
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
         modifier = buttonModifier,
-        shape = MaterialTheme.shapes.small,
+        shape = CircleShape,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        colors =
+            ButtonDefaults.outlinedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
         content = content,
     )
   } else {
@@ -79,19 +94,36 @@ internal fun InvitationButton(
         onClick = onClick,
         enabled = enabled,
         modifier = buttonModifier,
-        shape = MaterialTheme.shapes.small,
+        shape = CircleShape,
         content = content,
     )
   }
 }
 
-/** Refreshes the invitation list without representing a response action. */
+/**
+ * Refreshes the invitation list without representing a response action. A [plain] refresh is a text
+ * button, used inside the invite sheet; otherwise it is an outlined pill.
+ */
 @Composable
 internal fun InvitationRefresh(
     enabled: Boolean,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    plain: Boolean = false,
 ) {
+  if (plain) {
+    TextButton(
+        onClick = onRefresh,
+        enabled = enabled,
+        modifier = modifier.testTag(C.Tag.direct_invite_refresh),
+    ) {
+      Text(
+          stringResource(R.string.direct_invite_refresh),
+          style = MaterialTheme.typography.labelLarge,
+      )
+    }
+    return
+  }
   InvitationButton(
       onClick = onRefresh,
       enabled = enabled,
@@ -143,11 +175,13 @@ internal fun LazyListScope.invitationRefreshItem(
     loadState: InvitationLoadState,
     isProcessing: Boolean,
     onRefresh: () -> Unit,
+    plain: Boolean = false,
 ) {
   item(key = "refresh") {
     InvitationRefresh(
         enabled = loadState != InvitationLoadState.LOADING && !isProcessing,
         onRefresh = onRefresh,
+        plain = plain,
     )
   }
 }
