@@ -1,6 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.itinerary
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,12 +18,15 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -67,6 +71,7 @@ import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.rememberTimeFormatter
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.theme.Warning
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.details.ForecastUiState
 import com.swent.roamigo.ui.trip.details.TripForecastCard
@@ -446,17 +451,18 @@ private fun WaitingSuggestionsRow(count: Int, onOpenVotes: () -> Unit) {
 
 @Composable
 private fun OfflinePlanBanner() {
-  Surface(
+  // Figma S17: a status line with a dot, in the warning colour, instead of a filled card.
+  Row(
       Modifier.fillMaxWidth()
           .padding(horizontal = Spacing.screenPadding)
           .testTag(C.Tag.itinerary_offline_banner),
-      shape = MaterialTheme.shapes.medium,
-      color = MaterialTheme.colorScheme.surfaceVariant,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
   ) {
+    Box(Modifier.padding(top = 5.dp).size(8.dp).clip(CircleShape).background(Warning))
     Text(
         stringResource(R.string.itinerary_offline_banner),
-        Modifier.padding(Spacing.medium),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.labelMedium,
+        color = Warning,
     )
   }
 }
@@ -541,7 +547,18 @@ private fun DayChips(
       FilterChip(
           selected = day == selected,
           onClick = { onSelectDay(day) },
-          label = { Text(shortFormatter.format(day)) },
+          label = {
+            Text(shortFormatter.format(day), style = MaterialTheme.typography.labelMedium)
+          },
+          shape = RoundedCornerShape(100.dp),
+          border = null,
+          colors =
+              FilterChipDefaults.filterChipColors(
+                  containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                  labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                  selectedContainerColor = MaterialTheme.colorScheme.primary,
+                  selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+              ),
           modifier =
               Modifier.testTag(C.Tag.itineraryDay(day)).semantics { contentDescription = fullDate },
       )
@@ -557,40 +574,53 @@ private fun ActivityRow(
     onClick: (() -> Unit)?,
 ) {
   val editLabel = stringResource(R.string.activity_edit)
-  Surface(
-      modifier =
-          Modifier.fillMaxWidth()
-              .padding(horizontal = Spacing.screenPadding)
-              .testTag(C.Tag.itineraryActivity(activity.id))
-              .semantics(mergeDescendants = true) {},
-      shape = MaterialTheme.shapes.medium,
-      color = MaterialTheme.colorScheme.surfaceVariant,
+  // Figma 4: the time sits to the left of the card, level with the card's first line.
+  Row(
+      Modifier.fillMaxWidth()
+          .padding(horizontal = Spacing.screenPadding)
+          .testTag(C.Tag.itineraryActivity(activity.id))
+          .semantics(mergeDescendants = true) {},
+      horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
   ) {
-    Row(
-        Modifier.fillMaxWidth()
-            .then(
-                if (onClick == null) Modifier
-                else
-                    Modifier.clickable(
-                        onClickLabel = editLabel,
-                        role = Role.Button,
-                        onClick = onClick,
-                    )
-            )
-            .padding(Spacing.medium),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
-        verticalAlignment = Alignment.CenterVertically,
+    Text(
+        startTime,
+        Modifier.width(timeWidth).padding(top = Spacing.cardPadding),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Surface(
+        modifier = Modifier.weight(1f),
+        shape = RoundedCornerShape(Spacing.cardPadding),
+        color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
-      Text(startTime, Modifier.width(timeWidth), style = MaterialTheme.typography.labelLarge)
-      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
-        Text(activity.name, style = MaterialTheme.typography.titleSmall)
-        Text(
-            activity.locationName,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+      Row(
+          Modifier.fillMaxWidth()
+              .then(
+                  if (onClick == null) Modifier
+                  else
+                      Modifier.clickable(
+                          onClickLabel = editLabel,
+                          role = Role.Button,
+                          onClick = onClick,
+                      )
+              )
+              .padding(horizontal = Spacing.cardPadding, vertical = Spacing.medium),
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+          verticalAlignment = Alignment.CenterVertically,
+      ) {
+        PlaceThumbnail(activity.photo, activity.locationName)
+        Column(
+            Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+          Text(activity.name, style = MaterialTheme.typography.titleSmall)
+          Text(
+              activity.locationName,
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
       }
-      PlaceThumbnail(activity.photo, activity.locationName)
     }
   }
 }
@@ -603,7 +633,7 @@ private fun ActivityRow(
 private fun PlaceThumbnail(photo: PlacePhoto?, placeName: String) {
   val uriHandler = LocalUriHandler.current
   Box(
-      Modifier.size(PLACE_THUMBNAIL_SIZE).clip(MaterialTheme.shapes.small),
+      Modifier.size(PLACE_THUMBNAIL_SIZE).clip(RoundedCornerShape(12.dp)),
       contentAlignment = Alignment.Center,
   ) {
     // Always drawn: the photo covers it once loaded, and it stays when the photo is still loading

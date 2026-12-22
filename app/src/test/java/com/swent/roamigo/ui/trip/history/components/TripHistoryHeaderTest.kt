@@ -31,7 +31,7 @@ class TripHistoryHeaderTest {
       }
     }
 
-    composeRule.onNodeWithText("2 completed trips").assertIsDisplayed()
+    composeRule.onNodeWithText("Completed trips · 2").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.trip_history_back).performClick()
 
     assertEquals(1, backClicks)
@@ -48,8 +48,8 @@ class TripHistoryHeaderTest {
       }
     }
 
-    composeRule.onNodeWithText("History").assertIsDisplayed()
-    composeRule.onNodeWithText("0 completed trips").assertDoesNotExist()
+    composeRule.onNodeWithText("Trip history").assertIsDisplayed()
+    composeRule.onNodeWithText("Completed trips · 0").assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.trip_history_back).assertIsDisplayed()
   }
 
@@ -64,6 +64,6 @@ class TripHistoryHeaderTest {
       }
     }
 
-    composeRule.onNodeWithText("0 completed trips").assertIsDisplayed()
+    composeRule.onNodeWithText("Completed trips · 0").assertIsDisplayed()
   }
 }

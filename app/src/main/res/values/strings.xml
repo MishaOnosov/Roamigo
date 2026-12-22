@@ -109,7 +109,8 @@
     <string name="trips_retry">Retry</string>
     <string name="trips_load_error">Unable to load trips.</string>
     <string name="trips_refresh_error">Unable to refresh trips.</string>
-    <string name="trips_empty">No upcoming trips yet. Create a trip to get started.</string>
+    <string name="trips_empty_title">No trips yet</string>
+    <string name="trips_empty">Plan your first trip with friends, or open an invite link a friend sent you.</string>
     <string name="trips_invite">Invite</string>
     <string name="trips_confirmed">Confirmed</string>
     <string name="trips_shared">Shared</string>
@@ -233,7 +234,7 @@
     <string name="vote_submission_error">Unable to create the vote. Please try again.</string>
 
     <!-- Trip History -->
-    <string name="trip_history_title">History</string>
+    <string name="trip_history_title">Trip history</string>
     <plurals name="trip_history_countries_explored">
         <item quantity="one">%1$d country explored</item>
         <item quantity="other">%1$d countries explored</item>
@@ -243,8 +244,8 @@
     <string name="trip_history_back">Back</string>
 
     <plurals name="trip_history_count">
-        <item quantity="one">%1$d completed trip</item>
-        <item quantity="other">%1$d completed trips</item>
+        <item quantity="one">Completed trips · %1$d</item>
+        <item quantity="other">Completed trips · %1$d</item>
     </plurals>
 
     <string name="trips_history">History</string>
@@ -403,7 +404,7 @@
     <string name="vote_result_pending_count">—</string>
     <string name="vote_option_yours">%1$s · your vote</string>
     <string name="vote_tie_title">It’s a tie</string>
-    <string name="vote_tie_description">The highlighted options received the same highest number of votes. There is no single winner.</string>
+    <string name="vote_tie_description">Start a revote, or the trip owner can pick the winner.</string>
     <string name="vote_decided_summary">Decided · %1$s</string>
 
     <string name="create_trip_sign_in">Sign in</string>
@@ -443,7 +444,7 @@
     <string name="create_trip_discard_message">The destinations you chose will not be saved.</string>
     <string name="profile_log_out">Log out</string>
     <string name="profile_signing_out">Signing out…</string>
-    <string name="profile_email">%1$s · Google account</string>
+    <string name="profile_email">%1$s · Signed in with Google</string>
     <!-- In-app notifications -->
     <string name="notifications_title">Notifications</string>
     <string name="notifications_profile_description">Trip votes</string>
@@ -545,15 +546,22 @@
     <string name="incoming_invites_declined">Invitation declined.</string>
 
     <string name="join_loading">Checking the invitation…</string>
-    <string name="join_invited_by">%1$s invited you to join</string>
-    <string name="join_invited">You are invited to join</string>
+    <string name="join_invited_by">%1$s invited you</string>
+    <string name="join_invited">You are invited</string>
+    <string name="join_decline">Decline</string>
+    <string name="join_summary_shared">Shared itinerary</string>
+    <string name="join_summary_shared_detail">Edit, suggest places and vote together</string>
+    <string name="join_summary_private">Private to members</string>
+    <string name="join_summary_private_detail">Only invited travelers can open this trip</string>
     <string name="join_button">Join trip</string>
     <string name="join_open_trip">Open trip</string>
     <string name="join_already_member">You are already on this trip.</string>
     <string name="join_joining">Joining…</string>
     <string name="join_failed">Unable to join the trip. Please try again.</string>
     <string name="join_check_failed">Unable to check the invitation. Check your connection and try again.</string>
-    <string name="join_invalid">This invitation is no longer valid. Ask for a new link.</string>
+    <string name="join_invalid">This invite link isn’t valid</string>
+    <string name="join_invalid_description">It may have expired or been withdrawn. Ask the person who invited you to send a new one.</string>
+    <string name="join_back_to_trips">Back to trips</string>
     <string name="join_not_allowed">This invitation cannot be used with your account. Ask for a new link.</string>
     <string name="join_full">This trip is full, so you cannot join it.</string>
     <string name="join_back">Back</string>
@@ -619,7 +627,7 @@
     <string name="itinerary_loading">Loading the plan…</string>
     <string name="itinerary_load_failed">We couldn\'t load the plan. Check your connection and try again.</string>
     <string name="itinerary_trip_not_found">We couldn\'t open this trip. It may be private or no longer available.</string>
-    <string name="itinerary_offline_banner">You’re offline. The plan is saved on this device, and your edits sync when you’re back online.</string>
+    <string name="itinerary_offline_banner">You’re offline · the plan is saved on this device. Live locations, votes and new updates need internet; your edits sync when you’re back online.</string>
     <string name="itinerary_sync_failure_permission">Not saved: you can no longer change this trip.</string>
     <string name="itinerary_sync_failure_invalid">Not saved: these details were refused.</string>
     <string name="itinerary_sync_failure_not_found">Not saved: someone else removed this activity.</string>
@@ -792,7 +800,7 @@
     <string name="vote_owner_decides">Owner decides</string>
     <string name="vote_owner_decided">Owner decided</string>
     <string name="vote_owner_outcome">Owner selected: %1$s</string>
-    <string name="vote_tie_unresolved">Tie · no final decision</string>
+    <string name="vote_tie_unresolved">Vote closed · tied</string>
     <string name="vote_resolution_confirm">Confirm decision</string>
     <string name="vote_resolution_error">Unable to resolve this vote. It may already have been resolved. Check the latest results and try again.</string>
     <string name="vote_resolution_checking">Checking vote-resolution permissions…</string>

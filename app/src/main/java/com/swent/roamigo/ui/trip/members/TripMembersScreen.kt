@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -158,6 +159,7 @@ fun TripMembersScreen(
         Text(
             text = stringResource(R.string.trip_members_title),
             style = MaterialTheme.typography.headlineMedium,
+            fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
         )
         if (state is TripMembersUiState.Loaded) {
@@ -178,7 +180,11 @@ fun TripMembersScreen(
             onClick = onInviteClick,
             modifier = Modifier.padding(end = Spacing.small).testTag(C.Tag.trip_members_invite),
         ) {
-          Text(stringResource(R.string.trip_members_invite))
+          Text(
+              stringResource(R.string.trip_members_invite),
+              style = MaterialTheme.typography.labelLarge,
+              fontWeight = FontWeight.SemiBold,
+          )
         }
       }
     }

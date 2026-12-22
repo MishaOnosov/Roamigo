@@ -123,7 +123,7 @@ class VoteScreenTest {
     composeRule.runOnIdle { state = closed("a", "a", "b", "c") }
     composeRule.onNodeWithText("2/4 most votes").assertIsDisplayed()
     composeRule.runOnIdle { state = closed("a", "b") }
-    composeRule.onNodeWithText("Tie · no final decision").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed · tied").assertIsDisplayed()
     composeRule.onNodeWithText("most votes", substring = true).assertDoesNotExist()
     composeRule.runOnIdle { state = closed() }
     composeRule.onNodeWithText("majority", substring = true).assertDoesNotExist()
@@ -573,7 +573,7 @@ class VoteScreenTest {
             )
         )
     )
-    composeRule.onNodeWithText("Tie · no final decision").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed · tied").assertIsDisplayed()
     composeRule
         .onNode(hasText("Market") and hasText("Tied for first") and hasText("1 vote"))
         .assertIsDisplayed()

@@ -599,7 +599,9 @@ class TripsScreenTest {
     }
     composeTestRule.onNodeWithTag(C.Tag.trips_empty).assertIsDisplayed()
     composeTestRule
-        .onNodeWithText("No upcoming trips yet. Create a trip to get started.")
+        .onNodeWithText(
+            "Plan your first trip with friends, or open an invite link a friend sent you."
+        )
         .assertIsDisplayed()
     composeTestRule.onNodeWithTag(C.Tag.trips_history_button).performClick()
     assertEquals(1, historyClicks)
