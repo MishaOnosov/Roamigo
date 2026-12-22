@@ -50,6 +50,10 @@ object Route {
   fun tripDetails(tripId: String, readOnly: Boolean = false, openMap: Boolean = false): String =
       "trip/${Uri.encode(tripId)}/details?readOnly=$readOnly&initialTab=${if (openMap) "map" else "detail"}"
 
+  /** The screen of trip [tripId], on its photos. */
+  fun tripPhotos(tripId: String): String =
+      "trip/${Uri.encode(tripId)}/details?readOnly=false&initialTab=photos"
+
   /** Opens [tripId] on the Votes tab and highlights [voteId]. */
   internal fun tripDetailsForVote(tripId: String, voteId: String): String =
       "trip/${Uri.encode(tripId)}/details/votes/${Uri.encode(voteId)}"
@@ -124,6 +128,10 @@ internal fun NavBackStackEntry.isReadOnly(): Boolean = arguments?.getString("rea
 
 /** Whether a trip should open on its Map tab. */
 internal fun NavBackStackEntry.opensMap(): Boolean = arguments?.getString("initialTab") == "map"
+
+/** Whether a trip should open on its photos. */
+internal fun NavBackStackEntry.opensPhotos(): Boolean =
+    arguments?.getString("initialTab") == "photos"
 
 /** The vote to highlight on this trip, or `null` on the ordinary trip route. */
 internal fun NavBackStackEntry.highlightedVoteId(): String? =

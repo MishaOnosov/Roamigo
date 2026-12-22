@@ -122,6 +122,10 @@
     <string name="trips_nav_map">Map</string>
     <string name="trips_nav_photos">Photos</string>
     <string name="trips_nav_friends">Friends</string>
+    <string name="trips_photos_loading">Your trips are still loading. Try again in a moment.</string>
+    <string name="trips_photos_load_error">Your trips could not be loaded, so there are no photos to open.</string>
+    <string name="trips_photos_no_trip">You have no current or upcoming trip. Photos of past trips are in your trip history.</string>
+    <string name="trips_photos_choose_trip">Choose a trip to see its photos.</string>
 
     <string name="trips_greeting">%1$s, %2$s</string>
     <string name="trips_open_profile">Open profile</string>
@@ -643,9 +647,20 @@
     </plurals>
     <string name="trip_sync_sent">Back online · sent %1$s</string>
     <string name="trip_sync_sent_both">Back online · sent %1$s and %2$s</string>
-    <string name="trip_sync_last">Last: %1$s</string>
+    <string name="trip_sync_last">Last synced %1$s</string>
+    <!-- Follows "Synced" on the same line. -->
+    <string name="trip_sync_last_available_offline">%1$s · available offline</string>
+    <!-- Follows a state such as "Offline · 3 waiting" on the same line. -->
+    <string name="trip_sync_last_after_status">· last synced %1$s</string>
     <string name="trip_sync_date_and_time">%1$s, %2$s</string>
     <string name="trip_sync_last_accessibility">Trip plan last updated at %1$s</string>
+    <string name="trip_sync_last_offline_accessibility">Trip plan last updated at %1$s, available offline</string>
+    <string name="trip_share">Invite people to this trip</string>
+    <string name="trip_private_title">This trip is private</string>
+    <string name="trip_private_description">You are not on this trip yet. Ask the organiser to send you an invitation link.</string>
+    <string name="trip_private_members_only">Members only</string>
+    <string name="trip_private_members_only_detail">Plans, votes, photos and locations are visible only to invited members</string>
+    <string name="trip_private_back">Back to my trips</string>
     <string name="trip_ended_banner">This trip has ended · view only. Photos and memories stay with the group.</string>
     <string name="trip_sharing_stop_failed">Couldn’t confirm that your location sharing stopped. Check your connection.</string>
     <string name="trip_sharing_stop_retry">Retry</string>
