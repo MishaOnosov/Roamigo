@@ -270,6 +270,8 @@ object C {
     const val trip_map_retry_photos = "trip_map_retry_photos"
     const val trip_map_activity_popup = "trip_map_activity_popup"
     const val trip_map_activity_directions = "trip_map_activity_directions"
+    const val trip_map_stop_close = "trip_map_stop_close"
+    const val trip_map_legend = "trip_map_legend"
     const val photos_screen = "photos_screen"
     const val photos_title = "photos_title"
     const val photos_banner = "photos_banner"

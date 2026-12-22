@@ -40,44 +40,44 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
 class TripMapScreenPreviews {
-  // Previews draw a placeholder instead of the map and its annotations, so the popup is shown
+  // Previews draw a placeholder instead of the map and its annotations, so the card is shown
   // alone.
   @Preview(showBackground = true)
   @Composable
-  private fun ActivityPopupPreview() {
+  private fun TripStopCardPreview() {
     RoamigoTheme {
-      ActivityPopup(
+      TripStopCard(
           marker =
-              previewPopupMarker(
+              previewStopMarker(
                   title = "Pastéis de Belém",
                   locationName = "Rua de Belém 84",
                   kind = TripMarkerKind.ACTIVITY,
               ),
-          onDirectionsClick = {},
-          modifier = Modifier.padding(Spacing.medium),
+          onClose = {},
+          onRouteClick = {},
       )
     }
   }
 
   @Preview(showBackground = true)
   @Composable
-  private fun ActivityPopupLongNamePreview() {
+  private fun TripStopCardLongNamePreview() {
     RoamigoTheme {
-      ActivityPopup(
+      TripStopCard(
           marker =
-              previewPopupMarker(
+              previewStopMarker(
                   title = "Guided sunset walking tour through Alfama and the Castelo de São Jorge",
                   locationName = "Castelo de São Jorge",
                   kind = TripMarkerKind.SUGGESTION,
                   snippet = "Meet at the miradouro, then walk up to the castle walls for sunset.",
               ),
-          onDirectionsClick = {},
-          modifier = Modifier.padding(Spacing.medium),
+          onClose = {},
+          onRouteClick = {},
       )
     }
   }
 
-  private fun previewPopupMarker(
+  private fun previewStopMarker(
       title: String,
       locationName: String,
       kind: TripMarkerKind,

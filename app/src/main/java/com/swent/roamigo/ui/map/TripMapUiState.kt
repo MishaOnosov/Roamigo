@@ -55,8 +55,8 @@ sealed interface TripMapUiState {
    *   name is only taken for a member without a public profile once the profiles were read.
    * @property selectedPhotoCoordinate coordinate of the photo group open in the viewer, or null
    *   when the map is shown. Only the coordinate is kept, so the group follows gallery updates.
-   * @property selectedActivityId marker ID of the activity or suggestion whose popup is open, or
-   *   null when none is. Only the ID is kept, so the popup follows activity updates.
+   * @property selectedActivityId marker ID of the activity or suggestion whose card is open, or
+   *   null when none is. Only the ID is kept, so the card follows activity updates.
    */
   data class Loaded(
       val trip: Trip,

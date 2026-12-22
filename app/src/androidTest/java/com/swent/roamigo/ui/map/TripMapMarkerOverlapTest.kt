@@ -21,7 +21,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.core.view.descendants
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.mapbox.maps.ScreenCoordinate
 import com.swent.roamigo.model.location.MemberLocation
 import com.swent.roamigo.model.photo.TripPhoto
 import com.swent.roamigo.resources.C
@@ -112,20 +111,20 @@ class TripMapMarkerOverlapTest {
     assertTripContentExists()
   }
 
+  /** The card is laid out next to the map, so it takes taps without covering any marker. */
   @Test
-  fun popupIsInFrontOfThePhotoGroupAtItsSpot() {
+  fun cardOpensTheRouteAndLeavesThePhotoGroupAtItsSpotReachable() {
     showCrowdedSpot()
     tripContentTags.forEach(::waitForTag)
 
     composeRule.onNodeWithTag(TripMarkerTestTags.markerFor(ACTIVITY_ID)).performClick()
     waitForTag(C.Tag.trip_map_activity_directions)
     waitForTag(photoMarkerTag(HERE))
-    val overlap = bounds(C.Tag.trip_map_activity_directions).intersect(bounds(photoMarkerTag(HERE)))
-    assertFalse("Directions must hang over the photo group, got $overlap", overlap.isEmpty)
+    val card = bounds(C.Tag.trip_map_activity_popup)
+    val map = bounds(C.Tag.trip_map_map)
+    assertTrue("The card at $card covers the map at $map", card.intersect(map).isEmpty)
 
-    // Compose test clicks go to the node itself, whatever is drawn above it. A tap through the
-    // window reaches whichever annotation Mapbox stacks in front.
-    tapThroughWindow(overlap.center)
+    tapThroughWindow(bounds(C.Tag.trip_map_activity_directions).center)
 
     composeRule.runOnIdle {
       assertEquals(
@@ -145,39 +144,6 @@ class TripMapMarkerOverlapTest {
 
     composeRule.runOnIdle { assertEquals(HERE, loaded.selectedPhotoCoordinate) }
     composeRule.onNodeWithTag(C.Tag.photo_viewer).assertExists()
-  }
-
-  @Test
-  fun popupStaysInFrontOfAPhotoGroupAddedAfterIt() {
-    showCrowdedSpot()
-    tripContentTags.forEach(::waitForTag)
-    composeRule.onNodeWithTag(TripMarkerTestTags.markerFor(ACTIVITY_ID)).performClick()
-    waitForTag(C.Tag.trip_map_activity_directions)
-
-    // Mapbox breaks priority ties by fewer anchor options, then by the order annotations were
-    // added. A group added after the popup, with a single anchor, wins both unless the popup's
-    // priority keeps it in front.
-    val directions = bounds(C.Tag.trip_map_activity_directions)
-    val underDirections = coordinateAt(Offset(directions.center.x, directions.top))
-    composeRule.runOnIdle {
-      tripState.value =
-          loaded.copy(
-              photoMarkers = loaded.photoMarkers + group(underDirections, lisbonPhoto("late", 3))
-          )
-    }
-    waitForTag(photoMarkerTag(underDirections))
-    val overlap = directions.intersect(bounds(photoMarkerTag(underDirections)))
-    assertFalse("The new group must lie under Directions, got $overlap", overlap.isEmpty)
-
-    tapThroughWindow(overlap.center)
-
-    composeRule.runOnIdle {
-      assertEquals(
-          listOf(loaded.activityMarkers.first { it.id == ACTIVITY_ID }),
-          directionsRequests,
-      )
-      assertNull(loaded.selectedPhotoCoordinate)
-    }
   }
 
   // Members and the user's dot have no click handler, yet the annotation drawn in front still
@@ -362,24 +328,12 @@ class TripMapMarkerOverlapTest {
         it.config.getOrNull(SemanticsProperties.TestTag) == tag
       }
 
-  /** The coordinate shown at [point], in window coordinates. */
-  private fun coordinateAt(point: Offset): MapCoordinate = composeRule.runOnIdle {
-    val mapView = composeRule.findMapView()
-    val mapOrigin = IntArray(2).also(mapView::getLocationInWindow)
-    val coordinate =
-        mapView.mapboxMap.coordinateForPixel(
-            ScreenCoordinate(
-                (point.x - mapOrigin[0]).toDouble(),
-                (point.y - mapOrigin[1]).toDouble(),
-            )
-        )
-    MapCoordinate(coordinate.latitude(), coordinate.longitude())
-  }
-
-  /** Taps the map near its left edge, away from the centered markers and the popup. */
+  /**
+   * Taps the map near its left edge, away from the centered markers, the banners and the legend.
+   */
   private fun tapEmptyMap() {
     composeRule.onNodeWithTag(C.Tag.trip_map_map).performTouchInput {
-      click(Offset(width * 0.08f, height * 0.85f))
+      click(Offset(width * 0.08f, height * 0.5f))
     }
   }
 

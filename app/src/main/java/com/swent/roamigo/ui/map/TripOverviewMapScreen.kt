@@ -39,7 +39,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -183,13 +185,23 @@ private fun OverviewMapCard(
     today: LocalDate,
     modifier: Modifier = Modifier,
 ) {
+  val density = LocalDensity.current
+  var bannerHeight by remember { mutableStateOf(0.dp) }
+  var logoHeight by remember { mutableStateOf(0.dp) }
+  val ornamentPadding = tripMapOrnamentPadding(bannerHeight)
+  val (past, upcoming) = uiState.markers.partition { it.isPast(today) }
   Box(modifier = modifier) {
     MapboxMap(
         modifier = Modifier.fillMaxSize(),
         mapViewportState = rememberTripDestinationsMapViewport(uiState.markers),
-        // Top end: nothing else is drawn there, and the logo and attribution stay at the bottom.
-        scaleBar = {
-          ScaleBar(contentPadding = PaddingValues(Spacing.small), alignment = Alignment.TopEnd)
+        // Below the banner, which would otherwise cover them.
+        compass = { Compass(contentPadding = ornamentPadding, alignment = Alignment.TopEnd) },
+        scaleBar = { ScaleBar(contentPadding = ornamentPadding, alignment = Alignment.TopStart) },
+        logo = {
+          Logo(
+              modifier = Modifier.onSizeChanged { logoHeight = with(density) { it.height.toDp() } },
+              contentPadding = PaddingValues(MapboxLogoPadding),
+          )
         },
         attribution = {},
     ) {
@@ -212,13 +224,18 @@ private fun OverviewMapCard(
               label = marker.title,
               kind = marker.kind,
               status = pinStatus(marker, today),
+              isOutlined = marker.isPast(today),
           )
         }
       }
     }
 
     Surface(
-        modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(Spacing.medium),
+        modifier =
+            Modifier.align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .padding(TripMapBannersPadding)
+                .onSizeChanged { bannerHeight = with(density) { it.height.toDp() } },
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = Spacing.extraSmall,
@@ -237,6 +254,18 @@ private fun OverviewMapCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
+    }
+
+    if (past.isNotEmpty() && upcoming.isNotEmpty()) {
+      TripMapLegend(
+          filled = R.string.trip_overview_legend_upcoming,
+          outlined = R.string.trip_overview_legend_past,
+          modifier =
+              Modifier.align(Alignment.BottomStart)
+                  .padding(horizontal = TripMapBannersPadding)
+                  // Above the Mapbox logo and its padding.
+                  .padding(bottom = MapboxLogoPadding + logoHeight + MapboxLogoPadding),
+      )
     }
 
     if (uiState.isLoading || uiState.errorMessage != null || uiState.markers.isEmpty()) {
@@ -458,6 +487,9 @@ internal fun pinStatus(marker: TripMarkerUiState, today: LocalDate): String? {
   if (start == null || end == null) return null
   return scheduleStatus(start, end, today)
 }
+
+/** Whether the trip of this marker has ended. A trip without dates is not past. */
+private fun TripMarkerUiState.isPast(today: LocalDate): Boolean = endDate?.isBefore(today) == true
 
 private val TRIP_ROWS_MAX_HEIGHT = 168.dp
 private val LANDSCAPE_ROWS_WIDTH = 320.dp

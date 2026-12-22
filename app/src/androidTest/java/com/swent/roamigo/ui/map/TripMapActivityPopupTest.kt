@@ -44,8 +44,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * UI tests for the popup of a tapped activity marker, through [TripMapRoute] and its real
- * ViewModel, with a recording [UriNavigator] instead of other apps.
+ * UI tests for the card of a tapped activity marker, through [TripMapRoute] and its real ViewModel,
+ * with a recording [UriNavigator] instead of other apps.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -64,24 +64,34 @@ class TripMapActivityPopupTest {
   }
 
   @Test
-  fun tappingMarkersOpensAndSwitchesThePopupAndTappingTheMapClosesIt() {
+  fun tappingMarkersOpensAndSwitchesTheCardAndTappingTheMapClosesIt() {
     setScreen(listOf(SOUTH, NORTH))
+
+    // The card shortens the map around its center, which leaves the south marker, whose pin stands
+    // above its point, farther from the edge than the north one.
+    tapMarker(NORTH)
+    waitForPopup(NORTH.name)
+    composeRule.onNodeWithTag(C.Tag.trip_map_activity_directions).assertIsDisplayed()
+    assertCardIsBelowTheMap()
 
     tapMarker(SOUTH)
     waitForPopup(SOUTH.name)
-    composeRule.onNodeWithTag(C.Tag.trip_map_activity_directions).assertIsDisplayed()
-    assertPopupHangsBelowMarkerOf(SOUTH)
-
-    // The north marker stands above the south one's popup, which hangs below its own marker.
-    tapMarker(NORTH)
-    waitForPopup(NORTH.name)
-    composeRule.onAllNodesWithText(SOUTH.name).assertCountIs(0)
+    composeRule.onAllNodesWithText(NORTH.name).assertCountIs(0)
     composeRule.onAllNodesWithTag(C.Tag.trip_map_activity_popup).assertCountIs(1)
 
     tapEmptyMap()
-    composeRule.waitUntil(timeoutMillis = MAP_TEST_TIMEOUT_MILLIS) {
-      composeRule.onAllNodesWithTag(C.Tag.trip_map_activity_popup).fetchSemanticsNodes().isEmpty()
-    }
+    waitForNoPopup()
+  }
+
+  @Test
+  fun closeButtonClosesTheCard() {
+    setScreen(listOf(SOUTH))
+    tapMarker(SOUTH)
+    waitForPopup(SOUTH.name)
+
+    composeRule.onNodeWithTag(C.Tag.trip_map_stop_close).performClick()
+
+    waitForNoPopup()
   }
 
   @Test
@@ -142,9 +152,7 @@ class TripMapActivityPopupTest {
 
     composeRule.runOnIdle { activities.value = listOf(NORTH.activity()) }
 
-    composeRule.waitUntil(timeoutMillis = MAP_TEST_TIMEOUT_MILLIS) {
-      composeRule.onAllNodesWithTag(C.Tag.trip_map_activity_popup).fetchSemanticsNodes().isEmpty()
-    }
+    waitForNoPopup()
   }
 
   private fun setScreen(places: List<Place>) {
@@ -182,22 +190,24 @@ class TripMapActivityPopupTest {
     composeRule.onNodeWithTag(tag).performClick()
   }
 
-  // The pin stands above its point, so the popup goes under it rather than covering it. Window
-  // bounds are compared, since each map annotation is a separate composition.
-  private fun assertPopupHangsBelowMarkerOf(place: Place) {
-    val marker = composeRule.onNodeWithTag(markerTag(place)).fetchSemanticsNode().boundsInWindow
-    val popup =
+  // Next to the map rather than over it, the card cannot cover a marker or the Mapbox logo.
+  private fun assertCardIsBelowTheMap() {
+    val map = composeRule.onNodeWithTag(C.Tag.trip_map_map).fetchSemanticsNode().boundsInWindow
+    val card =
         composeRule.onNodeWithTag(C.Tag.trip_map_activity_popup).fetchSemanticsNode().boundsInWindow
-    assertTrue(
-        "Popup top ${popup.top} is above marker bottom ${marker.bottom}",
-        popup.top >= marker.bottom,
-    )
+    assertTrue("Card at $card is over the map at $map", card.top >= map.bottom)
+  }
+
+  private fun waitForNoPopup() {
+    composeRule.waitUntil(timeoutMillis = MAP_TEST_TIMEOUT_MILLIS) {
+      composeRule.onAllNodesWithTag(C.Tag.trip_map_activity_popup).fetchSemanticsNodes().isEmpty()
+    }
   }
 
   private fun markerTag(place: Place) =
       TripMarkerTestTags.markerFor("${TRIP.uid}_activity_${place.uid}")
 
-  /** Taps the map near its left edge, away from the centered markers and their popups. */
+  /** Taps the map near its left edge, away from the centered markers. */
   private fun tapEmptyMap() {
     composeRule.onNodeWithTag(C.Tag.trip_map_map).performTouchInput {
       click(Offset(width * 0.08f, height * 0.85f))
