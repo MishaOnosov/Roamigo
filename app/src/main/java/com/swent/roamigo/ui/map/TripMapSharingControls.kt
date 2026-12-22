@@ -149,9 +149,12 @@ internal fun MyLocationDot() {
  * Testers took the chip for a control, so tapping it acts like the bottom button: it calls
  * [onTurnOnSharing] while sharing is off and [onPauseSharing] while it is on. Like the button, it
  * is disabled while sharing is starting.
+ *
+ * A [compact] chip keeps to one line with a small icon, for maps with little height.
  */
 @Composable
 internal fun SharingChip(
+    compact: Boolean,
     isSharing: Boolean,
     isStartingSharing: Boolean,
     onTurnOnSharing: () -> Unit,
@@ -200,12 +203,15 @@ internal fun SharingChip(
     Row(
         modifier =
             Modifier.fillMaxWidth()
-                .padding(horizontal = Spacing.cardPadding, vertical = Spacing.medium),
+                .padding(
+                    horizontal = Spacing.cardPadding,
+                    vertical = if (compact) Spacing.small else Spacing.medium,
+                ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
       Surface(
-          modifier = Modifier.size(36.dp),
+          modifier = Modifier.size(if (compact) 20.dp else 36.dp),
           shape = CircleShape,
           color = MaterialTheme.colorScheme.surfaceVariant,
       ) {
@@ -229,7 +235,7 @@ internal fun SharingChip(
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        if (isOff) {
+        if (isOff && !compact) {
           Text(
               text = stringResource(R.string.trip_map_sharing_off_description),
               style = MaterialTheme.typography.bodySmall,
