@@ -664,6 +664,14 @@
     <string name="itinerary_refresh_failed">The plan may be out of date.</string>
     <string name="itinerary_unavailable_offline">The itinerary is unavailable offline.</string>
     <string name="itinerary_retry">Retry</string>
+    <string name="itinerary_added_by">Added by %1$s</string>
+    <string name="itinerary_added_by_you">Added by you</string>
+    <string name="itinerary_distance_m">About %1$d m apart</string>
+    <string name="itinerary_distance_km">About %1$s km apart</string>
+    <string name="itinerary_status_confirmed">Confirmed</string>
+    <string name="itinerary_status_waiting">Waiting to sync</string>
+    <string name="itinerary_status_refused">Not saved</string>
+    <string name="itinerary_open_map">Map</string>
     <string name="itinerary_empty_trip">Nothing planned yet. Add the first activity for the group.</string>
     <string name="itinerary_empty_day">Nothing planned this day.</string>
     <plurals name="itinerary_waiting_suggestions">

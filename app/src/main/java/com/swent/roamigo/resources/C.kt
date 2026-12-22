@@ -182,6 +182,11 @@ object C {
     const val itinerary_waiting_suggestions = "itinerary_waiting_suggestions"
     const val itinerary_removal_snackbar = "itinerary_removal_snackbar"
 
+    const val itinerary_suggest_place = "itinerary_suggest_place"
+    const val itinerary_open_map = "itinerary_open_map"
+
+    fun itineraryDistance(activityId: String) = "itinerary_distance_" + activityId
+
     fun itineraryDay(day: LocalDate) = "itinerary_day_" + day
 
     fun itineraryActivity(activityId: String) = "itinerary_activity_" + activityId
