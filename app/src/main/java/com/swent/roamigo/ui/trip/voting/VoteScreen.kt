@@ -32,6 +32,7 @@ import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.voting.components.OptionWithVoters
 import com.swent.roamigo.ui.trip.voting.components.VoteActions
+import com.swent.roamigo.ui.trip.voting.components.VoteBar
 import com.swent.roamigo.ui.trip.voting.components.VoteErrorContent
 import com.swent.roamigo.ui.trip.voting.components.VoteOptionRow
 import com.swent.roamigo.ui.trip.voting.components.VoteResultContent
@@ -150,6 +151,14 @@ fun VoteScreen(
                         state.canSelect && !readOnly,
                         voteCount = state.voteCounts[option.uid] ?: 0,
                         onClick = { onSelectOption(option.uid) },
+                        bar = {
+                          VoteBar(
+                              state.vote.uid,
+                              option.uid,
+                              count = state.voteCounts[option.uid] ?: 0,
+                              total = state.voteCounts.values.sum(),
+                          )
+                        },
                     )
                   }
                 }

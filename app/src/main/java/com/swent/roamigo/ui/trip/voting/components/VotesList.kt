@@ -51,6 +51,8 @@ fun VotesList(
     zone: ZoneId = ZoneId.systemDefault(),
     onRetryActivities: () -> Unit = {},
     readOnly: Boolean = false,
+    memberIds: Set<String>? = null,
+    header: (@Composable () -> Unit)? = null,
 ) {
   val highlighted = highlightedVoteId?.let { id ->
     state.liveVotes.firstOrNull { it.uid == id } ?: state.closedVotes.firstOrNull { it.uid == id }
@@ -98,6 +100,7 @@ fun VotesList(
             tied?.let { closed -> onOwnerDecides?.let { action -> { action(closed) } } },
         highlighted = vote.uid == highlightedVoteId,
         canVote = canVote,
+        memberIds = memberIds,
     )
   }
   LazyColumn(
@@ -106,6 +109,7 @@ fun VotesList(
       contentPadding = PaddingValues(bottom = Spacing.small + extraBottomPadding),
       verticalArrangement = Arrangement.spacedBy(Spacing.large),
   ) {
+    header?.let { content -> item { content() } }
     when (state.syncState) {
       VotesSyncState.SYNCED -> Unit
       VotesSyncState.RETRYING -> item { Text(stringResource(R.string.vote_syncing)) }

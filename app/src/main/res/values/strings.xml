@@ -405,7 +405,7 @@
     <string name="vote_option_yours">%1$s · your vote</string>
     <string name="vote_tie_title">It’s a tie</string>
     <string name="vote_tie_description">Start a revote, or the trip owner can pick the winner.</string>
-    <string name="vote_decided_summary">Decided · %1$s</string>
+    <string name="vote_decided_turnout" tools:ignore="PluralsCandidate">Decided · %1$d of %2$d voted</string>
 
     <string name="create_trip_sign_in">Sign in</string>
     <string name="create_trip_retry">Retry</string>
@@ -472,6 +472,13 @@
 
     <!-- Trip Votes tab -->
     <string name="votes_title">Votes</string>
+    <!-- Spoken for the heading; the argument is votes_open_count. -->
+    <string name="votes_heading_description">Votes, %1$s</string>
+    <plurals name="votes_open_count">
+        <item quantity="one">%d open</item>
+        <item quantity="other">%d open</item>
+    </plurals>
+    <string name="votes_suggest">Suggest</string>
     <string name="votes_decided">Decided</string>
     <string name="votes_live_vote">Live vote</string>
     <string name="vote_from_notification">Vote from notification</string>

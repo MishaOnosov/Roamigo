@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteResult
@@ -69,32 +70,37 @@ fun VoteResultContent(vote: Vote, result: VoteResult, modifier: Modifier = Modif
                 if (leading) MaterialTheme.colorScheme.secondaryContainer
                 else MaterialTheme.colorScheme.surfaceVariant,
         ) {
-          Row(
+          val count = result.counts[option.uid]
+          Column(
               Modifier.padding(Spacing.medium),
-              horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+              verticalArrangement = Arrangement.spacedBy(6.dp),
           ) {
-            Column(Modifier.weight(1f)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+            ) {
+              Column(Modifier.weight(1f)) {
+                Text(
+                    if (result.currentUserOptionId == option.uid)
+                        stringResource(R.string.vote_option_yours, option.name)
+                    else option.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                if (leading)
+                    Text(
+                        stringResource(
+                            if (result.isTie) R.string.vote_result_tied_option
+                            else R.string.vote_result_winner
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+              }
               Text(
-                  if (result.currentUserOptionId == option.uid)
-                      stringResource(R.string.vote_option_yours, option.name)
-                  else option.name,
-                  style = MaterialTheme.typography.bodyLarge,
+                  if (count == null) stringResource(R.string.vote_result_pending_count)
+                  else pluralStringResource(R.plurals.vote_count, count, count),
+                  style = MaterialTheme.typography.bodySmall,
               )
-              if (leading)
-                  Text(
-                      stringResource(
-                          if (result.isTie) R.string.vote_result_tied_option
-                          else R.string.vote_result_winner
-                      ),
-                      style = MaterialTheme.typography.labelLarge,
-                  )
             }
-            val count = result.counts[option.uid]
-            Text(
-                if (count == null) stringResource(R.string.vote_result_pending_count)
-                else pluralStringResource(R.plurals.vote_count, count, count),
-                style = MaterialTheme.typography.bodySmall,
-            )
+            if (count != null) VoteBar(vote.uid, option.uid, count, result.castBallots)
           }
         }
       }

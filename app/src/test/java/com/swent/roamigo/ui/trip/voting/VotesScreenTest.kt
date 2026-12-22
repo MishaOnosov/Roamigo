@@ -13,6 +13,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
@@ -82,6 +84,7 @@ class VotesScreenTest {
       onDismissHint: () -> Unit = {},
       onShowHint: () -> Unit = {},
       highlightedVoteId: String? = null,
+      onSuggestPlace: (() -> Unit)? = null,
   ) {
     composeRule.setContent {
       RoamigoTheme {
@@ -95,9 +98,111 @@ class VotesScreenTest {
             onDismissHint = onDismissHint,
             onShowHint = onShowHint,
             highlightedVoteId = highlightedVoteId,
+            onSuggestPlace = onSuggestPlace,
         )
       }
     }
+  }
+
+  @Test
+  fun headingCountsOpenVotesOnlyWhenTheListIsCurrent() {
+    val state = mutableStateOf<VotesUiState>(VotesUiState.Loading)
+    composeRule.setContent { RoamigoTheme { VotesScreen(state.value, {}, {}, {}) } }
+    fun heading() = composeRule.onNodeWithTag(C.Tag.votes_heading)
+    heading().assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+    val confirmed = VoteSnapshotSource.SERVER_CONFIRMED
+    val cases =
+        listOf(
+            VotesUiState.Loading to null,
+            VotesUiState.Error to null,
+            VotesUiState.Empty to null,
+            ready to "1 open",
+            ready.copy(liveVotes = listOf(live, other)) to "2 open",
+            VotesUiState.Ready(emptyList(), listOf(closed)) to "0 open",
+            VotesUiState.Ready(emptyList(), emptyList(), voteSource = confirmed) to "0 open",
+            VotesUiState.Ready(emptyList(), emptyList()) to null,
+            ready.copy(syncState = VotesSyncState.RETRYING) to null,
+            ready.copy(syncState = VotesSyncState.FAILED) to null,
+            ready.copy(activityState = TripActivityState.Invalidated.PERMISSION_DENIED) to null,
+        )
+    for ((shown, count) in cases) {
+      composeRule.runOnIdle { state.value = shown }
+      heading().assertContentDescriptionEquals(listOfNotNull("Votes", count).joinToString())
+    }
+  }
+
+  @Test
+  fun suggestIsOfferedOnlyWithACallbackAndNeverInReadOnlyTrips() {
+    val callback = mutableStateOf<(() -> Unit)?>(null)
+    val readOnly = mutableStateOf(false)
+    val state = mutableStateOf<VotesUiState>(ready)
+    var suggestions = 0
+    composeRule.setContent {
+      RoamigoTheme {
+        VotesScreen(
+            state.value,
+            {},
+            {},
+            {},
+            readOnly = readOnly.value,
+            onSuggestPlace = callback.value,
+        )
+      }
+    }
+    val suggest = composeRule.onNodeWithText("Suggest")
+    suggest.assertDoesNotExist()
+    composeRule.runOnIdle { callback.value = { suggestions++ } }
+    suggest.performClick()
+    composeRule.runOnIdle { state.value = VotesUiState.Empty }
+    suggest.performScrollTo().performClick()
+    composeRule.runOnIdle {
+      assertEquals(2, suggestions)
+      readOnly.value = true
+    }
+    suggest.assertDoesNotExist()
+    composeRule.runOnIdle { state.value = ready }
+    suggest.assertDoesNotExist()
+  }
+
+  @Test
+  @Config(qualifiers = "w411dp-h891dp-mdpi")
+  fun suggestSitsBesideNewVoteWhereBothFit() {
+    content(ready, onSuggestPlace = {})
+    val create = composeRule.onNodeWithText("New vote").getUnclippedBoundsInRoot()
+    val suggest = composeRule.onNodeWithText("Suggest").getUnclippedBoundsInRoot()
+    assertTrue(suggest.left >= create.right)
+    assertEquals(create.top.value, suggest.top.value, 1f)
+  }
+
+  @Test
+  @Config(qualifiers = "w320dp-h480dp-mdpi")
+  fun narrowScreenWithLargeFontStacksBothActionsAndKeepsThemReachable() {
+    val clicks = mutableListOf<String>()
+    composeRule.setContent {
+      CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+        RoamigoTheme {
+          VotesScreen(
+              ready,
+              {},
+              { clicks += "create" },
+              {},
+              showHint = true,
+              onSuggestPlace = { clicks += "suggest" },
+          )
+        }
+      }
+    }
+    val create = composeRule.onNodeWithText("New vote").assertIsDisplayed()
+    val suggest = composeRule.onNodeWithText("Suggest").assertIsDisplayed()
+    assertTrue(suggest.getUnclippedBoundsInRoot().top >= create.getUnclippedBoundsInRoot().bottom)
+    create.performClick()
+    suggest.performClick()
+    composeRule.runOnIdle { assertEquals(listOf("create", "suggest"), clicks) }
+    // The hint scrolls with the list, so the vote below it can still be reached.
+    composeRule
+        .onNode(hasScrollAction())
+        .performScrollToNode(hasTestTag(C.Tag.voteAction(live.uid)))
+    composeRule.onNodeWithTag(C.Tag.voteAction(live.uid)).assertIsDisplayed()
   }
 
   @Test

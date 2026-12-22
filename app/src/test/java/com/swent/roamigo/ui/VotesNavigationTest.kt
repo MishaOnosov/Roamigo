@@ -1295,7 +1295,7 @@ class VotesNavigationTest {
     )
     openVotes()
     composeRule.onNodeWithText("Decided").assertIsDisplayed()
-    composeRule.onNodeWithText("Decided · Market · your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Market · your vote").assertIsDisplayed()
     composeRule
         .onNodeWithTag(C.Tag.decidedCheck(vote.uid), useUnmergedTree = true)
         .assertIsDisplayed()
@@ -1313,7 +1313,7 @@ class VotesNavigationTest {
     composeRule.onNode(hasText("Restaurant") and hasText("0 votes")).assertIsDisplayed()
     composeRule.onNodeWithText("Submit vote").assertDoesNotExist()
     composeRule.onNodeWithText("Back").performClick()
-    composeRule.onNodeWithText("Decided · Market · your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Market · your vote").assertIsDisplayed()
   }
 
   @Test
