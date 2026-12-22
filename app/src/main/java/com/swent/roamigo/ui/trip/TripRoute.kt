@@ -39,6 +39,7 @@ import com.swent.roamigo.ui.photos.PhotosRoute
 import com.swent.roamigo.ui.photos.rememberPhotoUri
 import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
 import com.swent.roamigo.ui.trip.components.AddToTripSheet
+import com.swent.roamigo.ui.trip.components.PrivateTripScreen
 import com.swent.roamigo.ui.trip.details.TripDetailsRoute
 import com.swent.roamigo.ui.trip.itinerary.ActivityRemovalViewModel
 import java.io.File
@@ -55,6 +56,7 @@ import kotlinx.coroutines.delay
  *
  * @param tripSyncRepository tells the header whether the trip's offline work is waiting, being sent
  *   or sent; without it the header only follows the connection.
+ * @param openPhotos opens the trip on its photos.
  * @param clock tells today's date, which decides when the trip has ended and becomes read-only.
  */
 @Composable
@@ -87,6 +89,7 @@ internal fun TripRoute(
     onTripsClick: () -> Unit,
     onMapClick: () -> Unit,
     onFriendsClick: () -> Unit,
+    openPhotos: Boolean = false,
     highlightedVoteId: String? = null,
     onHighlightedVoteVisible: (() -> Unit)? = null,
     clock: Clock = Clock.systemDefaultZone(),
@@ -113,6 +116,7 @@ internal fun TripRoute(
               when {
                 highlightedVoteId != null -> TripSection.Votes
                 openMap -> TripSection.Map
+                openPhotos -> TripSection.Photos
                 else -> TripSection.Detail
               }
           )
@@ -149,6 +153,12 @@ internal fun TripRoute(
           connectivity = shared.connectivity,
       )
 
+  if (shared.isPrivate) {
+    BackHandler(onBack = onBack)
+    PrivateTripScreen(onBackToTrips = onTripsClick)
+    return
+  }
+
   // Actions: each one checks again that the account that opened the trip is still signed in.
   // The map and the photos are opened from the Details tab, so Back returns there first.
   val back = { if (tab.isTab) onBack() else tab = TripSection.Detail }
@@ -176,6 +186,11 @@ internal fun TripRoute(
       scopedRemovals?.uiState?.collectAsStateWithLifecycle()?.value?.messageFor(tripId)
   val planTellsRemoval = tab == TripSection.Itinerary && removalMessage != null
 
+  val invite =
+      onInviteClick
+          ?.takeIf { loaded?.trip?.isOrganizer(currentUserId) == true }
+          ?.forTripAccount(::canUseTrip)
+
   // Header, tabs and the selected section.
   TripScreen(
       trip = header,
@@ -195,12 +210,14 @@ internal fun TripRoute(
       onPauseSharing = sharing.pause,
       onMembersClick = onMembersClick.forTripAccount(::canUseTrip),
       onAddClick = openAdd,
+      onShareClick = invite?.takeUnless { readOnly },
       showEndedBanner = readOnly && loaded?.trip != null,
       onRetryStopSharing = sharing.onRetryStop,
       sentConfirmation = shared.sentConfirmation.takeUnless { planTellsRemoval },
       onConfirmationShown = shared.sync::onConfirmationShown,
       onTripsClick = onTripsClick,
       onMapClick = onMapClick,
+      onPhotosClick = { openTab(TripSection.Photos) },
       onFriendsClick = onFriendsClick,
   ) {
     TripSectionHost(
@@ -221,10 +238,7 @@ internal fun TripRoute(
                 onRetryTrip = shared.model::retryTrip,
                 isSharing = sharing.isSharing,
                 onMembersClick = onMembersClick.forTripAccount(::canUseTrip),
-                onInviteClick =
-                    onInviteClick
-                        ?.takeIf { loaded?.trip?.isOrganizer(currentUserId) == true }
-                        ?.forTripAccount(::canUseTrip),
+                onInviteClick = invite,
                 onPlacesClick = { openTab(TripSection.Itinerary) },
                 onVotesClick = { openTab(TripSection.Votes) },
                 onPhotosClick = { openTab(TripSection.Photos) },

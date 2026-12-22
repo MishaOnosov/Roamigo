@@ -46,15 +46,27 @@ internal class TripSharedState(
     val zone: ZoneId,
     val readOnly: Boolean,
     val votesReadOnly: Boolean,
+    private val access: TripAccess = TripAccess.UNKNOWN,
 ) {
   val loaded: TripMapUiState.Loaded?
     get() = state as? TripMapUiState.Loaded
 
+  /** Why the trip could not load; not yet known while a missing trip may still be private. */
   val error: TripMapUiState.Error?
-    get() = state as? TripMapUiState.Error
+    get() =
+        (state as? TripMapUiState.Error)?.takeUnless {
+          it.isMissing && access == TripAccess.UNKNOWN
+        }
+
+  /** Whether the trip exists but the user is not one of its members. */
+  val isPrivate: Boolean
+    get() = access == TripAccess.PRIVATE && (state as? TripMapUiState.Error)?.isMissing == true
 
   val header: TripHeaderUiState? = loaded?.let { it.trip.toHeader(it.members, zone) }
 }
+
+private val TripMapUiState.Error.isMissing: Boolean
+  get() = notFound && !unavailableOffline
 
 /**
  * Loads trip [tripId] once for all its sections, in [owner], and refreshes it when the device comes
@@ -102,6 +114,15 @@ internal fun rememberTripSharedState(
                   tripSyncRepository ?: ConnectivityTripSyncRepository(connectivity),
               ),
       )
+  val accessModel: TripAccessViewModel =
+      viewModel(
+          owner,
+          key = "trip_access_$tripId",
+          factory = TripAccessViewModel.factory(tripId, tripRepository),
+      )
+  val access by accessModel.access.collectAsStateWithLifecycle()
+  val missing = (state as? TripMapUiState.Error)?.isMissing == true
+  LaunchedEffect(accessModel, missing) { accessModel.onTripLoad(notFound = missing) }
   // A collected state keeps its last value until the new flow emits. The key drops it with its
   // trip, account and session, so the previous one's state and confirmation are never shown.
   val syncState = key(owner.saveKey) { sync.syncState.collectAsStateWithLifecycle().value }
@@ -124,6 +145,7 @@ internal fun rememberTripSharedState(
       zone = clock.zone,
       readOnly = isTripReadOnly(trip, fromHistory, today, clock.zone),
       votesReadOnly = areTripVotesReadOnly(trip, currentUserId, fromHistory, today, clock.zone),
+      access = access,
   )
 }
 

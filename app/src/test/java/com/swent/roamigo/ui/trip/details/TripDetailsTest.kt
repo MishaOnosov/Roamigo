@@ -3,19 +3,26 @@ package com.swent.roamigo.ui.trip.details
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.itinerary.TripLoadError
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 class TripDetailsTest {
@@ -87,6 +94,31 @@ class TripDetailsTest {
     composeRule.onNodeWithTag(C.Tag.trip_overview_invite).assertDoesNotExist()
     composeRule.onNodeWithText("3 travelers").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.trip_overview_votes).assertIsDisplayed()
+  }
+
+  @Test
+  @Config(qualifiers = "w411dp-h891dp")
+  fun theMapButtonSitsAtTheBottomWhenThereIsRoom() {
+    show(TripDetailsUiState())
+
+    val root = composeRule.onRoot().getUnclippedBoundsInRoot()
+    val button = composeRule.onNodeWithTag(C.Tag.trip_overview_map).getUnclippedBoundsInRoot()
+    val photos = composeRule.onNodeWithTag(C.Tag.trip_overview_photos).getUnclippedBoundsInRoot()
+    assertTrue(root.bottom - button.bottom < 24.dp)
+    assertTrue(button.top - photos.bottom > 100.dp)
+  }
+
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  @Config(qualifiers = "w320dp-h480dp", fontScale = 2f)
+  fun theMapButtonScrollsWithTheCardsOnAShortScreenWithLargeText() {
+    show(TripDetailsUiState(suggestedPlaces = 14, placesAwaitingVotes = 6, openVotes = 2))
+
+    composeRule.onNodeWithTag(C.Tag.trip_overview_map).assertIsNotDisplayed()
+    tap(C.Tag.trip_overview_map)
+    composeRule.onNodeWithTag(C.Tag.trip_overview_map).assertIsDisplayed()
+
+    assertEquals(listOf("map"), clicks)
   }
 
   @Test

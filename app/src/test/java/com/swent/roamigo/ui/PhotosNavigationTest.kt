@@ -3,6 +3,7 @@ package com.swent.roamigo.ui
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,6 +14,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.firebase.Timestamp
+import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthenticatedUser
 import com.swent.roamigo.model.authentication.FakeAuthRepository
 import com.swent.roamigo.model.connectivity.FakeConnectivityRepository
@@ -31,12 +33,14 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.photos.TestPhotoRepository
 import com.swent.roamigo.ui.theme.RoamigoTheme
+import com.swent.roamigo.ui.trips.TripsUiState
 import java.io.IOException
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.shadows.ShadowToast
 
 @RunWith(AndroidJUnit4::class)
 class PhotosNavigationTest {
@@ -47,7 +51,7 @@ class PhotosNavigationTest {
   private val connectivity = FakeConnectivityRepository()
   private lateinit var navController: NavHostController
 
-  private fun openPhotos(
+  private fun openTrips(
       photoRepository: PhotoRepository = FakePhotoRepository(),
       memberIds: List<String> = listOf("owner", "member"),
   ) {
@@ -90,10 +94,60 @@ class PhotosNavigationTest {
     composeRule.waitUntil {
       composeRule.onAllNodesWithTag(C.Tag.trips_main_trip_card).fetchSemanticsNodes().isNotEmpty()
     }
-    composeRule.onNodeWithTag(C.Tag.trips_navigation_photos).assertDoesNotExist()
+  }
+
+  private fun openPhotos(
+      photoRepository: PhotoRepository = FakePhotoRepository(),
+      memberIds: List<String> = listOf("owner", "member"),
+  ) {
+    openTrips(photoRepository, memberIds)
     composeRule.onNodeWithTag(C.Tag.trips_main_trip_card).performClick()
     composeRule.onNodeWithText("Votes").performClick()
     composeRule.openTripPhotos()
+  }
+
+  @Test
+  fun photosOnOtherScreensOpensThePhotosOfTheTripOnTheHomeCard() {
+    openTrips()
+    composeRule.onNodeWithTag(C.Tag.trips_navigation_friends).performClick()
+
+    composeRule.onNodeWithTag(C.Tag.trips_navigation_photos).performClick()
+
+    composeRule.onNodeWithTag(C.Tag.photos_screen).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.trips_navigation_photos).assertIsSelected()
+    composeRule.onNodeWithText(tripName).assertIsDisplayed()
+    composeRule.runOnIdle {
+      assertEquals(tripId, navController.currentBackStackEntry?.arguments?.getString("tripId"))
+      assertEquals(Route.TRIPS, navController.previousBackStackEntry?.destination?.route)
+    }
+  }
+
+  @Test
+  fun photosAsksToChooseATripWhenTripsHomeIsNotBehindTheScreen() {
+    openTrips()
+    composeRule.runOnIdle {
+      navController.navigate(Route.FRIENDS) { popUpTo(Route.TRIPS) { inclusive = true } }
+    }
+
+    composeRule.onNodeWithTag(C.Tag.trips_navigation_photos).performClick()
+
+    composeRule.onNodeWithTag(C.Tag.trips_screen).assertIsDisplayed()
+    assertEquals("Choose a trip to see its photos.", ShadowToast.getTextOfLatestToast())
+  }
+
+  @Test
+  fun theMessageTellsLoadingAndFailedTripsFromHavingNone() {
+    assertEquals(
+        R.string.trips_photos_loading,
+        noHomeTripMessage(TripsUiState(isLoading = true)),
+    )
+    assertEquals(
+        R.string.trips_photos_load_error,
+        noHomeTripMessage(
+            TripsUiState(isLoading = false, errorMessage = R.string.trips_load_error)
+        ),
+    )
+    assertEquals(R.string.trips_photos_no_trip, noHomeTripMessage(TripsUiState(isLoading = false)))
   }
 
   @Test

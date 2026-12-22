@@ -14,13 +14,20 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.model.sync.TripSentWork
 import com.swent.roamigo.model.sync.TripSyncState
@@ -33,10 +40,12 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.util.Date
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
 class TripScreenTest {
@@ -53,6 +62,8 @@ class TripScreenTest {
   private var pauseClicks = 0
   private var membersClicks = 0
   private var addClicks = 0
+  private var shareClicks = 0
+  private var photosClicks = 0
 
   private fun show(
       isSharing: Boolean = false,
@@ -60,6 +71,8 @@ class TripScreenTest {
       memberCount: Int = 2,
       withAddButton: Boolean = false,
       withoutTrip: Boolean = false,
+      withShareButton: Boolean = false,
+      sharingStopFailed: Boolean = false,
   ) {
     val date = LocalDate.of(2026, 11, 5)
     composeRule.setContent {
@@ -80,8 +93,12 @@ class TripScreenTest {
             onMembersClick = { membersClicks++ },
             onTripsClick = { tripsClicks++ },
             onMapClick = {},
+            onPhotosClick = { photosClicks++ },
             onFriendsClick = {},
             onAddClick = if (withAddButton) ({ addClicks++ }) else null,
+            onShareClick = if (withShareButton) ({ shareClicks++ }) else null,
+            showEndedBanner = sharingStopFailed,
+            onRetryStopSharing = if (sharingStopFailed) ({}) else null,
             sentConfirmation = sentConfirmation,
             onConfirmationShown = {
               confirmationsShown++
@@ -111,8 +128,31 @@ class TripScreenTest {
     this.today = today
     show()
 
-    composeRule.onNodeWithText("Last: 09:15").assertIsDisplayed()
-    composeRule.onNodeWithContentDescription("Trip plan last updated at 09:15").assertIsDisplayed()
+    composeRule.onNodeWithText("09:15 · available offline").assertIsDisplayed()
+    composeRule
+        .onNodeWithContentDescription("Trip plan last updated at 09:15, available offline")
+        .assertIsDisplayed()
+  }
+
+  @Test
+  fun theSyncStateAndItsTimeShareOneLine() {
+    lastConfirmedAt = Instant.EPOCH
+    show()
+
+    val status = composeRule.onNodeWithTag(C.Tag.trip_sync_status).getUnclippedBoundsInRoot()
+    val time = composeRule.onNodeWithTag(C.Tag.trip_sync_last).getUnclippedBoundsInRoot()
+    assertEquals(status.top, time.top)
+    assertTrue(status.right < time.left)
+  }
+
+  @Test
+  fun theTimeStandsAloneUntilTheSyncStateIsKnown() {
+    syncState = null
+    lastConfirmedAt = Instant.EPOCH
+    show()
+
+    composeRule.onNodeWithText("Last synced", substring = true).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.trip_sync_status).assertDoesNotExist()
   }
 
   @Test
@@ -133,7 +173,7 @@ class TripScreenTest {
     TripSection.entries.forEach { section ->
       composeRule.runOnIdle { selectedTab = section }
       composeRule.onNodeWithText("Offline").assertIsDisplayed()
-      composeRule.onNodeWithText("Last: $date, 17:05").assertIsDisplayed()
+      composeRule.onNodeWithText("· last synced $date, 17:05").assertIsDisplayed()
       composeRule
           .onNodeWithContentDescription("Trip plan last updated at $date, 17:05")
           .assertIsDisplayed()
@@ -281,11 +321,11 @@ class TripScreenTest {
     today = firstDay
     show()
 
-    composeRule.onNodeWithText("Last: 09:15").assertIsDisplayed()
+    composeRule.onNodeWithText("09:15 · available offline").assertIsDisplayed()
 
     val date = DateFormat.getMediumDateFormat(composeRule.activity).format(Date.from(refreshedAt))
     composeRule.runOnIdle { today = firstDay.plusDays(1) }
-    composeRule.onNodeWithText("Last: $date, 09:15").assertIsDisplayed()
+    composeRule.onNodeWithText("$date, 09:15 · available offline").assertIsDisplayed()
   }
 
   @Test
@@ -332,12 +372,112 @@ class TripScreenTest {
   fun headerStaysTheSameOnEveryTab() {
     show()
 
+    TripSection.entries
+        .filter { it.isTab }
+        .forEach { section ->
+          composeRule.runOnIdle { selectedTab = section }
+          composeRule.onNodeWithText("Lisbon & Porto").assertIsDisplayed()
+          composeRule.onNodeWithText("Thu 5 Nov – Sun 8 Nov").assertIsDisplayed()
+          composeRule.onNodeWithContentDescription("Members").assertIsDisplayed()
+        }
+  }
+
+  @Test
+  fun mapAndPhotosGetACompactRowInsteadOfTheHeaderAndTheTabs() {
+    show(isSharing = true, withAddButton = true, withShareButton = true, sharingStopFailed = true)
+
+    listOf(TripSection.Map, TripSection.Photos).forEach { section ->
+      composeRule.runOnIdle { selectedTab = section }
+      composeRule.onNodeWithText("Thu 5 Nov – Sun 8 Nov").assertDoesNotExist()
+      composeRule.onNodeWithText("Itinerary").assertDoesNotExist()
+      composeRule.onNodeWithTag(C.Tag.trip_share_button).assertDoesNotExist()
+      composeRule.onNodeWithText("Lisbon & Porto").assertIsDisplayed()
+      composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
+      composeRule.onNodeWithContentDescription("Members").assertIsDisplayed()
+      composeRule.onNodeWithText("Synced").assertIsDisplayed()
+      composeRule.onNodeWithTag(C.Tag.trip_ended_banner).assertIsDisplayed()
+      composeRule.onNodeWithTag(C.Tag.trip_sharing_stop_error).assertIsDisplayed()
+    }
+
+    // The map has its own way to pause sharing.
+    composeRule.onNodeWithText("Pause sharing").assertIsDisplayed().performClick()
+    composeRule.runOnIdle {
+      assertEquals(1, pauseClicks)
+      selectedTab = TripSection.Map
+    }
+    composeRule.onNodeWithText("Pause sharing").assertDoesNotExist()
+  }
+
+  @Test
+  @Config(qualifiers = "w480dp-h320dp-land", fontScale = 2f)
+  fun compactRowKeepsItsActionsInLandscapeWithLargeText() {
+    selectedTab = TripSection.Photos
+    show(isSharing = true)
+
+    composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
+    composeRule.onNodeWithContentDescription("Members").assertIsDisplayed()
+    composeRule.onNodeWithText("Pause sharing").assertIsDisplayed()
+    composeRule.onNodeWithText("Primary action").assertIsDisplayed()
+  }
+
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  @Config(qualifiers = "en-rUS-w320dp-h480dp", fontScale = 2f)
+  fun theLargestTextOnASmallScreenLeavesRoomForEverySection() {
+    lastConfirmedAt = Instant.EPOCH
+    show(withAddButton = true)
+
     TripSection.entries.forEach { section ->
       composeRule.runOnIdle { selectedTab = section }
-      composeRule.onNodeWithText("Lisbon & Porto").assertIsDisplayed()
-      composeRule.onNodeWithText("Thu 5 Nov – Sun 8 Nov").assertIsDisplayed()
+      composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
       composeRule.onNodeWithContentDescription("Members").assertIsDisplayed()
+      composeRule.onNodeWithTag(C.Tag.trip_sync_status).assertIsDisplayed()
+      composeRule.onNodeWithTag(C.Tag.trip_sync_last).assertIsDisplayed()
+      val top =
+          composeRule
+              .onNode(hasText("Primary action") and hasClickAction())
+              .assertIsDisplayed()
+              .getUnclippedBoundsInRoot()
+              .top
+      val bar = composeRule.onNodeWithTag(C.Tag.trips_navigation_trips).getUnclippedBoundsInRoot()
+      assertTrue(bar.top - top > 180.dp)
     }
+
+    composeRule.runOnIdle { selectedTab = TripSection.Detail }
+    composeRule.onNodeWithText("Votes").performScrollTo().performClick().assertIsSelected()
+  }
+
+  @Test
+  fun sharingCanBePausedBeforeTheTripHasLoaded() {
+    show(isSharing = true, withoutTrip = true)
+
+    composeRule.onNodeWithText("Pause sharing").assertIsDisplayed().performClick()
+
+    composeRule.runOnIdle { assertEquals(1, pauseClicks) }
+  }
+
+  @Test
+  @Config(qualifiers = "w411dp-h891dp")
+  fun shareIsOfferedOnlyToThoseWhoCanInvite() {
+    show(withShareButton = true)
+
+    composeRule
+        .onNodeWithTag(C.Tag.trip_share_button)
+        .assert(hasContentDescription("Invite people to this trip"))
+        .performClick()
+
+    composeRule.runOnIdle { assertEquals(1, shareClicks) }
+  }
+
+  @Test
+  @Config(qualifiers = "w411dp-h891dp")
+  fun shareIsHiddenFromThoseWhoCannotInvite() {
+    show(isSharing = true)
+
+    composeRule.onNodeWithText("Pause sharing").assertIsDisplayed()
+    composeRule.onNodeWithContentDescription("Members").assertIsDisplayed()
+
+    composeRule.onNodeWithTag(C.Tag.trip_share_button).assertDoesNotExist()
   }
 
   @Test
@@ -347,6 +487,19 @@ class TripScreenTest {
     composeRule.onNodeWithContentDescription("Members").performClick()
 
     composeRule.runOnIdle { assertEquals(1, membersClicks) }
+  }
+
+  @Test
+  @Config(qualifiers = "w320dp-h480dp")
+  fun aShortScreenKeepsTheMembersBesideTheNameAndLeavesShareToDetails() {
+    show(isSharing = true, withShareButton = true, withAddButton = true)
+
+    composeRule.onNodeWithTag(C.Tag.trip_share_button).assertDoesNotExist()
+    composeRule.onNodeWithTag(C.Tag.trip_add_button).assertIsDisplayed()
+    composeRule.onNodeWithText("Pause sharing").assertIsDisplayed()
+    val members = composeRule.onNodeWithContentDescription("Members").getUnclippedBoundsInRoot()
+    val dates = composeRule.onNodeWithText("Thu 5 Nov – Sun 8 Nov").getUnclippedBoundsInRoot()
+    assertTrue(members.top < dates.bottom)
   }
 
   @Test
@@ -377,9 +530,36 @@ class TripScreenTest {
   }
 
   @Test
-  fun tripsTabStaysHighlightedInsideATrip() {
+  fun theBottomBarHighlightsTheSectionShown() {
     show()
 
-    composeRule.onNodeWithTag(C.Tag.trips_navigation_trips).assertIsSelected()
+    TripSection.entries.forEach { section ->
+      composeRule.runOnIdle { selectedTab = section }
+      val selected =
+          when (section) {
+            TripSection.Map -> C.Tag.trips_navigation_map
+            TripSection.Photos -> C.Tag.trips_navigation_photos
+            else -> C.Tag.trips_navigation_trips
+          }
+      listOf(
+              C.Tag.trips_navigation_trips,
+              C.Tag.trips_navigation_map,
+              C.Tag.trips_navigation_photos,
+              C.Tag.trips_navigation_friends,
+          )
+          .forEach { tag ->
+            val item = composeRule.onNodeWithTag(tag)
+            if (tag == selected) item.assertIsSelected() else item.assertIsNotSelected()
+          }
+    }
+  }
+
+  @Test
+  fun photosInTheBottomBarAsksForThisTripsPhotos() {
+    show()
+
+    composeRule.onNodeWithTag(C.Tag.trips_navigation_photos).performClick()
+
+    composeRule.runOnIdle { assertEquals(1, photosClicks) }
   }
 }

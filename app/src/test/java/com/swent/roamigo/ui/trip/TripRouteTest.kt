@@ -1256,6 +1256,8 @@ class TripRouteTest {
       ownerId: String = "member",
       onInviteClick: (() -> Unit)? = null,
       restoration: StateRestorationTester? = null,
+      onTripsClick: () -> Unit = {},
+      openPlan: Boolean = true,
   ) {
     val trip =
         trip(
@@ -1329,7 +1331,7 @@ class TripRouteTest {
                 onEditActivity = onEditActivity,
                 onMembersClick = onMembersClick,
                 onInviteClick = onInviteClick,
-                onTripsClick = {},
+                onTripsClick = onTripsClick,
                 onMapClick = {},
                 onFriendsClick = {},
                 highlightedVoteId = highlightedVoteId,
@@ -1349,7 +1351,7 @@ class TripRouteTest {
         }
       }
     }
-    if (onNavReady == null && highlightedVoteId == null) composeRule.openItinerary()
+    if (openPlan && onNavReady == null && highlightedVoteId == null) composeRule.openItinerary()
   }
 
   @Test
@@ -2239,6 +2241,57 @@ class TripRouteTest {
     composeRule.onNodeWithTag(C.Tag.itinerary_list).assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.weather_card).assertDoesNotExist()
     composeRule.runOnIdle { assertTrue(weather.requests.isEmpty()) }
+  }
+
+  private fun showDeniedTrip(
+      onTripsClick: () -> Unit = {},
+      access: () -> TripReadResult<Trip?>,
+  ) {
+    showRoute(
+        fromHistory = false,
+        onTripsClick = onTripsClick,
+        openPlan = false,
+        tripRepositoryFor = { trip ->
+          object : TripRepository by FakeTripRepository(trips = listOf(trip)) {
+            override suspend fun readTripPlan(tripId: String) =
+                TripPlanRead(TripReadResult.PermissionDenied)
+
+            override suspend fun readTrip(tripId: String) = access()
+          }
+        },
+    )
+  }
+
+  @Test
+  fun aTripOfOtherPeopleSaysItIsPrivateWithoutItsNameAndLeadsBackToTrips() {
+    var tripsClicks = 0
+    showDeniedTrip(onTripsClick = { tripsClicks++ }) { TripReadResult.PermissionDenied }
+
+    composeRule.onNodeWithTag(C.Tag.trip_private_screen).assertIsDisplayed()
+    composeRule.onNodeWithText("This trip is private").assertIsDisplayed()
+    composeRule.onNodeWithText("Lisbon & Porto").assertDoesNotExist()
+    composeRule.onNodeWithText("Details").assertDoesNotExist()
+    composeRule.onNodeWithTag(C.Tag.trip_private_back).assertIsDisplayed().performClick()
+
+    composeRule.runOnIdle { assertEquals(1, tripsClicks) }
+  }
+
+  @Test
+  fun aMissingTripIsNotSaidToBePrivate() {
+    showDeniedTrip { TripReadResult.ServerConfirmed(null) }
+
+    composeRule.onNodeWithTag(C.Tag.trip_private_screen).assertDoesNotExist()
+    composeRule.onNodeWithText("Details").assertIsDisplayed()
+  }
+
+  @Test
+  fun photosInTheBottomBarOpensThePhotosOfThisTrip() {
+    showRoute(fromHistory = false)
+
+    composeRule.onNodeWithTag(C.Tag.trips_navigation_photos).performClick()
+
+    composeRule.onNodeWithTag(C.Tag.photos_screen).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.trips_navigation_photos).assertIsSelected()
   }
 
   @Test

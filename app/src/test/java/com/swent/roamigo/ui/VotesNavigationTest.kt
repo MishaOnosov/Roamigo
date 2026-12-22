@@ -1029,9 +1029,12 @@ class VotesNavigationTest {
     composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performClick()
     dialogText("Yes").performClick()
     dialogText("Submit vote").performClick()
+    // The confirmation covers the bottom of the list, where the button is on this screen size.
+    composeRule.onNodeWithContentDescription("Dismiss").performClick()
     composeRule.onNodeWithText("Change my vote").assertIsDisplayed().performClick()
     dialogText("No").performClick()
     dialogText("Update vote").performClick()
+    composeRule.onNodeWithContentDescription("Dismiss").performClick()
     composeRule.onNodeWithText("Change my vote").assertIsDisplayed().performClick()
     composeRule.runOnIdle {
       assertEquals(listOf("YES", "NO"), repository.submissions.map { it.third.optionId })

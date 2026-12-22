@@ -15,6 +15,7 @@ import com.swent.roamigo.ui.navigation.activityId
 import com.swent.roamigo.ui.navigation.highlightedVoteId
 import com.swent.roamigo.ui.navigation.isReadOnly
 import com.swent.roamigo.ui.navigation.opensMap
+import com.swent.roamigo.ui.navigation.opensPhotos
 import com.swent.roamigo.ui.navigation.tripId
 import com.swent.roamigo.ui.navigation.voteId
 import com.swent.roamigo.ui.trip.TripRoute
@@ -38,6 +39,7 @@ internal fun NavGraphBuilder.tripDetailsGraph(env: NavGraphEnvironment) {
         entryOwner = entry,
         fromHistory = fromHistory,
         openMap = entry.opensMap(),
+        openPhotos = entry.opensPhotos(),
         highlightedVoteId = entry.highlightedVoteId(),
         onHighlightedVoteVisible = suggestionAwareVoteRead(entry, markHighlightedVoteRead),
         onVotesTabSelected = {

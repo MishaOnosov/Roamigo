@@ -59,6 +59,7 @@ import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.model.weather.WeatherRepository
 import com.swent.roamigo.ui.components.LocalHasPendingFriendRequests
+import com.swent.roamigo.ui.components.LocalOpenHomeTripPhotos
 import com.swent.roamigo.ui.friends.PendingFriendRequestsViewModel
 import com.swent.roamigo.ui.heatmap.VisitedCountryCounts
 import com.swent.roamigo.ui.map.LocationSharingRestoreViewModel
@@ -295,15 +296,29 @@ private fun RoamigoNavigation(
           onFriendsClick = onFriendsClick,
           onTripsClick = onTripsClick,
       )
-  NavHost(navController = navController, startDestination = startDestination) {
-    authGraph(env)
-    tripsGraph(env)
-    tripDetailsGraph(env)
-    voteGraph(env)
-    activityFormsGraph(env)
-    friendsGraph(env)
-    profileGraph(env)
-    invitationsGraph(env)
+  // Leaving Profile while signing out would stop it from reacting when the sign-out completes.
+  val openPhotos: () -> Unit = {
+    val signingOut =
+        isSigningOutFromProfile(
+            navController,
+            authRepository,
+            notificationRepository,
+            locationRepository,
+            endProfileSession,
+        )
+    if (!signingOut) openHomeTripPhotos(env)
+  }
+  CompositionLocalProvider(LocalOpenHomeTripPhotos provides openPhotos) {
+    NavHost(navController = navController, startDestination = startDestination) {
+      authGraph(env)
+      tripsGraph(env)
+      tripDetailsGraph(env)
+      voteGraph(env)
+      activityFormsGraph(env)
+      friendsGraph(env)
+      profileGraph(env)
+      invitationsGraph(env)
+    }
   }
   // After the NavHost, so that it is asked first (the last handler added is).
   IgnoreSystemBackWhileNavigating(navController)
