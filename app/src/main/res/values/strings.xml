@@ -581,7 +581,24 @@
     <string name="trip_ready_error">Could not load this trip. Please try again.</string>
     <string name="trip_ready_photo_credit">Photo credits</string>
     <!-- Trip Details -->
-    <string name="trip_details_tab">Plan</string>
+    <string name="trip_details_tab">Details</string>
+    <string name="trip_itinerary_tab">Itinerary</string>
+    <string name="trip_overview_members">Members</string>
+    <plurals name="trip_overview_travelers">
+        <item quantity="one">%1$d traveler</item>
+        <item quantity="other">%1$d travelers</item>
+    </plurals>
+    <string name="trip_overview_you_share">%1$s · you’re sharing location</string>
+    <string name="trip_overview_invite">Invite</string>
+    <string name="trip_overview_places">Places to visit</string>
+    <string name="trip_overview_places_detail">%1$d suggested · %2$d waiting for votes</string>
+    <string name="trip_overview_votes">Live votes</string>
+    <string name="trip_overview_votes_open">%1$d open</string>
+    <string name="trip_overview_votes_closing">%1$d open · closes today</string>
+    <string name="trip_overview_photos">Trip photos</string>
+    <string name="trip_overview_photos_detail">Take photos and see the group’s</string>
+    <string name="trip_overview_unavailable">Not available right now</string>
+    <string name="trip_overview_open_map">Open trip map</string>
     <string name="trip_sync_synced">Synced</string>
     <string name="trip_sync_offline">Offline</string>
     <string name="trip_sync_syncing">Syncing…</string>

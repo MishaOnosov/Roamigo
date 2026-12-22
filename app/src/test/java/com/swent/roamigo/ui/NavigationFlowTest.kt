@@ -94,10 +94,13 @@ class NavigationFlowTest {
   @Test
   fun backFromEveryTripTabReturnsToTripsHomeNotThePreviousTab() {
     composeRule.onNodeWithTag(C.Tag.trips_main_trip_card).performClick()
-    waitForTag("itinerary_screen")
+    waitForTag(C.Tag.trip_overview_map)
     composeRule.onNodeWithText("Votes").performClick()
-    composeRule.onNodeWithText("Photos").performClick()
+    composeRule.openTripPhotos()
 
+    // Photos is opened from Details, so Back returns there first.
+    pressBack()
+    waitForTag(C.Tag.trip_overview_map)
     pressBack()
 
     assertOnTripsHome()
@@ -106,7 +109,7 @@ class NavigationFlowTest {
   @Test
   fun tripsStaysHighlightedInsideATrip() {
     composeRule.onNodeWithTag(C.Tag.trips_main_trip_card).performClick()
-    waitForTag("itinerary_screen")
+    waitForTag(C.Tag.trip_overview_map)
 
     composeRule.onNodeWithTag(C.Tag.trips_navigation_trips).assertIsSelected()
   }
@@ -139,7 +142,7 @@ class NavigationFlowTest {
 
     // A trip.
     composeRule.onNodeWithTag(C.Tag.trips_main_trip_card).performClick()
-    waitForTag("itinerary_screen")
+    waitForTag(C.Tag.trip_overview_map)
     pressBack()
     assertOnTripsHome()
 

@@ -168,6 +168,7 @@ class OfflineActivityCreationFlowTest {
     }
 
     waitFor("Offline")
+    compose.onNodeWithText("Itinerary").performClick()
     compose.onNodeWithTag(C.Tag.itinerary_add_activity).performClick()
     compose.onNodeWithTag(ActivityFormTestTags.PLACE).performScrollTo().performClick()
     compose.waitUntil(timeoutMillis = 15_000) {
@@ -178,6 +179,9 @@ class OfflineActivityCreationFlowTest {
     }
     compose.onNodeWithTag(ActivityFormTestTags.savedPlace(0)).performClick()
     compose.onNodeWithTag(ActivityFormTestTags.SUBMIT).performClick()
+    // This harness rebuilds the trip after the form, so it starts on Details again.
+    waitFor("Itinerary")
+    compose.onNodeWithText("Itinerary").performClick()
     waitFor("Explore the castle", substring = true)
     compose.onNodeWithText("Explore the castle", substring = true).assertIsDisplayed()
     val saved = runBlocking { queue.observe("owner").first().single { it.key.tripId == trip.uid } }

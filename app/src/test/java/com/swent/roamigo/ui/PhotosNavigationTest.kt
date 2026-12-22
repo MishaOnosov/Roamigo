@@ -93,7 +93,7 @@ class PhotosNavigationTest {
     composeRule.onNodeWithTag(C.Tag.trips_navigation_photos).assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.trips_main_trip_card).performClick()
     composeRule.onNodeWithText("Votes").performClick()
-    composeRule.onNodeWithText("Photos").performClick()
+    composeRule.openTripPhotos()
   }
 
   @Test
@@ -144,9 +144,10 @@ class PhotosNavigationTest {
   fun switchingBackAcrossTripTabsKeepsTheTripAndBackButtonReturnsToTrips() {
     openPhotos()
 
+    composeRule.openItinerary()
     composeRule.onNodeWithText("Votes").performClick()
-    composeRule.onNodeWithText("Plan").performClick()
-    composeRule.onNodeWithText("Photos").performClick()
+    composeRule.openItinerary()
+    composeRule.openTripPhotos()
     composeRule.onNodeWithTag(C.Tag.photos_screen).assertIsDisplayed()
     composeRule.onNodeWithText(tripName).assertIsDisplayed()
     composeRule.runOnIdle {
@@ -159,14 +160,17 @@ class PhotosNavigationTest {
             composeRule.activity.getString(com.swent.roamigo.R.string.trip_details_back)
         )
         .performClick()
+    composeRule.onNodeWithContentDescription("Back").performClick()
 
     composeRule.onNodeWithTag(C.Tag.trips_screen).assertIsDisplayed()
   }
 
   @Test
-  fun backFromPhotosReturnsDirectlyToTrips() {
+  fun backFromPhotosReturnsToDetailsAndThenTrips() {
     openPhotos()
 
+    composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+    composeRule.onNodeWithTag(C.Tag.trip_overview_map).assertExists()
     composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
 
     composeRule.onNodeWithTag(C.Tag.trips_screen).assertIsDisplayed()

@@ -1,0 +1,125 @@
+// AI assistance was used for test development.
+package com.swent.roamigo.ui.trip.details
+
+import com.google.firebase.Timestamp
+import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.trip.ActivityType
+import com.swent.roamigo.model.trip.activity.ActivityDraft
+import com.swent.roamigo.model.trip.activity.ActivitySnapshot
+import com.swent.roamigo.model.trip.activity.ActivitySnapshotSource
+import com.swent.roamigo.model.trip.activity.toActivity
+import com.swent.roamigo.model.trip.voting.InMemoryVoteRepository
+import com.swent.roamigo.model.trip.voting.Vote
+import com.swent.roamigo.model.trip.voting.VoteRepository
+import com.swent.roamigo.model.trip.voting.VoteStatus
+import com.swent.roamigo.ui.trip.TripActivityObservation
+import com.swent.roamigo.ui.trip.TripActivityState
+import java.io.IOException
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class TripDetailsViewModelTest {
+  private val now = Instant.parse("2026-05-10T10:00:00Z")
+  private val clock = Clock.fixed(now, ZoneOffset.UTC)
+
+  @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+  @After fun tearDown() = Dispatchers.resetMain()
+
+  private fun vote(id: String, status: VoteStatus = VoteStatus.OPEN, closes: Instant? = null) =
+      Vote(
+          uid = id,
+          tripId = "trip",
+          question = "Question",
+          options = emptyList(),
+          createdByUserId = "member",
+          status = status,
+          creationTime = Timestamp(1, 0),
+          closingTime = closes?.let { Timestamp(it.epochSecond, 0) },
+          winningOptionId = null,
+      )
+
+  private fun place(id: String, type: ActivityType, voteId: String?) =
+      ActivityDraft("Place", null, TripLocation(1.0, 2.0, "Here"), null, null)
+          .toActivity(id, "trip", "member", Timestamp(1, 0))
+          .copy(activityType = type, linkedVoteId = voteId)
+
+  private fun observation(state: TripActivityState) =
+      object : TripActivityObservation {
+        override val activityState = MutableStateFlow(state)
+
+        override fun retryActivities() = Unit
+      }
+
+  private fun current(vararg places: com.swent.roamigo.model.trip.Activity) =
+      TripActivityState.Current(
+          ActivitySnapshot(places.toList(), ActivitySnapshotSource.SERVER_CONFIRMED)
+      )
+
+  private fun viewModel(activities: TripActivityState, votes: VoteRepository) =
+      TripDetailsViewModel("trip", observation(activities), votes, clock)
+
+  @Test
+  fun countsSuggestionsAndTheVotesStillOpen() = runTest {
+    val votes =
+        InMemoryVoteRepository(
+            listOf(
+                vote("today", closes = now.plusSeconds(3600)),
+                vote("later", closes = now.plusSeconds(200_000)),
+                vote("expired", closes = now.minusSeconds(1)),
+                vote("closed", status = VoteStatus.CLOSED),
+            )
+        )
+    val activities =
+        current(
+            place("a", ActivityType.SUGGESTION, "today"),
+            place("b", ActivityType.SUGGESTION, "closed"),
+            place("c", ActivityType.ACCEPTED, null),
+        )
+
+    val state = viewModel(activities, votes).uiState.first { it.openVotes != null }
+
+    assertEquals(
+        TripDetailsUiState(
+            suggestedPlaces = 2,
+            placesAwaitingVotes = 1,
+            openVotes = 2,
+            voteClosesToday = true,
+        ),
+        state,
+    )
+  }
+
+  @Test
+  fun leavesVoteCountsUnknownWhenVotesCannotBeRead() = runTest {
+    val failing =
+        object : VoteRepository by InMemoryVoteRepository() {
+          override fun observeVotes(tripId: String): Flow<List<Vote>> = flow {
+            throw IOException("offline")
+          }
+        }
+
+    val state =
+        viewModel(current(place("a", ActivityType.SUGGESTION, "v")), failing).uiState.first {
+          it.loadFailed
+        }
+
+    assertEquals(TripDetailsUiState(suggestedPlaces = 1, loadFailed = true), state)
+  }
+}

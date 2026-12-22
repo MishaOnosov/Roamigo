@@ -13,11 +13,10 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.core.app.ActivityOptionsCompat
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -26,7 +25,6 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Source
 import com.swent.roamigo.EmulatorMember
-import com.swent.roamigo.R
 import com.swent.roamigo.emulatorCall
 import com.swent.roamigo.hasTestTagStartingWith
 import com.swent.roamigo.model.TripLocation
@@ -282,10 +280,8 @@ class PhotoSharingEndToEndTest {
     }
     composeRule.waitFor(hasTestTag(C.Tag.trips_main_trip_card))
     composeRule.onNodeWithTag(C.Tag.trips_main_trip_card).performClick()
-    composeRule.waitFor(hasText(composeRule.activity.getString(R.string.trips_nav_photos)))
-    composeRule
-        .onNodeWithText(composeRule.activity.getString(R.string.trips_nav_photos))
-        .performClick()
+    composeRule.waitFor(hasTestTag(C.Tag.trip_overview_photos))
+    composeRule.onNodeWithTag(C.Tag.trip_overview_photos).performScrollTo().performClick()
     composeRule.waitFor(hasTestTag(C.Tag.photos_screen))
   }
 
