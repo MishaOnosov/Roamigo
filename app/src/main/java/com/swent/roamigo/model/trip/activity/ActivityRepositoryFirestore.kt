@@ -5,7 +5,6 @@ import com.google.firebase.Timestamp
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
-import com.google.firebase.firestore.EventListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -13,6 +12,7 @@ import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.Transaction
+import com.swent.roamigo.model.snapshotFlow
 import com.swent.roamigo.model.toFirebaseTimestamp
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
@@ -36,9 +36,7 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
@@ -450,18 +448,10 @@ class ActivityRepositoryFirestore(
         else -> ActivitySnapshotSource.SERVER_CONFIRMED
       }
 
-  private fun activitySnapshots(tripId: String): Flow<QuerySnapshot> = callbackFlow {
-    val listener =
-        EventListener<QuerySnapshot> { snapshot, error ->
-          when {
-            error != null -> close(error)
-            snapshot != null -> trySend(snapshot)
-            else -> close(IllegalArgumentException("Missing activities snapshot"))
-          }
-        }
-    val registration = activities(tripId).addSnapshotListener(MetadataChanges.INCLUDE, listener)
-    awaitClose { registration.remove() }
-  }
+  private fun activitySnapshots(tripId: String): Flow<QuerySnapshot> =
+      snapshotFlow("Missing activities snapshot") {
+        activities(tripId).addSnapshotListener(MetadataChanges.INCLUDE, it)
+      }
 
   private fun activities(tripId: String): CollectionReference =
       db.collection("trips").document(validDocumentId(tripId)).collection("activities")

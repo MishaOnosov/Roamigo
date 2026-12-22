@@ -1,9 +1,13 @@
-// Initial model and data backend structure designed with assistance from ChatGPT.
+<!-- AI assistance was used for implementation support. -->
+# Data model
 
-Firestore:
-users/{userId}
+Field-level reference for the Firestore documents. The overview of where data lives and who may
+write it is in [architecture.md](architecture.md#where-data-lives); `firestore.rules` is the
+authority on what clients may write.
 
-friendships/{friendshipId} // later feature
+```
+users/{userId}                // profiles; see architecture.md
+friendships/{friendshipId}    // friend requests and accepted friendships; see architecture.md
 
 tripInvitations/{token}      // written and read only by Cloud Functions, never by clients
     uid: string                // same as the document ID and the token (22 random URL-safe chars)
@@ -118,16 +122,14 @@ trips/{tripId}
         // A future author-only edit/withdrawal operation needs trusted transactions coordinated
         // with ballot submission. Resolve the initial vote by ID and use a common transactional
         // lock/state for both operations so a first ballot and an edit cannot both win the race.
-    photos/{photoId} // later feature
+    photos/{photoId}           // compressed JPEG bytes, see architecture.md
 
 // memberIds exists so "my trips" can be queried with array-contains and checked by security rules.
 // The trip document and the owner member document are written in one transaction, keyed by a
 // client-generated tripId so that retries are idempotent.
 
+```
 
-Realtime Database: // later feature
-tripLocations/{tripId}/{userId} // later feature
-presence/{userId} // later feature
-
-Storage: // later feature
-trips/{tripId}/photos/{photoId} // later feature
+The Realtime Database layout (`locations/{tripId}/{uid}`, `tripMembers/{tripId}/{uid}`) is in
+[architecture.md](architecture.md#realtime-database-frequently-changing-data). Photos are not in
+Cloud Storage.

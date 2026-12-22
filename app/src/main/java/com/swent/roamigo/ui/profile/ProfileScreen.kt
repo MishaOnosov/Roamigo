@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -32,7 +31,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,6 +61,7 @@ import com.swent.roamigo.model.location.LocationRepository
 import com.swent.roamigo.model.notification.NotificationRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.AppBottomBar
+import com.swent.roamigo.ui.components.DestructiveConfirmationDialog
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
 import com.swent.roamigo.ui.theme.Ink
 import com.swent.roamigo.ui.theme.Spacing
@@ -341,29 +340,17 @@ fun ProfileScreen(
   }
 
   if (confirmingLogOut) {
-    AlertDialog(
-        onDismissRequest = { confirmingLogOut = false },
-        title = { Text(stringResource(R.string.profile_log_out_title)) },
-        text = { Text(stringResource(R.string.profile_log_out_message)) },
-        confirmButton = {
-          TextButton(
-              onClick = {
-                confirmingLogOut = false
-                onSignOutClick()
-              },
-              modifier = Modifier.testTag(C.Tag.profile_log_out_confirm),
-          ) {
-            Text(
-                stringResource(R.string.profile_log_out),
-                color = MaterialTheme.colorScheme.error,
-            )
-          }
+    DestructiveConfirmationDialog(
+        title = stringResource(R.string.profile_log_out_title),
+        message = stringResource(R.string.profile_log_out_message),
+        confirmLabel = stringResource(R.string.profile_log_out),
+        dismissLabel = stringResource(R.string.profile_log_out_cancel),
+        onConfirm = {
+          confirmingLogOut = false
+          onSignOutClick()
         },
-        dismissButton = {
-          TextButton(onClick = { confirmingLogOut = false }) {
-            Text(stringResource(R.string.profile_log_out_cancel))
-          }
-        },
+        onDismiss = { confirmingLogOut = false },
+        confirmTestTag = C.Tag.profile_log_out_confirm,
     )
   }
 }
