@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Place
@@ -102,7 +103,15 @@ fun ExploredWorldScreen(
         }
       }
 
-      item { DottedWorldMap(visitCounts = counts) }
+      item {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        ) {
+          DottedWorldMap(visitCounts = counts, modifier = Modifier.padding(Spacing.large))
+        }
+      }
 
       when (uiState) {
         TravelHeatmapUiState.Loading -> {
@@ -171,24 +180,24 @@ private fun CountryVisitRow(
 ) {
   Surface(
       modifier = Modifier.fillMaxWidth().testTag(C.Tag.heatmap_country_prefix + code),
-      shape = MaterialTheme.shapes.large,
+      shape = RoundedCornerShape(14.dp),
       color = MaterialTheme.colorScheme.surfaceVariant,
   ) {
     Row(
-        modifier = Modifier.padding(Spacing.large),
+        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
       Icon(
           imageVector = Icons.Outlined.Place,
           contentDescription = null,
-          tint = MaterialTheme.colorScheme.primary,
+          tint = MaterialTheme.colorScheme.onSurface,
       )
 
       Text(
           text = countryName(code),
           modifier = Modifier.weight(1f),
-          style = MaterialTheme.typography.titleMedium,
+          style = MaterialTheme.typography.titleSmall,
       )
 
       Surface(
@@ -204,10 +213,10 @@ private fun CountryVisitRow(
                 ),
             modifier =
                 Modifier.padding(
-                    horizontal = 10.dp,
-                    vertical = 5.dp,
+                    horizontal = 8.dp,
+                    vertical = 3.dp,
                 ),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
         )
       }
     }

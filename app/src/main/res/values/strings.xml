@@ -14,7 +14,7 @@
     <string name="auth_brand">roamigo</string>
     <string name="auth_signing_in">Signing in with Google</string>
     <string name="auth_heading">Decide together. Stay together.</string>
-    <string name="auth_description">Shared itineraries, live voting and a group map for friends travelling together.</string>
+    <string name="auth_description">Shared itineraries, live voting and a group map for friends travelling together, even offline.</string>
     <string name="auth_google_sign_in">Continue with Google</string>
     <string name="auth_sign_in_failed">Sign-in failed. Try again.</string>
     <string name="auth_sign_in_cancelled">Sign-in cancelled</string>
@@ -24,7 +24,7 @@
     <string name="auth_invalid_credential">We couldn’t verify your Google sign-in. Please sign in again.</string>
     <string name="auth_terms">By continuing you agree to the Terms and Privacy Policy.</string>
     <string name="auth_error_title">Sign-in didn’t work</string>
-    <string name="auth_error_description">We couldn’t sign you in with Google. Please try again.</string>
+    <string name="auth_error_description">We couldn’t sign you in with Google. Check your connection and try again.</string>
     <string name="auth_cancelled_description">No problem. Continue with Google when you’re ready.</string>
     <string name="auth_try_again">Try again</string>
     <string name="auth_lisbon" translatable="false">Lisbon</string>
@@ -137,8 +137,8 @@
         <item quantity="other">%d travelers</item>
     </plurals>
     <!-- Trip overview map -->
-    <string name="trip_overview_map_title">Map</string>
     <string name="trip_overview_map_subtitle">All your trips</string>
+    <string name="trip_overview_map_hint">Tap a marker to open the trip</string>
     <string name="trip_schedule_past">past</string>
     <string name="trip_schedule_in_progress">in progress</string>
     <plurals name="trip_schedule_starts_in">
@@ -191,9 +191,9 @@
     <string name="trip_map_location_denied_title">Location stays off</string>
     <string name="trip_map_location_denied_description">The rest of the app works. You can turn sharing on any time from the map.</string>
     <string name="trip_map_location_denied_got_it">Got it</string>
-    <string name="trip_map_location_blocked_title">Location is off for Roamigo</string>
-    <string name="trip_map_location_blocked_description">Your phone blocks location for Roamigo, so the group can\'t see you on the map. You can still see them.\n\nSettings › Roamigo › Location › While using</string>
-    <string name="trip_map_location_blocked_open_settings">Open settings</string>
+    <string name="trip_map_location_blocked_title">Location is blocked</string>
+    <string name="trip_map_location_blocked_description">Turn it on in Settings › Permissions › Location to share with your group.</string>
+    <string name="trip_map_location_blocked_open_settings">Open Settings</string>
     <string name="trip_map_location_not_now">Not now</string>
     <plurals name="trip_map_photo_marker_description">
         <item quantity="one">%d photo taken here</item>

@@ -221,7 +221,7 @@ fun TripsScreen(
                   end = 20.dp,
                   bottom = 28.dp,
               ),
-          verticalArrangement = Arrangement.spacedBy(20.dp),
+          verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         item {
           TripsHeader(
@@ -361,7 +361,7 @@ private fun NewTripButton(onClick: () -> Unit) {
       modifier =
           Modifier.fillMaxWidth()
               .padding(horizontal = 20.dp, vertical = 8.dp)
-              .height(50.dp)
+              .height(52.dp)
               .markNotImplemented(onClick)
               .semantics { testTag = C.Tag.trips_new_trip_button },
       shape = MaterialTheme.shapes.medium,
@@ -375,7 +375,7 @@ private fun NewTripButton(onClick: () -> Unit) {
     Spacer(modifier = Modifier.width(8.dp))
     Text(
         text = stringResource(R.string.trips_new_trip),
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleSmall,
     )
   }
 }

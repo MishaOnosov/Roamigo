@@ -39,7 +39,7 @@ internal fun TripHistoryHeader(
     Column {
       Text(
           text = stringResource(R.string.trip_history_title),
-          style = MaterialTheme.typography.headlineMedium,
+          style = MaterialTheme.typography.headlineLarge,
           fontWeight = FontWeight.Bold,
       )
       if (completedTripCount != null) {
