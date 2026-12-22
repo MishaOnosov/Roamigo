@@ -66,7 +66,7 @@ class ThemeContrastTest {
   }
 
   @Test
-  fun theBrandIsSlateAndTheButtonTextIsOffWhite() {
+  fun theBrandIsSeaBlueAndTheButtonTextIsOffWhite() {
     assertTrue(LightColorScheme.primary == Lagoon && LightColorScheme.onPrimary == Paper)
   }
 }

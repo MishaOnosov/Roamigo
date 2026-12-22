@@ -2,29 +2,26 @@ package com.swent.roamigo.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Roamigo palette from the Figma variables (brand/primary, bg/surface, accent/sun, ...): a slate
-// brand on warm off-white surfaces with sun accents. Token names predate the slate rebrand, so
-// Lagoon* is the slate brand and Canvas/Paper are the off-white backgrounds. Every text pair in the
-// light and dark schemes meets WCAG AA (4.5:1), checked by ThemeContrastTest. Two values are
-// darker than Figma so that they pass: InkMuted (Figma text/secondary #737b80 is 4.2:1 on
-// bg/surface) and the dark primary (Figma #6f7e89 with on-brand text is 4.1:1).
-val Lagoon = Color(0xFF404B53) // brand/primary
-val LagoonPressed = Color(0xFF2C353B)
-val LagoonMist = Color(0xFFECEEEC) // brand/soft
-val LagoonLight = Color(0xFF8A99A4)
-val Sun = Color(0xFFE2A04A) // accent/sun
-val SunSoft = Color(0xFFFAF0DF) // accent/sun-soft
-val SunText = Color(0xFF7A4B00)
+// The Coast palette ("Colour palettes" page of the Figma file): a deep sea blue brand with peach
+// accents on cool near-white surfaces. Every text pair in the light and dark schemes meets WCAG AA
+// (4.5:1), checked by ThemeContrastTest.
+val Lagoon = Color(0xFF0B5E7A)
+val LagoonPressed = Color(0xFF084A61)
+val LagoonMist = Color(0xFFDFEBF0)
+val LagoonLight = Color(0xFF6CC3DF)
+val Sun = Color(0xFFF2A65A)
+val SunSoft = Color(0xFFFFE3D3)
+val SunText = Color(0xFF7A3413)
 val Coral = Color(0xFFB04A3A)
 val CoralSoft = Color(0xFFFAEAE4)
 val CoralText = Color(0xFF9E3216)
-val Ink = Color(0xFF2C353B) // text/primary
-val InkMuted = Color(0xFF5F686D) // text/secondary, darkened for AA
-val Paper = Color(0xFFFDFDFA) // bg/surface, text/on-brand
-val PaperSubtle = Color(0xFFF3F3EE) // bg/subtle
-val Canvas = Color(0xFFFDFDFA)
-val CanvasDeep = Color(0xFFECEEEC)
-val Border = Color(0xFFE1E2DB) // border/default
+val Ink = Color(0xFF14293A)
+val InkMuted = Color(0xFF526573)
+val Paper = Color(0xFFFBFCFD)
+val PaperSubtle = Color(0xFFEEF3F6)
+val Canvas = Color(0xFFFBFCFD)
+val CanvasDeep = Color(0xFFDFEBF0)
+val Border = Color(0xFFDAE2E7)
 val Danger = Color(0xFFC0392B)
 val DangerSoft = Color(0xFFFBE4E0)
 
@@ -33,8 +30,8 @@ val AuthErrorSurface = Color(0xFFFBEAE8)
 val AuthErrorBorder = Color(0xFFF0C4BF)
 val AuthErrorTitle = Color(0xFF8C1D18)
 val AuthErrorBody = Color(0xFF5A3B38)
-val AuthNoticeSurface = Color(0xFFF0F1EE)
-val AuthNoticeBorder = Color(0xFFDDE0E0)
+val AuthNoticeSurface = Color(0xFFEEF3F6)
+val AuthNoticeBorder = Color(0xFFDAE2E7)
 
 // Material has no success role; keep this semantic token separate from its accent roles.
 val Success = Color(0xFF1F7A4D)
