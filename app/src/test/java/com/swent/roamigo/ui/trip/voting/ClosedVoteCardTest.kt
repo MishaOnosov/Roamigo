@@ -155,7 +155,7 @@ class ClosedVoteCardTest {
       composeRule.onNodeWithText("Vote closed · tied").assertDoesNotExist()
       composeRule.onNodeWithTag(C.Tag.decidedVote(vote.uid)).performClick()
     }
-    composeRule.onNodeWithText("Decided · Restaurant").assertIsDisplayed()
+    composeRule.onNodeWithText("Restaurant").assertIsDisplayed()
     composeRule.runOnIdle { assertEquals(List(cases.size) { vote.uid }, opened) }
   }
 
@@ -183,7 +183,7 @@ class ClosedVoteCardTest {
     content(result("a", "a", "b"), opened::add)
     composeRule.onNodeWithText("Decided").assertIsDisplayed()
     composeRule.onNodeWithText(vote.question).assertIsDisplayed()
-    composeRule.onNodeWithText("Decided · Market · your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Market · your vote").assertIsDisplayed()
     composeRule
         .onNodeWithTag(C.Tag.decidedCheck(vote.uid), useUnmergedTree = true)
         .assertIsDisplayed()
@@ -201,6 +201,30 @@ class ClosedVoteCardTest {
     )
     row.performClick()
     composeRule.runOnIdle { assertEquals(listOf(vote.uid), opened) }
+  }
+
+  @Test
+  fun decidedRowStatesTheTurnoutOnlyWhileTheMembersAreKnown() {
+    var memberIds by mutableStateOf<Set<String>?>(null)
+    composeRule.setContent {
+      RoamigoTheme {
+        VotesScreen(
+            VotesUiState.Ready(
+                emptyList(),
+                listOf(vote),
+                finalSummaries = mapOf(vote.uid to result("a", "a")),
+            ),
+            {},
+            {},
+            {},
+            memberIds = memberIds,
+        )
+      }
+    }
+    composeRule.onNodeWithText("Market · your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Decided ·", substring = true).assertDoesNotExist()
+    composeRule.runOnIdle { memberIds = setOf("member-0", "member-1", "member-2") }
+    composeRule.onNodeWithText("Decided · 2 of 3 voted").assertIsDisplayed()
   }
 
   @Test
@@ -241,7 +265,7 @@ class ClosedVoteCardTest {
   fun memberWhoDidNotVoteSeesCompactWinnerWithoutYourVoteMarker() {
     content(result("b", userId = "absent"))
     composeRule.onNodeWithText("your vote", substring = true).assertDoesNotExist()
-    composeRule.onNodeWithText("Decided · Restaurant").assertIsDisplayed()
+    composeRule.onNodeWithText("Restaurant").assertIsDisplayed()
     composeRule
         .onNodeWithTag(C.Tag.decidedVoteCount(vote.uid), useUnmergedTree = true)
         .assertTextEquals("1/1 agreed")
@@ -297,7 +321,7 @@ class ClosedVoteCardTest {
       finalSnapshot.complete(Unit)
     }
     composeRule.onNodeWithText("Decided").assertIsDisplayed()
-    composeRule.onNodeWithText("Decided · Restaurant · your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Restaurant · your vote").assertIsDisplayed()
     composeRule
         .onNodeWithTag(C.Tag.decidedVoteCount(vote.uid), useUnmergedTree = true)
         .assertTextEquals("2/2 agreed")

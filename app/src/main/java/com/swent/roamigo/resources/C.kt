@@ -11,6 +11,8 @@ object C {
     const val votes_hint_dismiss = "votes_hint_dismiss"
     const val votes_hint_show = "votes_hint_show"
     const val votes_snackbar = "votes_snackbar"
+    const val votes_heading = "votes_heading"
+    const val votes_suggest = "votes_suggest"
     const val trip_ended_banner = "trip_ended_banner"
     const val trip_sharing_stop_error = "trip_sharing_stop_error"
     const val trip_sharing_stop_retry = "trip_sharing_stop_retry"
@@ -51,6 +53,10 @@ object C {
     const val voter_list = "voter_list"
 
     fun voteCount(voteId: String, optionId: String) = "vote_count_${voteId}_${optionId}"
+
+    fun voteBar(voteId: String, optionId: String) = "vote_bar_${voteId}_${optionId}"
+
+    fun voteBarFill(voteId: String, optionId: String) = "vote_bar_fill_${voteId}_${optionId}"
 
     fun voteResult(optionId: String) = "vote_result_${optionId}"
 

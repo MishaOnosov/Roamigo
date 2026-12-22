@@ -2,7 +2,9 @@
 package com.swent.roamigo.ui.trip.voting
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -179,6 +181,48 @@ class VotesRouteTest {
       assertEquals(listOf(closed.uid), openedVotes)
       assertEquals(listOf(live.tripId), repository.observedTrips)
     }
+  }
+
+  @Test
+  fun suggestOpensTheFormOnlyWhileTheTripMayBeChanged() {
+    var writable by mutableStateOf(true)
+    var suggestions = 0
+    composeRule.setContent {
+      RoamigoTheme {
+        VotesRoute(
+            voteRepository = repository,
+            tripRepository = trips,
+            tripId = live.tripId,
+            currentUserId = live.createdByUserId,
+            onOpenVote = {},
+            onOpenLiveVote = {},
+            onCreateVote = {},
+            canWrite = { writable },
+            onSuggestPlace = { suggestions++ },
+        )
+      }
+    }
+    composeRule.onNodeWithTag(C.Tag.votes_suggest).performClick()
+    composeRule.runOnIdle {
+      assertEquals(1, suggestions)
+      writable = false
+    }
+    composeRule.onNodeWithTag(C.Tag.votes_suggest).assertDoesNotExist()
+  }
+
+  @Test
+  fun confirmedMembersGiveADecidedVoteItsTurnout() {
+    val viewer = live.createdByUserId
+    val source = confirmedBallotSource(MutableStateFlow(setOf(viewer, "member")), viewer)
+    repository.snapshots.value = Result.success(listOf(live))
+    show(source = source)
+    composeRule.onNodeWithText("Market · your vote").performScrollTo().assertIsDisplayed()
+
+    composeRule.runOnIdle {
+      repository.snapshots.value = Result.success(listOf(live.copy(status = VoteStatus.CLOSED)))
+    }
+
+    composeRule.onNodeWithText("Decided · 1 of 2 voted").performScrollTo().assertIsDisplayed()
   }
 
   @Test

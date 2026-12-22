@@ -2,7 +2,6 @@
 package com.swent.roamigo.ui.trip.voting.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,8 +18,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -41,10 +43,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.trip.voting.Vote
+import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteResult
 import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.resources.C
-import com.swent.roamigo.ui.theme.Ink
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.voting.LiveVoteSummary
 
@@ -62,6 +64,7 @@ fun VoteCard(
     highlighted: Boolean = false,
     details: (@Composable () -> Unit)? = null,
     canVote: Boolean = true,
+    memberIds: Set<String>? = null,
 ) {
   val cardModifier =
       if (highlighted) {
@@ -92,7 +95,7 @@ fun VoteCard(
               finalResult != null &&
               (finalResult.hasUniqueWinner || vote.resolvedOptionId != null)
       )
-          ClosedVoteRow(vote, finalResult, onClick, outlined)
+          ClosedVoteRow(vote, finalResult, memberIds, onClick, outlined)
       else ClosedVoteCard(vote, finalResult, onClick, outlined, onRevote, onOwnerDecides, details)
     }
   }
@@ -153,20 +156,19 @@ private fun LiveVoteCard(
       if (details == null) Text(vote.question, style = heading) else details()
       vote.options.forEach { option ->
         OptionWithVoters(vote, option, summary?.optionByVoter) {
-          VoteCountRow(
-              option.name,
-              summary?.counts?.get(option.uid) ?: 0,
-              C.Tag.voteCount(vote.uid, option.uid),
-          )
+          LiveVoteOption(vote.uid, option, summary)
         }
       }
       FlowRow(
+          modifier = Modifier.padding(top = 6.dp),
           horizontalArrangement = Arrangement.spacedBy(Spacing.small),
           verticalArrangement = Arrangement.spacedBy(Spacing.small),
       ) {
         if (onClick != null)
             VoteCardPrimaryButton(
                 onClick = onClick,
+                containerColor = if (highlighted) colors.primary else colors.onPrimary,
+                contentColor = if (highlighted) colors.onPrimary else colors.primary,
                 modifier = Modifier.testTag(C.Tag.voteAction(vote.uid)),
             ) {
               Text(
@@ -188,7 +190,7 @@ private fun LiveVoteCard(
               contentPadding = VoteCardButtonPadding,
               colors =
                   ButtonDefaults.buttonColors(
-                      containerColor = foreground.copy(alpha = 0.16f),
+                      containerColor = foreground.copy(alpha = VoteCardAccentAlpha),
                       contentColor = foreground,
                   ),
           ) {
@@ -205,6 +207,8 @@ private fun LiveVoteCard(
 internal fun VoteCardPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.onPrimary,
+    contentColor: Color = MaterialTheme.colorScheme.primary,
     content: @Composable RowScope.() -> Unit,
 ) {
   Button(
@@ -212,38 +216,60 @@ internal fun VoteCardPrimaryButton(
       modifier = modifier.heightIn(min = 48.dp),
       shape = CircleShape,
       contentPadding = VoteCardButtonPadding,
-      colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Ink),
+      colors = ButtonDefaults.buttonColors(containerColor, contentColor),
   ) {
     CompositionLocalProvider(LocalTextStyle provides VoteCardButtonText) { content() }
   }
 }
 
+/**
+ * How strongly a secondary button or a leading option is set off from the card. Slightly less than
+ * Figma's 16%, which leaves the dark theme's text on it below 4.5:1.
+ */
+internal const val VoteCardAccentAlpha = 0.12f
+
 /** Figma pill buttons on a vote card: 14dp by 8dp around 12sp semibold text. */
 private val VoteCardButtonPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-private val VoteCardButtonText
+internal val VoteCardButtonText
   @Composable get() = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
 
+/** An option with its live count and share. Until the ballots have loaded there is no count. */
 @Composable
-private fun VoteCountRow(name: String, count: Int, tag: String) {
-  Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-    Text(
-        name,
-        modifier = Modifier.weight(1f).padding(end = Spacing.small),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-    Text(
-        pluralStringResource(R.plurals.vote_count, count, count),
-        modifier = Modifier.testTag(tag),
-        style = MaterialTheme.typography.bodyMedium,
-    )
+private fun LiveVoteOption(voteId: String, option: VoteOption, summary: LiveVoteSummary?) {
+  val count = summary?.let { it.counts[option.uid] ?: 0 }
+  Column(
+      Modifier.padding(vertical = Spacing.extraSmall),
+      verticalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
+      Text(
+          if (summary?.currentUserOptionId == option.uid)
+              stringResource(R.string.vote_option_yours, option.name)
+          else option.name,
+          modifier = Modifier.weight(1f),
+          style = MaterialTheme.typography.bodyMedium,
+      )
+      Text(
+          if (count == null) stringResource(R.string.vote_result_pending_count)
+          else pluralStringResource(R.plurals.vote_count, count, count),
+          modifier = Modifier.testTag(C.Tag.voteCount(voteId, option.uid)),
+          style = MaterialTheme.typography.bodyMedium,
+          fontWeight = FontWeight.SemiBold,
+      )
+    }
+    if (count != null) VoteBar(voteId, option.uid, count, summary.counts.values.sum())
   }
 }
 
-/** Compact S30 decided row; full option counts remain available by opening the vote. */
+/**
+ * Compact S30 decided row: the winner, the question it answers and the turnout. Full option counts
+ * remain available by opening the vote.
+ */
 @Composable
 private fun ClosedVoteRow(
     vote: Vote,
     result: VoteResult,
+    memberIds: Set<String>?,
     onClick: (() -> Unit)?,
     modifier: Modifier,
 ) {
@@ -272,21 +298,23 @@ private fun ClosedVoteRow(
           color = MaterialTheme.colorScheme.primaryContainer,
       ) {
         Box(contentAlignment = Alignment.Center) {
-          Image(
-              painter = painterResource(R.drawable.vote_closed_check),
+          Icon(
+              Icons.Default.Check,
               contentDescription = null,
               modifier = Modifier.size(20.dp).testTag(C.Tag.decidedCheck(vote.uid)),
           )
         }
       }
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
-        Text(vote.question, style = MaterialTheme.typography.titleSmall)
-        winnerName?.let {
-          Text(
-              stringResource(R.string.vote_decided_summary, it),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
+        Text(winnerName ?: vote.question, style = MaterialTheme.typography.titleSmall)
+        CompositionLocalProvider(
+            LocalTextStyle provides MaterialTheme.typography.bodySmall,
+            LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant,
+        ) {
+          if (winnerName != null) Text(vote.question)
+          voteTurnout(result, memberIds)?.let {
+            Text(stringResource(R.string.vote_decided_turnout, it.voted, it.members))
+          }
         }
       }
       val count = winner?.let { result.counts[it.uid] }

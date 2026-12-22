@@ -2,6 +2,8 @@
 package com.swent.roamigo.ui.trip.voting.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,10 +11,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -30,6 +34,7 @@ fun VoteOptionRow(
     enabled: Boolean,
     voteCount: Int?,
     onClick: () -> Unit,
+    bar: (@Composable () -> Unit)? = null,
 ) {
   val contentColor =
       if (selected) MaterialTheme.colorScheme.onSecondaryContainer
@@ -54,19 +59,26 @@ fun VoteOptionRow(
   ) {
     RadioButton(selected, onClick = null, enabled = enabled)
     Spacer(Modifier.width(Spacing.medium))
-    Text(
-        name,
-        modifier = Modifier.weight(1f),
-        style = MaterialTheme.typography.bodyLarge,
-        color = contentColor,
-    )
-    Spacer(Modifier.width(Spacing.small))
-    if (voteCount != null)
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Row(
+          horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+          verticalAlignment = Alignment.CenterVertically,
+      ) {
         Text(
-            pluralStringResource(R.plurals.vote_count, voteCount, voteCount),
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.SemiBold,
+            name,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
             color = contentColor,
         )
+        if (voteCount != null)
+            Text(
+                pluralStringResource(R.plurals.vote_count, voteCount, voteCount),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+                color = contentColor,
+            )
+      }
+      if (bar != null) CompositionLocalProvider(LocalContentColor provides contentColor) { bar() }
+    }
   }
 }

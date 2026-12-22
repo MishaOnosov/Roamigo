@@ -3,11 +3,13 @@ package com.swent.roamigo.ui.trip.voting
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,12 +18,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -62,13 +62,14 @@ import com.swent.roamigo.model.trip.voting.VoteSnapshotSource
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.IconTile
 import com.swent.roamigo.ui.components.IconTileDefaults
-import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.map.TripMemberProfiles
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.TripActivityState
 import com.swent.roamigo.ui.trip.rememberLocalDate
 import com.swent.roamigo.ui.trip.voting.components.VoteErrorContent
+import com.swent.roamigo.ui.trip.voting.components.VotesActions
+import com.swent.roamigo.ui.trip.voting.components.VotesHeading
 import com.swent.roamigo.ui.trip.voting.components.VotesHintCard
 import com.swent.roamigo.ui.trip.voting.components.VotesList
 import java.time.Clock
@@ -86,6 +87,7 @@ import kotlinx.coroutines.launch
  * @param checkAccount Checks whether a UI action still belongs to the trip account.
  * @param interactionHost Renders entry-owned interactions with a function that rechecks current
  *   action eligibility for a vote ID whenever invoked.
+ * @param onSuggestPlace opens the form that suggests a place; null hides its button.
  * @param clock tells today's date, which decides whether the trip has ended and ties can still be
  *   resolved.
  */
@@ -127,6 +129,7 @@ fun VotesRoute(
     members: TripMemberProfiles? = null,
     canWrite: () -> Boolean = { !readOnly },
     checkAccount: () -> Boolean = { true },
+    onSuggestPlace: (() -> Unit)? = null,
     interactionHost: @Composable (VotesUiState, (String) -> Boolean) -> Unit = { _, _ -> },
 ) {
   val scopeKey = "$tripId/$currentUserId"
@@ -207,13 +210,19 @@ fun VotesRoute(
       }
   SideEffect { voters.source.updateMembers(members?.resolved) }
   val access by voters.access.collectAsStateWithLifecycle()
-  val profiles =
-      access
-          ?.takeIf {
-            ready?.syncState == VotesSyncState.SYNCED &&
-                ready.activityState !is TripActivityState.Invalidated
-          }
-          ?.profiles
+  val currentAccess = access?.takeIf {
+    ready?.syncState == VotesSyncState.SYNCED &&
+        ready.activityState !is TripActivityState.Invalidated
+  }
+  val profiles = currentAccess?.profiles
+  // The forms these open belong to the trip's account and stay closed once it may not write.
+  fun whenWritable(action: () -> Unit): () -> Unit = {
+    when {
+      !checkAccount() -> Unit
+      canWriteNow() -> action()
+      else -> scope.launch { snackbarHostState.showSnackbar(writeUnavailableMessage) }
+    }
+  }
   CompositionLocalProvider(LocalVoterProfiles provides profiles) {
     interactionHost(state, ::currentOpenAction)
 
@@ -260,11 +269,9 @@ fun VotesRoute(
             if (ready.canOpen(id)) onOpenLiveVote(id) else onOpenVote(id)
           }
         },
-        onCreateVote = create@{
-              if (!checkAccount()) return@create
-              if (canWriteNow()) onCreateVote()
-              else scope.launch { snackbarHostState.showSnackbar(writeUnavailableMessage) }
-            },
+        onCreateVote = whenWritable(onCreateVote),
+        onSuggestPlace = onSuggestPlace?.let(::whenWritable),
+        memberIds = currentAccess?.ids,
         onRetry = { viewModel.retry(highlightedVoteId) },
         onRevote = startRevote.takeIf { canResolve },
         onOwnerDecides = startOwnerDecision.takeIf { canResolve && resolutionState.isOwner },
@@ -321,7 +328,13 @@ private fun ReportHighlightedVoteVisibility(
   }
 }
 
-/** Stateless content of the Votes tab. */
+/**
+ * Stateless content of the Votes tab.
+ *
+ * @param onSuggestPlace opens the form that suggests a place; null hides its button.
+ * @param memberIds the trip's confirmed members, who a turnout is counted against; null while they
+ *   are not known.
+ */
 @Composable
 fun VotesScreen(
     state: VotesUiState,
@@ -344,6 +357,8 @@ fun VotesScreen(
     authorNames: Map<String, String> = emptyMap(),
     zone: ZoneId = ZoneId.systemDefault(),
     onRetryActivities: () -> Unit = {},
+    onSuggestPlace: (() -> Unit)? = null,
+    memberIds: Set<String>? = null,
 ) {
   var snackbarHeight by remember { mutableIntStateOf(0) }
   val density = LocalDensity.current
@@ -371,19 +386,17 @@ fun VotesScreen(
       // highlighted. Decided here once, so the card and the "?" cannot disagree.
       val canEdit = !readOnly && state is VotesUiState.Ready
       val hintAllowed = canEdit && highlightedVoteId == null
-      if (hintAllowed && showHint) {
-        VotesHintCard(onDismiss = onDismissHint)
-      } else if (hintAllowed) {
-        // Anyone who dismissed the hint can read it again.
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-          IconButton(onClick = onShowHint, modifier = Modifier.testTag(C.Tag.votes_hint_show)) {
-            Icon(
-                Icons.AutoMirrored.Outlined.HelpOutline,
-                contentDescription = stringResource(R.string.votes_hint_show),
-            )
-          }
+      // Scrolls with the votes, so that it never takes their place on a small display.
+      val header: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.medium)) {
+          VotesHeading(
+              openCount = (state as? VotesUiState.Ready)?.openVoteCount,
+              onShowHint = onShowHint.takeIf { hintAllowed && !showHint },
+          )
+          if (hintAllowed && showHint) VotesHintCard(onDismiss = onDismissHint)
         }
       }
+      if (state !is VotesUiState.Ready && state != VotesUiState.Empty) header()
       Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
         when (state) {
           VotesUiState.Loading ->
@@ -395,35 +408,13 @@ fun VotesScreen(
                 Text(stringResource(R.string.votes_loading))
               }
           VotesUiState.Empty ->
-              if (highlightedVoteId != null) {
-                VoteErrorContent(R.string.vote_not_found)
-              } else {
-                // Scrolls so the button stays reachable on a small display or in landscape.
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Spacing.small),
-                ) {
-                  IconTile(Icons.Outlined.CheckBox, tileSize = IconTileDefaults.EmptyStateSize)
-                  Text(
-                      stringResource(R.string.votes_empty_title),
-                      style = MaterialTheme.typography.titleLarge,
-                  )
-                  Text(
-                      stringResource(R.string.votes_empty_description),
-                      style = MaterialTheme.typography.bodyMedium,
-                      textAlign = TextAlign.Center,
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                  if (!readOnly) {
-                    // Right under the explanation, so nobody has to look for it.
-                    Spacer(Modifier.height(Spacing.small))
-                    TripActionButton(onClick = onCreateVote) {
-                      Text(stringResource(R.string.votes_empty_start))
-                    }
-                  }
-                }
-              }
+              VotesEmptyContent(
+                  header = header,
+                  voteMissing = highlightedVoteId != null,
+                  readOnly = readOnly,
+                  onCreateVote = onCreateVote,
+                  onSuggestPlace = onSuggestPlace,
+              )
           VotesUiState.Error -> VoteErrorContent(R.string.votes_load_error, onRetry)
           is VotesUiState.Ready ->
               VotesList(
@@ -440,6 +431,8 @@ fun VotesScreen(
                   zone = zone,
                   onRetryActivities = onRetryActivities,
                   readOnly = readOnly,
+                  memberIds = memberIds,
+                  header = header,
               )
         }
         // Floats over the bottom of the list rather than the Scaffold's slot, so that a snackbar
@@ -461,7 +454,7 @@ fun VotesScreen(
                   !it.hasVotes &&
                   it.suggestionVoting.suggestions.isEmpty()
             } == true
-        TripActionButton(onClick = onCreateVote) {
+        VotesActions(onCreateVote, onSuggestPlace) {
           Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
           Spacer(Modifier.width(Spacing.small))
           Text(
@@ -471,6 +464,52 @@ fun VotesScreen(
           )
         }
       }
+    }
+  }
+}
+
+/** Says that the trip has no votes, or that the vote a notification was about is gone. */
+@Composable
+private fun VotesEmptyContent(
+    header: @Composable () -> Unit,
+    voteMissing: Boolean,
+    readOnly: Boolean,
+    onCreateVote: () -> Unit,
+    onSuggestPlace: (() -> Unit)?,
+) {
+  BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Scrolls so the buttons stay reachable on a small display or in landscape.
+    Column(
+        modifier =
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.small),
+    ) {
+      header()
+      Spacer(Modifier.weight(1f))
+      if (voteMissing) {
+        VoteErrorContent(R.string.vote_not_found)
+      } else {
+        IconTile(Icons.Outlined.CheckBox, tileSize = IconTileDefaults.EmptyStateSize)
+        Text(
+            stringResource(R.string.votes_empty_title),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Text(
+            stringResource(R.string.votes_empty_description),
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (!readOnly) {
+          // Right under the explanation, so nobody has to look for it.
+          Spacer(Modifier.height(Spacing.small))
+          VotesActions(onCreateVote, onSuggestPlace) {
+            Text(stringResource(R.string.votes_empty_start))
+          }
+        }
+      }
+      Spacer(Modifier.weight(1f))
     }
   }
 }

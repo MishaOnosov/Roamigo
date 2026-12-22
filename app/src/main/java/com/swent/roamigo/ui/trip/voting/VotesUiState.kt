@@ -51,6 +51,18 @@ sealed interface VotesUiState {
       val activityState: TripActivityState? = null,
       val voteSource: VoteSnapshotSource = VoteSnapshotSource.UNKNOWN,
   ) : VotesUiState {
+    /**
+     * How many votes are open, or null when the list is not a current answer: the observation was
+     * interrupted, access was lost, or an empty list has not been confirmed by the server.
+     */
+    val openVoteCount: Int?
+      get() =
+          liveVotes.size.takeIf {
+            syncState == VotesSyncState.SYNCED &&
+                activityState !is TripActivityState.Invalidated &&
+                (hasVotes || voteSource == VoteSnapshotSource.SERVER_CONFIRMED)
+          }
+
     val hasVotes: Boolean
       get() = liveVotes.isNotEmpty() || closedVotes.isNotEmpty()
 
@@ -132,10 +144,15 @@ enum class VotesSyncState {
   FAILED,
 }
 
-/** Ballot-derived card snapshot owned by [VotesViewModel], including options with no ballots. */
+/**
+ * Ballot-derived card snapshot owned by [VotesViewModel], including options with no ballots.
+ *
+ * @property currentUserOptionId The option the current user's stored ballot is for, if any.
+ */
 data class LiveVoteSummary(
     val counts: Map<String, Int>,
     val hasPersistedBallot: Boolean,
     val isCreator: Boolean = false,
     val optionByVoter: Map<String, String>? = null,
+    val currentUserOptionId: String? = null,
 )

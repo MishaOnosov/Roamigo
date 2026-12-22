@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -16,7 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -32,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.trip.voting.Vote
@@ -42,7 +45,15 @@ import com.swent.roamigo.ui.map.MemberDisplayInfo
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.voting.LocalVoterProfiles
 
-/** Keep the avatar button outside the radio target. Let the label use the full width when tight. */
+/** The room a row keeps for avatars, which fits three of them or two and a counter. */
+private val VoterSlotWidth = 72.dp
+private val VoterAvatarSize = 28.dp
+
+/**
+ * Keep the avatar button outside the radio target. Let the label use the full width when tight.
+ * Beside the avatars, every option keeps the same room for them, voted for or not, so that the bars
+ * of a vote have one length and can be compared.
+ */
 @Composable
 internal fun OptionWithVoters(
     vote: Vote,
@@ -52,23 +63,29 @@ internal fun OptionWithVoters(
 ) {
   val profiles = LocalVoterProfiles.current
   val ids = choices?.filterValues { it == option.uid }?.keys?.sorted().orEmpty()
-  if (profiles == null || ids.isEmpty()) {
+  if (profiles == null || choices.isNullOrEmpty()) {
     content()
     return
   }
   BoxWithConstraints {
-    if (maxWidth >= 340.dp * LocalDensity.current.fontScale) {
+    if (maxWidth >= 300.dp * LocalDensity.current.fontScale) {
       Row(
+          Modifier.heightIn(min = 48.dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(Spacing.small),
       ) {
         Box(Modifier.weight(1f)) { content() }
-        VoterAvatars(vote, option, ids, profiles)
+        Box(
+            Modifier.width(VoterSlotWidth * LocalDensity.current.fontScale),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+          if (ids.isNotEmpty()) VoterAvatars(vote, option, ids, profiles, Alignment.End)
+        }
       }
     } else {
       Column {
         content()
-        VoterAvatars(vote, option, ids, profiles)
+        if (ids.isNotEmpty()) VoterAvatars(vote, option, ids, profiles, Alignment.Start)
       }
     }
   }
@@ -81,6 +98,7 @@ private fun VoterAvatars(
     option: VoteOption,
     ids: List<String>,
     profiles: Map<String, MemberDisplayInfo>,
+    alignment: Alignment.Horizontal,
 ) {
   val shown = if (ids.size > 3) 2 else ids.size
   val description =
@@ -89,18 +107,18 @@ private fun VoterAvatars(
   Row(
       Modifier.testTag(C.Tag.voters(vote.uid, option.uid))
           .clickable(role = Role.Button) { expanded = true }
-          .minimumInteractiveComponentSize()
+          .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
           .clearAndSetSemantics { contentDescription = description },
-      horizontalArrangement = Arrangement.spacedBy((-8).dp),
+      horizontalArrangement = Arrangement.spacedBy((-8).dp, alignment),
       verticalAlignment = Alignment.CenterVertically,
   ) {
-    ids.take(shown).forEach { id -> key(id) { VoterAvatar(id, profiles) } }
+    ids.take(shown).forEach { id -> key(id) { VoterAvatar(id, profiles, VoterAvatarSize) } }
     if (ids.size > shown) {
       Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
         Text(
             stringResource(R.string.vote_voter_overflow, ids.size - shown),
-            Modifier.padding(Spacing.small),
-            style = MaterialTheme.typography.labelLarge,
+            Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
+            style = MaterialTheme.typography.labelMedium,
         )
       }
     }
@@ -111,9 +129,13 @@ private fun VoterAvatars(
 }
 
 @Composable
-private fun VoterAvatar(id: String, profiles: Map<String, MemberDisplayInfo>) {
+private fun VoterAvatar(
+    id: String,
+    profiles: Map<String, MemberDisplayInfo>,
+    size: Dp? = null,
+) {
   val profile = profiles[id]
-  InitialAvatar(profile?.displayName.orEmpty(), id, profile?.avatarUrl, compact = true)
+  InitialAvatar(profile?.displayName.orEmpty(), id, profile?.avatarUrl, compact = true, size = size)
 }
 
 @Composable
