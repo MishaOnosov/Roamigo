@@ -54,9 +54,6 @@ import com.swent.roamigo.model.weather.ForecastWindow
 import com.swent.roamigo.model.weather.WeatherRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButton
-import com.swent.roamigo.ui.theme.InkMuted
-import com.swent.roamigo.ui.theme.LagoonMist
-import com.swent.roamigo.ui.theme.PaperSubtle
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.theme.Warning
 import com.swent.roamigo.ui.theme.WarningBorder
@@ -188,7 +185,7 @@ private fun ReadyBody(state: ForecastUiState.Ready, now: Instant) {
           age,
       ),
       style = MaterialTheme.typography.labelSmall,
-      color = InkMuted,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
   )
 }
 
@@ -224,7 +221,9 @@ private fun DayTile(day: DailyForecast, modifier: Modifier) {
       // One item per day, so a screen reader reads the whole day in one go.
       modifier.testTag(C.Tag.weather_day_prefix + day.date).semantics(mergeDescendants = true) {},
       shape = MaterialTheme.shapes.small,
-      color = if (day.isWet) LagoonMist else PaperSubtle,
+      color =
+          if (day.isWet) MaterialTheme.colorScheme.primaryContainer
+          else MaterialTheme.colorScheme.surfaceVariant,
   ) {
     Column(
         Modifier.padding(top = 10.dp, bottom = 8.dp),
@@ -235,12 +234,12 @@ private fun DayTile(day: DailyForecast, modifier: Modifier) {
           weekday,
           style = MaterialTheme.typography.labelSmall,
           fontWeight = FontWeight.Bold,
-          color = InkMuted,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Text(
           day.date.formattedAs("dMMM", locale),
           style = MaterialTheme.typography.labelSmall,
-          color = InkMuted,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Icon(
           painterResource(day.condition.iconRes()),
@@ -268,7 +267,7 @@ private fun DayTile(day: DailyForecast, modifier: Modifier) {
           stringResource(R.string.weather_degrees, day.lowCelsius),
           Modifier.clearAndSetSemantics {},
           style = MaterialTheme.typography.bodySmall,
-          color = InkMuted,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       day.rainChancePercent?.let { chance ->
         Row(
@@ -278,13 +277,17 @@ private fun DayTile(day: DailyForecast, modifier: Modifier) {
           Icon(
               painterResource(R.drawable.ic_weather_drop),
               contentDescription = stringResource(R.string.weather_rain_chance_description),
-              tint = if (day.isWet) MaterialTheme.colorScheme.primary else InkMuted,
+              tint =
+                  if (day.isWet) MaterialTheme.colorScheme.primary
+                  else MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Text(
               stringResource(R.string.weather_rain_chance, chance),
               style = MaterialTheme.typography.labelSmall,
               fontWeight = FontWeight.SemiBold,
-              color = if (day.isWet) MaterialTheme.colorScheme.primary else InkMuted,
+              color =
+                  if (day.isWet) MaterialTheme.colorScheme.primary
+                  else MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       }
@@ -304,14 +307,14 @@ private fun LoadingBody() {
         Surface(
             Modifier.weight(1f).height(LOADING_TILE_HEIGHT * fontScale),
             shape = MaterialTheme.shapes.small,
-            color = PaperSubtle,
+            color = MaterialTheme.colorScheme.surfaceVariant,
         ) {}
       }
     }
     Text(
         stringResource(R.string.weather_loading),
         style = MaterialTheme.typography.labelSmall,
-        color = InkMuted,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
   }
 }
@@ -369,7 +372,11 @@ private fun Message(
     action: @Composable () -> Unit = {},
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    Surface(Modifier.size(36.dp), shape = MaterialTheme.shapes.extraLarge, color = PaperSubtle) {
+    Surface(
+        Modifier.size(36.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+    ) {
       Column(
           horizontalAlignment = Alignment.CenterHorizontally,
           verticalArrangement = Arrangement.Center,
@@ -381,7 +388,7 @@ private fun Message(
     Text(
         body,
         style = MaterialTheme.typography.bodySmall,
-        color = InkMuted,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         lineHeight = 16.sp,
     )
     action()

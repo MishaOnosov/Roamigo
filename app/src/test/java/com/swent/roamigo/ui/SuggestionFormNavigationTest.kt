@@ -170,7 +170,7 @@ class SuggestionFormNavigationTest {
 
   private fun openSuggestion() {
     compose.onNodeWithTag(C.Tag.trip_add_button).performClick()
-    compose.onNodeWithText(text(R.string.trip_add_suggestion)).performClick()
+    compose.onNode(addSheetSuggestion()).performClick()
     compose.onNodeWithTag(ActivityFormTestTags.SCREEN).assertIsDisplayed()
     compose.runOnIdle { assertEquals(Route.NEW_SUGGESTION, nav.currentDestination?.route) }
     compose
@@ -195,6 +195,11 @@ class SuggestionFormNavigationTest {
     compose.onNodeWithTag(ActivityFormTestTags.NAME).performTextInput("Visit the market")
     choosePlace()
   }
+
+  /** The add sheet's option; the plan behind it offers the same action. */
+  private fun addSheetSuggestion() =
+      hasText(text(R.string.trip_add_suggestion)) and
+          hasAnyAncestor(hasTestTag(C.Tag.trip_add_sheet))
 
   @Test
   fun successfulUnscheduledSubmissionFromPlanReturnsToTheSameTripsVotesAndConfirmsOnce() {
@@ -393,7 +398,7 @@ class SuggestionFormNavigationTest {
     compose.onNodeWithTag(C.Tag.trip_add_button).performClick()
     val open =
         compose
-            .onNodeWithText(text(R.string.trip_add_suggestion))
+            .onNode(addSheetSuggestion())
             .fetchSemanticsNode()
             .config[SemanticsActions.OnClick]
             .action!!
@@ -525,7 +530,7 @@ class SuggestionFormNavigationTest {
     compose.onAllNodes(hasTestTag(C.Tag.trip_add_sheet)).assertCountEquals(1)
     val open =
         compose
-            .onNodeWithText(text(R.string.trip_add_suggestion))
+            .onNode(addSheetSuggestion())
             .fetchSemanticsNode()
             .config[SemanticsActions.OnClick]
             .action!!
@@ -552,7 +557,7 @@ class SuggestionFormNavigationTest {
     showTrip()
     val back = compose.onNodeWithContentDescription(text(R.string.trip_details_back)).clickAction()
     compose.onNodeWithTag(C.Tag.trip_add_button).performClick()
-    val open = compose.onNodeWithText(text(R.string.trip_add_suggestion)).clickAction()
+    val open = compose.onNode(addSheetSuggestion()).clickAction()
 
     compose.runOnIdle {
       open()

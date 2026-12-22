@@ -92,6 +92,9 @@ internal fun TripItinerarySection(
     activityRemovals: ActivityRemovalViewModel?,
     onOpenVotes: () -> Unit,
     activityRepository: ActivityRepository,
+    currentUserId: String?,
+    onSuggestPlace: (() -> Unit)?,
+    onOpenMap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
   val header = shared.header
@@ -119,6 +122,10 @@ internal fun TripItinerarySection(
           ),
       isOffline = shared.syncState is TripSyncState.Offline,
       activityRepository = activityRepository,
+      members = shared.loaded?.memberProfiles,
+      currentUserId = currentUserId,
+      onSuggestPlace = onSuggestPlace,
+      onOpenMap = onOpenMap,
   )
 }
 
@@ -178,6 +185,7 @@ internal fun TripVotes(
     canWrite: () -> Boolean,
     onOpenVote: (String, Boolean) -> Unit,
     onCreateVote: () -> Unit,
+    onSuggestPlace: (() -> Unit)?,
     highlightedVoteId: String?,
     onHighlightedVoteVisible: (() -> Unit)?,
     clock: Clock,
@@ -208,6 +216,7 @@ internal fun TripVotes(
         selectedVoteId = voteId
       },
       onCreateVote = onCreateVote,
+      onSuggestPlace = onSuggestPlace,
       modifier = modifier,
       readOnly = readOnly,
       hintStore = hintStore,

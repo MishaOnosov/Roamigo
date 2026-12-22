@@ -192,6 +192,11 @@ class ItineraryRouteTest {
                 LocalDate.of(2030, 7, 10).atTime(19, 0).atZone(ZoneId.systemDefault()).toInstant(),
             createdByUserId = "sam",
         )
+    val waiting =
+        object : ActivityRepository by FakeActivityRepository() {
+          override fun observeSyncState(tripId: String) =
+              flowOf(ActivitySyncState(1, pendingActivityIds = setOf("dinner")))
+        }
     var suggested = 0
     var maps = 0
     composeRule.setContent {
@@ -207,7 +212,7 @@ class ItineraryRouteTest {
             onOpenVotes = {},
             members = TripMemberProfiles(mapOf("sam" to MemberDisplayInfo("Sam", "S", null))),
             currentUserId = "alex",
-            waitingActivityIds = setOf("dinner"),
+            activityRepository = waiting,
             onSuggestPlace = { suggested++ },
             onOpenMap = { maps++ },
         )

@@ -118,8 +118,6 @@ import kotlinx.coroutines.flow.flowOf
  *   until dismissed, or `null` when the plan does not show them.
  * @param members the trip's member names, to say who added each activity, or `null` while unknown.
  * @param currentUserId the signed-in user, whose own activities say so, or `null` when unknown.
- * @param waitingActivityIds the activities with a change waiting to be sent, or `null` when only
- *   the number of waiting changes is known.
  * @param onSuggestPlace opens the suggestion form, or `null` when the user cannot suggest.
  * @param onOpenMap opens the trip's map, or `null` when there is none to open.
  */
@@ -144,7 +142,6 @@ fun ItineraryRoute(
     onSelectedDayChange: (LocalDate?) -> Unit = {},
     members: TripMemberProfiles? = null,
     currentUserId: String? = null,
-    waitingActivityIds: Set<String>? = null,
     onSuggestPlace: (() -> Unit)? = null,
     onOpenMap: (() -> Unit)? = null,
 ) {
@@ -168,7 +165,6 @@ fun ItineraryRoute(
       model.setTripDates(tripStartDate, tripEndDate)
     }
   }
-  LaunchedEffect(model, waitingActivityIds) { model.setWaitingActivities(waitingActivityIds) }
   val state by model.uiState.collectAsStateWithLifecycle()
   // The "+" menu is outside the plan and must open the form on the day shown here.
   val selectedDay = (state as? ItineraryUiState.Ready)?.selectedDay

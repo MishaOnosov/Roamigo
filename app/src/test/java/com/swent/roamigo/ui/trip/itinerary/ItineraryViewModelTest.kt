@@ -382,8 +382,7 @@ class ItineraryViewModelTest {
             statuses(),
         )
 
-        viewModel.setWaitingActivities(setOf("museum"))
-        sync.syncState.value = ActivitySyncState(1)
+        sync.syncState.value = ActivitySyncState(1, pendingActivityIds = setOf("museum"))
         runCurrent()
         assertEquals(
             mapOf("museum" to ItineraryActivityStatus.WAITING, "lunch" to confirmed),

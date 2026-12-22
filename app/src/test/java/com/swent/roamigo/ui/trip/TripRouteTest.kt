@@ -159,6 +159,10 @@ private class RecordingRegistry : ActivityResultRegistry() {
 class TripRouteTest {
   @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
 
+  /** The add sheet's option; the plan behind it offers the same action. */
+  private fun addSheetSuggestion() =
+      hasText("Suggest a place") and hasAnyAncestor(hasTestTag(C.Tag.trip_add_sheet))
+
   @Test
   fun staysReadOnlyAcrossTabsUntilTripLoadSucceeds() {
     val auth = signedInAuth()
@@ -785,7 +789,7 @@ class TripRouteTest {
         activityRepository = FakeActivityRepository(listOf(suggestion)),
     )
     composeRule.onNodeWithText("Votes").performClick()
-    composeRule.onNodeWithTag(C.Tag.closeVote(vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.closeVote(vote.uid)).performScrollTo().performClick()
     composeRule.onNodeWithText("1 member hasn't voted yet.").assertIsDisplayed()
     val confirm =
         checkNotNull(
@@ -825,10 +829,12 @@ class TripRouteTest {
                 .config[SemanticsActions.OnClick]
                 .action
         )
-    composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performScrollTo().performClick()
     dialogText("Market").performClick()
     dialogText("Submit vote").performClick()
-    composeRule.onNodeWithText("Change my vote").performClick()
+    // The confirmation covers the button on this screen size.
+    composeRule.onNodeWithContentDescription("Dismiss").performClick()
+    composeRule.onNodeWithText("Change my vote").performScrollTo().performClick()
     dialogText("Restaurant").performClick()
     val submit =
         checkNotNull(
@@ -857,7 +863,7 @@ class TripRouteTest {
         }
     showRoute(fromHistory = false, voteRepository = votes)
     composeRule.onNodeWithText("Votes").performClick()
-    composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performScrollTo().performClick()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertIsDisplayed()
 
     composeRule.runOnIdle {
@@ -887,7 +893,7 @@ class TripRouteTest {
         }
     showRoute(fromHistory = false, voteRepository = votes, activityRepository = activities)
     composeRule.onNodeWithText("Votes").performClick()
-    composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performScrollTo().performClick()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertIsDisplayed()
 
     composeRule.runOnIdle {
@@ -1949,7 +1955,7 @@ class TripRouteTest {
         onCreateSuggestion = { _, _ -> error("A read-only trip cannot open suggestion creation") },
     )
     composeRule.onNodeWithTag(C.Tag.trip_add_button).performClick()
-    composeRule.onNodeWithText("Suggest a place").assertIsDisplayed()
+    composeRule.onNode(addSheetSuggestion()).assertIsDisplayed()
 
     composeRule.runOnIdle { historyMode.value = true }
 
@@ -1970,7 +1976,7 @@ class TripRouteTest {
         mutableStateOf<(ActivityFormTrip, String) -> Unit>({ _, _ -> calls.add("initial") })
     showRoute(fromHistory = false, suggestionAction = { action.value })
     composeRule.onNodeWithTag(C.Tag.trip_add_button).performClick()
-    val suggest = composeRule.onNodeWithText("Suggest a place")
+    val suggest = composeRule.onNode(addSheetSuggestion())
     suggest.assertIsDisplayed()
 
     composeRule.runOnIdle { action.value = { _, author -> calls.add("updated by $author") } }
@@ -2078,7 +2084,7 @@ class TripRouteTest {
         onCreateSuggestion = { _, _ -> formsOpened++ },
     )
     composeRule.onNodeWithTag(C.Tag.trip_add_button).performClick()
-    val suggest = composeRule.onNodeWithText("Suggest a place")
+    val suggest = composeRule.onNode(addSheetSuggestion())
     suggest.assertIsDisplayed()
     auth.setCurrentAccount(AuthenticatedUser("second", "Second", null, null))
 
@@ -2125,7 +2131,7 @@ class TripRouteTest {
 
     composeRule.onNodeWithTag(C.Tag.trip_add_button).performClick()
     addActivityInSheet().assertIsDisplayed()
-    composeRule.onNodeWithText("Suggest a place").assertIsDisplayed()
+    composeRule.onNode(addSheetSuggestion()).assertIsDisplayed()
     composeRule.onNodeWithText("Start a vote").performClick()
 
     composeRule.runOnIdle { assertEquals(1, createVoteClicks) }

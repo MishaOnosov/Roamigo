@@ -178,6 +178,12 @@ internal fun TripRoute(
   var showAdd by key(tripDataOwner.saveKey) { rememberSaveable { mutableStateOf(false) } }
   val openAdd = writableTrip?.takeIf { tab.isTab }?.let { { showAdd = true } }
   val openTab = { section: TripSection -> if (canUseTrip()) tab = section }
+  val canSuggest = loaded != null && currentUserId in loaded.trip.memberIds
+  val suggestPlace =
+      onCreateSuggestion
+          ?.takeIf { canSuggest }
+          ?.forWritableTrip(writableTrip, ::canUseTrip)
+          ?.let { create -> { create(currentUserId) } }
   ShowSuggestionResult(consumeSuggestionResult) { openTab(TripSection.Votes) }
 
   // The confirmation is drawn over the Plan's own messages, and Undo only lasts a few seconds. It
@@ -258,6 +264,9 @@ internal fun TripRoute(
                 activityRemovals = scopedRemovals,
                 onOpenVotes = { openTab(TripSection.Votes) },
                 activityRepository = activityRepository,
+                currentUserId = currentUserId,
+                onSuggestPlace = suggestPlace,
+                onOpenMap = { openTab(TripSection.Map) },
             )
         // Keep the map and its camera state when trip loading changes action availability.
         TripSection.Map ->
@@ -289,6 +298,7 @@ internal fun TripRoute(
                 },
                 onOpenVote,
                 onCreateVote,
+                suggestPlace,
                 highlightedVoteId,
                 onHighlightedVoteVisible,
                 clock,
@@ -313,7 +323,6 @@ internal fun TripRoute(
   }
 
   // The add sheet, open only while the trip can change.
-  val canSuggest = loaded != null && currentUserId in loaded.trip.memberIds
   val canInvite = loaded != null && loaded.trip.isOrganizer(currentUserId)
   val dismissAdd = { showAdd = false }
   TripAddSheet(showAdd, writableTrip, dismissAdd) { trip ->

@@ -41,6 +41,9 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
         onFriendsClick = env.onFriendsClick,
         onHistoryClick = { navController.navigate(Route.TRIP_HISTORY) { launchSingleTop = true } },
         onOpenTrip = { tripId -> navController.navigate(Route.tripDetails(tripId)) },
+        onExploredWorldClick = {
+          navController.navigate(Route.EXPLORED_WORLD) { launchSingleTop = true }
+        },
     )
   }
   composable(Route.MEMBERS) { entry ->
@@ -83,12 +86,18 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
   }
 
   composable(Route.EXPLORED_WORLD) { entry ->
-    val historyEntry = remember(entry) { navController.getBackStackEntry(Route.TRIP_HISTORY) }
+    // Opened from the history it shares the trips loaded there; from Trips home it loads its own.
+    val owner =
+        remember(entry) {
+          navController.previousBackStackEntry?.takeIf {
+            it.destination.route == Route.TRIP_HISTORY
+          } ?: entry
+        }
 
     ExploredWorldRoute(
         tripRepository = env.tripRepository,
         countryCounts = env.countryCounts,
-        sharedOwner = historyEntry,
+        sharedOwner = owner,
         onBackClick = dropUnlessResumed { navController.popBackStack() },
     )
   }

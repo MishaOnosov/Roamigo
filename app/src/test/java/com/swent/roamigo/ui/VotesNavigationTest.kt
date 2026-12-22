@@ -219,6 +219,11 @@ class VotesNavigationTest {
     composeRule.onNodeWithText(expectedTitle).assertIsDisplayed()
   }
 
+  /** The add sheet's option; the plan behind it offers the same action. */
+  private fun addSheetSuggestion() =
+      hasText(label(R.string.trip_add_suggestion)) and
+          hasAnyAncestor(hasTestTag(C.Tag.trip_add_sheet))
+
   @Test
   fun notificationHighlightsTheExactOlderVoteAndMarksOnlyThatEntryRead() {
     val newer = vote.copy(uid = "newer", question = "Lunch?", creationTime = Timestamp(2, 0))
@@ -276,7 +281,7 @@ class VotesNavigationTest {
     val origin = composeRule.runOnIdle { navController.currentBackStackEntry }
     composeRule.onNodeWithText(label(R.string.trip_itinerary_tab)).performClick()
     composeRule.onNodeWithTag(C.Tag.trip_add_button).performClick()
-    composeRule.onNodeWithText(label(R.string.trip_add_suggestion)).performClick()
+    composeRule.onNode(addSheetSuggestion()).performClick()
     composeRule.runOnIdle {
       val form =
           ViewModelProvider(checkNotNull(navController.currentBackStackEntry))[
@@ -382,7 +387,7 @@ class VotesNavigationTest {
       voteProvenance.value = VoteSnapshotSource.SERVER_CONFIRMED
       repository.snapshots.value = Result.success(listOf(vote, target))
     }
-    composeRule.onNodeWithTag(C.Tag.voteAction(target.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(target.uid)).performScrollTo().performClick()
     dialogText(target.question).assertIsDisplayed()
     assertVoteNotificationRead()
   }
@@ -561,20 +566,22 @@ class VotesNavigationTest {
   fun cancellingCardCloseReturnsToListAndVoteStillOpensNormalDialog() {
     repository.snapshots.value = Result.success(listOf(vote.copy(createdByUserId = "member")))
     openVotes()
-    composeRule.onNodeWithText("Close vote").performClick()
+    composeRule.onNodeWithText("Close vote").performScrollTo().performClick()
     composeRule.onNodeWithTag(C.Tag.vote_close_dialog).assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.vote_close_dialog).assertExists()
     composeRule.onNodeWithText("Keep it open").performClick()
     composeRule.onNodeWithTag(C.Tag.vote_close_dialog).assertDoesNotExist()
     composeRule.onNodeWithText(vote.question).assertIsDisplayed()
-    composeRule.onNodeWithText("Vote").performClick()
+    composeRule.onNodeWithText("Vote").performScrollTo().performClick()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertIsDisplayed()
     dialogText("Close vote").assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.vote_close_dialog).assertDoesNotExist()
     dialogText("Market").performClick()
     composeRule.onNodeWithText("Submit vote").performClick()
-    composeRule.onNodeWithText("Change my vote").performClick()
+    // The confirmation covers the button on this screen size.
+    composeRule.onNodeWithContentDescription("Dismiss").performClick()
+    composeRule.onNodeWithText("Change my vote").performScrollTo().performClick()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.vote_close_dialog).assertDoesNotExist()
     composeRule.runOnIdle {
@@ -591,7 +598,7 @@ class VotesNavigationTest {
     finalSource.value = Result.success(VoteSnapshotSource.CACHED)
     repository.snapshots.value = Result.success(listOf(vote.copy(createdByUserId = "member")))
     openVotes()
-    composeRule.onNodeWithText("Close vote").assertIsDisplayed().performClick()
+    composeRule.onNodeWithText("Close vote").performScrollTo().performClick()
     composeRule.onNodeWithText("Close “${vote.question}” now?").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.vote_close_confirm).performClick()
@@ -832,6 +839,16 @@ class VotesNavigationTest {
   }
 
   @Test
+  fun theExploredWorldOpensFromTripsHomeWithoutTheHistory() {
+    openVotes()
+    composeRule.onNodeWithTag(C.Tag.trips_navigation_trips).performClick()
+    composeRule.onNodeWithTag(C.Tag.trips_explored_world).performScrollTo().performClick()
+    composeRule.onNodeWithTag(C.Tag.heatmap_back).performClick()
+
+    composeRule.onNodeWithTag(C.Tag.trips_screen).assertIsDisplayed()
+  }
+
+  @Test
   fun backFromAPastTripReturnsToTheHistory() {
     openVotes(historical = true)
 
@@ -846,7 +863,7 @@ class VotesNavigationTest {
     composeRule.onNodeWithText(vote.question).assertIsDisplayed()
     composeRule.onNodeWithText("Other trip vote?").assertDoesNotExist()
     assertCounts(0, 0)
-    composeRule.onNodeWithText("Vote").performClick()
+    composeRule.onNodeWithText("Vote").performScrollTo().performClick()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertIsDisplayed()
     dialogText("Market").performClick()
     composeRule.onNodeWithText("Submit vote").performClick()
@@ -868,7 +885,7 @@ class VotesNavigationTest {
     composeRule.onNodeWithContentDescription("Dismiss").performClick()
     composeRule.onNodeWithText("Vote saved").assertDoesNotExist()
     composeRule.onNodeWithText(vote.question).assertIsDisplayed()
-    composeRule.onNodeWithText("Change my vote").assertIsDisplayed().performClick()
+    composeRule.onNodeWithText("Change my vote").performScrollTo().performClick()
     dialogText("Market").assertIsSelected()
     dialogText("Restaurant").performClick()
     composeRule.onNodeWithText("Update vote").performClick()
@@ -884,7 +901,7 @@ class VotesNavigationTest {
   @Test
   fun dismissingDraftDoesNotPersistAndReopeningStartsFromPersistedBallot() {
     openVotes()
-    composeRule.onNodeWithText("Vote").performClick()
+    composeRule.onNodeWithText("Vote").performScrollTo().performClick()
     dialogText("Restaurant").performClick()
     dialogText("Back").performClick()
     composeRule.runOnIdle {
@@ -892,16 +909,18 @@ class VotesNavigationTest {
       assertEquals(1, repository.activeBallotObservers[vote.uid])
     }
     assertCounts(0, 0)
-    composeRule.onNodeWithText("Vote").performClick()
+    composeRule.onNodeWithText("Vote").performScrollTo().performClick()
     dialogText("Market").performClick()
     composeRule.onNodeWithText("Submit vote").performClick()
     assertCounts(1, 0)
-    composeRule.onNodeWithText("Change my vote").performClick()
+    // The confirmation covers the button on this screen size.
+    composeRule.onNodeWithContentDescription("Dismiss").performClick()
+    composeRule.onNodeWithText("Change my vote").performScrollTo().performClick()
     dialogText("Market").assertIsSelected()
     dialogText("Restaurant").performClick()
     dialogText("Back").performClick()
     assertCounts(1, 0)
-    composeRule.onNodeWithText("Change my vote").performClick()
+    composeRule.onNodeWithText("Change my vote").performScrollTo().performClick()
     dialogText("Market").assertIsSelected()
     composeRule.runOnIdle { assertEquals(1, repository.submissions.size) }
   }
@@ -910,7 +929,7 @@ class VotesNavigationTest {
   fun failedVoteKeepsDialogOpenWithErrorAndRetryClosesIt() {
     openVotes()
     repository.submitFailure = IllegalStateException("offline")
-    composeRule.onNodeWithText("Vote").performClick()
+    composeRule.onNodeWithText("Vote").performScrollTo().performClick()
     dialogText("Market").performClick()
     composeRule.onNodeWithText("Submit vote").performClick()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertIsDisplayed()
@@ -983,7 +1002,7 @@ class VotesNavigationTest {
     composeRule.onNodeWithTag(C.Tag.voteCount(pair.vote.uid, "YES")).assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.closeVote(pair.vote.uid)).assertHasClickAction()
     composeRule.onNodeWithTag(C.Tag.unavailableSuggestionVote(pair.vote.uid)).assertDoesNotExist()
-    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performScrollTo().performClick()
     dialogText("Yes").assertIsDisplayed()
   }
 
@@ -1026,16 +1045,16 @@ class VotesNavigationTest {
     openVotes(expectedTitle = pair.activity.name)
     composeRule.onNodeWithTag(C.Tag.votes_suggestions_heading).assertIsDisplayed()
     composeRule.onNodeWithText("Suggested by Member").assertIsDisplayed()
-    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performScrollTo().performClick()
     dialogText("Yes").performClick()
     dialogText("Submit vote").performClick()
     // The confirmation covers the bottom of the list, where the button is on this screen size.
     composeRule.onNodeWithContentDescription("Dismiss").performClick()
-    composeRule.onNodeWithText("Change my vote").assertIsDisplayed().performClick()
+    composeRule.onNodeWithText("Change my vote").performScrollTo().performClick()
     dialogText("No").performClick()
     dialogText("Update vote").performClick()
     composeRule.onNodeWithContentDescription("Dismiss").performClick()
-    composeRule.onNodeWithText("Change my vote").assertIsDisplayed().performClick()
+    composeRule.onNodeWithText("Change my vote").performScrollTo().performClick()
     composeRule.runOnIdle {
       assertEquals(listOf("YES", "NO"), repository.submissions.map { it.third.optionId })
       activityPayload.value =
@@ -1050,7 +1069,7 @@ class VotesNavigationTest {
     composeRule.onNodeWithText("Added to the itinerary").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).assertDoesNotExist()
     composeRule.runOnIdle { activityPayload.value = listOf(pair.activity) }
-    composeRule.onNodeWithText("Change my vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Change my vote").performScrollTo().assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
     composeRule.runOnIdle { assertEquals(1, activityPayload.subscriptionCount.value) }
   }
@@ -1061,7 +1080,7 @@ class VotesNavigationTest {
     activityPayload.value = listOf(pair.activity)
     repository.snapshots.value = Result.success(listOf(pair.vote))
     openVotes(expectedTitle = pair.activity.name)
-    composeRule.onNodeWithText("Close vote").performClick()
+    composeRule.onNodeWithText("Close vote").performScrollTo().performClick()
     composeRule.onNodeWithTag(C.Tag.vote_close_confirm).assertIsDisplayed()
 
     composeRule.runOnIdle { activityPayload.value = emptyList() }
@@ -1072,7 +1091,7 @@ class VotesNavigationTest {
       activityPayload.value = listOf(pair.activity)
     }
     composeRule.onNodeWithTag(C.Tag.vote_close_dialog).assertDoesNotExist()
-    composeRule.onNodeWithText("Close vote").performClick()
+    composeRule.onNodeWithText("Close vote").performScrollTo().performClick()
     composeRule.onNodeWithTag(C.Tag.vote_close_confirm).performClick()
     composeRule.runOnIdle {
       assertEquals(VoteStatus.CLOSED, repository.snapshots.value.getOrThrow().single().status)
@@ -1085,7 +1104,7 @@ class VotesNavigationTest {
     activityPayload.value = listOf(pair.activity)
     repository.snapshots.value = Result.success(listOf(pair.vote))
     openVotes(expectedTitle = pair.activity.name)
-    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performScrollTo().performClick()
     dialogText("Yes").performClick()
     composeRule.runOnIdle { activityReadFailure.value = TripReadResult.UnavailableOffline }
     dialogText("Yes").assertIsSelected()
@@ -1129,13 +1148,13 @@ class VotesNavigationTest {
     activityPayload.value = listOf(pair.activity)
     repository.snapshots.value = Result.success(listOf(pair.vote))
     openVotes(expectedTitle = pair.activity.name)
-    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performScrollTo().performClick()
     dialogText("Yes").performClick()
     composeRule.runOnIdle { activityReadFailure.value = TripReadResult.PermissionDenied }
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
     composeRule.runOnIdle { activityReadFailure.value = null }
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
-    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performScrollTo().performClick()
     dialogText("Submit vote").assertIsNotEnabled()
     composeRule.runOnIdle { assertTrue(repository.submissions.isEmpty()) }
   }
@@ -1147,7 +1166,7 @@ class VotesNavigationTest {
     activityPayload.value = listOf(pair.activity)
     repository.snapshots.value = Result.success(listOf(pair.vote))
     openVotes(authRepository = authBeforeObserverUpdate(), expectedTitle = pair.activity.name)
-    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performScrollTo().performClick()
     dialogText("Yes").performClick()
     composeRule.runOnIdle {
       auth.setCurrentAccount(AuthenticatedUser("replacement", "Replacement", null, null))
@@ -1158,7 +1177,7 @@ class VotesNavigationTest {
       auth.setCurrentAccount(account)
     }
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
-    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(pair.vote.uid)).performScrollTo().performClick()
     dialogText("Submit vote").assertIsNotEnabled()
     dialogText("Yes").performClick()
     dialogText("Submit vote").performClick()
@@ -1377,7 +1396,7 @@ class VotesNavigationTest {
   fun expiredSessionRedirectsOpeningVoteToAuthentication() {
     openVotes(authRepository = authBeforeObserverUpdate())
     composeRule.runOnIdle { auth.signOut() }
-    composeRule.onNodeWithText("Vote").performClick()
+    composeRule.onNodeWithText("Vote").performScrollTo().performClick()
     composeRule
         .onNodeWithTag(com.swent.roamigo.ui.authentication.AuthenticationScreenTestTags.heading)
         .assertIsDisplayed()

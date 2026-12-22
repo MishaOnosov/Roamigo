@@ -74,7 +74,6 @@ class ItineraryViewModel(
   private val requestedPhotos = mutableSetOf<PhotoQuery>()
 
   private val dismissFailed = MutableStateFlow(false)
-  private val waitingActivityIds = MutableStateFlow<Set<String>?>(null)
 
   // The opening rule picks the day once; live updates then keep it on screen while it still exists,
   // so that adding or removing an activity elsewhere does not move the selection.
@@ -110,12 +109,11 @@ class ItineraryViewModel(
 
   private val localWork: StateFlow<LocalWork> =
       (activityRepository?.observeSyncState(tripId) ?: flowOf(null))
-          .combine(waitingActivityIds) { sync, waiting ->
+          .map { sync ->
             LocalWork(
                 sync?.rejectionsByActivity().orEmpty(),
-                // The sync state only counts the waiting changes, so without their IDs it can tell
-                // that nothing waits, but not which activity does.
-                waiting ?: emptySet<String>().takeIf { sync?.pendingCount == 0 },
+                // Without the IDs of the waiting changes, no activity can be called confirmed.
+                sync?.pendingActivityIds?.takeIf { it.isNotEmpty() || sync.pendingCount == 0 },
             )
           }
           .stateIn(
@@ -173,14 +171,6 @@ class ItineraryViewModel(
     val last = if (end.isBefore(start)) start else end
     tripDays.value =
         generateSequence(start) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }.toList()
-  }
-
-  /**
-   * Tells which activities have a change waiting to be sent, or `null` when that is unknown: no
-   * activity is then marked as confirmed while any change of the trip waits.
-   */
-  fun setWaitingActivities(activityIds: Set<String>?) {
-    waitingActivityIds.value = activityIds
   }
 
   /** Forgets the refused changes of the activity [activityId] once the user has read them. */
