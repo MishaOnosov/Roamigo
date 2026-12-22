@@ -74,6 +74,7 @@ class ItineraryViewModel(
   private val requestedPhotos = mutableSetOf<PhotoQuery>()
 
   private val dismissFailed = MutableStateFlow(false)
+  private val waitingActivityIds = MutableStateFlow<Set<String>?>(null)
 
   // The opening rule picks the day once; live updates then keep it on screen while it still exists,
   // so that adding or removing an activity elsewhere does not move the selection.
@@ -107,18 +108,29 @@ class ItineraryViewModel(
         PlanInputs(latestActivities, openSuggestionIds)
       }
 
-  private val rejections: StateFlow<Map<String, Rejection>> =
-      (activityRepository?.observeSyncState(tripId) ?: flowOf(ActivitySyncState()))
-          .map { it.rejectionsByActivity() }
-          .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyMap())
+  private val localWork: StateFlow<LocalWork> =
+      (activityRepository?.observeSyncState(tripId) ?: flowOf(null))
+          .combine(waitingActivityIds) { sync, waiting ->
+            LocalWork(
+                sync?.rejectionsByActivity().orEmpty(),
+                // The sync state only counts the waiting changes, so without their IDs it can tell
+                // that nothing waits, but not which activity does.
+                waiting ?: emptySet<String>().takeIf { sync?.pendingCount == 0 },
+            )
+          }
+          .stateIn(
+              viewModelScope,
+              SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+              LocalWork(emptyMap(), waitingActivityIds = null),
+          )
 
   val uiState: StateFlow<ItineraryUiState> =
-      combine(plan, tripDays, chosenDay, hiddenActivityIds, rejections) {
+      combine(plan, tripDays, chosenDay, hiddenActivityIds, localWork) {
               inputs,
               days,
               chosen,
               hidden,
-              rejected ->
+              work ->
             val activityState = inputs.activities
             val loaded = activityState.snapshot?.activities?.filterNot { it.uid in hidden }
             val unavailable = activityState is TripActivityState.Unavailable
@@ -130,7 +142,7 @@ class ItineraryViewModel(
                 val waiting = loaded.count {
                   it.activityType == ActivityType.SUGGESTION && it.uid in inputs.openSuggestionIds
                 }
-                readyState(loaded, waiting, days, chosen, failed || unavailable, rejected)
+                readyState(loaded, waiting, days, chosen, failed || unavailable, work)
               }
               failed -> ItineraryUiState.Error
               else -> ItineraryUiState.Loading
@@ -163,9 +175,17 @@ class ItineraryViewModel(
         generateSequence(start) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }.toList()
   }
 
+  /**
+   * Tells which activities have a change waiting to be sent, or `null` when that is unknown: no
+   * activity is then marked as confirmed while any change of the trip waits.
+   */
+  fun setWaitingActivities(activityIds: Set<String>?) {
+    waitingActivityIds.value = activityIds
+  }
+
   /** Forgets the refused changes of the activity [activityId] once the user has read them. */
   fun dismissSyncFailure(activityId: String) =
-      dismiss(rejections.value[activityId]?.operationIds.orEmpty())
+      dismiss(localWork.value.rejections[activityId]?.operationIds.orEmpty())
 
   /** Forgets the refused changes whose activity is not in the plan. */
   fun dismissUnplacedSyncFailures() {
@@ -236,7 +256,7 @@ class ItineraryViewModel(
       tripDays: List<LocalDate>,
       chosen: LocalDate?,
       failed: Boolean,
-      rejected: Map<String, Rejection>,
+      work: LocalWork,
   ): ItineraryUiState.Ready {
     val entries = activities.toPlanEntries()
     val byDay = entries.groupBy { it.start.toLocalDate() }
@@ -264,7 +284,9 @@ class ItineraryViewModel(
                   name = it.activity.name,
                   location = it.activity.location,
                   startTime = it.start.toLocalTime(),
-                  syncFailure = rejected[it.activity.uid]?.failure,
+                  syncFailure = work.rejections[it.activity.uid]?.failure,
+                  createdByUserId = it.activity.createdByUserId,
+                  status = work.statusOf(it.activity.uid),
               )
             }
     val planIds = entries.map { it.activity.uid }.toSet()
@@ -275,7 +297,7 @@ class ItineraryViewModel(
         entries.isNotEmpty(),
         failed,
         waitingSuggestions,
-        rejected.filterKeys { it !in planIds }.values.flatMap { it.operationIds }.toSet(),
+        work.rejections.filterKeys { it !in planIds }.values.flatMap { it.operationIds }.toSet(),
     )
   }
 
@@ -299,6 +321,23 @@ class ItineraryViewModel(
 
   /** Why the latest change of an activity was refused, and every refused change of it. */
   private data class Rejection(val failure: ActivitySyncFailure, val operationIds: Set<String>)
+
+  /**
+   * The changes of the trip saved on this device: the refused ones by activity, and the activities
+   * with a waiting one, or `null` while those are unknown.
+   */
+  private data class LocalWork(
+      val rejections: Map<String, Rejection>,
+      val waitingActivityIds: Set<String>?,
+  ) {
+    fun statusOf(activityId: String): ItineraryActivityStatus? =
+        when {
+          activityId in rejections -> ItineraryActivityStatus.REFUSED
+          waitingActivityIds == null -> null
+          activityId in waitingActivityIds -> ItineraryActivityStatus.WAITING
+          else -> ItineraryActivityStatus.CONFIRMED
+        }
+  }
 
   // A later change the server confirmed supersedes an earlier refusal, so only the latest counts.
   private fun ActivitySyncState.rejectionsByActivity(): Map<String, Rejection> =
