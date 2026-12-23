@@ -39,8 +39,8 @@ import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 
 /**
- * Everything the trip-creation flow shows: the destination search, the dates, the number of
- * travellers and the submission.
+ * Everything the trip-creation flow shows: the destination search, the dates, the friends to invite
+ * and the submission.
  */
 data class CreateTripUiState(
     val destinationQuery: String = "",
@@ -57,6 +57,8 @@ data class CreateTripUiState(
     val startDate: LocalDate = LocalDate.now(),
     val endDate: LocalDate = startDate.plusDays(DEFAULT_TRIP_DURATION_DAYS - 1),
     val isSelectingEndDate: Boolean = false,
+    /** Friends to invite once the trip exists; they are not part of the trip that is saved. */
+    val selectedTripmates: List<Tripmate> = emptyList(),
     val isSubmitting: Boolean = false,
     val creationError: TripCreationException? = null,
     val createdTripId: String? = null,
@@ -72,14 +74,21 @@ data class CreateTripUiState(
   val tripNights: Long
     get() = endDate.toEpochDay() - startDate.toEpochDay()
 
+  /** Whether a results list, a message or the progress of a search is shown. */
+  val isSearchingDestinations: Boolean
+    get() = destinationSearchStatus != DestinationSearchStatus.INITIAL
+
+  /** Whether leaving would lose something the user chose. */
+  val hasChoices: Boolean
+    get() = selectedDestinations.isNotEmpty() || selectedTripmates.isNotEmpty()
+
+  val hasValidDates: Boolean
+    get() =
+        !isSelectingEndDate && !startDate.isBefore(LocalDate.now()) && !endDate.isBefore(startDate)
+
   val canCreateTrip: Boolean
     get() =
-        !isSubmitting &&
-            createdTripId == null &&
-            !isSelectingEndDate &&
-            !startDate.isBefore(LocalDate.now()) &&
-            !endDate.isBefore(startDate) &&
-            selectedDestinations.isNotEmpty()
+        !isSubmitting && createdTripId == null && hasValidDates && selectedDestinations.isNotEmpty()
 }
 
 /**
@@ -130,12 +139,15 @@ class CreateTripViewModel(
           CreateTripUiState()
         }
         SavedTripDraft.Unreadable -> {
+          val tripmates = savedStateHandle.readTripmates()
           savedStateHandle.clearTripDraft()
           clearSubmission()
           // A trip that was already created still opens, so it is never created twice.
           val createdTripId = savedStateHandle.get<String>(CreateTripSavedStateKeys.CREATED_TRIP_ID)
           CreateTripUiState(
               createdTripId = createdTripId,
+              // The friends still have to be invited to a trip that exists.
+              selectedTripmates = if (createdTripId == null) emptyList() else tripmates,
               draftRestoreFailed = createdTripId == null,
           )
         }
@@ -277,6 +289,22 @@ class CreateTripViewModel(
       state.copy(
           selectedDestinations =
               state.selectedDestinations.filterNot { it.stableId == destination.stableId }
+      )
+    }
+  }
+
+  /** Chooses [tripmate] to be invited, or leaves them out if already chosen. */
+  fun toggleTripmate(tripmate: Tripmate) {
+    edit { state ->
+      val selected = state.selectedTripmates
+      state.copy(
+          selectedTripmates =
+              when {
+                selected.any { it.userId == tripmate.userId } ->
+                    selected.filterNot { it.userId == tripmate.userId }
+                selected.size < MAX_TRIPMATES -> selected + tripmate
+                else -> selected
+              }
       )
     }
   }

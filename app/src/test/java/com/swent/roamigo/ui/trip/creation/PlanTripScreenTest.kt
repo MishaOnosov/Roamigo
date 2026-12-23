@@ -3,33 +3,48 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.creation
 
+import android.content.Context
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Density
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.model.destination.DestinationKind
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.destination.FakeDestinationRepository
 import com.swent.roamigo.model.destination.PopularDestinations
+import com.swent.roamigo.model.friends.FakeFriendRepository
 import com.swent.roamigo.model.trip.FakeTripRepository
+import com.swent.roamigo.model.trip.TripCreationException
+import com.swent.roamigo.model.users.FakeUserRepository
+import com.swent.roamigo.model.users.User
 import com.swent.roamigo.ui.components.PHOTO_SHIMMER_TAG
 import com.swent.roamigo.ui.components.PhotoCreditsDialogTestTags
 import com.swent.roamigo.ui.theme.RoamigoTheme
@@ -38,6 +53,7 @@ import com.swent.roamigo.ui.trip.creation.components.DestinationCardTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationScreenTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationSearchBarTestTags
 import com.swent.roamigo.ui.trip.creation.components.SelectedDestinationsTestTags
+import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
@@ -45,9 +61,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
+/** A phone-sized screen, so that the popular cities below the form are on it. */
 @RunWith(AndroidJUnit4::class)
-class DestinationScreenTest {
+@Config(qualifiers = "w411dp-h891dp")
+class PlanTripScreenTest {
   @get:Rule val composeRule = createComposeRule()
 
   @Test
@@ -232,6 +251,8 @@ class DestinationScreenTest {
     composeRule.onNodeWithText("View license").assertHasClickAction()
     assertFalse(repository.photoRequests.any { it.stableId == destinations.last().stableId })
     composeRule.onNodeWithTag(PhotoCreditsDialogTestTags.CLOSE).performClick()
+    // While searching the primary action only returns to the form.
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
   }
 
@@ -345,7 +366,6 @@ class DestinationScreenTest {
     composeRule
         .onNodeWithTag(SelectedDestinationsTestTags.removeFor(lisbon.stableId))
         .assertIsDisplayed()
-    composeRule.onNodeWithText("Continue · 1 stop").assertIsDisplayed()
   }
 
   @Test
@@ -356,7 +376,7 @@ class DestinationScreenTest {
   }
 
   @Test
-  fun unreadableDraftAfterARestartReturnsToTheDestinationStep() {
+  fun unreadableDraftAfterARestartReturnsToTheForm() {
     val handle = SavedStateHandle()
     val firstProcess =
         object : ViewModelStoreOwner {
@@ -376,10 +396,13 @@ class DestinationScreenTest {
           CreateTripRoute(
               tripRepository = FakeTripRepository(),
               destinationRepository = FakeDestinationRepository(),
+              friendRepository = FakeFriendRepository("alex"),
+              userRepository = FakeUserRepository(User("alex", "Alex", null)),
+              currentUserId = "alex",
               savedStateHandle = handle,
               onClose = {},
               onSignIn = {},
-              onTripCreated = { _, _ -> },
+              onTripCreated = { _, _, _ -> },
           )
         }
       }
@@ -387,7 +410,7 @@ class DestinationScreenTest {
     composeRule
         .onNodeWithTag(DestinationCardTestTags.forDestination(london.stableId))
         .performClick()
-    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).performClick()
     composeRule.onNodeWithTag(DatesScreenTestTags.SCREEN).assertExists()
 
     // A new ViewModel store stands for the restarted process; the dates step stays selected.
@@ -400,6 +423,115 @@ class DestinationScreenTest {
     composeRule.onNodeWithTag(DatesScreenTestTags.SCREEN).assertDoesNotExist()
   }
 
+  @Test
+  fun eachCreationErrorShowsItsMessageAndTheMatchingAction() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val lisbon = destination("lisbon-pt", "Lisbon", "Portugal", "PT", 2267057)
+    var error by mutableStateOf<TripCreationException?>(null)
+    var signIns = 0
+    var starts = 0
+    showScreen(onSignIn = { signIns++ }, onStartPlanning = { starts++ }) {
+      CreateTripUiState(selectedDestinations = listOf(lisbon), creationError = error)
+    }
+
+    val start = R.string.create_trip_start_planning
+    val cases =
+        listOf(
+            TripCreationException.NotAuthenticated() to
+                (R.string.create_trip_auth_error to R.string.create_trip_sign_in),
+            TripCreationException.PermissionDenied() to
+                (R.string.create_trip_permission_error to start),
+            TripCreationException.Validation(emptyList()) to
+                (R.string.create_trip_validation_error to start),
+            TripCreationException.Network() to
+                (R.string.create_trip_network_error to R.string.create_trip_retry),
+            TripCreationException.Unknown(null) to
+                (R.string.create_trip_unknown_error to R.string.create_trip_retry),
+        )
+    cases.forEach { (exception, expected) ->
+      val (message, action) = expected
+      composeRule.runOnIdle { error = exception }
+      composeRule.onNodeWithText(context.getString(message)).assertIsDisplayed()
+      composeRule
+          .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
+          .assertTextEquals(context.getString(action))
+          .performClick()
+    }
+    assertEquals(1, signIns)
+    assertEquals(4, starts)
+  }
+
+  @Test
+  fun datesFieldShowsTheRangeAndAsksForAMissingEndDate() {
+    val start = LocalDate.now().plusDays(1)
+    var state by mutableStateOf(CreateTripUiState(startDate = start, endDate = start.plusDays(7)))
+    showScreen { state }
+    composeRule
+        .onNodeWithTag(PlanTripTestTags.DATES_FIELD)
+        .assertTextEquals("${tripDateRange(start, start.plusDays(7))} · 8 days")
+
+    composeRule.runOnIdle { state = state.copy(endDate = start, isSelectingEndDate = true) }
+
+    composeRule
+        .onNodeWithTag(PlanTripTestTags.DATES_FIELD)
+        .assertTextContains("choose an end date", substring = true)
+    composeRule.onNodeWithTag(PlanTripTestTags.PRIVACY_NOTE).assertIsDisplayed()
+  }
+
+  @Test
+  fun submittingShowsProgressAndDisablesTheForm() {
+    val lisbon = destination("lisbon-pt", "Lisbon", "Portugal", "PT", 2267057)
+    showScreen(CreateTripUiState(selectedDestinations = listOf(lisbon), isSubmitting = true))
+
+    listOf(
+            CreateTripScaffoldTestTags.PRIMARY_ACTION,
+            CreateTripScaffoldTestTags.CLOSE,
+            PlanTripTestTags.DATES_FIELD,
+            PlanTripTestTags.TRIPMATES_FIELD,
+        )
+        .forEach { composeRule.onNodeWithTag(it).assertIsNotEnabled() }
+  }
+
+  @Test
+  fun clearingTheSearchReturnsToTheFormAndAddStopFocusesIt() {
+    val paris = destination("paris-fr", "Paris", "France", "FR", 2988507)
+    showRoute(FakeDestinationRepository(search = { listOf(paris) }))
+    search("Paris")
+    waitForTag(DestinationCardTestTags.forDestination(paris.stableId))
+    composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).assertDoesNotExist()
+    composeRule.onNodeWithTag(DestinationCardTestTags.forDestination(paris.stableId)).performClick()
+
+    composeRule.onNodeWithTag(DestinationSearchBarTestTags.CLEAR).performClick()
+
+    composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).assertIsDisplayed()
+    composeRule.onNodeWithTag(DestinationSearchBarTestTags.CLEAR).assertDoesNotExist()
+    composeRule.onNodeWithTag(SelectedDestinationsTestTags.ADD_STOP).performClick()
+    composeRule.onNodeWithTag(DestinationSearchBarTestTags.SEARCH_FIELD).assertIsFocused()
+  }
+
+  @Test
+  @Config(qualifiers = "w320dp-h480dp")
+  fun primaryActionStaysReachableOnAShortScreenWithLargeText() {
+    val lisbon = destination("lisbon-pt", "Lisbon", "Portugal", "PT", 2267057)
+    val state =
+        CreateTripUiState(
+            selectedDestinations = listOf(lisbon),
+            creationError = TripCreationException.Network(),
+        )
+    composeRule.setContent {
+      val density = LocalDensity.current.density
+      CompositionLocalProvider(LocalDensity provides Density(density, fontScale = 2f)) {
+        RoamigoTheme { TestPlanTripScreen(state) }
+      }
+    }
+
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsDisplayed()
+    composeRule
+        .onNodeWithTag(PlanTripTestTags.CONTENT)
+        .performScrollToNode(hasTestTag(PlanTripTestTags.TRIPMATES_FIELD))
+    composeRule.onNodeWithTag(PlanTripTestTags.TRIPMATES_FIELD).assertIsDisplayed()
+  }
+
   private fun showRoute(repository: DestinationRepository) {
     val trips = FakeTripRepository()
     val savedStateHandle = SavedStateHandle()
@@ -408,30 +540,50 @@ class DestinationScreenTest {
         CreateTripRoute(
             tripRepository = trips,
             destinationRepository = repository,
+            friendRepository = FakeFriendRepository("alex"),
+            userRepository = FakeUserRepository(User("alex", "Alex", null)),
+            currentUserId = "alex",
             savedStateHandle = savedStateHandle,
             onClose = {},
             onSignIn = {},
-            onTripCreated = { _, _ -> },
+            onTripCreated = { _, _, _ -> },
         )
       }
     }
   }
 
-  private fun showScreen(state: CreateTripUiState) {
+  private fun showScreen(state: CreateTripUiState) = showScreen { state }
+
+  private fun showScreen(
+      onSignIn: () -> Unit = {},
+      onStartPlanning: () -> Unit = {},
+      state: () -> CreateTripUiState,
+  ) {
     composeRule.setContent {
-      RoamigoTheme {
-        DestinationScreen(
-            uiState = state,
-            onBack = {},
-            onClose = {},
-            onQueryChange = {},
-            onToggleDestination = {},
-            onRemoveDestination = {},
-            onContinue = {},
-        )
-      }
+      RoamigoTheme { TestPlanTripScreen(state(), onSignIn, onStartPlanning) }
     }
   }
+
+  @Composable
+  private fun TestPlanTripScreen(
+      state: CreateTripUiState,
+      onSignIn: () -> Unit = {},
+      onStartPlanning: () -> Unit = {},
+  ) =
+      PlanTripScreen(
+          uiState = state,
+          onClose = {},
+          onQueryChange = {},
+          onToggleDestination = {},
+          onRemoveDestination = {},
+          onRetrySearch = {},
+          onRequestPhoto = {},
+          onOpenDates = {},
+          onOpenTripmates = {},
+          onRemoveTripmate = {},
+          onStartPlanning = onStartPlanning,
+          onSignIn = onSignIn,
+      )
 
   private fun search(query: String) {
     composeRule.onNodeWithTag(DestinationSearchBarTestTags.SEARCH_FIELD).performTextInput(query)

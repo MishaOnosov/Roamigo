@@ -7,18 +7,21 @@ import com.swent.roamigo.ui.theme.RoamigoTheme
 
 @Preview(showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
-private fun DestinationScreenPreview() {
+private fun PlanTripScreenPreview() {
   RoamigoTheme {
-    DestinationScreen(
+    PlanTripScreen(
         uiState = CreateTripUiState(),
-        onBack = {},
         onClose = {},
         onQueryChange = {},
         onToggleDestination = {},
         onRemoveDestination = {},
-        onRetry = {},
+        onRetrySearch = {},
         onRequestPhoto = {},
-        onContinue = {},
+        onOpenDates = {},
+        onOpenTripmates = {},
+        onRemoveTripmate = {},
+        onStartPlanning = {},
+        onSignIn = {},
     )
   }
 }

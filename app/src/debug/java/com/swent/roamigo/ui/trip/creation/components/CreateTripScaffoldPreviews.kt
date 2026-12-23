@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -17,12 +16,10 @@ import com.swent.roamigo.ui.theme.RoamigoTheme
 private fun CreateTripScaffoldPreview() {
   RoamigoTheme {
     CreateTripScaffold(
-        step = 1,
-        title = stringResource(R.string.create_trip_destination_title),
-        subtitle = stringResource(R.string.create_trip_destination_subtitle),
+        label = stringResource(R.string.create_trip_label),
         onBack = {},
         onClose = {},
-        primaryActionLabel = pluralStringResource(R.plurals.create_trip_destination_continue, 2, 2),
+        primaryActionLabel = stringResource(R.string.create_trip_start_planning),
         onPrimaryAction = {},
     ) {
       Text(stringResource(R.string.preview_step_content), modifier = Modifier.padding(top = 8.dp))

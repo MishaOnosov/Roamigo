@@ -65,6 +65,8 @@ internal object CreateTripSavedStateKeys {
           DESTINATION_LATITUDES,
           DESTINATION_LONGITUDES,
           DESTINATION_GEONAME_IDS,
+          TRIPMATE_IDS_KEY,
+          TRIPMATE_NAMES_KEY,
       )
 }
 
@@ -82,6 +84,7 @@ internal fun SavedStateHandle.saveTripDraft(state: CreateTripUiState) {
   this[DESTINATION_LATITUDES] = destinations.map { it.latitude }.toDoubleArray()
   this[DESTINATION_LONGITUDES] = destinations.map { it.longitude }.toDoubleArray()
   this[DESTINATION_GEONAME_IDS] = destinations.map { it.geonameId }.toIntArray()
+  saveTripmates(state.selectedTripmates)
 }
 
 /**
@@ -159,6 +162,7 @@ private fun SavedStateHandle.readTripDraft(today: LocalDate): CreateTripUiState 
           startDate = startDate,
           endDate = endDate,
           isSelectingEndDate = value(SELECTING_END_DATE),
+          selectedTripmates = readTripmates(),
       )
   // Dates that have passed can no longer be picked, so the user starts from today again.
   return if (startDate.isBefore(today)) {

@@ -546,6 +546,63 @@ class CreateTripViewModelTest {
     assertNotEquals(failedId, repository.requests.last().first)
   }
 
+  @Test
+  fun chosenTripmatesSurviveProcessDeathAndCanBeLeftOut() {
+    val saved = SavedStateHandle()
+    val first = draftViewModel(savedStateHandle = saved)
+    first.toggleTripmate(Tripmate("sam", "Sam"))
+    first.toggleTripmate(Tripmate("mia", "Mia"))
+
+    val restored = draftViewModel(savedStateHandle = processDeath(saved))
+    assertEquals(
+        listOf(Tripmate("sam", "Sam"), Tripmate("mia", "Mia")),
+        restored.uiState.value.selectedTripmates,
+    )
+    restored.toggleTripmate(Tripmate("sam", "Sam"))
+
+    assertEquals(listOf(Tripmate("mia", "Mia")), restored.uiState.value.selectedTripmates)
+  }
+
+  @Test
+  fun noMoreTripmatesAreChosenThanTheTripHasRoomFor() {
+    val viewModel = draftViewModel(savedStateHandle = SavedStateHandle())
+    (0..MAX_TRIPMATES).forEach { viewModel.toggleTripmate(Tripmate("friend-$it", "Friend $it")) }
+
+    assertEquals(MAX_TRIPMATES, viewModel.uiState.value.selectedTripmates.size)
+  }
+
+  @Test
+  fun choosingAnotherTripmateBeforeARetryDoesNotCreateASecondTrip() = runTest {
+    val repository = RecordingRepository().apply { failure = IllegalStateException("offline") }
+    val viewModel = draftViewModel(repository, SavedStateHandle())
+    viewModel.toggleDestination(sampleDestination("Lisbon"))
+    viewModel.createTrip()
+    advanceUntilIdle()
+    repository.failure = null
+
+    viewModel.toggleTripmate(Tripmate("sam", "Sam"))
+    viewModel.createTrip()
+    advanceUntilIdle()
+
+    assertEquals(1, repository.requests.map { it.first }.distinct().size)
+  }
+
+  @Test
+  fun tripmatesOfACreatedTripAreKeptWhenTheDraftIsUnreadable() {
+    val saved =
+        SavedStateHandle(
+            mapOf(
+                CreateTripSavedStateKeys.START_DATE to "not a date",
+                CreateTripSavedStateKeys.CREATED_TRIP_ID to "trip",
+            )
+        )
+    saved.saveTripmates(listOf(Tripmate("sam", "Sam")))
+
+    val restored = draftViewModel(savedStateHandle = saved)
+
+    assertEquals(listOf(Tripmate("sam", "Sam")), restored.uiState.value.selectedTripmates)
+  }
+
   private fun draftViewModel(
       repository: TripRepository = RecordingRepository(),
       savedStateHandle: SavedStateHandle,

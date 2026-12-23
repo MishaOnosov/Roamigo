@@ -34,6 +34,7 @@ import com.swent.roamigo.model.trip.voting.InMemoryVoteRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.authentication.AuthenticationScreenTestTags
 import com.swent.roamigo.ui.theme.RoamigoTheme
+import com.swent.roamigo.ui.trip.creation.PlanTripTestTags
 import com.swent.roamigo.ui.trip.creation.TripReadyTestTags
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationCardTestTags
@@ -136,10 +137,13 @@ class TripCreationEndToEndTest {
           .performClick()
     }
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).performClick()
     composeRule.onNodeWithTag(TripCalendarTestTags.NEXT_MONTH).performScrollTo().performClick()
     listOf(start, end).forEach {
       composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(it)).performScrollTo().performClick()
     }
+    // Set the dates, then create the trip.
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     waitFor("trip_ready")
     composeRule.onNodeWithTag(TripReadyTestTags.TITLE).assertTextEquals("Your trip is ready!")

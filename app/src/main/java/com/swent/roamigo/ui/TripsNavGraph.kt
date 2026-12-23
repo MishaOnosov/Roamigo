@@ -15,6 +15,7 @@ import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.navigation.tripId
 import com.swent.roamigo.ui.trip.creation.CreateTripRoute
 import com.swent.roamigo.ui.trip.creation.TripReadyRoute
+import com.swent.roamigo.ui.trip.creation.saveTripmates
 import com.swent.roamigo.ui.trip.creation.toBundle
 import com.swent.roamigo.ui.trip.history.TripHistoryRoute
 import com.swent.roamigo.ui.trip.members.TripMembersRoute
@@ -122,12 +123,17 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
         onBackToTripsClick = dropUnlessResumed { leaveForTrips(navController) },
         currentUserId = env.authRepository.getCurrentUser()?.uid.orEmpty(),
         destinationRepository = env.destinationRepository,
+        invitationService = env.invitationService,
+        savedStateHandle = entry.savedStateHandle,
     )
   }
   composable(Route.NEW_TRIP) { entry ->
     CreateTripRoute(
         tripRepository = env.tripRepository,
         destinationRepository = env.destinationRepository,
+        friendRepository = env.friendRepository,
+        userRepository = env.userRepository,
+        currentUserId = env.authRepository.getCurrentUser()?.uid.orEmpty(),
         savedStateHandle = entry.savedStateHandle,
         onClose = dropUnlessResumed { navController.popBackStack() },
         onSignIn = {
@@ -136,19 +142,16 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
             launchSingleTop = true
           }
         },
-        onTripCreated = { tripId, photo ->
+        onTripCreated = { tripId, photo, tripmates ->
           requestTripsRefresh(navController)
           navController.navigate(Route.tripReady(tripId)) {
             popUpTo(Route.NEW_TRIP) { inclusive = true }
             launchSingleTop = true
           }
-          if (photo != null) {
-            navController.currentBackStackEntry
-                ?.savedStateHandle
-                ?.set(
-                    "ready_photo",
-                    photo.toBundle(),
-                )
+          // Saved before the new screen is composed, which then sends the invitations.
+          navController.currentBackStackEntry?.savedStateHandle?.let { handle ->
+            handle.saveTripmates(tripmates)
+            if (photo != null) handle["ready_photo"] = photo.toBundle()
           }
         },
     )

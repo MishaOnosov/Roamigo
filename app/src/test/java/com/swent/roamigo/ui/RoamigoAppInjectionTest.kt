@@ -210,7 +210,6 @@ class RoamigoAppInjectionTest {
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
-    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.BACK).assertIsNotEnabled()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.CLOSE).assertIsNotEnabled()
     composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
@@ -276,7 +275,7 @@ class RoamigoAppInjectionTest {
         )
       }
     }
-    enterDatesStepWithPhoto(destination)
+    chooseDestinationWithPhoto(destination)
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     composeRule.waitUntil(5_000) {
       composeRule.onAllNodesWithTag("trip_ready").fetchSemanticsNodes().isNotEmpty()
@@ -291,7 +290,7 @@ class RoamigoAppInjectionTest {
     composeRule.onNodeWithTag(TripReadyTestTags.PHOTO_TITLE).assertTextContains("Lisbon photo")
   }
 
-  private fun enterDatesStepWithPhoto(
+  private fun chooseDestinationWithPhoto(
       destination: com.swent.roamigo.model.destination.Destination
   ) {
     composeRule.waitUntil {
@@ -332,7 +331,7 @@ class RoamigoAppInjectionTest {
         )
       }
     }
-    enterDatesStep()
+    chooseDestination()
     auth.signOut()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     composeRule
@@ -361,10 +360,10 @@ class RoamigoAppInjectionTest {
         )
       }
     }
-    enterDatesStep()
+    chooseDestination()
   }
 
-  private fun enterDatesStep() {
+  private fun chooseDestination() {
     composeRule.waitUntil {
       composeRule.onAllNodesWithTag(C.Tag.trips_new_trip_button).fetchSemanticsNodes().isNotEmpty()
     }

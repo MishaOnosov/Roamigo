@@ -6,9 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -30,6 +29,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
@@ -42,6 +43,8 @@ import com.swent.roamigo.ui.components.PhotoCreditsDialog
 import com.swent.roamigo.ui.theme.Lagoon
 import com.swent.roamigo.ui.trip.creation.TripReadyTestTags
 
+private const val HEADER_SCREEN_SHARE = 0.4f
+
 /**
  * The header of the trip-ready screen: the destination photo, which can be tapped for its credits,
  * and the dates.
@@ -51,7 +54,10 @@ internal fun TripReadyHeader(dateSummary: String, photo: Bundle?) {
   var imageLoaded by remember(photo?.getString("url")) { mutableStateOf(false) }
   var showPhotoCredits by remember { mutableStateOf(false) }
 
-  Box(Modifier.fillMaxWidth().height(330.dp)) {
+  // A short screen keeps room for what comes below; large text may still make the header taller.
+  val windowHeight = LocalWindowInfo.current.containerSize.height
+  val height = with(LocalDensity.current) { (windowHeight * HEADER_SCREEN_SHARE).toDp() }
+  Box(Modifier.fillMaxWidth().heightIn(min = height.coerceAtMost(330.dp))) {
     AsyncImage(
         model = photo?.getString("url"),
         contentDescription = null,
@@ -59,18 +65,19 @@ internal fun TripReadyHeader(dateSummary: String, photo: Bundle?) {
         placeholder = ColorPainter(Lagoon),
         error = ColorPainter(Lagoon),
         contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.matchParentSize(),
         onSuccess = { imageLoaded = photo != null },
         onError = { imageLoaded = false },
     )
     Box(
-        Modifier.fillMaxSize()
+        Modifier.matchParentSize()
             .background(
                 Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f)))
             )
     )
     Column(
-        Modifier.align(Alignment.BottomStart).padding(start = 24.dp, end = 24.dp, bottom = 26.dp),
+        Modifier.align(Alignment.BottomStart)
+            .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 26.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Box(

@@ -47,14 +47,34 @@
 
     <!-- Shared trip creation -->
     <string name="create_trip_back">Back</string>
-    <string name="create_trip_step">Step %1$d of %2$d</string>
-    <string name="create_trip_destination_title">Where to?</string>
-    <string name="create_trip_destination_subtitle">Add one city or a whole route. You can change it later.</string>
-    <plurals name="create_trip_destination_continue">
-        <item quantity="one">Continue · %1$d stop</item>
-        <item quantity="other">Continue · %1$d stops</item>
+    <string name="create_trip_label">New trip</string>
+    <string name="create_trip_title">Plan a new trip</string>
+    <string name="create_trip_subtitle">Where, when and with whom. You can change it later.</string>
+    <string name="create_trip_start_planning">Start planning</string>
+    <string name="create_trip_add_stop">Add stop</string>
+    <string name="create_trip_dates_field">%1$s · %2$s</string>
+    <string name="create_trip_dates_description">Dates, %1$s</string>
+    <string name="create_trip_dates_incomplete">From %1$s · choose an end date</string>
+    <string name="create_trip_change_dates">change the dates</string>
+    <string name="create_trip_tripmates_field">Invite tripmates (optional)</string>
+    <string name="create_trip_tripmates_choose">choose tripmates</string>
+    <string name="create_trip_privacy_note">Only invited members can see this trip</string>
+    <string name="tripmates_label">Tripmates</string>
+    <string name="tripmates_title">Who is coming?</string>
+    <string name="tripmates_subtitle">Friends you choose are invited when the trip is created.</string>
+    <string name="tripmates_done">Done</string>
+    <string name="tripmates_loading">Loading your friends</string>
+    <string name="tripmates_empty">You have no friends on Roamigo yet. You can share an invitation link once the trip is created.</string>
+    <string name="tripmates_failed">Couldn’t load your friends. Check your connection and try again, or create the trip now and invite them afterwards.</string>
+    <string name="tripmates_partial">Some friends could not be loaded. Try again, or invite them after the trip is created.</string>
+    <plurals name="tripmates_limit">
+        <item quantity="one">You can invite %1$d friend to a trip.</item>
+        <item quantity="other">You can invite up to %1$d friends to a trip.</item>
     </plurals>
-    <string name="destination_search_hint">Search cities or countries</string>
+    <string name="tripmate_remove_description">Remove %1$s</string>
+    <string name="destination_search_hint">Where to?</string>
+    <string name="destination_search_clear">Clear search</string>
+    <string name="destination_search_done">Done</string>
     <string name="destination_search_description">Search cities</string>
     <string name="destination_popular_title">Popular with students</string>
     <string name="destination_search_empty">No destinations found. Try another search.</string>
@@ -77,7 +97,8 @@
 
     <!-- C2 dates -->
     <string name="c2_title">When are you going?</string>
-    <string name="c2_create_trip">Create trip</string>
+    <string name="c2_label">Dates</string>
+    <string name="c2_set_dates">Set dates</string>
     <string name="c2_date_range">%1$s → %2$s</string>
     <string name="c2_duration_summary">%1$s · %2$s</string>
     <string name="c2_previous_month">Previous month</string>
@@ -453,7 +474,7 @@
     <string name="profile_location_sharing">Location sharing</string>
     <string name="profile_location_sharing_description">Off by default · you turn it on per trip</string>
     <string name="create_trip_discard_title">Discard this trip?</string>
-    <string name="create_trip_discard_message">The destinations you chose will not be saved.</string>
+    <string name="create_trip_discard_message">The choices you made for this trip will not be saved.</string>
     <string name="profile_log_out">Log out</string>
     <string name="profile_signing_out">Signing out…</string>
     <string name="profile_email">%1$s · Signed in with Google</string>
@@ -506,8 +527,16 @@
     <string name="votes_load_error">Unable to load votes. Please try again.</string>
     <string name="votes_sync_error">Unable to update votes. Showing the last available votes.</string>
     <string name="trip_ready_title">Your trip is ready!</string>
-    <string name="trip_ready_dates">%1$s · %2$s – %3$s</string>
+    <string name="trip_ready_dates">%1$s · %2$s</string>
     <string name="trip_ready_summary">%1$s · %2$s</string>
+    <string name="trip_ready_inviting">Inviting %1$s…</string>
+    <string name="trip_ready_inviting_detail">Stay on this screen to see the result</string>
+    <string name="trip_ready_invited">Invited %1$s</string>
+    <string name="trip_ready_invited_detail">They can accept the invitation in Roamigo</string>
+    <string name="trip_ready_invite_failed">Couldn’t confirm the invitation for %1$s</string>
+    <string name="trip_ready_invite_failed_detail">Your trip is saved. Try again, or invite them another way.</string>
+    <string name="trip_ready_invite_failed_retry_only">Your trip is saved. You can try again.</string>
+    <string name="trip_ready_invite_other_way">Invite another way</string>
     <string name="trip_ready_invite">Invite your friends</string>
     <string name="trip_ready_invite_detail">Invite friends directly or share a link so they can join this trip</string>
     <string name="invite_title">Invite friends</string>
