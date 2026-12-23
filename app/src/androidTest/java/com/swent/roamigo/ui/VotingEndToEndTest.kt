@@ -173,8 +173,9 @@ class VotingEndToEndTest {
     // Leaving the trip disposes the dialog and list observers before loading persisted data again.
     composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
     openTripVotes()
-    waitFor(hasTestTag(C.Tag.voteAction(voteId)))
+    scrollToVote(hasText("Where tomorrow?"))
     composeRule.onNodeWithText("Where tomorrow?").assertIsDisplayed()
+    scrollToVote(hasTestTag(C.Tag.voteAction(voteId)))
     assertCount(voteId, parkId, 0)
     assertCount(voteId, beachId, 1)
     composeRule.onNodeWithTag(C.Tag.voteAction(voteId)).performScrollTo().performClick()

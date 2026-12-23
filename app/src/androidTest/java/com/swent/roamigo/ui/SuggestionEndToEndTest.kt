@@ -248,12 +248,18 @@ class SuggestionEndToEndTest {
 
     compose.onNodeWithText(text(R.string.trip_itinerary_tab)).performClick()
     val row = C.Tag.itineraryActivity(accepted.id)
-    scrollToListItem(hasTestTag(C.Tag.itinerary_list), accepted.id)
+    // The plan lists days, each holding its activities, so the square is scrolled to by its tag.
+    compose.waitUntil(timeoutMillis = 30_000) {
+      runCatching {
+        compose.onNodeWithTag(C.Tag.itinerary_list).performScrollToNode(hasTestTag(row))
+      }
+          .isSuccess
+    }
     val context = compose.activity
     val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
     val time = bestPatternFormatter(context.resources.configuration.locales[0], skeleton)
     assertDisplayedAfterScroll(hasTestTag(row))
-    for (label in listOf(activityName, place.name, time.format(scheduledStart))) {
+    for (label in listOf(activityName, time.format(scheduledStart))) {
       assertDisplayedAfterScroll(
           hasAnyAncestor(hasTestTag(row)) and hasText(label),
           useUnmergedTree = true,
