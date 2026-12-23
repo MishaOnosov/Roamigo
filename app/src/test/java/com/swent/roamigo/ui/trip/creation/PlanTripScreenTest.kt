@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -473,7 +474,11 @@ class PlanTripScreenTest {
     showScreen(CreateTripUiState(selectedDestinations = listOf(lisbon)))
 
     composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).assertTextEquals("When are you going?")
-    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
+    // The field can be scrolled away, so the button asks for the dates too.
+    composeRule
+        .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
+        .assertTextEquals("Choose dates")
+        .assertIsEnabled()
   }
 
   @Test

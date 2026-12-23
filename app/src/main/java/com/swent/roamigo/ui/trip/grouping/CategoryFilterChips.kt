@@ -1,6 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.grouping
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -60,3 +61,17 @@ fun CategoryFilterChips(
     }
   }
 }
+
+/** The name of this category, for chips and section headings. */
+@get:StringRes
+val ActivityCategory.labelRes: Int
+  get() =
+      when (this) {
+        ActivityCategory.SIGHTS -> R.string.category_sights
+        ActivityCategory.MUSEUMS -> R.string.category_museums
+        ActivityCategory.FOOD_AND_DRINK -> R.string.category_food_and_drink
+        ActivityCategory.NIGHTLIFE -> R.string.category_nightlife
+        ActivityCategory.PARKS_AND_NATURE -> R.string.category_parks_and_nature
+        ActivityCategory.SHOPPING -> R.string.category_shopping
+        ActivityCategory.OTHER -> R.string.category_other
+      }

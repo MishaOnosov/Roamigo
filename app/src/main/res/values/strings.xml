@@ -51,6 +51,7 @@
     <string name="create_trip_title">Plan a new trip</string>
     <string name="create_trip_subtitle">Where, when and with whom. You can change it later.</string>
     <string name="create_trip_start_planning">Start planning</string>
+    <string name="create_trip_choose_dates">Choose dates</string>
     <string name="create_trip_add_stop">Add stop</string>
     <string name="create_trip_dates_field">%1$s, %2$s</string>
     <string name="create_trip_dates_description">Dates, %1$s</string>
@@ -1242,10 +1243,4 @@
     <string name="category_parks_and_nature">Parks and nature</string>
     <string name="category_shopping">Shopping</string>
     <string name="category_other">Other</string>
-    <string name="place_square_add">Add</string>
-    <string name="ideas_title">Ideas</string>
-    <plurals name="ideas_count">
-        <item quantity="one">%d saved, not on a day yet</item>
-        <item quantity="other">%d saved, not on a day yet</item>
-    </plurals>
 </resources>

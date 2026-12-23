@@ -58,10 +58,13 @@ class DestinationSelectionScreenTest {
         .assertIsDisplayed()
     composeRule
         .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
-        .assertTextEquals("Start planning")
-        .assertIsNotEnabled()
+        .assertTextEquals("Choose dates")
+        .assertIsEnabled()
     composeRule.chooseSampleDates()
-    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsEnabled()
+    composeRule
+        .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
+        .assertTextEquals("Start planning")
+        .assertIsEnabled()
   }
 
   @Test

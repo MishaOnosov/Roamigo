@@ -84,12 +84,19 @@ fun PlanTripScreen(
   LaunchedEffect(searching) { if (searching) gridState.scrollToItem(SEARCH_ITEM_INDEX) }
 
   val error = uiState.creationError
+  // The date field can be scrolled out of sight, so the button says what is missing and opens it.
+  val needsDates = uiState.selectedDestinations.isNotEmpty() && !uiState.hasValidDates
+
   CreateTripScaffold(
       label = stringResource(R.string.create_trip_label),
       onClose = onClose,
       primaryActionLabel =
           stringResource(
-              if (searching) R.string.destination_search_done else startPlanningLabel(error)
+              when {
+                searching -> R.string.destination_search_done
+                needsDates -> R.string.create_trip_choose_dates
+                else -> startPlanningLabel(error)
+              }
           ),
       onPrimaryAction = {
         when {
@@ -97,11 +104,12 @@ fun PlanTripScreen(
             focusManager.clearFocus()
             onQueryChange("")
           }
+          needsDates -> onOpenDates()
           error is TripCreationException.NotAuthenticated -> onSignIn()
           else -> onStartPlanning()
         }
       },
-      primaryActionEnabled = searching || uiState.canCreateTrip,
+      primaryActionEnabled = searching || needsDates || uiState.canCreateTrip,
       navigationEnabled = !uiState.isSubmitting,
       isBusy = uiState.isSubmitting,
       message = error?.let { stringResource(creationErrorText(it)) },
