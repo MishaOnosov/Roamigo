@@ -1038,6 +1038,10 @@
     <string name="place_picker_search_everywhere">Search everywhere</string>
     <string name="place_picker_confirm">Confirm location</string>
     <string name="place_picker_confirm_named">Confirm %1$s</string>
+    <string name="place_preview_photo">Photo of %1$s</string>
+    <string name="place_preview_back">Choose another place</string>
+    <string name="place_preview_not_shown">Opening hours and prices are not shown.</string>
+    <string name="place_preview_photo_source">Photo from Wikipedia: source and license</string>
     <string name="place_picker_attribution">© Mapbox and its suppliers, Terms and attribution</string>
 
     <!-- Activity form -->

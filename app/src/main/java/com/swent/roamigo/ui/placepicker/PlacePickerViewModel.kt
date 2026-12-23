@@ -17,6 +17,7 @@ import com.swent.roamigo.model.place.MIN_PLACE_QUERY_LENGTH
 import com.swent.roamigo.model.place.MapboxPlaceRepository
 import com.swent.roamigo.model.place.Place
 import com.swent.roamigo.model.place.PlaceCandidate
+import com.swent.roamigo.model.place.PlacePhoto
 import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.place.PlaceProximity
 import com.swent.roamigo.model.place.PlaceRepository
@@ -57,6 +58,8 @@ class PlacePickerViewModel(
     private val city: String? = null,
     private val countryCode: String? = null,
 ) : ViewModel() {
+  // What the form already has, selected again when the user backs out of a preview.
+  private val opened = initialLocation
   private val session = synchronized(sessions) { sessions.getOrPut(repository) { PickerSession() } }
   private val proximity = proximity?.takeIf { validCoordinates(it.latitude, it.longitude) }
   private val mapProximity = this.proximity?.let { MapCoordinate(it.latitude, it.longitude) }
@@ -73,6 +76,7 @@ class PlacePickerViewModel(
               queryIsPrefilled = savedStateHandle["prefilled"] ?: startingQuery.isNotBlank(),
               popularCity = city,
               selectedLocation = selection,
+              preview = if (selection == null) null else restorePreview(),
               attribution = savedStateHandle["attribution"],
               finished = savedStateHandle["finished"] ?: false,
               isMapMode = savedStateHandle["mapMode"] ?: false,
@@ -163,6 +167,7 @@ class PlacePickerViewModel(
     val query = uiState.value.query.trim()
     val request = supersede()
     savedStateHandle["searchActive"] = query.length >= MIN_PLACE_QUERY_LENGTH
+    savePreview(null)
     photoJob?.cancel()
     _uiState.update {
       it.copy(
@@ -171,6 +176,7 @@ class PlacePickerViewModel(
           resolvingCandidateId = null,
           searchError = null,
           resolutionError = null,
+          preview = null,
           searchStatus =
               if (query.length < MIN_PLACE_QUERY_LENGTH) PlaceSearchStatus.INITIAL
               else PlaceSearchStatus.LOADING,
@@ -287,6 +293,7 @@ class PlacePickerViewModel(
     }
     val request = supersede()
     photoJob?.cancel()
+    val photo = state.photos[candidate.id]
     _uiState.update {
       it.copy(
           candidates = emptyList(),
@@ -299,21 +306,25 @@ class PlacePickerViewModel(
     operation = viewModelScope.launch {
       session.mutex.withLock {
         ensureActive()
-        resolveCandidate(candidate, request)
+        resolveCandidate(candidate, photo, request)
       }
     }
   }
 
   /** Selects a popular place, which already has its coordinates, without asking the provider. */
-  fun selectPopularPlace(place: Place) {
+  fun selectPopularPlace(place: Place, photo: PlacePhoto? = null, description: String? = null) {
     val state = uiState.value
     if (state.finished || state.isMapMode || state.resolvingCandidateId != null) return
     val location = place.validatedLocation() ?: return
     supersede()
-    showResolvedPlace(place, null, location)
+    showResolvedPlace(place, null, location, PlacePreview(photo, description, place.address))
   }
 
-  private suspend fun resolveCandidate(candidate: PlaceCandidate, request: Long) {
+  private suspend fun resolveCandidate(
+      candidate: PlaceCandidate,
+      photo: PlacePhoto?,
+      request: Long,
+  ) {
     // Another picker may have completed a retrieve while this one waited for the lock.
     if (candidateRevision != session.revision) {
       if (request == generation) search(debounce = false)
@@ -323,7 +334,10 @@ class PlacePickerViewModel(
     try {
       val place = withinTimeout { repository.resolvePlace(candidate) }
       val location = place.validatedLocation() ?: throw PlaceSearchException.InvalidPlace()
-      if (request == generation) showResolvedPlace(place, candidate, location)
+      if (request == generation) {
+        val preview = PlacePreview(photo = photo, address = place.address ?: candidate.address)
+        showResolvedPlace(place, candidate, location, preview)
+      }
     } catch (cancelled: CancellationException) {
       throw cancelled
     } catch (error: Exception) {
@@ -336,7 +350,12 @@ class PlacePickerViewModel(
     }
   }
 
-  private fun showResolvedPlace(place: Place, candidate: PlaceCandidate?, location: TripLocation) {
+  private fun showResolvedPlace(
+      place: Place,
+      candidate: PlaceCandidate?,
+      location: TripLocation,
+      preview: PlacePreview,
+  ) {
     saveSelection(location)
     savedStateHandle["searchActive"] = false
     val attribution = place.attribution ?: candidate?.attribution ?: uiState.value.attribution
@@ -346,8 +365,63 @@ class PlacePickerViewModel(
           selectedLocation = location,
           resolvingCandidateId = null,
           attribution = attribution,
+          preview = preview,
       )
     }
+    savePreview(preview)
+    if (preview.photo == null) findPreviewPhoto(location)
+  }
+
+  // Search results often have no photo yet when one is chosen, so the preview asks for its own.
+  private fun findPreviewPhoto(location: TripLocation) {
+    val photos = photoRepository ?: return
+    viewModelScope.launch {
+      val found =
+          photos.findPhoto(location.name, location.name, location.latitude, location.longitude)
+              ?: return@launch
+      val state = uiState.value
+      val preview = state.preview
+      if (state.selectedLocation != location || preview == null) return@launch
+      val withPhoto = preview.copy(photo = found)
+      savePreview(withPhoto)
+      _uiState.update { it.copy(preview = withPhoto) }
+    }
+  }
+
+  /**
+   * Leaves the preview to choose again. A place chosen from a search stays selected, as a later
+   * search that fails must not lose it. One tapped in the suggestions is put down again, so that
+   * the suggestions come back.
+   */
+  fun closePreview() {
+    val state = uiState.value
+    if (state.finished || state.preview == null) return
+    val searched = state.query.trim().length >= MIN_PLACE_QUERY_LENGTH
+    val selected = if (searched) state.selectedLocation else opened?.validated()
+    saveSelection(selected)
+    savePreview(null)
+    _uiState.update { it.copy(selectedLocation = selected, preview = null) }
+    // The results of the chosen place's session cannot be picked from any more.
+    if (searched) search(debounce = false)
+  }
+
+  private fun savePreview(preview: PlacePreview?) {
+    savedStateHandle["previewing"] = preview != null
+    savedStateHandle["previewPhoto"] = preview?.photo?.imageUrl
+    savedStateHandle["previewSource"] = preview?.photo?.sourceUrl
+    savedStateHandle["previewDescription"] = preview?.description
+    savedStateHandle["previewAddress"] = preview?.address
+  }
+
+  private fun restorePreview(): PlacePreview? {
+    if (savedStateHandle.get<Boolean>("previewing") != true) return null
+    val image = savedStateHandle.get<String>("previewPhoto")
+    val source = savedStateHandle.get<String>("previewSource")
+    return PlacePreview(
+        if (image != null && source != null) PlacePhoto(image, source) else null,
+        savedStateHandle["previewDescription"],
+        savedStateHandle["previewAddress"],
+    )
   }
 
   /** Switches to the map, where the user can pick any point. */

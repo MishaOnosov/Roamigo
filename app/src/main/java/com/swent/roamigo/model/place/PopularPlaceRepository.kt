@@ -22,8 +22,15 @@ import okhttp3.OkHttpClient
 import org.json.JSONException
 import org.json.JSONObject
 
-/** A well-known place of a destination, with the photo that goes with it. */
-data class PopularPlace(val place: Place, val photo: PlacePhoto)
+/**
+ * A well-known place of a destination, with the photo that goes with it and, when the source has
+ * one, a line saying what it is.
+ */
+data class PopularPlace(
+    val place: Place,
+    val photo: PlacePhoto,
+    val description: String? = null,
+)
 
 /** The best-known places of a city, to suggest before the user has typed anything. */
 interface PopularPlaceRepository {
@@ -223,7 +230,8 @@ class WikipediaPopularPlaceRepository(
     val point = page.optJSONArray("coordinates")?.optJSONObject(0)
     val latitude = point?.optDouble("lat", Double.NaN) ?: Double.NaN
     val longitude = point?.optDouble("lon", Double.NaN) ?: Double.NaN
-    if (photo == null || file == null) return null
+    // A map or a floor plan says nothing about what there is to see, so it counts as no photo.
+    if (photo == null || file == null || isDrawing(file)) return null
     val description = page.optString("description")
     if (NOT_AN_OUTING.containsMatchIn(description)) return null
     if (latitude !in MIN_LATITUDE..MAX_LATITUDE || longitude !in MIN_LONGITUDE..MAX_LONGITUDE) {
@@ -243,7 +251,11 @@ class WikipediaPopularPlaceRepository(
             attribution = WIKIPEDIA_ATTRIBUTION,
         )
     return Candidate(
-        PopularPlace(place, PlacePhoto(photo, wikipediaFileUrl(file))),
+        PopularPlace(
+            place,
+            PlacePhoto(photo, wikipediaFileUrl(file)),
+            description.takeIf(String::isNotBlank),
+        ),
         total,
         solemn = SOLEMN.containsMatchIn("$title $description"),
     )
@@ -282,6 +294,21 @@ class WikipediaPopularPlaceRepository(
 }
 
 private const val EARTH_RADIUS_KILOMETERS = 6371.0
+
+// Wikimedia draws its maps, plans, diagrams and emblems as SVG; the words catch scanned ones.
+private val DRAWING_WORDS =
+    Regex(
+        "\\b(map|maps|karte|lageplan|grundriss|stadtplan|plan|floorplan|siteplan|diagram|" +
+            "schematic|locator|logo)\\b",
+        RegexOption.IGNORE_CASE,
+    )
+
+private val FILE_SEPARATORS = Regex("[_\\-.()]+")
+
+/** Whether the image file called [file] is a drawing of a place rather than a photo of it. */
+internal fun isDrawing(file: String): Boolean =
+    file.endsWith(".svg", ignoreCase = true) ||
+        DRAWING_WORDS.containsMatchIn(file.replace(FILE_SEPARATORS, " "))
 
 /** Whether this place is at most [kilometers] from [point], by the great-circle distance. */
 private fun Place.isWithin(kilometers: Double, point: PlaceProximity): Boolean {
