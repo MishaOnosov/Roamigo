@@ -21,7 +21,6 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
@@ -29,7 +28,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.sampleDestination
-import com.swent.roamigo.model.trip.TripCreationException
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.DateSummary
@@ -37,9 +35,6 @@ import com.swent.roamigo.ui.trip.creation.components.DateSummaryTestTags
 import com.swent.roamigo.ui.trip.creation.components.TripCalendarTestTags
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -53,7 +48,7 @@ class DatesScreenTest {
   private val futureMonth = YearMonth.now().plusMonths(1)
 
   @Test
-  fun validDraftShowsOnlyDateControlsAndEnablesCreation() {
+  fun validDraftShowsOnlyDateControlsAndEnablesSettingThem() {
     showScreen()
 
     composeRule.onNodeWithTag(DatesScreenTestTags.SCREEN).assertExists()
@@ -66,7 +61,7 @@ class DatesScreenTest {
   }
 
   @Test
-  fun shortScreenCanScrollToTheDateSummaryWhileKeepingCreateActionVisible() {
+  fun shortScreenCanScrollToTheDateSummaryWhileKeepingTheActionVisible() {
     showScreen(modifier = Modifier.size(width = 390.dp, height = 480.dp))
 
     composeRule
@@ -125,13 +120,12 @@ class DatesScreenTest {
     showScreen(state = { state })
 
     val context = ApplicationProvider.getApplicationContext<Context>()
-    val dateFormatter =
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.ENGLISH)
+    val withYear = needsYear(start, end)
     val expectedDateRange =
         context.getString(
             R.string.c2_date_range,
-            start.format(dateFormatter),
-            end.format(dateFormatter),
+            tripDay(start, withYear),
+            tripDay(end, withYear),
         )
     val expectedDuration =
         context.getString(
@@ -181,46 +175,17 @@ class DatesScreenTest {
   }
 
   @Test
-  fun clickingCreateTripEmitsCallbackAndKeepsTheActionEnabled() {
-    var createRequests = 0
-    showScreen(onCreateTrip = { createRequests++ })
+  fun clickingSetDatesEmitsCallbackAndKeepsTheActionEnabled() {
+    var setRequests = 0
+    showScreen(onSetDates = { setRequests++ })
 
     composeRule
         .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
         .assertIsEnabled()
         .performClick()
 
-    composeRule.runOnIdle { assertEquals(1, createRequests) }
+    composeRule.runOnIdle { assertEquals(1, setRequests) }
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsEnabled()
-  }
-
-  @Test
-  fun eachCreationErrorShowsItsMessageAndTheMatchingAction() {
-    val context = ApplicationProvider.getApplicationContext<Context>()
-    var error by mutableStateOf<TripCreationException?>(null)
-    showScreen(state = { validDraft().copy(creationError = error) })
-
-    val cases =
-        listOf(
-            TripCreationException.NotAuthenticated() to
-                (R.string.create_trip_auth_error to R.string.create_trip_sign_in),
-            TripCreationException.PermissionDenied() to
-                (R.string.create_trip_permission_error to R.string.c2_create_trip),
-            TripCreationException.Validation(emptyList()) to
-                (R.string.create_trip_validation_error to R.string.c2_create_trip),
-            TripCreationException.Network() to
-                (R.string.create_trip_network_error to R.string.create_trip_retry),
-            TripCreationException.Unknown(null) to
-                (R.string.create_trip_unknown_error to R.string.create_trip_retry),
-        )
-    cases.forEach { (exception, expected) ->
-      val (message, action) = expected
-      composeRule.runOnIdle { error = exception }
-      composeRule.onNodeWithText(context.getString(message)).assertIsDisplayed()
-      composeRule
-          .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
-          .assertTextEquals(context.getString(action))
-    }
   }
 
   @Test
@@ -236,7 +201,7 @@ class DatesScreenTest {
   private fun showScreen(
       state: () -> CreateTripUiState = { validDraft() },
       modifier: Modifier = Modifier,
-      onCreateTrip: () -> Unit = {},
+      onSetDates: () -> Unit = {},
       onPreviousMonth: () -> Unit = {},
       onNextMonth: () -> Unit = {},
       onSelectDate: (LocalDate) -> Unit = {},
@@ -248,7 +213,7 @@ class DatesScreenTest {
               uiState = state(),
               onBack = {},
               onClose = {},
-              onCreateTrip = onCreateTrip,
+              onSetDates = onSetDates,
               onPreviousMonth = onPreviousMonth,
               onNextMonth = onNextMonth,
               onSelectDate = onSelectDate,

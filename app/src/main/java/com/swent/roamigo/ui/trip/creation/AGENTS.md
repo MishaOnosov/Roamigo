@@ -9,3 +9,4 @@ These instructions apply to trip-creation UI and presentation code in this direc
 - Preserve the trip draft across steps and configuration changes. For flows expected to survive process recreation, use an appropriate Android state-restoration mechanism and test restoration separately from rotation.
 - Keep the primary action reachable on short screens and in landscape. Expose accessible labels and disabled states, and reuse existing test tags and unfinished-action feedback.
 - For an integrated flow, verify navigation, submission, success, failure, and retry through the appropriate repository. Do not claim an unfinished or deliberately disconnected step is integrated.
+- Tripmates chosen in the form are saved with the draft but are not part of the `TripDraft`: they are invited from the trip-ready screen once the trip exists. Changing them must not change the submission ID, and a failed invitation must never block, lose or repeat the creation.

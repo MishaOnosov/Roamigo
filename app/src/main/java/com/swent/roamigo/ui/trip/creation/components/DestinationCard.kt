@@ -146,14 +146,16 @@ fun DestinationCard(
     Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(10.dp)) {
       Text(
           destination.name,
-          color = colors.onPrimary,
+          // Drawn on the darkened photo, so it is white in both themes.
+          color = Color.White,
           style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
       )
       Text(
           destination.countryName,
-          color = colors.onPrimary,
+          // Drawn on the darkened photo, so it is white in both themes.
+          color = Color.White,
           style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,

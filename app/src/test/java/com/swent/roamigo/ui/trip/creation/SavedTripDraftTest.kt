@@ -77,6 +77,30 @@ class SavedTripDraftTest {
     assertUnreadable(CreateTripSavedStateKeys.SELECTING_END_DATE, "true")
   }
 
+  @Test
+  fun draftSavedBeforeTripmatesExistedIsRestoredWithoutAny() {
+    val handle = savedDraft()
+    handle.remove<Any?>(TRIPMATE_IDS_KEY)
+    handle.remove<Any?>(TRIPMATE_NAMES_KEY)
+
+    val restored = (handle.restoreTripDraft(today) as SavedTripDraft.Restored).state
+
+    assertEquals(listOf(sampleDestination("Lisbon")), restored.selectedDestinations)
+    assertEquals(emptyList<Tripmate>(), restored.selectedTripmates)
+  }
+
+  @Test
+  fun unusableTripmatesDoNotCostTheRestOfTheDraft() {
+    val handle = savedDraft()
+    handle[TRIPMATE_IDS_KEY] = arrayListOf("sam", "mia")
+    assertEquals(emptyList<Tripmate>(), handle.readTripmates())
+
+    handle[TRIPMATE_NAMES_KEY] = arrayListOf<Any>("Sam", 1)
+    val restored = (handle.restoreTripDraft(today) as SavedTripDraft.Restored).state
+
+    assertEquals(listOf(Tripmate("sam", "Sam")), restored.selectedTripmates)
+  }
+
   private fun assertUnreadable(key: String, value: Any) {
     val handle = savedDraft()
     handle[key] = value

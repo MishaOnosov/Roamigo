@@ -14,24 +14,39 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
+import com.swent.roamigo.model.friends.FriendRepository
 import com.swent.roamigo.model.trip.TripRepository
+import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.DiscardChangesDialog
 
+/** The form, and the two choices that open as their own step and return to it. */
+private enum class PlanTripStep {
+  FORM,
+  DATES,
+  TRIPMATES,
+}
+
 /**
- * Owns the draft shared by the destination and date selection steps.
+ * Owns the draft shared by the form, the calendar and the choice of tripmates.
  *
  * [savedStateHandle] is the existing navigation-entry handle used to retain the draft. Navigation
  * and result delivery are delegated to the caller.
+ *
+ * @param onTripCreated Receives the new trip's ID, the photo of its first city when known, and the
+ *   friends who still have to be invited to it.
  */
 @Composable
 fun CreateTripRoute(
     tripRepository: TripRepository,
     destinationRepository: DestinationRepository,
+    friendRepository: FriendRepository,
+    userRepository: UserRepository,
+    currentUserId: String,
     savedStateHandle: SavedStateHandle,
     onClose: () -> Unit,
     onSignIn: () -> Unit,
-    onTripCreated: (String, DestinationPhoto?) -> Unit,
+    onTripCreated: (String, DestinationPhoto?, List<Tripmate>) -> Unit,
 ) {
   val creationViewModel = viewModel {
     CreateTripViewModel(
@@ -41,20 +56,22 @@ fun CreateTripRoute(
     )
   }
   val state by creationViewModel.uiState.collectAsStateWithLifecycle()
-  var datesStep by rememberSaveable { mutableStateOf(false) }
+  var step by rememberSaveable { mutableStateOf(PlanTripStep.FORM) }
   var confirmingDiscard by rememberSaveable { mutableStateOf(false) }
-  // Leaving with a chosen destination would lose the draft, so ask first.
+  // Leaving with something chosen would lose the draft, so ask first.
   val close: () -> Unit = {
     if (!state.isSubmitting) {
-      if (state.selectedDestinations.isEmpty()) onClose() else confirmingDiscard = true
+      if (state.hasChoices) confirmingDiscard = true else onClose()
     }
   }
-  val back: () -> Unit = {
-    if (!state.isSubmitting) {
-      if (datesStep) datesStep = false else close()
+  val returnToForm: () -> Unit = { step = PlanTripStep.FORM }
+  BackHandler {
+    when {
+      step != PlanTripStep.FORM -> returnToForm()
+      state.isSearchingDestinations -> creationViewModel.updateDestinationQuery("")
+      else -> close()
     }
   }
-  BackHandler(onBack = back)
   if (confirmingDiscard) {
     DiscardChangesDialog(
         title = R.string.create_trip_discard_title,
@@ -67,37 +84,56 @@ fun CreateTripRoute(
         discardTestTag = C.Tag.create_trip_discard_confirm,
     )
   }
-  // A discarded draft has no destinations, so start again from the first step.
-  LaunchedEffect(state.draftRestoreFailed) { if (state.draftRestoreFailed) datesStep = false }
+  // The message about a discarded draft is on the form.
+  LaunchedEffect(state.draftRestoreFailed) { if (state.draftRestoreFailed) returnToForm() }
   LaunchedEffect(state.createdTripId) {
-    if (state.createdTripId != null) {
+    state.createdTripId?.let { tripId ->
       val first = state.selectedDestinations.firstOrNull()
       val photo = first?.let { state.photosByDestinationId[it.stableId] }
-      onTripCreated(state.createdTripId!!, photo)
+      onTripCreated(tripId, photo, state.selectedTripmates)
     }
   }
-  if (datesStep) {
-    DatesScreen(
-        uiState = state,
-        onBack = back,
-        onClose = close,
-        onCreateTrip = creationViewModel::createTrip,
-        onSignIn = onSignIn,
-        onPreviousMonth = creationViewModel::showPreviousMonth,
-        onNextMonth = creationViewModel::showNextMonth,
-        onSelectDate = creationViewModel::selectDate,
-    )
-  } else {
-    DestinationScreen(
-        uiState = state,
-        onBack = back,
-        onClose = close,
-        onQueryChange = creationViewModel::updateDestinationQuery,
-        onToggleDestination = creationViewModel::toggleDestination,
-        onRemoveDestination = creationViewModel::removeDestination,
-        onRetry = creationViewModel::retryDestinationSearch,
-        onRequestPhoto = creationViewModel::requestDestinationPhoto,
-        onContinue = { datesStep = true },
-    )
+  when (step) {
+    PlanTripStep.FORM ->
+        PlanTripScreen(
+            uiState = state,
+            onClose = close,
+            onQueryChange = creationViewModel::updateDestinationQuery,
+            onToggleDestination = creationViewModel::toggleDestination,
+            onRemoveDestination = creationViewModel::removeDestination,
+            onRetrySearch = creationViewModel::retryDestinationSearch,
+            onRequestPhoto = creationViewModel::requestDestinationPhoto,
+            onOpenDates = { step = PlanTripStep.DATES },
+            onOpenTripmates = { step = PlanTripStep.TRIPMATES },
+            onRemoveTripmate = creationViewModel::toggleTripmate,
+            onStartPlanning = creationViewModel::createTrip,
+            onSignIn = onSignIn,
+        )
+    PlanTripStep.DATES ->
+        DatesScreen(
+            uiState = state,
+            onBack = returnToForm,
+            onClose = close,
+            onSetDates = returnToForm,
+            onPreviousMonth = creationViewModel::showPreviousMonth,
+            onNextMonth = creationViewModel::showNextMonth,
+            onSelectDate = creationViewModel::selectDate,
+        )
+    PlanTripStep.TRIPMATES -> {
+      val tripmatesViewModel =
+          viewModel(key = "tripmates_$currentUserId") {
+            TripmatesViewModel(friendRepository, userRepository, currentUserId)
+          }
+      val tripmates by tripmatesViewModel.uiState.collectAsStateWithLifecycle()
+      LaunchedEffect(tripmatesViewModel) { tripmatesViewModel.load() }
+      TripmatesScreen(
+          uiState = tripmates,
+          selected = state.selectedTripmates,
+          onToggle = creationViewModel::toggleTripmate,
+          onRetry = tripmatesViewModel::load,
+          onDone = returnToForm,
+          onClose = close,
+      )
+    }
   }
 }

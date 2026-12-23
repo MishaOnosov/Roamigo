@@ -8,7 +8,6 @@ import android.os.Bundle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -34,8 +33,10 @@ import com.swent.roamigo.ui.authentication.AuthenticationScreenTestTags
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.creation.DatesScreenTestTags
+import com.swent.roamigo.ui.trip.creation.PlanTripTestTags
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationCardTestTags
+import com.swent.roamigo.ui.trip.creation.components.SelectedDestinationsTestTags
 import com.swent.roamigo.ui.trip.creation.searchSampleDestinations
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -210,13 +211,14 @@ class RoamigoAppRestorationTest {
         .onNodeWithTag(DestinationCardTestTags.forDestination(sampleDestination("Porto").stableId))
         .performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).performClick()
 
     restoration.emulateSavedInstanceStateRestore()
 
     composeRule.onNodeWithTag(DatesScreenTestTags.SCREEN).assertIsDisplayed()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.BACK).performClick()
     composeRule
-        .onNodeWithTag(DestinationCardTestTags.forDestination(sampleDestination("Porto").stableId))
-        .assertIsSelected()
+        .onNodeWithTag(SelectedDestinationsTestTags.removeFor(sampleDestination("Porto").stableId))
+        .assertIsDisplayed()
   }
 }

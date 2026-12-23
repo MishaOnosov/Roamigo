@@ -3,12 +3,10 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.creation
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
@@ -22,7 +20,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.model.destination.sampleDestination
 import com.swent.roamigo.model.destination.sampleDestinationRepository
+import com.swent.roamigo.model.friends.FakeFriendRepository
 import com.swent.roamigo.model.trip.FakeTripRepository
+import com.swent.roamigo.model.users.FakeUserRepository
+import com.swent.roamigo.model.users.User
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationCardTestTags
@@ -38,7 +39,7 @@ class DestinationSelectionScreenTest {
   @get:Rule val composeRule = createComposeRule()
 
   @Test
-  fun continueOpensDatesAndBackPreservesSelectedDestinations() {
+  fun datesFieldOpensDatesAndBackPreservesSelectedDestinations() {
     showCreation()
     composeRule.searchSampleDestinations()
     val barcelonaTag =
@@ -46,40 +47,26 @@ class DestinationSelectionScreenTest {
     composeRule.onNodeWithTag(barcelonaTag).performClick().assertIsSelected()
 
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).performClick()
 
     composeRule.onNodeWithTag(DatesScreenTestTags.SCREEN).assertIsDisplayed()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.BACK).performClick()
-    composeRule.onNodeWithTag(barcelonaTag).assertIsSelected()
+    composeRule
+        .onNodeWithTag(
+            SelectedDestinationsTestTags.removeFor(sampleDestination("Barcelona").stableId)
+        )
+        .assertIsDisplayed()
     composeRule
         .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
-        .assertTextEquals("Continue · 1 stop")
+        .assertTextEquals("Start planning")
+        .assertIsEnabled()
   }
 
   @Test
-  fun continueIsDisabledWithoutSelectedDestinations() {
+  fun startPlanningIsDisabledWithoutSelectedDestinations() {
     showScreen { CreateTripUiState() }
 
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
-  }
-
-  @Test
-  fun continueLabelUsesSingularAndPluralStopForms() {
-    var state by
-        mutableStateOf(
-            CreateTripUiState(selectedDestinations = listOf(sampleDestination("Lisbon")))
-        )
-    showScreen { state }
-
-    composeRule
-        .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
-        .assertTextEquals("Continue · 1 stop")
-
-    composeRule.runOnIdle {
-      state = state.copy(selectedDestinations = listOf("Lisbon", "Porto").map(::sampleDestination))
-    }
-    composeRule
-        .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
-        .assertTextEquals("Continue · 2 stops")
   }
 
   @Test
@@ -89,6 +76,7 @@ class DestinationSelectionScreenTest {
         SelectedDestinations(
             destinations = listOf("Lisbon", "Porto").map(::sampleDestination),
             onRemove = {},
+            onAddStop = {},
         )
       }
     }
@@ -134,9 +122,6 @@ class DestinationSelectionScreenTest {
     composeRule
         .onNodeWithTag(SelectedDestinationsTestTags.removeFor(sampleDestination("Porto").stableId))
         .assertIsDisplayed()
-    composeRule
-        .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
-        .assertTextEquals("Continue · 1 stop")
   }
 
   private fun showCreation() {
@@ -148,10 +133,13 @@ class DestinationSelectionScreenTest {
         CreateTripRoute(
             tripRepository = tripRepository,
             destinationRepository = destinationRepository,
+            friendRepository = FakeFriendRepository("alex"),
+            userRepository = FakeUserRepository(User("alex", "Alex", null)),
+            currentUserId = "alex",
             savedStateHandle = savedStateHandle,
             onClose = {},
             onSignIn = {},
-            onTripCreated = { _, _ -> },
+            onTripCreated = { _, _, _ -> },
         )
       }
     }
@@ -160,14 +148,19 @@ class DestinationSelectionScreenTest {
   private fun showScreen(state: () -> CreateTripUiState) {
     composeRule.setContent {
       RoamigoTheme {
-        DestinationScreen(
+        PlanTripScreen(
             uiState = state(),
-            onBack = {},
             onClose = {},
             onQueryChange = {},
             onToggleDestination = {},
             onRemoveDestination = {},
-            onContinue = {},
+            onRetrySearch = {},
+            onRequestPhoto = {},
+            onOpenDates = {},
+            onOpenTripmates = {},
+            onRemoveTripmate = {},
+            onStartPlanning = {},
+            onSignIn = {},
         )
       }
     }
