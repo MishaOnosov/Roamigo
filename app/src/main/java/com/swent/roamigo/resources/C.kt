@@ -11,12 +11,17 @@ object C {
     const val votes_hint_dismiss = "votes_hint_dismiss"
     const val votes_hint_show = "votes_hint_show"
     const val votes_snackbar = "votes_snackbar"
+    const val votes_heading = "votes_heading"
+    const val votes_suggest = "votes_suggest"
     const val trip_ended_banner = "trip_ended_banner"
     const val trip_sharing_stop_error = "trip_sharing_stop_error"
     const val trip_sharing_stop_retry = "trip_sharing_stop_retry"
     const val trip_sync_status = "trip_sync_status"
     const val trip_sync_confirmation = "trip_sync_confirmation"
     const val trip_sync_last = "trip_sync_last"
+    const val trip_share_button = "trip_share_button"
+    const val trip_private_screen = "trip_private_screen"
+    const val trip_private_back = "trip_private_back"
     const val vote_close_dialog = "vote_close_dialog"
     const val vote_close_confirm = "vote_close_confirm"
     const val vote_question = "vote_question"
@@ -52,6 +57,10 @@ object C {
 
     fun voteCount(voteId: String, optionId: String) = "vote_count_${voteId}_${optionId}"
 
+    fun voteBar(voteId: String, optionId: String) = "vote_bar_${voteId}_${optionId}"
+
+    fun voteBarFill(voteId: String, optionId: String) = "vote_bar_fill_${voteId}_${optionId}"
+
     fun voteResult(optionId: String) = "vote_result_${optionId}"
 
     const val main_screen_container = "main_screen_container"
@@ -85,7 +94,10 @@ object C {
     const val trips_navigation_friends = "trips_navigation_friends"
     const val trips_profile_avatar = "trips_profile_avatar"
     const val trips_today = "trips_today"
-    const val trips_countdown = "trips_countdown"
+    const val trips_main_trip_name = "trips_main_trip_name"
+    const val trips_main_trip_dates = "trips_main_trip_dates"
+    const val trips_member_avatars = "trips_member_avatars"
+    const val trips_explored_world = "trips_explored_world"
     const val trips_profile_photo = "trips_profile_photo"
 
     const val friends_screen = "friends_screen"
@@ -179,6 +191,11 @@ object C {
     const val itinerary_waiting_suggestions = "itinerary_waiting_suggestions"
     const val itinerary_removal_snackbar = "itinerary_removal_snackbar"
 
+    const val itinerary_suggest_place = "itinerary_suggest_place"
+    const val itinerary_open_map = "itinerary_open_map"
+
+    fun itineraryDistance(activityId: String) = "itinerary_distance_" + activityId
+
     fun itineraryDay(day: LocalDate) = "itinerary_day_" + day
 
     fun itineraryActivity(activityId: String) = "itinerary_activity_" + activityId
@@ -270,6 +287,8 @@ object C {
     const val trip_map_retry_photos = "trip_map_retry_photos"
     const val trip_map_activity_popup = "trip_map_activity_popup"
     const val trip_map_activity_directions = "trip_map_activity_directions"
+    const val trip_map_stop_close = "trip_map_stop_close"
+    const val trip_map_legend = "trip_map_legend"
     const val photos_screen = "photos_screen"
     const val photos_title = "photos_title"
     const val photos_banner = "photos_banner"
@@ -282,7 +301,12 @@ object C {
     const val photos_item_prefix = "photos_item_"
     const val photos_status_prefix = "photos_status_"
     const val photos_retry_prefix = "photos_retry_"
-    const val photos_uploaded_title = "photos_uploaded_title"
+    const val photos_add_from_gallery = "photos_add_from_gallery"
+    const val photos_importing = "photos_importing"
+    const val photos_import_cancel = "photos_import_cancel"
+    const val photos_filters = "photos_filters"
+    const val photos_filter_all = "photos_filter_all"
+    const val photos_filter_day_prefix = "photos_filter_day_"
     const val photos_uploaded_prefix = "photos_uploaded_"
     const val photos_gallery_loading = "photos_gallery_loading"
     const val photos_gallery_error = "photos_gallery_error"
@@ -311,6 +335,7 @@ object C {
     const val photo_preview_image = "photo_preview_image"
     const val photo_preview_close = "photo_preview_close"
     const val photo_preview_offline = "photo_preview_offline"
+    const val photo_preview_from_gallery = "photo_preview_from_gallery"
     const val photo_preview_note = "photo_preview_note"
     const val photo_preview_save = "photo_preview_save"
     const val photo_preview_retake = "photo_preview_retake"

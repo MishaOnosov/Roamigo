@@ -343,6 +343,7 @@ class VotesViewModel(
                                   result.optionByVoter.takeIf {
                                     ballotSources[vote.uid] == VoteSnapshotSource.SERVER_CONFIRMED
                                   },
+                                  result.currentUserOptionId,
                               )
                         }
                       }

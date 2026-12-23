@@ -30,7 +30,7 @@ class TripPhotoCardTest {
       MainTripUiModel("trip", "Lisbon", "12 – 19 Oct", 8, 2, emptyList(), MainTripBadge.StartsToday)
   private val photo =
       DestinationPhoto(
-          "android.resource://com.swent.roamigo/drawable/destination_placeholder",
+          "android.resource://com.swent.roamigo/drawable/auth_lisbon",
           "Photographer",
           "https://example.com/source",
           "CC BY 4.0",

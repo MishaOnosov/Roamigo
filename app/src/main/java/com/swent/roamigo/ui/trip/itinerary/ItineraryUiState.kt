@@ -59,12 +59,15 @@ sealed interface ItineraryUiState {
  * One row of the plan.
  *
  * @property id the activity ID, used to identify the row.
- * @property location the activity's place; its name is shown under the activity's name.
+ * @property location the activity's place; its name is shown while the author's is unknown.
  * @property startTime the local start time in the plan's zone.
  * @property photo the photo of the place once found, or `null` while it loads and when none
  *   matches.
  * @property syncFailure why the server refused the latest change saved offline for this activity,
  *   shown under its row, or `null`.
+ * @property createdByUserId the member who added the activity, or `null` when unknown.
+ * @property status whether the plan everyone sees includes this activity as shown, or `null` while
+ *   that is unknown.
  */
 data class ItineraryActivity(
     val id: String,
@@ -73,8 +76,22 @@ data class ItineraryActivity(
     val startTime: LocalTime,
     val photo: PlacePhoto? = null,
     val syncFailure: ActivitySyncFailure? = null,
+    val createdByUserId: String? = null,
+    val status: ItineraryActivityStatus? = null,
 ) {
   /** The name of the activity's place. */
   val locationName: String
     get() = location.name
+}
+
+/** How far an activity of the plan has reached the rest of the group. */
+enum class ItineraryActivityStatus {
+  /** Part of the group's plan, with no change waiting on this device. */
+  CONFIRMED,
+
+  /** A change made on this device still waits to be sent. */
+  WAITING,
+
+  /** The server refused the latest change made on this device. */
+  REFUSED,
 }

@@ -11,11 +11,15 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
@@ -31,13 +35,15 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.swent.roamigo.R
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.location.LocationRepository
+import com.swent.roamigo.model.photo.ContentPhotoImporter
 import com.swent.roamigo.model.photo.DefaultPhotoLocator
+import com.swent.roamigo.model.photo.PhotoImporter
 import com.swent.roamigo.model.photo.PhotoRepository
 import java.io.File
 
 /**
- * Obtains [PhotosViewModel] for [tripId] and connects it to the permission dialog, camera and
- * system settings.
+ * Obtains [PhotosViewModel] for [tripId] and connects it to the permission dialog, camera, photo
+ * picker and system settings.
  *
  * @param locationRepository only read to tag photos; this screen never asks for the permission.
  * @param tripId identifier of the trip whose photos are shown.
@@ -47,6 +53,7 @@ import java.io.File
  * @param memberCount the trip's member count, shown with its photo count, or null until known.
  * @param photographerNames the members' display names, keyed by user ID, to credit their photos.
  * @param photographerNamesState how far [photographerNames] has been read.
+ * @param photoImporter copies a photo picked from the gallery into the app.
  * @param photoUri provides the content URI handed to the external camera for a capture file.
  */
 @Composable
@@ -62,6 +69,7 @@ fun PhotosRoute(
     modifier: Modifier = Modifier,
     memberCount: Int? = null,
     readOnly: Boolean = false,
+    photoImporter: PhotoImporter = rememberPhotoImporter(),
     photoUri: (File) -> Uri = rememberPhotoUri(),
 ) {
   val viewModel =
@@ -73,6 +81,7 @@ fun PhotosRoute(
                   photoRepository,
                   connectivityRepository,
                   locationRepository,
+                  photoImporter,
                   tripId,
                   currentUserId,
               ),
@@ -85,6 +94,22 @@ fun PhotosRoute(
       rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
         viewModel.onPictureTaken(taken)
       }
+  // Registered with a saved key, so a pick made after the app was killed still arrives here.
+  // Held while the actions are closed: after the app was killed the pick arrives before the trip
+  // has
+  // loaded. A trip that has ended never opens them again, so its pick is never read.
+  var pendingPick by rememberSaveable { mutableStateOf<String?>(null) }
+  val pickerLauncher =
+      rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        pendingPick = uri?.toString()
+      }
+  LaunchedEffect(pendingPick, readOnly) {
+    val pick = pendingPick
+    if (pick != null && !readOnly) {
+      pendingPick = null
+      viewModel.onPhotoPicked(pick)
+    }
+  }
   val permissionLauncher =
       rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         // Asked after the answer: only then does the system tell a refusal it will repeat from one
@@ -111,6 +136,22 @@ fun PhotosRoute(
               viewModel.onCameraUnavailable()
               Toast.makeText(context, R.string.photos_no_camera, Toast.LENGTH_LONG).show()
             }
+        PhotosEffect.PickPhoto ->
+            try {
+              pickerLauncher.launch(
+                  PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+              )
+            } catch (_: ActivityNotFoundException) {
+              Toast.makeText(context, R.string.photos_no_picker, Toast.LENGTH_LONG).show()
+            }
+        is PhotosEffect.ImportFailed ->
+            Toast.makeText(
+                    context,
+                    if (effect.tooLarge) R.string.photos_import_too_large
+                    else R.string.photos_import_failed,
+                    Toast.LENGTH_LONG,
+                )
+                .show()
         PhotosEffect.RetryFailed ->
             Toast.makeText(context, R.string.photos_retry_failed, Toast.LENGTH_LONG).show()
         PhotosEffect.OpenSettings ->
@@ -160,6 +201,7 @@ fun PhotosRoute(
         onRetake = viewModel::onRetake,
         onClose = viewModel::onPreviewClosed,
         onOpenMap = onOpenMap,
+        fromGallery = state.previewFromGallery,
         modifier = modifier,
     )
   } else if (viewing != null) {
@@ -181,12 +223,17 @@ fun PhotosRoute(
                   PackageManager.PERMISSION_GRANTED
           )
         },
+        onAddFromGalleryClick = viewModel::onAddFromGalleryClick,
+        onImportCancelClick = viewModel::onImportCancelled,
+        onDaySelect = viewModel::onDaySelected,
         onRetryClick = viewModel::onRetry,
         onRetryAllClick = viewModel::onRetryAll,
         onPendingRetryClick = viewModel::onPendingRetry,
         onPhotoClick = viewModel::onPhotoClick,
         onGalleryRetryClick = viewModel::onGalleryRetry,
         memberCount = memberCount,
+        photographerNames = photographerNames,
+        photographerNamesState = photographerNamesState,
         readOnly = readOnly,
         modifier = modifier,
     )
@@ -203,6 +250,7 @@ private fun photosViewModelFactory(
     photoRepository: PhotoRepository,
     connectivityRepository: ConnectivityRepository,
     locationRepository: LocationRepository,
+    photoImporter: PhotoImporter,
     tripId: String,
     currentUserId: String?,
 ) = viewModelFactory {
@@ -212,6 +260,7 @@ private fun photosViewModelFactory(
         connectivity = connectivityRepository,
         tripId = tripId,
         locator = DefaultPhotoLocator(locationRepository),
+        importer = photoImporter,
         currentUserId = currentUserId,
         savedStateHandle = createSavedStateHandle(),
     )
@@ -225,4 +274,11 @@ internal fun rememberPhotoUri(): (File) -> Uri {
   return remember(context) {
     { file -> FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file) }
   }
+}
+
+@Composable
+internal fun rememberPhotoImporter(): PhotoImporter {
+  // The view model outlives the activity, so it is only given the application's resolver.
+  val context = LocalContext.current.applicationContext
+  return remember(context) { ContentPhotoImporter(context.contentResolver) }
 }

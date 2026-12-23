@@ -1,15 +1,24 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.map
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import java.time.LocalDateTime
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,12 +27,14 @@ import org.robolectric.annotation.Config
 // British English gives a fixed day format and a 24-hour clock.
 @Config(qualifiers = "en-rGB")
 @RunWith(AndroidJUnit4::class)
-class ActivityPopupTest {
+class TripStopCardTest {
   @get:Rule val composeRule = createComposeRule()
+
+  private var closed = 0
 
   private fun show(marker: TripMarkerUiState) {
     composeRule.setContent {
-      RoamigoTheme { ActivityPopup(marker = marker, onDirectionsClick = {}) }
+      RoamigoTheme { TripStopCard(marker = marker, onClose = { closed++ }) }
     }
   }
 
@@ -31,7 +42,7 @@ class ActivityPopupTest {
   fun aSuggestionShowsItsPlaceProposedTimeAndDescription() {
     show(marker(TripMarkerKind.SUGGESTION, description = "Best pastries in town"))
 
-    composeRule.onNodeWithText("Suggestion").assertIsDisplayed()
+    composeRule.onNodeWithText("Suggested").assertIsDisplayed()
     composeRule.onNodeWithText("Pastry tasting").assertIsDisplayed()
     composeRule.onNodeWithText("Belém").assertIsDisplayed()
     composeRule.onNodeWithText("Proposed for Sat, 12 Dec · 17:30").assertIsDisplayed()
@@ -42,7 +53,7 @@ class ActivityPopupTest {
   fun aSuggestionWithoutProposedTimeShowsNoTime() {
     show(marker(TripMarkerKind.SUGGESTION, start = null))
 
-    composeRule.onNodeWithText("Suggestion").assertIsDisplayed()
+    composeRule.onNodeWithText("Suggested").assertIsDisplayed()
     composeRule.onAllNodesWithText("Proposed", substring = true).assertCountEquals(0)
   }
 
@@ -51,7 +62,7 @@ class ActivityPopupTest {
     show(marker(TripMarkerKind.ACTIVITY))
 
     composeRule.onNodeWithText("Sat, 12 Dec · 17:30").assertIsDisplayed()
-    composeRule.onAllNodesWithText("Suggestion").assertCountEquals(0)
+    composeRule.onAllNodesWithText("Suggested").assertCountEquals(0)
     composeRule.onAllNodesWithText("Proposed", substring = true).assertCountEquals(0)
   }
 
@@ -89,6 +100,44 @@ class ActivityPopupTest {
     show(marker(TripMarkerKind.ACTIVITY, locationName = "pastry tasting"))
 
     composeRule.onAllNodesWithText("Pastry tasting", ignoreCase = true).assertCountEquals(1)
+  }
+
+  @Test
+  fun anAcceptedActivityIsLabelledAsPlanned() {
+    show(marker(TripMarkerKind.ACTIVITY))
+
+    composeRule.onNodeWithText("Planned").assertIsDisplayed()
+  }
+
+  @Test
+  fun theCardIsAnnouncedByItsNameAndReadsItsDetailsAsOneElement() {
+    show(marker(TripMarkerKind.SUGGESTION))
+
+    composeRule
+        .onNodeWithTag(C.Tag.trip_map_activity_popup)
+        .assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.PaneTitle,
+                "Selected place: Pastry tasting",
+            )
+        )
+    composeRule
+        .onNodeWithText("Pastry tasting")
+        .assertTextEquals(
+            "Suggested",
+            "Pastry tasting",
+            "Belém",
+            "Proposed for Sat, 12 Dec · 17:30",
+        )
+  }
+
+  @Test
+  fun theCloseButtonIsNamedAndClosesTheCard() {
+    show(marker(TripMarkerKind.ACTIVITY))
+
+    composeRule.onNodeWithContentDescription("Close place details").performClick()
+
+    composeRule.runOnIdle { assertEquals(1, closed) }
   }
 
   private fun marker(

@@ -2,7 +2,6 @@
 package com.swent.roamigo.ui.trip
 
 import android.content.res.Configuration
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,17 +11,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,14 +35,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.sync.TripSentWork
 import com.swent.roamigo.model.sync.TripSyncState
@@ -50,11 +50,11 @@ import com.swent.roamigo.ui.map.MemberDisplayInfo
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.components.EndedTripBanner
 import com.swent.roamigo.ui.trip.components.TripMemberAvatars
+import com.swent.roamigo.ui.trip.components.TripSyncLine
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Date
 
 /** What the header of a trip shows. */
 internal data class TripHeaderUiState(
@@ -78,8 +78,10 @@ internal enum class TripSection(val label: Int, val isTab: Boolean = true) {
 }
 
 /**
- * Renders the shared trip header and navigation around the selected tab's [content].
+ * Renders the trip header and navigation around the selected section's [content]. The map and the
+ * photos have a title of their own, so they get a compact row instead of the header and the tabs.
  *
+ * @param onShareClick opens the invitation of the trip; `null` when this user cannot invite.
  * @param onRetryStopSharing tries again to stop sharing the location with an ended trip. When not
  *   null, the last attempt failed and the screen says so.
  * @param sentConfirmation what a sync just sent of the trip, shown once as a snackbar, after which
@@ -100,9 +102,11 @@ internal fun TripScreen(
     onMembersClick: () -> Unit,
     onTripsClick: () -> Unit,
     onMapClick: () -> Unit,
+    onPhotosClick: () -> Unit,
     onFriendsClick: () -> Unit,
     modifier: Modifier = Modifier,
     onAddClick: (() -> Unit)? = null,
+    onShareClick: (() -> Unit)? = null,
     showEndedBanner: Boolean = false,
     onRetryStopSharing: (() -> Unit)? = null,
     sentConfirmation: TripSentWork?,
@@ -116,41 +120,56 @@ internal fun TripScreen(
     snackbars.showSnackbar(confirmation, withDismissAction = true)
     onConfirmationShown(sentConfirmation)
   }
-  val configuration = LocalConfiguration.current
-  val inlineSyncStatus =
-      configuration.orientation == Configuration.ORIENTATION_LANDSCAPE && trip != null
+  val compact = !selectedTab.isTab
+  val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+  // Large text on a short screen would leave no room for the content under the full header.
+  val textHeight = LocalConfiguration.current.screenHeightDp / LocalDensity.current.fontScale
+  val cramped = textHeight < CRAMPED_HEIGHT_DP
+  // Beside the name or the dates where there is room, and under the tabs otherwise.
+  val syncInHeader = !cramped && (compact || (landscape && trip != null))
+  val syncLine: @Composable (Modifier) -> Unit = { syncModifier ->
+    TripSyncLine(syncState, lastConfirmedAt, today, zone, syncModifier, singleLine = cramped)
+  }
+  val pauseSharing = onPauseSharing.takeIf { isSharing && selectedTab != TripSection.Map }
   Column(modifier.fillMaxSize().safeDrawingPadding()) {
-    TripHeaderRow(
-        trip = trip,
-        showPauseSharing = selectedTab != TripSection.Map && isSharing,
-        onBack = onBack,
-        onMembersClick = onMembersClick,
-        onAddClick = onAddClick,
-        onPauseSharing = onPauseSharing,
-        inlineSyncStatus =
-            if (inlineSyncStatus) {
-              { syncModifier ->
-                TripSyncStatus(syncState, lastConfirmedAt, today, zone, syncModifier)
-              }
-            } else null,
-    )
+    if (compact || cramped) {
+      TripCompactRow(
+          trip = trip,
+          landscape = landscape,
+          onBack = onBack,
+          onMembersClick = onMembersClick,
+          onAddClick = onAddClick,
+          onPauseSharing = pauseSharing,
+          syncLine = syncLine.takeIf { syncInHeader },
+      )
+    } else {
+      TripHeader(
+          trip = trip,
+          landscape = landscape,
+          short = textHeight < SHORT_HEIGHT_DP,
+          onBack = onBack,
+          onMembersClick = onMembersClick,
+          onAddClick = onAddClick,
+          // The share button only repeats Invite on Details, so the name gets its room first.
+          onShareClick = onShareClick.takeIf { landscape || textHeight >= SHORT_HEIGHT_DP },
+          onPauseSharing = pauseSharing,
+          syncLine = syncLine.takeIf { syncInHeader },
+      )
+    }
     if (showEndedBanner) {
       EndedTripBanner(
           Modifier.padding(horizontal = Spacing.screenPadding, vertical = Spacing.small)
       )
     }
     if (onRetryStopSharing != null) SharingStopError(onRetryStopSharing)
-    if (!inlineSyncStatus) {
-      TripSyncStatus(
-          syncState,
-          lastConfirmedAt,
-          today,
-          zone,
+    if (!compact) TripTabRow(selectedTab, scrollable = cramped, onTabSelected)
+    if (!syncInHeader) {
+      syncLine(
           Modifier.fillMaxWidth()
-              .padding(horizontal = Spacing.screenPadding, vertical = Spacing.small),
+              .padding(horizontal = Spacing.screenPadding)
+              .padding(top = Spacing.medium, bottom = Spacing.extraSmall)
       )
     }
-    if (selectedTab.isTab) TripTabRow(selectedTab, onTabSelected)
     Box(Modifier.weight(1f)) {
       content()
       SnackbarHost(
@@ -158,80 +177,199 @@ internal fun TripScreen(
           Modifier.align(Alignment.BottomCenter).testTag(C.Tag.trip_sync_confirmation),
       )
     }
-    // Global destinations leave the current trip. A trip belongs to the Trips destination, so that
-    // tab stays highlighted inside it.
+    // Trips, Map and Friends leave the trip; Photos opens this trip's own. A trip belongs to the
+    // Trips destination, so that one stays highlighted on its tabs.
     AppBottomBar(
         onTripsClick = onTripsClick,
         onMapClick = onMapClick,
         onFriendsClick = onFriendsClick,
-        tripsSelected = true,
+        tripsSelected = selectedTab.isTab,
+        mapSelected = selectedTab == TripSection.Map,
+        onPhotosClick = onPhotosClick,
+        photosSelected = selectedTab == TripSection.Photos,
     )
   }
 }
 
 /**
- * The trip's name, dates and members with its actions, identical on every section.
+ * The trip's name, dates and members with its actions, identical on every tab.
  *
- * @param inlineSyncStatus shows the sync status beside the dates, where there is room for it.
+ * @param short whether height is scarce, so that the members go beside the name and the dates.
+ * @param onPauseSharing stops sharing the location; `null` when it is not shared.
+ * @param syncLine shows the sync state beside the dates, where there is room for it.
  */
 @Composable
-private fun TripHeaderRow(
+private fun TripHeader(
     trip: TripHeaderUiState?,
-    showPauseSharing: Boolean,
+    landscape: Boolean,
+    short: Boolean,
     onBack: () -> Unit,
     onMembersClick: () -> Unit,
     onAddClick: (() -> Unit)?,
-    onPauseSharing: () -> Unit,
-    inlineSyncStatus: (@Composable (Modifier) -> Unit)?,
+    onShareClick: (() -> Unit)?,
+    onPauseSharing: (() -> Unit)?,
+    syncLine: (@Composable (Modifier) -> Unit)?,
 ) {
-  Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-    IconButton(onClick = onBack) {
-      Icon(
-          Icons.AutoMirrored.Filled.ArrowBack,
-          contentDescription = stringResource(R.string.trip_details_back),
-      )
-    }
-    Column(Modifier.weight(1f)) {
-      if (trip != null) {
-        Text(trip.name, style = MaterialTheme.typography.headlineLarge)
-        val locale = LocalConfiguration.current.locales[0]
-        val formatter = DateTimeFormatter.ofPattern("EEE d MMM", locale)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
+  val membersBeside = landscape || short
+  val members: @Composable () -> Unit = {
+    if (trip != null) TripMemberAvatars(trip.members, trip.memberCount, onMembersClick)
+  }
+  // The end padding keeps the members visible when no button follows them.
+  Column(Modifier.fillMaxWidth().padding(end = Spacing.small)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      BackButton(onBack)
+      Column(Modifier.weight(1f)) {
+        if (trip != null) {
           Text(
-              "${formatter.format(trip.startDate)} – ${formatter.format(trip.endDate)}",
-              modifier = Modifier.align(Alignment.CenterVertically),
-              style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              trip.name,
+              style = MaterialTheme.typography.headlineLarge,
+              maxLines = if (landscape) 1 else 2,
+              overflow = TextOverflow.Ellipsis,
           )
-          inlineSyncStatus?.invoke(Modifier.align(Alignment.CenterVertically))
+          if (membersBeside) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
+              TripDates(trip, Modifier.align(Alignment.CenterVertically))
+              syncLine?.invoke(Modifier.align(Alignment.CenterVertically))
+            }
+          }
         }
       }
+      if (membersBeside) members()
+      if (onShareClick != null) ShareButton(onShareClick)
+      if (onAddClick != null) AddButton(onAddClick)
+      if (landscape && onPauseSharing != null) PauseSharingButton(onPauseSharing)
     }
-    if (trip != null) {
-      TripMemberAvatars(
-          members = trip.members,
-          memberCount = trip.memberCount,
-          onClick = onMembersClick,
-      )
-    }
-    if (onAddClick != null) {
-      IconButton(onClick = onAddClick, modifier = Modifier.testTag(C.Tag.trip_add_button)) {
-        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.trip_add_menu))
+    if (!membersBeside && trip != null) {
+      FlowRow(
+          Modifier.fillMaxWidth().padding(start = HeaderTextStart),
+          horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        TripDates(trip, Modifier.align(Alignment.CenterVertically))
+        members()
+        if (onPauseSharing != null) PauseSharingButton(onPauseSharing)
       }
-    }
-    if (showPauseSharing) {
-      TextButton(onClick = onPauseSharing) { Text(stringResource(R.string.trip_map_pause_sharing)) }
+    } else if (!landscape && onPauseSharing != null) {
+      PauseSharingButton(onPauseSharing, Modifier.align(Alignment.End))
     }
   }
 }
 
-/** The tabs of the trip, on the same background as the header above it. */
+/**
+ * The way back, which trip this is and its members, for a section with a title of its own, or in
+ * place of the header where that would leave no room. Sharing can still be paused from here.
+ */
 @Composable
-private fun TripTabRow(selectedTab: TripSection, onTabSelected: (TripSection) -> Unit) {
-  SecondaryTabRow(
-      selectedTabIndex = selectedTab.ordinal,
-      containerColor = MaterialTheme.colorScheme.background,
+private fun TripCompactRow(
+    trip: TripHeaderUiState?,
+    landscape: Boolean,
+    onBack: () -> Unit,
+    onMembersClick: () -> Unit,
+    onAddClick: (() -> Unit)?,
+    onPauseSharing: (() -> Unit)?,
+    syncLine: (@Composable (Modifier) -> Unit)?,
+) {
+  Column(Modifier.fillMaxWidth().padding(end = Spacing.small)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      BackButton(onBack)
+      Column(Modifier.weight(1f)) {
+        if (trip != null) {
+          Text(
+              trip.name,
+              style = MaterialTheme.typography.titleSmall,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+          )
+        }
+        syncLine?.invoke(Modifier)
+      }
+      if (trip != null) TripMemberAvatars(trip.members, trip.memberCount, onMembersClick)
+      if (onAddClick != null) AddButton(onAddClick)
+      if (landscape && onPauseSharing != null) PauseSharingButton(onPauseSharing)
+    }
+    if (!landscape && onPauseSharing != null) {
+      PauseSharingButton(onPauseSharing, Modifier.align(Alignment.End))
+    }
+  }
+}
+
+/** Where the texts of the header start: after its 48dp back button. */
+private val HeaderTextStart = 48.dp
+
+/** Below this screen height, divided by the font scale, the header is reduced to one row. */
+private const val CRAMPED_HEIGHT_DP = 360
+
+/**
+ * Below this one, the header keeps its members beside the name instead of on a row of their own.
+ */
+private const val SHORT_HEIGHT_DP = 600
+
+@Composable
+private fun TripDates(trip: TripHeaderUiState, modifier: Modifier) {
+  val locale = LocalConfiguration.current.locales[0]
+  val formatter = DateTimeFormatter.ofPattern("EEE d MMM", locale)
+  Text(
+      "${formatter.format(trip.startDate)} – ${formatter.format(trip.endDate)}",
+      modifier = modifier,
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+}
+
+@Composable
+private fun BackButton(onClick: () -> Unit) {
+  IconButton(onClick = onClick) {
+    Icon(
+        Icons.AutoMirrored.Filled.ArrowBack,
+        contentDescription = stringResource(R.string.trip_details_back),
+    )
+  }
+}
+
+@Composable
+private fun AddButton(onClick: () -> Unit) {
+  IconButton(onClick = onClick, modifier = Modifier.testTag(C.Tag.trip_add_button)) {
+    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.trip_add_menu))
+  }
+}
+
+@Composable
+private fun ShareButton(onClick: () -> Unit) {
+  FilledIconButton(
+      onClick = onClick,
+      modifier = Modifier.testTag(C.Tag.trip_share_button),
+      colors =
+          IconButtonDefaults.filledIconButtonColors(
+              containerColor = MaterialTheme.colorScheme.surfaceVariant,
+              contentColor = MaterialTheme.colorScheme.onSurface,
+          ),
   ) {
+    Icon(
+        Icons.Outlined.Share,
+        contentDescription = stringResource(R.string.trip_share),
+        modifier = Modifier.size(20.dp),
+    )
+  }
+}
+
+@Composable
+private fun PauseSharingButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+  TextButton(onClick = onClick, modifier = modifier) {
+    Text(stringResource(R.string.trip_map_pause_sharing))
+  }
+}
+
+/**
+ * The tabs of the trip, on the same background as the header above it. When [scrollable], each tab
+ * is as wide as its label, so that large text stays on one line.
+ */
+@Composable
+private fun TripTabRow(
+    selectedTab: TripSection,
+    scrollable: Boolean,
+    onTabSelected: (TripSection) -> Unit,
+) {
+  val background = MaterialTheme.colorScheme.background
+  val tabs: @Composable () -> Unit = {
     TripSection.entries
         .filter { it.isTab }
         .forEach { section ->
@@ -241,6 +379,20 @@ private fun TripTabRow(selectedTab: TripSection, onTabSelected: (TripSection) ->
               text = { Text(stringResource(section.label)) },
           )
         }
+  }
+  if (scrollable) {
+    SecondaryScrollableTabRow(
+        selectedTabIndex = selectedTab.ordinal,
+        containerColor = background,
+        edgePadding = 0.dp,
+        tabs = tabs,
+    )
+  } else {
+    SecondaryTabRow(
+        selectedTabIndex = selectedTab.ordinal,
+        containerColor = background,
+        tabs = tabs,
+    )
   }
 }
 
@@ -276,111 +428,5 @@ private fun SharingStopError(onRetry: () -> Unit) {
     TextButton(onClick = onRetry, modifier = Modifier.testTag(C.Tag.trip_sharing_stop_retry)) {
       Text(stringResource(R.string.trip_sharing_stop_retry))
     }
-  }
-}
-
-@Composable
-private fun TripSyncStatus(
-    syncState: TripSyncState?,
-    lastConfirmedAt: Instant?,
-    today: LocalDate,
-    zone: ZoneId,
-    modifier: Modifier,
-) {
-  val context = LocalContext.current
-  val time = lastConfirmedAt?.let { confirmed ->
-    val date = Date.from(confirmed)
-    val localTime = DateFormat.getTimeFormat(context).format(date)
-    if (confirmed.atZone(zone).toLocalDate() == today) {
-      localTime
-    } else {
-      stringResource(
-          R.string.trip_sync_date_and_time,
-          DateFormat.getMediumDateFormat(context).format(date),
-          localTime,
-      )
-    }
-  }
-  FlowRow(
-      modifier = modifier,
-      horizontalArrangement = Arrangement.spacedBy(Spacing.small),
-      verticalArrangement = Arrangement.spacedBy(Spacing.small),
-  ) {
-    if (syncState != null) SyncChip(syncState, Modifier.align(Alignment.CenterVertically))
-    if (time != null) {
-      val lastSyncDescription = stringResource(R.string.trip_sync_last_accessibility, time)
-      Surface(
-          shape = CircleShape,
-          color = MaterialTheme.colorScheme.secondaryContainer,
-          contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-          modifier = Modifier.align(Alignment.CenterVertically),
-      ) {
-        Text(
-            text = stringResource(R.string.trip_sync_last, time),
-            modifier =
-                Modifier.semantics { contentDescription = lastSyncDescription }
-                    .testTag(C.Tag.trip_sync_last)
-                    .padding(horizontal = Spacing.small, vertical = Spacing.extraSmall),
-            style = MaterialTheme.typography.labelMedium,
-        )
-      }
-    }
-  }
-}
-
-/** The trip's sync state, announced by screen readers whenever it changes. */
-@Composable
-private fun SyncChip(state: TripSyncState, modifier: Modifier) {
-  val colors = MaterialTheme.colorScheme
-  val (container, content) =
-      when (state) {
-        is TripSyncState.Offline,
-        is TripSyncState.NotSent -> colors.errorContainer to colors.onErrorContainer
-        TripSyncState.Syncing -> colors.tertiaryContainer to colors.onTertiaryContainer
-        TripSyncState.Synced -> colors.primaryContainer to colors.onPrimaryContainer
-      }
-  val (label, description) =
-      when (state) {
-        is TripSyncState.Offline ->
-            if (state.waitingCount == 0) {
-              stringResource(R.string.trip_sync_offline).let { it to it }
-            } else {
-              pluralStringResource(
-                  R.plurals.trip_sync_offline_waiting,
-                  state.waitingCount,
-                  state.waitingCount,
-              ) to
-                  pluralStringResource(
-                      R.plurals.trip_sync_offline_waiting_accessibility,
-                      state.waitingCount,
-                      state.waitingCount,
-                  )
-            }
-        is TripSyncState.NotSent ->
-            pluralStringResource(
-                R.plurals.trip_sync_not_sent,
-                state.waitingCount,
-                state.waitingCount,
-            ) to
-                pluralStringResource(
-                    R.plurals.trip_sync_not_sent_accessibility,
-                    state.waitingCount,
-                    state.waitingCount,
-                )
-        TripSyncState.Syncing -> stringResource(R.string.trip_sync_syncing).let { it to it }
-        TripSyncState.Synced -> stringResource(R.string.trip_sync_synced).let { it to it }
-      }
-  Surface(shape = CircleShape, color = container, contentColor = content, modifier = modifier) {
-    Text(
-        text = label,
-        modifier =
-            Modifier.semantics {
-                  liveRegion = LiveRegionMode.Polite
-                  contentDescription = description
-                }
-                .testTag(C.Tag.trip_sync_status)
-                .padding(horizontal = Spacing.small, vertical = Spacing.extraSmall),
-        style = MaterialTheme.typography.labelMedium,
-    )
   }
 }

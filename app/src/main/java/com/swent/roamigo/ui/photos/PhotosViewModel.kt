@@ -8,12 +8,16 @@ import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.photo.PHOTO_LOCATION_TIMEOUT
 import com.swent.roamigo.model.photo.PendingPhoto
 import com.swent.roamigo.model.photo.PhotoCoordinates
+import com.swent.roamigo.model.photo.PhotoImporter
 import com.swent.roamigo.model.photo.PhotoLocationResult
 import com.swent.roamigo.model.photo.PhotoLocator
 import com.swent.roamigo.model.photo.PhotoRepository
+import com.swent.roamigo.model.photo.PhotoTooLargeException
 import com.swent.roamigo.model.photo.PhotoUploadStatus
 import com.swent.roamigo.model.photo.TripPhoto
 import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
@@ -21,6 +25,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,8 +39,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Takes photos for one trip, shows the ones waiting to be uploaded, and the ones the trip already
- * has.
+ * Takes photos for one trip or adds them from the gallery, shows the ones waiting to be uploaded,
+ * and the ones the trip already has.
  *
  * The camera permission is asked in context, only once the user wants to take a photo, and the
  * screen is told what to do through [effects]: this class holds the steps but no Android types.
@@ -43,17 +48,23 @@ import kotlinx.coroutines.withTimeoutOrNull
  * A photo is tagged with the position read when the camera returns it, using only a location
  * permission that is already granted: this screen never asks for it.
  *
+ * A photo from the gallery goes through the same preview and upload, but never gets a position.
+ *
  * @param locator reads where a photo is taken.
+ * @param importer copies a photo picked from the gallery into the app.
  * @param clock returns the current time in epoch milliseconds.
+ * @param zone returns the time zone that decides on which day a photo was taken.
  */
 class PhotosViewModel(
     private val repository: PhotoRepository,
     connectivity: ConnectivityRepository,
     val tripId: String,
     private val locator: PhotoLocator,
+    private val importer: PhotoImporter,
     private val currentUserId: String? = null,
     private val savedStateHandle: SavedStateHandle,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) : ViewModel() {
 
   private data class Local(
@@ -63,6 +74,8 @@ class PhotosViewModel(
       val saveFailed: Boolean = false,
       val location: PhotoLocationStatus? = null,
       val viewingId: String? = null,
+      val importing: Boolean = false,
+      val day: LocalDate? = null,
   )
 
   /** The photos waiting on the device, and whether reading them failed. */
@@ -77,7 +90,8 @@ class PhotosViewModel(
       val failed: Boolean = false,
   )
 
-  private val local = MutableStateFlow(Local())
+  private val local =
+      MutableStateFlow(Local(day = savedStateHandle.get<Long>(DAY_KEY)?.let(LocalDate::ofEpochDay)))
   private val gallery = MutableStateFlow(Gallery())
   private var galleryJob: Job? = null
   private val waiting = MutableStateFlow(Waiting())
@@ -88,6 +102,11 @@ class PhotosViewModel(
   private var captureFile: File?
     get() = savedStateHandle.get<String>(CAPTURE_FILE_KEY)?.let(::File)
     set(value) = savedStateHandle.set(CAPTURE_FILE_KEY, value?.path)
+
+  // The photo being copied from the gallery and the file it is copied into. They are kept in the
+  // saved state to start the copy again if the process is killed before it ends.
+  private var importJob: Job? = null
+  private var importGeneration = 0
 
   private var cleared = false
 
@@ -125,6 +144,9 @@ class PhotosViewModel(
                 saving = local.saving,
                 saveFailed = local.saveFailed,
                 previewLocation = local.location,
+                importing = local.importing,
+                requestedDay = local.day,
+                zone = zone(),
             )
           }
           .stateIn(viewModelScope, SharingStarted.Eagerly, PhotosUiState(galleryLoading = true))
@@ -141,6 +163,7 @@ class PhotosViewModel(
     observeWaiting()
     observeGallery()
     restorePreview()
+    restoreImport()
   }
 
   /** Reads the trip's photos again after they could not be read. */
@@ -159,8 +182,33 @@ class PhotosViewModel(
   /** The user closed the photo viewer. */
   fun onViewerClosed() = local.update { it.copy(viewingId = null) }
 
+  /** Shows only the photos taken on [day], or all of them when it is null. */
+  fun onDaySelected(day: LocalDate?) {
+    savedStateHandle[DAY_KEY] = day?.toEpochDay()
+    local.update { it.copy(day = day) }
+  }
+
+  /** The user wants to add a photo they already have. */
+  fun onAddFromGalleryClick() {
+    if (!local.value.importing) _effects.trySend(PhotosEffect.PickPhoto)
+  }
+
+  /** The photo picker closed. [source] is the content URI picked, or null if the user cancelled. */
+  fun onPhotoPicked(source: String?) {
+    if (source == null || local.value.importing || local.value.preview != null) return
+    startImport(source, repository.newPhotoFile())
+  }
+
+  /** The user no longer wants the photo being read, e.g. because it takes too long to arrive. */
+  fun onImportCancelled() {
+    importJob?.cancel()
+    endImport()
+  }
+
   /** The user wants a photo. [permissionGranted] tells whether the camera is already allowed. */
   fun onTakePhotoClick(permissionGranted: Boolean) {
+    // The photo being read is about to open in the preview, which holds one photo.
+    if (local.value.importing) return
     if (permissionGranted) startCapture() else showStep(CameraStep.RATIONALE)
   }
 
@@ -270,9 +318,11 @@ class PhotosViewModel(
     }
   }
 
-  /** Throws the photo in the preview away and opens the camera again. */
+  /** Throws the photo in the preview away and opens the camera, or the photo picker, again. */
   fun onRetake() {
-    if (closePreview()) startCapture()
+    val fromGallery = local.value.location == PhotoLocationStatus.GalleryPhoto
+    if (!closePreview()) return
+    if (fromGallery) _effects.trySend(PhotosEffect.PickPhoto) else startCapture()
   }
 
   /** Throws the photo in the preview away. */
@@ -311,6 +361,8 @@ class PhotosViewModel(
     cleared = true
     captureFile?.let(repository::discard)
     captureFile = null
+    // The copy deletes its own file when it is cancelled.
+    IMPORT_KEYS.forEach { savedStateHandle.remove<Any>(it) }
     PREVIEW_KEYS.forEach { savedStateHandle.remove<Any>(it) }
     savedStateHandle.remove<Boolean>(AWAITING_SETTINGS_KEY)
     // A photo being saved is the repository's now. Deleting it here could lose it.
@@ -347,6 +399,52 @@ class PhotosViewModel(
         gallery.update { it.copy(loading = false, failed = true) }
       }
     }
+  }
+
+  private fun startImport(source: String, target: File) {
+    savedStateHandle[IMPORT_SOURCE_KEY] = source
+    savedStateHandle[IMPORT_FILE_KEY] = target.path
+    local.update { it.copy(importing = true) }
+    val generation = ++importGeneration
+    importJob = viewModelScope.launch {
+      try {
+        val takenAt = importer.import(source, target)
+        ensureActive()
+        endImport()
+        showGalleryPhoto(target, takenAt ?: clock())
+      } catch (e: CancellationException) {
+        repository.discard(target)
+        throw e
+      } catch (e: Exception) {
+        repository.discard(target)
+        // A copy that was cancelled may still end with an error, which is no news to the user.
+        if (generation == importGeneration) {
+          endImport()
+          _effects.trySend(PhotosEffect.ImportFailed(tooLarge = e is PhotoTooLargeException))
+        }
+      }
+    }
+  }
+
+  private fun endImport() {
+    importGeneration++
+    IMPORT_KEYS.forEach { savedStateHandle.remove<Any>(it) }
+    local.update { it.copy(importing = false) }
+  }
+
+  private fun showGalleryPhoto(file: File, takenAt: Long) {
+    takenAtMillis = takenAt
+    local.update { it.copy(preview = file, saveFailed = false) }
+    savedStateHandle[PREVIEW_FILE_KEY] = file.path
+    savedStateHandle[TAKEN_AT_KEY] = takenAt
+    setLocation(PhotoLocationStatus.GalleryPhoto)
+  }
+
+  /** Copies again the photo that was being copied when the process was killed. */
+  private fun restoreImport() {
+    val source = savedStateHandle.get<String>(IMPORT_SOURCE_KEY) ?: return
+    val target = savedStateHandle.get<String>(IMPORT_FILE_KEY)?.let(::File)
+    startImport(source, target ?: repository.newPhotoFile())
   }
 
   private fun startLocationFetch(budget: Duration) {
@@ -429,6 +527,7 @@ class PhotosViewModel(
           // Saved as off: whether the next photo gets a position is checked again on return.
           PhotoLocationStatus.Off,
           PhotoLocationStatus.NextPhotoOnly -> STATUS_OFF
+          PhotoLocationStatus.GalleryPhoto -> STATUS_GALLERY
         }
     val attached = status as? PhotoLocationStatus.Attached
     savedStateHandle[LATITUDE_KEY] = attached?.latitude
@@ -470,6 +569,7 @@ class PhotosViewModel(
               } else PhotoLocationStatus.Unavailable
           )
       STATUS_OFF -> setLocation(PhotoLocationStatus.Off)
+      STATUS_GALLERY -> setLocation(PhotoLocationStatus.GalleryPhoto)
       STATUS_LOCATING -> {
         val budget = remainingBudget()
         if (budget > Duration.ZERO) {
@@ -532,5 +632,10 @@ class PhotosViewModel(
     const val STATUS_ATTACHED = "attached"
     const val STATUS_UNAVAILABLE = "unavailable"
     const val STATUS_OFF = "off"
+    const val STATUS_GALLERY = "gallery"
+    const val DAY_KEY = "selected_day"
+    const val IMPORT_SOURCE_KEY = "import_source"
+    const val IMPORT_FILE_KEY = "import_file"
+    val IMPORT_KEYS = listOf(IMPORT_SOURCE_KEY, IMPORT_FILE_KEY)
   }
 }

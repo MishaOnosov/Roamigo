@@ -56,6 +56,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.shadows.ShadowToast
 
 /** Checks that the screens are connected as intended and that Back returns to the right one. */
 @RunWith(AndroidJUnit4::class)
@@ -583,14 +584,20 @@ class RoamigoAppTest {
   }
 
   @Test
-  fun friendsDoesNotExposeGlobalPhotos() {
+  fun photosWithoutATripSaysWhyInsteadOfDoingNothing() {
     waitForTrips()
-
     composeRule.onNodeWithTag(C.Tag.trips_navigation_friends).performClick()
     waitForTag(C.Tag.friends_screen)
-    composeRule.onNodeWithTag(C.Tag.trips_navigation_map).assert(isNotImplemented.not())
 
-    composeRule.onNodeWithTag(C.Tag.trips_navigation_photos).assertDoesNotExist()
+    composeRule
+        .onNodeWithTag(C.Tag.trips_navigation_photos)
+        .assert(isNotImplemented.not())
+        .performClick()
+
     composeRule.onNodeWithTag(C.Tag.friends_screen).assertIsDisplayed()
+    assertEquals(
+        composeRule.activity.getString(com.swent.roamigo.R.string.trips_photos_no_trip),
+        ShadowToast.getTextOfLatestToast(),
+    )
   }
 }

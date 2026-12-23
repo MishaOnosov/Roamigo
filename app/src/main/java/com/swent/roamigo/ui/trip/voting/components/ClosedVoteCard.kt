@@ -34,9 +34,6 @@ import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteResult
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.Spacing
-import com.swent.roamigo.ui.theme.VoteTieBorder
-import com.swent.roamigo.ui.theme.VoteTieContent
-import com.swent.roamigo.ui.theme.VoteTieSurface
 
 /** S30 result card. Missing results mean loading, never an inferred zero-ballot outcome. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -85,7 +82,10 @@ internal fun ClosedVoteCard(
           }
         }
         if (onRevote != null || onOwnerDecides != null) {
-          FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
+          FlowRow(
+              Modifier.padding(top = 6.dp),
+              horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+          ) {
             onRevote?.let { action ->
               VoteCardPrimaryButton(onClick = action) { Text(stringResource(R.string.vote_revote)) }
             }
@@ -97,11 +97,12 @@ internal fun ClosedVoteCard(
                   contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                   colors =
                       ButtonDefaults.buttonColors(
-                          containerColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f),
+                          containerColor =
+                              MaterialTheme.colorScheme.onPrimary.copy(alpha = VoteCardAccentAlpha),
                           contentColor = MaterialTheme.colorScheme.onPrimary,
                       ),
               ) {
-                Text(stringResource(R.string.vote_owner_decides))
+                Text(stringResource(R.string.vote_owner_decides), style = VoteCardButtonText)
               }
             }
           }
@@ -115,9 +116,9 @@ internal fun ClosedVoteCard(
                   mergeDescendants = true
               ) {},
           shape = RoundedCornerShape(14.dp),
-          color = VoteTieSurface,
-          contentColor = VoteTieContent,
-          border = BorderStroke(1.dp, VoteTieBorder),
+          color = MaterialTheme.colorScheme.secondaryContainer,
+          contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)),
       ) {
         Column(
             Modifier.padding(horizontal = Spacing.medium, vertical = 14.dp),
@@ -144,38 +145,46 @@ private fun ClosedVoteOption(voteId: String, option: VoteOption, result: VoteRes
               mergeDescendants = true
           ) {},
       shape = MaterialTheme.shapes.small,
-      color = MaterialTheme.colorScheme.onPrimary.copy(alpha = if (leading) 0.16f else 0f),
+      color =
+          MaterialTheme.colorScheme.onPrimary.copy(
+              alpha = if (leading) VoteCardAccentAlpha else 0f
+          ),
       contentColor = MaterialTheme.colorScheme.onPrimary,
   ) {
-    Row(
+    val count = result?.counts?.get(option.uid)
+    Column(
         Modifier.padding(Spacing.small),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.small),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-      Column(Modifier.weight(1f)) {
+      Row(
+          horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+          verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(Modifier.weight(1f)) {
+          Text(
+              if (result?.currentUserOptionId == option.uid)
+                  stringResource(R.string.vote_option_yours, option.name)
+              else option.name,
+              style = MaterialTheme.typography.bodyMedium,
+          )
+          if (leading)
+              Text(
+                  stringResource(
+                      if (result.isTie) R.string.vote_result_tied_option
+                      else R.string.vote_result_winner
+                  ),
+                  style = MaterialTheme.typography.labelSmall,
+              )
+        }
         Text(
-            if (result?.currentUserOptionId == option.uid)
-                stringResource(R.string.vote_option_yours, option.name)
-            else option.name,
+            if (count == null) stringResource(R.string.vote_result_pending_count)
+            else pluralStringResource(R.plurals.vote_count, count, count),
+            modifier = Modifier.testTag(C.Tag.voteCount(voteId, option.uid)),
             style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
         )
-        if (leading)
-            Text(
-                stringResource(
-                    if (result.isTie) R.string.vote_result_tied_option
-                    else R.string.vote_result_winner
-                ),
-                style = MaterialTheme.typography.labelSmall,
-            )
       }
-      val count = result?.counts?.get(option.uid)
-      Text(
-          if (count == null) stringResource(R.string.vote_result_pending_count)
-          else pluralStringResource(R.plurals.vote_count, count, count),
-          modifier = Modifier.testTag(C.Tag.voteCount(voteId, option.uid)),
-          style = MaterialTheme.typography.bodyMedium,
-          fontWeight = FontWeight.SemiBold,
-      )
+      if (count != null) VoteBar(voteId, option.uid, count, result.castBallots)
     }
   }
 }

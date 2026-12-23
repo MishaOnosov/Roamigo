@@ -359,6 +359,48 @@ class ItineraryViewModelTest {
         assertEquals(emptySet<String>(), ready().unplacedFailures)
       }
 
+  private fun statuses() = ready().activities.associate { it.id to it.status }
+
+  @Test
+  fun anActivityIsConfirmedOnlyWhileNothingWaitsOrWasRefused() =
+      runTest(dispatcher) {
+        val sync = SyncStates()
+        observation.activities =
+            listOf(activity("museum", DAY_1.atTime(9, 0)), activity("lunch", DAY_1.atTime(12, 0)))
+        createViewModel(activities = sync)
+        viewModel.setTripDates(DAY_1, DAY_2)
+        runCurrent()
+        val confirmed = ItineraryActivityStatus.CONFIRMED
+        assertEquals(mapOf("museum" to confirmed, "lunch" to confirmed), statuses())
+
+        // One change waits, but not which one: neither activity may claim to be confirmed.
+        sync.syncState.value =
+            ActivitySyncState(1, listOf(outcome("e1", "lunch", ActivitySyncFailure.Conflict)))
+        runCurrent()
+        assertEquals(
+            mapOf("museum" to null, "lunch" to ItineraryActivityStatus.REFUSED),
+            statuses(),
+        )
+
+        sync.syncState.value = ActivitySyncState(1, pendingActivityIds = setOf("museum"))
+        runCurrent()
+        assertEquals(
+            mapOf("museum" to ItineraryActivityStatus.WAITING, "lunch" to confirmed),
+            statuses(),
+        )
+      }
+
+  @Test
+  fun withoutASyncStateNoActivityClaimsAStatus() =
+      runTest(dispatcher) {
+        observation.activities = listOf(activity("museum", DAY_1.atTime(9, 0)))
+        createViewModel()
+        viewModel.setTripDates(DAY_1, DAY_2)
+        runCurrent()
+
+        assertEquals(mapOf<String, ItineraryActivityStatus?>("museum" to null), statuses())
+      }
+
   @Test
   fun listsOnlyAcceptedActivitiesOfTheSelectedDayInStartOrder() =
       runTest(dispatcher) {

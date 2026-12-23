@@ -31,6 +31,8 @@ import com.swent.roamigo.model.trip.activity.FakeActivityRepository
 import com.swent.roamigo.model.trip.activity.sampleActivity
 import com.swent.roamigo.model.trip.voting.InMemoryVoteRepository
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.ui.map.MemberDisplayInfo
+import com.swent.roamigo.ui.map.TripMemberProfiles
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.TripActivityState
@@ -178,6 +180,52 @@ class ItineraryRouteTest {
     composeRule.runOnIdle {
       assertEquals(listOf("Time Out Market|Dinner|38.7|-9.1"), photos.lookups)
     }
+  }
+
+  @Test
+  fun theRouteTellsWhoAddedAnActivityAndThatItsChangeWaits() {
+    val dinner =
+        sampleActivity(
+            id = "dinner",
+            tripId = "trip-id",
+            startTime =
+                LocalDate.of(2030, 7, 10).atTime(19, 0).atZone(ZoneId.systemDefault()).toInstant(),
+            createdByUserId = "sam",
+        )
+    val waiting =
+        object : ActivityRepository by FakeActivityRepository() {
+          override fun observeSyncState(tripId: String) =
+              flowOf(ActivitySyncState(1, pendingActivityIds = setOf("dinner")))
+        }
+    var suggested = 0
+    var maps = 0
+    composeRule.setContent {
+      RoamigoTheme {
+        ItineraryRoute(
+            tripId = "trip-id",
+            activityObservation =
+                rememberPlanObservation(remember { FakeActivityRepository(listOf(dinner)) }),
+            voteRepository = InMemoryVoteRepository(),
+            tripStartDate = LocalDate.of(2030, 7, 10),
+            tripEndDate = LocalDate.of(2030, 7, 12),
+            onAddActivity = {},
+            onOpenVotes = {},
+            members = TripMemberProfiles(mapOf("sam" to MemberDisplayInfo("Sam", "S", null))),
+            currentUserId = "alex",
+            activityRepository = waiting,
+            onSuggestPlace = { suggested++ },
+            onOpenMap = { maps++ },
+        )
+      }
+    }
+
+    composeRule.onNodeWithText("Added by Sam").assertIsDisplayed()
+    // The place keeps its own text: the connected journey looks it up exactly.
+    composeRule.onNodeWithText(dinner.location.name).assertIsDisplayed()
+    composeRule.onNodeWithText("Waiting to sync").assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.itinerary_suggest_place).performClick()
+    composeRule.onNodeWithTag(C.Tag.itinerary_open_map).performClick()
+    composeRule.runOnIdle { assertEquals(1 to 1, suggested to maps) }
   }
 
   @Test

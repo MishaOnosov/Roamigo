@@ -38,6 +38,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -378,6 +379,8 @@ class TripsViewModelTest {
     assertEquals(3, main.durationDays)
     assertEquals(2, main.stopCount)
     assertEquals(listOf("A", "S", "M"), main.memberInitials)
+    // The member without a name has no initial, but is counted.
+    assertEquals(4, main.memberCount)
     assertEquals(MainTripBadge.InProgress, main.badge)
 
     val next = state.nextActivity!!
@@ -1759,6 +1762,48 @@ class TripsViewModelTest {
       val main = requireNotNull(vm.uiState.value.mainTrip)
       assertEquals(expected, main.canInvite)
     }
+  }
+
+  private fun completedTrip(uid: String, vararg countryCodes: String?) =
+      trip(uid, uid, "2026-09-01T08:00:00Z", "2026-09-03T20:00:00Z", TripStatus.COMPLETED)
+          .copy(destinations = countryCodes.map { location.copy(countryCode = it) })
+
+  private fun TestScope.exploredWorldOf(vararg trips: Trip): ExploredWorldUiModel? {
+    val vm =
+        TripsViewModel(
+            tripRepository = FakeTripRepository(trips = trips.toList()),
+            userRepository = FakeUserRepository(currentUser = alex),
+            clock = Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+        )
+    advanceUntilIdle()
+    return vm.uiState.value.exploredWorld
+  }
+
+  @Test
+  fun exploredWorldCountsEachCountryOfTheCompletedTripsOnce() = runTest {
+    val upcoming =
+        trip("next", "Next", "2026-11-01T08:00:00Z", "2026-11-03T20:00:00Z", TripStatus.PLANNED)
+
+    val explored =
+        exploredWorldOf(completedTrip("a", "PT", "ES"), completedTrip("b", "PT"), upcoming)
+
+    assertEquals(ExploredWorldUiModel(completedTripCount = 2, countryCount = 2), explored)
+  }
+
+  @Test
+  fun exploredWorldLeavesTheCountriesOutWhenOneIsNotStored() = runTest {
+    assertEquals(
+        ExploredWorldUiModel(completedTripCount = 2, countryCount = null),
+        exploredWorldOf(completedTrip("a", "PT"), completedTrip("b", null)),
+    )
+  }
+
+  @Test
+  fun exploredWorldIsEmptyWithoutCompletedTrips() = runTest {
+    assertEquals(
+        ExploredWorldUiModel(completedTripCount = 0, countryCount = null),
+        exploredWorldOf(),
+    )
   }
 
   private class OtherViewModel : ViewModel()

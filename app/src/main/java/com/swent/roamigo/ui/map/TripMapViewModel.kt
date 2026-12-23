@@ -294,7 +294,7 @@ class TripMapViewModel(
   }
 
   /**
-   * Opens the popup of the activity or suggestion whose marker has [markerId], replacing any open
+   * Opens the card of the activity or suggestion whose marker has [markerId], replacing any open
    * one. IDs without a current marker are ignored, e.g. a tap on a marker removed by an update.
    */
   fun selectActivity(markerId: String) {
@@ -307,7 +307,7 @@ class TripMapViewModel(
     }
   }
 
-  /** Closes the activity popup, if one is open. */
+  /** Closes the card of the selected activity, if one is open. */
   fun clearActivitySelection() {
     updateLoaded { it.copy(selectedActivityId = null) }
   }

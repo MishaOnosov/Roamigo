@@ -107,6 +107,7 @@ class TripSectionsTest {
           canWrite = { true },
           onOpenVote = { _, _ -> },
           onCreateVote = {},
+          onSuggestPlace = null,
           highlightedVoteId = null,
           onHighlightedVoteVisible = null,
           clock = clock,
@@ -155,6 +156,9 @@ class TripSectionsTest {
           activityRemovals = null,
           onOpenVotes = {},
           activityRepository = FakeActivityRepository(),
+          currentUserId = "me",
+          onSuggestPlace = null,
+          onOpenMap = {},
           modifier = Modifier.testTag(PLAN_TAG),
       )
     }

@@ -1,7 +1,7 @@
 <resources>
     <style name="Theme.Roamigo" parent="Theme.MaterialComponents.Light.DarkActionBar">
-        <item name="colorPrimary">@color/roamigo_lagoon</item>
-        <item name="colorPrimaryVariant">@color/roamigo_lagoon</item>
+        <item name="colorPrimary">@color/roamigo_slate</item>
+        <item name="colorPrimaryVariant">@color/roamigo_slate</item>
         <item name="colorOnPrimary">@color/roamigo_paper</item>
         <item name="colorSecondary">@color/roamigo_sun</item>
         <item name="colorSecondaryVariant">@color/roamigo_sun</item>
@@ -9,6 +9,6 @@
         <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowBackground">@color/roamigo_canvas</item>
         <item name="android:statusBarColor">@color/roamigo_canvas</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">@bool/roamigo_light_status_bar</item>
     </style>
 </resources>

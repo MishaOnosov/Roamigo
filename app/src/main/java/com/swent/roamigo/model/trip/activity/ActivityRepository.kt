@@ -206,10 +206,12 @@ data class HeldActivityRemoval(
  *   held removals.
  * @property outcomes the changes the server confirmed or rejected: creations first, then edits and
  *   removals, each in the order they were saved.
+ * @property pendingActivityIds the activities the pending changes belong to.
  */
 data class ActivitySyncState(
     val pendingCount: Int = 0,
     val outcomes: List<ActivitySyncOutcome> = emptyList(),
+    val pendingActivityIds: Set<String> = emptySet(),
 )
 
 /**

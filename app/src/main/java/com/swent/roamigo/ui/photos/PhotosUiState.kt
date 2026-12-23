@@ -4,6 +4,9 @@ package com.swent.roamigo.ui.photos
 import com.swent.roamigo.model.photo.PendingPhoto
 import com.swent.roamigo.model.photo.TripPhoto
 import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** The sheet explaining the camera permission, if one is open. */
 enum class CameraStep {
@@ -38,6 +41,12 @@ sealed interface PhotoLocationStatus {
    * position: only the next one will.
    */
   data object NextPhotoOnly : PhotoLocationStatus
+
+  /**
+   * The photo was picked from the gallery, which gives no position. The phone's own position is
+   * never used instead: it says where the phone is now, not where the photo was taken.
+   */
+  data object GalleryPhoto : PhotoLocationStatus
 }
 
 /**
@@ -50,10 +59,13 @@ sealed interface PhotoLocationStatus {
  * @param pendingFailed whether [photos] could not be read from the device.
  * @param viewing the uploaded photo shown full screen, if any.
  * @param currentUserId the signed-in user, to tell their photos from the others.
- * @param preview the photo just taken, waiting for the user to keep it or retake it.
+ * @param preview the photo just taken or picked, waiting for the user to keep it or not.
  * @param saving whether [preview] is being saved.
  * @param saveFailed whether the last attempt to save [preview] failed.
  * @param previewLocation whether [preview] has a position, or null when there is no preview.
+ * @param importing whether a photo picked from the gallery is being read.
+ * @param requestedDay the day the user filtered by, or null for all. See [selectedDay].
+ * @param zone the time zone that decides on which day a photo was taken.
  */
 data class PhotosUiState(
     val isOnline: Boolean = true,
@@ -69,10 +81,39 @@ data class PhotosUiState(
     val saving: Boolean = false,
     val saveFailed: Boolean = false,
     val previewLocation: PhotoLocationStatus? = null,
+    val importing: Boolean = false,
+    val requestedDay: LocalDate? = null,
+    val zone: ZoneId = ZoneId.systemDefault(),
 ) {
+  /** The days with at least one photo, waiting ones included, oldest first. */
+  val days: List<LocalDate> =
+      (photos.map { it.takenAtMillis } + uploaded.map { it.takenAtMillis })
+          .map(::dayOf)
+          .distinct()
+          .sorted()
+
+  /** The day the photos are filtered by, or null for all, also once that day has no photo left. */
+  val selectedDay: LocalDate? = requestedDay?.takeIf { it in days }
+
+  /** The [photos] of the selected day. */
+  val visiblePhotos: List<PendingPhoto> = photos.filter { isVisible(it.takenAtMillis) }
+
+  /** The [uploaded] photos of the selected day. */
+  val visibleUploaded: List<TripPhoto> = uploaded.filter { isVisible(it.takenAtMillis) }
+
+  /** Whether [preview] was picked from the gallery rather than taken now. */
+  val previewFromGallery: Boolean
+    get() = previewLocation == PhotoLocationStatus.GalleryPhoto
+
   /** How many photos the trip has, or null while they are being read or could not be read. */
   val photoCount: Int?
     get() = uploaded.size.takeUnless { galleryLoading || galleryFailed }
+
+  private fun isVisible(takenAtMillis: Long) =
+      selectedDay == null || dayOf(takenAtMillis) == selectedDay
+
+  private fun dayOf(takenAtMillis: Long): LocalDate =
+      Instant.ofEpochMilli(takenAtMillis).atZone(zone).toLocalDate()
 }
 
 /** One-off requests to the screen, which owns the Android parts: permission, camera, settings. */
@@ -82,6 +123,12 @@ sealed interface PhotosEffect {
 
   /** Open the camera, which writes the photo into [file]. */
   data class LaunchCamera(val file: File) : PhotosEffect
+
+  /** Open the system photo picker. */
+  data object PickPhoto : PhotosEffect
+
+  /** The picked photo could not be used, because it is [tooLarge] or cannot be read. */
+  data class ImportFailed(val tooLarge: Boolean) : PhotosEffect
 
   /** Open the app's page in the system settings. */
   data object OpenSettings : PhotosEffect

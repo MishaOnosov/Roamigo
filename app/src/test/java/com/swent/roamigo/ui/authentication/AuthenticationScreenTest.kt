@@ -2,11 +2,15 @@
 package com.swent.roamigo.ui.authentication
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -68,6 +72,36 @@ class AuthenticationScreenTest {
         .onNodeWithText("By continuing you agree to the Terms and Privacy Policy.")
         .assertIsDisplayed()
     assertSignInAccessible()
+  }
+
+  @Test
+  fun welcomeListsTheThreeBenefits() {
+    render()
+    for ((title, text) in
+        listOf(
+            "Plan with your friends" to "One shared itinerary, edited together",
+            "Decide together" to "Live votes on where to go",
+            "Find each other" to "Share location only when you choose",
+        )) {
+      // Each row is read as one item.
+      composeRule.onNodeWithText(title).assertIsDisplayed().assertTextEquals(title, text)
+    }
+  }
+
+  @Test
+  @Config(qualifiers = "en-rUS-w386dp-h796dp-night-xhdpi")
+  fun bannersAreReadableInTheDarkScheme() {
+    render(AuthenticationUiState(errorMessageRes = R.string.auth_sign_in_cancelled))
+    val results = mutableListOf<TextLayoutResult>()
+    composeRule.onNodeWithText("Sign-in cancelled").performSemanticsAction(
+        SemanticsActions.GetTextLayoutResult
+    ) {
+      it(results)
+    }
+    val node = composeRule.onNodeWithText("Sign-in cancelled").performScrollTo()
+    val background = node.captureToImage().toPixelMap()[0, 0].luminance()
+    val text = results.single().layoutInput.style.color.luminance()
+    assertTrue((text + 0.05f) / (background + 0.05f) >= 4.5f)
   }
 
   @Test

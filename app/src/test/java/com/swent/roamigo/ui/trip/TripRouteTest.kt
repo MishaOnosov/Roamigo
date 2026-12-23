@@ -159,6 +159,10 @@ private class RecordingRegistry : ActivityResultRegistry() {
 class TripRouteTest {
   @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
 
+  /** The add sheet's option; the plan behind it offers the same action. */
+  private fun addSheetSuggestion() =
+      hasText("Suggest a place") and hasAnyAncestor(hasTestTag(C.Tag.trip_add_sheet))
+
   @Test
   fun staysReadOnlyAcrossTabsUntilTripLoadSucceeds() {
     val auth = signedInAuth()
@@ -785,7 +789,7 @@ class TripRouteTest {
         activityRepository = FakeActivityRepository(listOf(suggestion)),
     )
     composeRule.onNodeWithText("Votes").performClick()
-    composeRule.onNodeWithTag(C.Tag.closeVote(vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.closeVote(vote.uid)).performScrollTo().performClick()
     composeRule.onNodeWithText("1 member hasn't voted yet.").assertIsDisplayed()
     val confirm =
         checkNotNull(
@@ -825,10 +829,12 @@ class TripRouteTest {
                 .config[SemanticsActions.OnClick]
                 .action
         )
-    composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performScrollTo().performClick()
     dialogText("Market").performClick()
     dialogText("Submit vote").performClick()
-    composeRule.onNodeWithText("Change my vote").performClick()
+    // The confirmation covers the button on this screen size.
+    composeRule.onNodeWithContentDescription("Dismiss").performClick()
+    composeRule.onNodeWithText("Change my vote").performScrollTo().performClick()
     dialogText("Restaurant").performClick()
     val submit =
         checkNotNull(
@@ -857,7 +863,7 @@ class TripRouteTest {
         }
     showRoute(fromHistory = false, voteRepository = votes)
     composeRule.onNodeWithText("Votes").performClick()
-    composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performScrollTo().performClick()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertIsDisplayed()
 
     composeRule.runOnIdle {
@@ -887,7 +893,7 @@ class TripRouteTest {
         }
     showRoute(fromHistory = false, voteRepository = votes, activityRepository = activities)
     composeRule.onNodeWithText("Votes").performClick()
-    composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performClick()
+    composeRule.onNodeWithTag(C.Tag.voteAction(vote.uid)).performScrollTo().performClick()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertIsDisplayed()
 
     composeRule.runOnIdle {
@@ -1256,6 +1262,8 @@ class TripRouteTest {
       ownerId: String = "member",
       onInviteClick: (() -> Unit)? = null,
       restoration: StateRestorationTester? = null,
+      onTripsClick: () -> Unit = {},
+      openPlan: Boolean = true,
   ) {
     val trip =
         trip(
@@ -1329,7 +1337,7 @@ class TripRouteTest {
                 onEditActivity = onEditActivity,
                 onMembersClick = onMembersClick,
                 onInviteClick = onInviteClick,
-                onTripsClick = {},
+                onTripsClick = onTripsClick,
                 onMapClick = {},
                 onFriendsClick = {},
                 highlightedVoteId = highlightedVoteId,
@@ -1349,7 +1357,7 @@ class TripRouteTest {
         }
       }
     }
-    if (onNavReady == null && highlightedVoteId == null) composeRule.openItinerary()
+    if (openPlan && onNavReady == null && highlightedVoteId == null) composeRule.openItinerary()
   }
 
   @Test
@@ -1947,7 +1955,7 @@ class TripRouteTest {
         onCreateSuggestion = { _, _ -> error("A read-only trip cannot open suggestion creation") },
     )
     composeRule.onNodeWithTag(C.Tag.trip_add_button).performClick()
-    composeRule.onNodeWithText("Suggest a place").assertIsDisplayed()
+    composeRule.onNode(addSheetSuggestion()).assertIsDisplayed()
 
     composeRule.runOnIdle { historyMode.value = true }
 
@@ -1968,7 +1976,7 @@ class TripRouteTest {
         mutableStateOf<(ActivityFormTrip, String) -> Unit>({ _, _ -> calls.add("initial") })
     showRoute(fromHistory = false, suggestionAction = { action.value })
     composeRule.onNodeWithTag(C.Tag.trip_add_button).performClick()
-    val suggest = composeRule.onNodeWithText("Suggest a place")
+    val suggest = composeRule.onNode(addSheetSuggestion())
     suggest.assertIsDisplayed()
 
     composeRule.runOnIdle { action.value = { _, author -> calls.add("updated by $author") } }
@@ -2076,7 +2084,7 @@ class TripRouteTest {
         onCreateSuggestion = { _, _ -> formsOpened++ },
     )
     composeRule.onNodeWithTag(C.Tag.trip_add_button).performClick()
-    val suggest = composeRule.onNodeWithText("Suggest a place")
+    val suggest = composeRule.onNode(addSheetSuggestion())
     suggest.assertIsDisplayed()
     auth.setCurrentAccount(AuthenticatedUser("second", "Second", null, null))
 
@@ -2123,7 +2131,7 @@ class TripRouteTest {
 
     composeRule.onNodeWithTag(C.Tag.trip_add_button).performClick()
     addActivityInSheet().assertIsDisplayed()
-    composeRule.onNodeWithText("Suggest a place").assertIsDisplayed()
+    composeRule.onNode(addSheetSuggestion()).assertIsDisplayed()
     composeRule.onNodeWithText("Start a vote").performClick()
 
     composeRule.runOnIdle { assertEquals(1, createVoteClicks) }
@@ -2239,6 +2247,57 @@ class TripRouteTest {
     composeRule.onNodeWithTag(C.Tag.itinerary_list).assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.weather_card).assertDoesNotExist()
     composeRule.runOnIdle { assertTrue(weather.requests.isEmpty()) }
+  }
+
+  private fun showDeniedTrip(
+      onTripsClick: () -> Unit = {},
+      access: () -> TripReadResult<Trip?>,
+  ) {
+    showRoute(
+        fromHistory = false,
+        onTripsClick = onTripsClick,
+        openPlan = false,
+        tripRepositoryFor = { trip ->
+          object : TripRepository by FakeTripRepository(trips = listOf(trip)) {
+            override suspend fun readTripPlan(tripId: String) =
+                TripPlanRead(TripReadResult.PermissionDenied)
+
+            override suspend fun readTrip(tripId: String) = access()
+          }
+        },
+    )
+  }
+
+  @Test
+  fun aTripOfOtherPeopleSaysItIsPrivateWithoutItsNameAndLeadsBackToTrips() {
+    var tripsClicks = 0
+    showDeniedTrip(onTripsClick = { tripsClicks++ }) { TripReadResult.PermissionDenied }
+
+    composeRule.onNodeWithTag(C.Tag.trip_private_screen).assertIsDisplayed()
+    composeRule.onNodeWithText("This trip is private").assertIsDisplayed()
+    composeRule.onNodeWithText("Lisbon & Porto").assertDoesNotExist()
+    composeRule.onNodeWithText("Details").assertDoesNotExist()
+    composeRule.onNodeWithTag(C.Tag.trip_private_back).assertIsDisplayed().performClick()
+
+    composeRule.runOnIdle { assertEquals(1, tripsClicks) }
+  }
+
+  @Test
+  fun aMissingTripIsNotSaidToBePrivate() {
+    showDeniedTrip { TripReadResult.ServerConfirmed(null) }
+
+    composeRule.onNodeWithTag(C.Tag.trip_private_screen).assertDoesNotExist()
+    composeRule.onNodeWithText("Details").assertIsDisplayed()
+  }
+
+  @Test
+  fun photosInTheBottomBarOpensThePhotosOfThisTrip() {
+    showRoute(fromHistory = false)
+
+    composeRule.onNodeWithTag(C.Tag.trips_navigation_photos).performClick()
+
+    composeRule.onNodeWithTag(C.Tag.photos_screen).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.trips_navigation_photos).assertIsSelected()
   }
 
   @Test

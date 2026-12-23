@@ -6,5 +6,6 @@
     <!-- The brighter palette: the window behind the Compose content must match its background. -->
     <color name="roamigo_lagoon">#0B7A82</color>
     <color name="roamigo_sun">#FFB020</color>
-    <color name="roamigo_canvas">#FFF8EE</color>
+    <color name="roamigo_canvas">#FDFDFA</color>
+    <bool name="roamigo_light_status_bar">true</bool>
 </resources>

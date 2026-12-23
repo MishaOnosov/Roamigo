@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -15,6 +16,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -34,6 +36,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -41,7 +46,11 @@ import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.place.PlacePhoto
 import com.swent.roamigo.model.trip.activity.ActivitySyncFailure
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.ui.map.MemberDisplayInfo
+import com.swent.roamigo.ui.map.TripMemberProfiles
 import com.swent.roamigo.ui.theme.RoamigoTheme
+import com.swent.roamigo.ui.trip.details.ForecastUiState
+import com.swent.roamigo.ui.trip.details.TripForecastUi
 import java.time.LocalDate
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
@@ -598,6 +607,199 @@ class ItineraryScreenTest {
         .onNodeWithTag(C.Tag.itinerary_list)
         .performScrollToNode(hasTestTag(C.Tag.itineraryActivity("a7")))
     composeRule.onNodeWithText("Stop 7").assertIsDisplayed()
+  }
+
+  private fun showWithActions(
+      state: ItineraryUiState,
+      members: TripMemberProfiles? = null,
+      currentUserId: String? = null,
+      fontScale: Float = 1f,
+      onSuggestPlace: (() -> Unit)? = {},
+      onOpenMap: (() -> Unit)? = {},
+      forecast: TripForecastUi? = null,
+      removalMessage: RemovalMessage? = null,
+  ) {
+    composeRule.setContent {
+      val density = LocalDensity.current
+      CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+        RoamigoTheme {
+          ItineraryScreen(
+              state,
+              {},
+              {},
+              {},
+              {},
+              members = members,
+              currentUserId = currentUserId,
+              onSuggestPlace = onSuggestPlace,
+              onOpenMap = onOpenMap,
+              forecast = forecast,
+              removalMessage = removalMessage,
+          )
+        }
+      }
+    }
+  }
+
+  private fun member(name: String) = MemberDisplayInfo(name, name.take(1), null)
+
+  private fun bounds(tag: String) = composeRule.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+
+  @Test
+  fun eachActivitySaysWhoAddedItOrItsPlaceWhileTheNameIsUnknown() {
+    showWithActions(
+        ready(
+            listOf(
+                belem.copy(createdByUserId = "sam"),
+                lx.copy(createdByUserId = "alex"),
+                lx.copy(
+                    id = "x",
+                    name = "Dinner",
+                    location = place("Bica"),
+                    createdByUserId = "zoe",
+                ),
+            )
+        ),
+        // Zoe's profile was not read, so "Z" is only a stand-in for her name.
+        members =
+            TripMemberProfiles(
+                mapOf("sam" to member("Sam"), "alex" to member("Alex"), "zoe" to member("Z")),
+                setOf("sam", "alex"),
+            ),
+        currentUserId = "alex",
+    )
+
+    composeRule.onNodeWithText("Added by Sam", substring = true).assertIsDisplayed()
+    composeRule.onNodeWithText("Added by you", substring = true).assertIsDisplayed()
+    composeRule.onNodeWithText("Bica").assertIsDisplayed()
+    composeRule.onNodeWithText("Added by Z", substring = true).assertDoesNotExist()
+  }
+
+  @Test
+  fun theApproximateDistanceShowsBetweenConsecutivePlacesOnly() {
+    val near = lx.copy(id = "near", location = TripLocation(38.7058, -9.1, "Near"))
+    val far = lx.copy(id = "far", location = TripLocation(38.7337, -9.1, "Far"))
+    val nowhere = lx.copy(id = "nowhere", location = TripLocation(Double.NaN, -9.1, "Nowhere"))
+    showWithActions(ready(listOf(belem, near, far, nowhere)))
+
+    composeRule.onNodeWithTag(C.Tag.itineraryDistance("belem")).assertDoesNotExist()
+    composeRule.onNodeWithText("About 640 m apart").assertIsDisplayed()
+    composeRule.onNodeWithText("About 3.1 km apart").assertIsDisplayed()
+    composeRule
+        .onNodeWithTag(C.Tag.itinerary_list)
+        .performScrollToNode(hasTestTag(C.Tag.itineraryActivity("nowhere")))
+    composeRule.onNodeWithTag(C.Tag.itineraryDistance("nowhere")).assertDoesNotExist()
+  }
+
+  @Test
+  fun aStatusTagShowsOnlyWhenTheStatusIsKnown() {
+    var status by mutableStateOf<ItineraryActivityStatus?>(null)
+    composeRule.setContent {
+      RoamigoTheme { ItineraryScreen(ready(listOf(lx.copy(status = status))), {}, {}, {}, {}) }
+    }
+    val labels =
+        mapOf(
+            ItineraryActivityStatus.CONFIRMED to "Confirmed",
+            ItineraryActivityStatus.WAITING to "Waiting to sync",
+            ItineraryActivityStatus.REFUSED to "Not saved",
+        )
+    for (label in labels.values) composeRule.onNodeWithText(label).assertDoesNotExist()
+
+    for ((value, label) in labels) {
+      composeRule.runOnIdle { status = value }
+      composeRule.onNodeWithText(label).assertIsDisplayed()
+    }
+  }
+
+  @Test
+  fun suggestAndMapAreHiddenWithoutTheirCallbacks() {
+    showWithActions(ready(), onSuggestPlace = null, onOpenMap = null)
+
+    composeRule.onNodeWithTag(C.Tag.itinerary_suggest_place).assertDoesNotExist()
+    composeRule.onNodeWithTag(C.Tag.itinerary_open_map).assertDoesNotExist()
+  }
+
+  @Test
+  fun suggestAndMapWaitForAPlan() {
+    showWithActions(ItineraryUiState.Loading)
+
+    composeRule.onNodeWithTag(C.Tag.itinerary_suggest_place).assertDoesNotExist()
+    composeRule.onNodeWithTag(C.Tag.itinerary_open_map).assertDoesNotExist()
+  }
+
+  @Test
+  fun fixedButtonsNeverCoverTheLastCardOrTheSnackbar() {
+    val many = (0 until 12).map { lx.copy(id = "a$it", name = "Stop $it") }
+    var suggested = 0
+    var maps = 0
+    showWithActions(
+        ready(many),
+        onSuggestPlace = { suggested++ },
+        onOpenMap = { maps++ },
+        removalMessage =
+            RemovalMessage.Undoable(PendingActivityRemoval("trip-1", "lunch", "Lunch")),
+    )
+
+    composeRule.onNodeWithTag(C.Tag.itinerary_list).performTouchInput { repeat(6) { swipeUp() } }
+
+    val map = bounds(C.Tag.itinerary_open_map)
+    val snackbar = bounds(C.Tag.itinerary_removal_snackbar)
+    assertTrue(bounds(C.Tag.itineraryActivity("a11")).bottom <= map.top)
+    assertTrue(map.bottom <= snackbar.top)
+    assertTrue(snackbar.bottom <= bounds(C.Tag.itinerary_suggest_place).top)
+    composeRule.onNodeWithTag(C.Tag.itinerary_open_map).performClick()
+    composeRule.onNodeWithTag(C.Tag.itinerary_suggest_place).performClick()
+    composeRule.runOnIdle { assertEquals(1 to 1, suggested to maps) }
+  }
+
+  private fun assertActionsScrollWithThePlan() {
+    composeRule.onNodeWithTag(C.Tag.itineraryActivity("belem")).assertIsDisplayed()
+    for (tag in listOf(C.Tag.itinerary_suggest_place, C.Tag.itinerary_open_map)) {
+      composeRule.onNodeWithTag(C.Tag.itinerary_list).performScrollToNode(hasTestTag(tag))
+      composeRule
+          .onNode(hasTestTag(tag) and hasAnyAncestor(hasTestTag(C.Tag.itinerary_list)))
+          .assertIsDisplayed()
+          .assertHeightIsAtLeast(48.dp)
+    }
+  }
+
+  @Test
+  @Config(qualifiers = "en-rUS-w640dp-h320dp")
+  fun inLandscapeTheActionsScrollWithThePlan() {
+    showWithActions(ready())
+
+    assertActionsScrollWithThePlan()
+  }
+
+  @Test
+  @Config(qualifiers = "en-rUS-w320dp-h480dp")
+  fun onASmallScreenWithLargeTextTheActionsScrollWithThePlan() {
+    showWithActions(
+        ready(listOf(belem.copy(status = ItineraryActivityStatus.CONFIRMED), lx)),
+        fontScale = 2f,
+    )
+
+    composeRule.onNodeWithText("Confirmed").assertIsDisplayed()
+    assertActionsScrollWithThePlan()
+  }
+
+  @Test
+  fun theForecastComesAfterThePlan() {
+    showWithActions(
+        ready(waitingSuggestions = 1),
+        forecast = TripForecastUi(ForecastUiState.Failed, "Lisbon") {},
+    )
+
+    val card = bounds(C.Tag.weather_card)
+    assertTrue(bounds(C.Tag.itineraryActivity("lx")).bottom <= card.top)
+    assertTrue(bounds(C.Tag.itinerary_waiting_suggestions).bottom <= card.top)
+  }
+
+  @Test
+  fun aHiddenForecastShowsNoCard() {
+    showWithActions(ready(), forecast = TripForecastUi(ForecastUiState.Hidden, "Lisbon") {})
+
+    composeRule.onNodeWithTag(C.Tag.weather_card).assertDoesNotExist()
   }
 
   private companion object {

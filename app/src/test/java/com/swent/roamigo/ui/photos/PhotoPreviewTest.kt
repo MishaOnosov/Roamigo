@@ -2,6 +2,7 @@
 package com.swent.roamigo.ui.photos
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -21,6 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment.setFontScale
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
@@ -34,6 +36,7 @@ class PhotoPreviewTest {
       saving: Boolean = false,
       saveFailed: Boolean = false,
       location: PhotoLocationStatus? = null,
+      fromGallery: Boolean = false,
   ) {
     composeRule.setContent {
       RoamigoTheme {
@@ -47,6 +50,7 @@ class PhotoPreviewTest {
             onRetake = { calls += "retake" },
             onClose = { calls += "close" },
             onOpenMap = { calls += "map" },
+            fromGallery = fromGallery,
         )
       }
     }
@@ -85,6 +89,45 @@ class PhotoPreviewTest {
     composeRule.onNodeWithTag(C.Tag.photo_preview_close).performClick()
 
     assertEquals(listOf("save", "retake", "close"), calls)
+  }
+
+  @Test
+  fun aGalleryPhotoIsNamedAsSuchAndHasNoCameraWording() {
+    show(location = PhotoLocationStatus.GalleryPhoto, fromGallery = true)
+
+    composeRule.onNodeWithTag(C.Tag.photo_preview_from_gallery).assertIsDisplayed()
+    composeRule
+        .onNodeWithTag(C.Tag.photo_preview_image)
+        .assertContentDescriptionEquals("The photo you picked")
+    composeRule.onNodeWithTag(C.Tag.photo_preview_save).assertTextEquals("Share with the group")
+    composeRule
+        .onNodeWithTag(C.Tag.photo_preview_retake)
+        .assertTextEquals("Choose another photo")
+        .performClick()
+
+    assertEquals(listOf("retake"), calls)
+  }
+
+  @Test
+  @Config(qualifiers = "w320dp-h480dp")
+  fun aGalleryPhotoKeepsItsMessagesClearOfTheActionsWithLargeText() {
+    setFontScale(2f)
+    show(location = PhotoLocationStatus.GalleryPhoto, fromGallery = true)
+
+    composeRule.onNodeWithTag(C.Tag.photo_preview_close).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.photo_preview_retake).assertIsDisplayed()
+    val pill = composeRule.onNodeWithTag(C.Tag.photo_preview_location).assertIsDisplayed()
+    val save = composeRule.onNodeWithTag(C.Tag.photo_preview_save).assertIsDisplayed()
+    assertTrue(pill.getUnclippedBoundsInRoot().bottom <= save.getUnclippedBoundsInRoot().top)
+  }
+
+  @Test
+  fun aGalleryPhotoIsKeptOnThePhoneWhileOffline() {
+    show(isOnline = false, location = PhotoLocationStatus.GalleryPhoto, fromGallery = true)
+
+    composeRule.onNodeWithTag(C.Tag.photo_preview_offline).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.photo_preview_from_gallery).assertDoesNotExist()
+    composeRule.onNodeWithTag(C.Tag.photo_preview_save).assertTextEquals("Save on this phone")
   }
 
   @Test

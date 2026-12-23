@@ -12,10 +12,15 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -29,19 +34,27 @@ import com.swent.roamigo.R
 import com.swent.roamigo.model.connectivity.FakeConnectivityRepository
 import com.swent.roamigo.model.location.DeviceLocation
 import com.swent.roamigo.model.location.FakeLocationRepository
+import com.swent.roamigo.model.photo.ContentPhotoImporter
+import com.swent.roamigo.model.photo.FakePhotoImporter
 import com.swent.roamigo.model.photo.FakePhotoRepository
+import com.swent.roamigo.model.photo.PhotoImporter
 import com.swent.roamigo.model.photo.PhotoModule
 import com.swent.roamigo.model.photo.PhotoRepository
+import com.swent.roamigo.model.photo.PhotoTooLargeException
 import com.swent.roamigo.model.photo.PhotoUploadStatus
 import com.swent.roamigo.model.photo.pendingPhoto
 import com.swent.roamigo.model.photo.tripPhoto
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -63,6 +76,11 @@ private class FakeRegistry : ActivityResultRegistry() {
   var permissionGranted = true
   var pictureTaken = true
   var cameraInstalled = true
+  var pickedUri: Uri? = null
+  var pickerInstalled = true
+
+  /** Set to keep the picker open, and called to close it. */
+  var closePicker: (() -> Unit)? = null
 
   @Suppress("UNCHECKED_CAST")
   override fun <I, O> onLaunch(
@@ -75,7 +93,13 @@ private class FakeRegistry : ActivityResultRegistry() {
     if (contract is ActivityResultContracts.TakePicture && !cameraInstalled) {
       throw ActivityNotFoundException()
     }
+    if (contract is ActivityResultContracts.PickVisualMedia && !pickerInstalled) {
+      throw ActivityNotFoundException()
+    }
     when (contract) {
+      is ActivityResultContracts.PickVisualMedia ->
+          if (closePicker == null) dispatchResult(requestCode, pickedUri as O)
+          else closePicker = { dispatchResult(requestCode, pickedUri as O) }
       is ActivityResultContracts.RequestPermission ->
           dispatchResult(requestCode, permissionGranted as O)
       is ActivityResultContracts.TakePicture -> dispatchResult(requestCode, pictureTaken as O)
@@ -104,6 +128,8 @@ class PhotosRouteTest {
   }
 
   private var openMapCalls = 0
+  private val importer = FakePhotoImporter()
+  private var tripEnded by mutableStateOf(false)
 
   private fun show(
       activity: Activity? = null,
@@ -112,6 +138,7 @@ class PhotosRouteTest {
       currentUserId: String? = null,
       photographerNames: Map<String, String> = emptyMap(),
       photographerNamesState: PhotographerNamesState = PhotographerNamesState.LOADED,
+      photoImporter: PhotoImporter = importer,
   ) {
     val owner =
         object : ActivityResultRegistryOwner {
@@ -132,6 +159,8 @@ class PhotosRouteTest {
               onOpenMap = { openMapCalls++ },
               photographerNames = photographerNames,
               photographerNamesState = photographerNamesState,
+              readOnly = tripEnded,
+              photoImporter = photoImporter,
               // Keep camera-flow tests independent of the host filesystem's path separators.
               photoUri = { file ->
                 Uri.parse("content://com.swent.roamigo.fileprovider/${file.name}")
@@ -489,5 +518,157 @@ class PhotosRouteTest {
     composeRule.waitForIdle()
 
     assertEquals(1, ShadowToast.shownToastCount())
+  }
+
+  private val picked: Uri = Uri.parse("content://media/picker/0/photo/1")
+
+  @Test
+  fun aPhotoPickedFromTheGalleryIsPreviewedThenQueuedWithoutALocation() {
+    registry.pickedUri = picked
+    importer.takenAtMillis = 5_000L
+    show(
+        locationRepository =
+            FakeLocationRepository(
+                hasPermission = true,
+                currentLocation = DeviceLocation(46.52, 6.63),
+            )
+    )
+
+    tap(C.Tag.photos_add_from_gallery)
+    val request =
+        launched(ActivityResultContracts.PickVisualMedia::class.java).single().second
+            as PickVisualMediaRequest
+    assertEquals(ActivityResultContracts.PickVisualMedia.ImageOnly, request.mediaType)
+    assertEquals(listOf(picked.toString()), importer.sources)
+    composeRule
+        .onNodeWithTag(C.Tag.photo_preview_location)
+        .assertTextEquals("No location · it won’t appear on the trip map")
+    tap(C.Tag.photo_preview_save)
+
+    val photo = runBlocking { repository.pendingPhotos("trip").first() }.single()
+    assertEquals(5_000L, photo.takenAtMillis)
+    assertNull(photo.latitude)
+    assertNull(photo.longitude)
+    composeRule.onNodeWithTag(C.Tag.photos_item_prefix + photo.id).assertIsDisplayed()
+    // Neither storage, nor the location kept in the photo, is ever asked for.
+    assertTrue(launched(ActivityResultContracts.RequestPermission::class.java).isEmpty())
+  }
+
+  @Test
+  fun aCancelledPickLeavesTheListAsItWas() {
+    show()
+
+    tap(C.Tag.photos_add_from_gallery)
+
+    composeRule.onNodeWithTag(C.Tag.photos_screen).assertIsDisplayed()
+    assertTrue(importer.sources.isEmpty())
+    assertEquals(0, ShadowToast.shownToastCount())
+  }
+
+  @Test
+  fun choosingAnotherPhotoOpensThePickerAgain() {
+    registry.pickedUri = picked
+    show()
+    tap(C.Tag.photos_add_from_gallery)
+
+    tap(C.Tag.photo_preview_retake)
+
+    assertEquals(2, launched(ActivityResultContracts.PickVisualMedia::class.java).size)
+    assertTrue(launched(ActivityResultContracts.TakePicture::class.java).isEmpty())
+  }
+
+  @Test
+  fun tellsTheUserWhenThePickedPhotoCannotBeOpened() {
+    registry.pickedUri = Uri.parse("content://com.swent.roamigo.nothing/1")
+    // The real importer, on a content URI that no provider answers.
+    val resolver = composeRule.activity.contentResolver
+    show(photoImporter = ContentPhotoImporter(resolver, Dispatchers.Unconfined))
+
+    tap(C.Tag.photos_add_from_gallery)
+
+    assertToast(R.string.photos_import_failed)
+    composeRule.onNodeWithTag(C.Tag.photos_screen).assertIsDisplayed()
+  }
+
+  @Test
+  fun tellsTheUserWhenThePickedPhotoIsTooLarge() {
+    registry.pickedUri = picked
+    importer.error = PhotoTooLargeException("big")
+    show()
+
+    tap(C.Tag.photos_add_from_gallery)
+
+    assertToast(R.string.photos_import_too_large)
+  }
+
+  @Test
+  fun tellsTheUserWhenNoAppCanChooseAPhoto() {
+    registry.pickerInstalled = false
+    show()
+
+    tap(C.Tag.photos_add_from_gallery)
+
+    assertToast(R.string.photos_no_picker)
+  }
+
+  private fun assertToast(message: Int) =
+      assertEquals(
+          composeRule.activity.getString(message),
+          ShadowToast.getTextOfLatestToast(),
+      )
+
+  @Test
+  fun aPickThatReturnsAfterTheTripEndedIsIgnored() {
+    registry.pickedUri = picked
+    registry.closePicker = {}
+    show()
+    tap(C.Tag.photos_add_from_gallery)
+
+    tripEnded = true
+    composeRule.waitForIdle()
+    composeRule.runOnUiThread { registry.closePicker!!.invoke() }
+    composeRule.waitForIdle()
+
+    assertTrue(importer.sources.isEmpty())
+    composeRule.onNodeWithTag(C.Tag.photos_screen).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.photos_add_from_gallery).assertDoesNotExist()
+  }
+
+  @Test
+  fun aPickThatReturnsBeforeTheTripHasLoadedIsReadOnceItHas() {
+    registry.pickedUri = picked
+    registry.closePicker = {}
+    show()
+    tap(C.Tag.photos_add_from_gallery)
+
+    // Read-only is also how a trip that is still loading looks.
+    tripEnded = true
+    composeRule.waitForIdle()
+    composeRule.runOnUiThread { registry.closePicker!!.invoke() }
+    composeRule.waitForIdle()
+    assertTrue(importer.sources.isEmpty())
+
+    tripEnded = false
+    composeRule.waitForIdle()
+
+    assertEquals(1, importer.sources.size)
+  }
+
+  @Test
+  fun aDayFilterNarrowsTheGridAndSurvivesTheViewer() {
+    val day = 24 * 60 * 60 * 1000L
+    repository.setUploaded(
+        listOf(tripPhoto("b", takenAtMillis = 40 * day), tripPhoto("a", takenAtMillis = 20 * day))
+    )
+    show()
+    val date = Instant.ofEpochMilli(20 * day).atZone(ZoneId.systemDefault()).toLocalDate()
+
+    tap(C.Tag.photos_filter_day_prefix + date)
+    composeRule.onNodeWithTag(C.Tag.photos_uploaded_prefix + "b").assertDoesNotExist()
+    tap(C.Tag.photos_uploaded_prefix + "a")
+    tap(C.Tag.photo_viewer_close)
+
+    composeRule.onNodeWithTag(C.Tag.photos_filter_day_prefix + date).assertIsSelected()
+    composeRule.onNodeWithTag(C.Tag.photos_uploaded_prefix + "b").assertDoesNotExist()
   }
 }

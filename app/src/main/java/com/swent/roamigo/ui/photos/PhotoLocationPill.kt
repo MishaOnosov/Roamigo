@@ -100,7 +100,8 @@ fun PhotoLocationPill(
           is PhotoLocationStatus.Attached -> Icons.Filled.LocationOn
           PhotoLocationStatus.Unavailable,
           PhotoLocationStatus.Off,
-          PhotoLocationStatus.NextPhotoOnly -> Icons.Filled.LocationOff
+          PhotoLocationStatus.NextPhotoOnly,
+          PhotoLocationStatus.GalleryPhoto -> Icons.Filled.LocationOff
         }
     if (icon == null) {
       CircularProgressIndicator(Modifier.size(16.dp), color = contentColor, strokeWidth = 2.dp)
@@ -116,6 +117,7 @@ fun PhotoLocationPill(
                   PhotoLocationStatus.Unavailable -> R.string.photo_preview_location_unavailable
                   PhotoLocationStatus.Off -> R.string.photo_preview_location_off
                   PhotoLocationStatus.NextPhotoOnly -> R.string.photo_preview_location_next_photo
+                  PhotoLocationStatus.GalleryPhoto -> R.string.photo_preview_location_gallery
                 }
             ),
         style = MaterialTheme.typography.bodySmall,

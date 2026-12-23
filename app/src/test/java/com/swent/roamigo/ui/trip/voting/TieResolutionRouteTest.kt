@@ -843,7 +843,7 @@ class TieResolutionRouteTest {
     composeRule.onNodeWithText("Revote").assertDoesNotExist()
     composeRule.runOnIdle { serverDecision.complete(Unit) }
     composeRule.onNodeWithText("Owner decided").assertIsDisplayed()
-    composeRule.onNodeWithText("Decided · Market").assertIsDisplayed()
+    composeRule.onNodeWithText("Market").assertIsDisplayed()
     composeRule.onNodeWithText("Revote").assertDoesNotExist()
     composeRule.onNodeWithText("Owner decides").assertDoesNotExist()
     composeRule.runOnIdle {

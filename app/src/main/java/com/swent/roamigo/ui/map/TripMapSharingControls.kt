@@ -246,49 +246,78 @@ internal fun SharingChip(
   }
 }
 
-/** Bottom bar holding the button that turns location sharing on or pauses it. */
+/**
+ * The actions below the map: the button that turns location sharing on or pauses it, unless the map
+ * is [readOnly], and Route next to it when [onRouteClick] is not null.
+ */
 @Composable
-internal fun SharingButtonBar(
+internal fun TripMapActionBar(
+    readOnly: Boolean,
     isSharing: Boolean,
     isStartingSharing: Boolean,
     onTurnOnSharing: () -> Unit,
     onPauseSharing: () -> Unit,
+    onRouteClick: (() -> Unit)?,
 ) {
-  Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.background) {
-    // Pausing stays possible once sharing is on, so only a pending start blocks clicks.
-    val isStarting = isStartingSharing && !isSharing
-    TripActionButton(
-        onClick = if (isSharing) onPauseSharing else onTurnOnSharing,
-        loading = isStarting,
-        modifier =
-            Modifier.windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(
-                        WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
-                    )
-                )
-                .padding(TripActionButtonPadding)
-                .testTag(C.Tag.trip_map_sharing_button),
-    ) {
-      if (isStarting) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(SharingProgressSize).testTag(C.Tag.trip_map_sharing_loading),
-            strokeWidth = SharingProgressStrokeWidth,
-            color = LocalContentColor.current,
-        )
-        Spacer(Modifier.width(Spacing.small))
-        // Doubles as the accessible description of the button while it is loading.
-        Text(stringResource(R.string.trip_map_sharing_starting_button))
-      } else {
-        Text(
-            stringResource(
-                if (isSharing) R.string.trip_map_pause_sharing
-                else R.string.trip_map_turn_on_sharing
-            )
-        )
-      }
+  if (readOnly && onRouteClick == null) return
+  Row(
+      modifier =
+          Modifier.windowInsetsPadding(
+                  WindowInsets.safeDrawing.only(
+                      WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+                  )
+              )
+              .padding(TripActionButtonPadding),
+      horizontalArrangement = Arrangement.spacedBy(ActionSpacing),
+      verticalAlignment = Alignment.CenterVertically,
+  ) {
+    if (!readOnly) {
+      SharingButton(
+          isSharing = isSharing,
+          isStartingSharing = isStartingSharing,
+          onTurnOnSharing = onTurnOnSharing,
+          onPauseSharing = onPauseSharing,
+          modifier = Modifier.weight(1f),
+      )
+    }
+    onRouteClick?.let { RouteButton(it, if (readOnly) Modifier.weight(1f) else Modifier) }
+  }
+}
+
+@Composable
+private fun SharingButton(
+    isSharing: Boolean,
+    isStartingSharing: Boolean,
+    onTurnOnSharing: () -> Unit,
+    onPauseSharing: () -> Unit,
+    modifier: Modifier,
+) {
+  // Pausing stays possible once sharing is on, so only a pending start blocks clicks.
+  val isStarting = isStartingSharing && !isSharing
+  TripActionButton(
+      onClick = if (isSharing) onPauseSharing else onTurnOnSharing,
+      loading = isStarting,
+      modifier = modifier.testTag(C.Tag.trip_map_sharing_button),
+  ) {
+    if (isStarting) {
+      CircularProgressIndicator(
+          modifier = Modifier.size(SharingProgressSize).testTag(C.Tag.trip_map_sharing_loading),
+          strokeWidth = SharingProgressStrokeWidth,
+          color = LocalContentColor.current,
+      )
+      Spacer(Modifier.width(Spacing.small))
+      // Doubles as the accessible description of the button while it is loading.
+      Text(stringResource(R.string.trip_map_sharing_starting_button))
+    } else {
+      Text(
+          stringResource(
+              if (isSharing) R.string.trip_map_pause_sharing else R.string.trip_map_turn_on_sharing
+          )
+      )
     }
   }
 }
 
+private val ActionSpacing = 10.dp
 internal val SharingProgressSize = 20.dp
 internal val SharingProgressStrokeWidth = 2.dp

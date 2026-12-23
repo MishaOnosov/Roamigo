@@ -69,7 +69,7 @@ class FriendsRouteTest {
               User(
                   "bob",
                   "Bob",
-                  "android.resource://com.swent.roamigo/${R.drawable.destination_placeholder}",
+                  "android.resource://com.swent.roamigo/${R.drawable.auth_lisbon}",
               ),
               User("carol", "Carol", null),
           ),

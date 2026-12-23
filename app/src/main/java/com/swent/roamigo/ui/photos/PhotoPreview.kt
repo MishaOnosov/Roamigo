@@ -12,14 +12,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -44,11 +47,13 @@ import java.io.File
  * The photo just taken, to keep or retake. Offline, it says the photo will only be saved on this
  * phone for now, so the user is not surprised that nobody sees it yet.
  *
- * @param file the photo taken.
+ * @param file the photo taken or picked.
  * @param isOnline whether the device can reach the internet.
  * @param saving whether the photo is being saved; the buttons wait for it.
  * @param saveFailed whether the last attempt to save failed.
  * @param location the photo's location status, or null to show none.
+ * @param fromGallery whether [file] was picked from the gallery rather than taken now.
+ * @param onRetake opens the camera again, or the photo picker for a gallery photo.
  * @param onOpenMap opens the trip's Map tab, where location can be turned on.
  */
 @Composable
@@ -63,11 +68,16 @@ fun PhotoPreview(
     onClose: () -> Unit,
     onOpenMap: () -> Unit,
     modifier: Modifier = Modifier,
+    fromGallery: Boolean = false,
 ) {
   BoxWithConstraints(modifier.fillMaxSize().background(Color.Black).testTag(C.Tag.photo_preview)) {
     AsyncImage(
         model = file,
-        contentDescription = stringResource(R.string.photo_preview_description),
+        contentDescription =
+            stringResource(
+                if (fromGallery) R.string.photo_preview_gallery_description
+                else R.string.photo_preview_description
+            ),
         modifier = Modifier.fillMaxSize().testTag(C.Tag.photo_preview_image),
         contentScale = ContentScale.Crop,
     )
@@ -77,31 +87,52 @@ fun PhotoPreview(
           saving = saving,
           saveFailed = saveFailed,
           location = location,
+          fromGallery = fromGallery,
           onSave = onSave,
           onRetake = onRetake,
           onClose = onClose,
           onOpenMap = onOpenMap,
       )
     } else {
-      Row(
-          Modifier.fillMaxWidth().safeDrawingPadding().padding(Spacing.large),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
-      ) {
-        if (!isOnline) OfflinePill() else Box(Modifier)
-        CloseButton(saving, onClose)
-      }
       Column(
-          Modifier.align(Alignment.BottomCenter)
-              .fillMaxWidth()
-              .safeDrawingPadding()
-              .padding(Spacing.screenPadding),
+          Modifier.fillMaxSize().safeDrawingPadding().padding(Spacing.large),
           horizontalAlignment = Alignment.CenterHorizontally,
           verticalArrangement = Arrangement.spacedBy(Spacing.medium),
       ) {
-        StatusPills(isOnline, saving, saveFailed, location, onOpenMap, onRetake)
-        SaveButton(isOnline, saving, onSave, Modifier.fillMaxWidth().height(50.dp))
-        RetakeButton(saving, onRetake, Modifier.fillMaxWidth().height(52.dp))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Box(Modifier.weight(1f)) {
+            if (!isOnline) OfflinePill() else if (fromGallery) GalleryPill()
+          }
+          CloseButton(saving, onClose)
+        }
+        // The messages scroll when large text leaves too little room, so that they never cover
+        // the actions.
+        Box(Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
+          Column(
+              Modifier.verticalScroll(rememberScrollState()),
+              horizontalAlignment = Alignment.CenterHorizontally,
+              verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+          ) {
+            StatusPills(isOnline, saving, saveFailed, location, fromGallery, onOpenMap, onRetake)
+          }
+        }
+        SaveButton(
+            isOnline,
+            saving,
+            fromGallery,
+            onSave,
+            Modifier.fillMaxWidth().heightIn(min = 50.dp),
+        )
+        RetakeButton(
+            saving,
+            fromGallery,
+            onRetake,
+            Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        )
       }
     }
   }
@@ -118,6 +149,7 @@ private fun CompactOverlay(
     saving: Boolean,
     saveFailed: Boolean,
     location: PhotoLocationStatus?,
+    fromGallery: Boolean,
     onSave: () -> Unit,
     onRetake: () -> Unit,
     onClose: () -> Unit,
@@ -133,14 +165,20 @@ private fun CompactOverlay(
           horizontalArrangement = Arrangement.spacedBy(Spacing.small),
           verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
       ) {
-        if (!isOnline) OfflinePill()
-        StatusPills(isOnline, saving, saveFailed, location, onOpenMap, onRetake)
+        if (!isOnline) OfflinePill() else if (fromGallery) GalleryPill()
+        StatusPills(isOnline, saving, saveFailed, location, fromGallery, onOpenMap, onRetake)
       }
       CloseButton(saving, onClose)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
-      SaveButton(isOnline, saving, onSave, Modifier.weight(1f).height(48.dp))
-      RetakeButton(saving, onRetake, Modifier.weight(1f).height(48.dp))
+      SaveButton(
+          isOnline,
+          saving,
+          fromGallery,
+          onSave,
+          Modifier.weight(1f).heightIn(min = 48.dp),
+      )
+      RetakeButton(saving, fromGallery, onRetake, Modifier.weight(1f).heightIn(min = 48.dp))
     }
   }
 }
@@ -150,6 +188,11 @@ private fun OfflinePill() {
   Pill(stringResource(R.string.photo_preview_offline), C.Tag.photo_preview_offline)
 }
 
+@Composable
+private fun GalleryPill() {
+  Pill(stringResource(R.string.photo_preview_from_gallery), C.Tag.photo_preview_from_gallery)
+}
+
 /** The location status, what saving will do, and the last failure, if any. */
 @Composable
 private fun StatusPills(
@@ -157,16 +200,21 @@ private fun StatusPills(
     saving: Boolean,
     saveFailed: Boolean,
     location: PhotoLocationStatus?,
+    fromGallery: Boolean,
     onOpenMap: () -> Unit,
     onRetake: () -> Unit,
 ) {
   location?.let { PhotoLocationPill(it, onOpenMap, onRetake, enabled = !saving) }
-  Pill(
-      stringResource(
-          if (isOnline) R.string.photo_preview_note_online else R.string.photo_preview_note_offline
-      ),
-      C.Tag.photo_preview_note,
-  )
+  // The button that shares a gallery photo already says what the online note would.
+  if (!fromGallery || !isOnline) {
+    Pill(
+        stringResource(
+            if (isOnline) R.string.photo_preview_note_online
+            else R.string.photo_preview_note_offline
+        ),
+        C.Tag.photo_preview_note,
+    )
+  }
   if (saveFailed) {
     Pill(
         stringResource(R.string.photo_preview_save_failed),
@@ -200,26 +248,43 @@ private fun CloseButton(saving: Boolean, onClose: () -> Unit) {
 }
 
 @Composable
-private fun SaveButton(isOnline: Boolean, saving: Boolean, onSave: () -> Unit, modifier: Modifier) {
+private fun SaveButton(
+    isOnline: Boolean,
+    saving: Boolean,
+    fromGallery: Boolean,
+    onSave: () -> Unit,
+    modifier: Modifier,
+) {
   Button(
       onClick = onSave,
       enabled = !saving,
       modifier = modifier.testTag(C.Tag.photo_preview_save),
       shape = MaterialTheme.shapes.small,
   ) {
-    Icon(Icons.Outlined.PhotoCamera, contentDescription = null)
+    Icon(
+        if (fromGallery) Icons.Outlined.PhotoLibrary else Icons.Outlined.PhotoCamera,
+        contentDescription = null,
+    )
     Spacer(Modifier.width(Spacing.small))
     Text(
         stringResource(
-            if (isOnline) R.string.photo_preview_save_online
-            else R.string.photo_preview_save_offline
+            when {
+              !isOnline -> R.string.photo_preview_save_offline
+              fromGallery -> R.string.photo_preview_share_gallery
+              else -> R.string.photo_preview_save_online
+            }
         )
     )
   }
 }
 
 @Composable
-private fun RetakeButton(saving: Boolean, onRetake: () -> Unit, modifier: Modifier) {
+private fun RetakeButton(
+    saving: Boolean,
+    fromGallery: Boolean,
+    onRetake: () -> Unit,
+    modifier: Modifier,
+) {
   Button(
       onClick = onRetake,
       enabled = !saving,
@@ -231,7 +296,12 @@ private fun RetakeButton(saving: Boolean, onRetake: () -> Unit, modifier: Modifi
               contentColor = MaterialTheme.colorScheme.onBackground,
           ),
   ) {
-    Text(stringResource(R.string.photo_preview_retake))
+    Text(
+        stringResource(
+            if (fromGallery) R.string.photo_preview_choose_another
+            else R.string.photo_preview_retake
+        )
+    )
   }
 }
 

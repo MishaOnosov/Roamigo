@@ -228,7 +228,11 @@ internal class OfflineActivityRepository(
                             )
                       }
           val (waiting, done) = operations.partition { it.first == ActivityCreationStatus.Waiting }
-          ActivitySyncState(waiting.size, done.map { it.second })
+          ActivitySyncState(
+              waiting.size,
+              done.map { it.second },
+              waiting.map { it.second.activityId }.toSet(),
+          )
         }
       }
 

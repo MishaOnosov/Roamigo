@@ -30,9 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -51,6 +51,7 @@ import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.ui.components.PHOTO_FADE_IN_MILLIS
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
 import com.swent.roamigo.ui.components.PhotoShimmer
+import com.swent.roamigo.ui.theme.Lagoon
 
 /** Test tags of the destination card. */
 internal object DestinationCardTestTags {
@@ -112,7 +113,7 @@ fun DestinationCard(
                 .data(photo?.imageUrl)
                 .crossfade(PHOTO_FADE_IN_MILLIS)
                 .build(),
-        error = painterResource(R.drawable.destination_placeholder),
+        error = ColorPainter(Lagoon),
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize(),

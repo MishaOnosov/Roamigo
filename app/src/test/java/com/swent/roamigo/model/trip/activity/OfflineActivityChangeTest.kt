@@ -286,7 +286,10 @@ class OfflineActivityChangeTest {
       // Scheduled now, so the removal is completed even if the app is closed before its deadline.
       assertEquals(listOf("owner"), schedules)
       assertTrue(attempts.isEmpty())
-      assertEquals(ActivitySyncState(1, emptyList()), repository.observeSyncState("trip").first())
+      assertEquals(
+          ActivitySyncState(1, emptyList(), setOf("museum")),
+          repository.observeSyncState("trip").first(),
+      )
     }
   }
 
@@ -931,7 +934,10 @@ class OfflineActivityChangeTest {
           listOf(HeldActivityRemoval("trip", "museum", "Museum", deadline)),
           repository.observeHeldRemovals().first(),
       )
-      assertEquals(ActivitySyncState(1, emptyList()), repository.observeSyncState("trip").first())
+      assertEquals(
+          ActivitySyncState(1, emptyList(), setOf("museum")),
+          repository.observeSyncState("trip").first(),
+      )
       assertEquals(listOf("zoo"), repository.observeActivities("trip").first().map { it.uid })
     }
   }

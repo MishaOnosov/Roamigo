@@ -263,7 +263,7 @@ class TripReadyScreenTest {
         Bundle().apply {
           putString(
               "url",
-              "android.resource://com.swent.roamigo/${R.drawable.destination_placeholder}",
+              "android.resource://com.swent.roamigo/${R.drawable.auth_lisbon}",
           )
           putString("creator", "Photographer")
           putString("title", "City skyline")
@@ -290,7 +290,7 @@ class TripReadyScreenTest {
         Bundle().apply {
           putString(
               "url",
-              "android.resource://com.swent.roamigo/${R.drawable.destination_placeholder}",
+              "android.resource://com.swent.roamigo/${R.drawable.auth_lisbon}",
           )
           putString("license", "Public domain")
         }
