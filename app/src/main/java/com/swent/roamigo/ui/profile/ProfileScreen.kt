@@ -4,6 +4,7 @@ package com.swent.roamigo.ui.profile
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,10 +65,9 @@ import com.swent.roamigo.model.notification.NotificationRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.AppBottomBar
 import com.swent.roamigo.ui.components.DestructiveConfirmationDialog
+import com.swent.roamigo.ui.components.DestructiveTextButton
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
-import com.swent.roamigo.ui.theme.Ink
 import com.swent.roamigo.ui.theme.Spacing
-import com.swent.roamigo.ui.theme.Sun
 
 /**
  * Connects [authRepository] to [ProfileScreen] and forwards successful sign-out.
@@ -78,6 +78,8 @@ import com.swent.roamigo.ui.theme.Sun
  * @param onEditNameClick Opens the display name setting; the card is not tappable while it is null.
  * @param onChangePictureClick Opens the profile picture setting; the card is not tappable while it
  *   is null.
+ * @param onDeleteAccountClick Opens the account deletion screen; its button is hidden while it is
+ *   null.
  * @param onStillSignedIn Called when Profile is shown with no sign-out in progress or completed: on
  *   first composition, and again when a sign-out fails. A failure can come after the account was
  *   already signed out, so callers must check the current user before acting on it. It is not
@@ -101,6 +103,7 @@ fun ProfileRoute(
     onChangePictureClick: (() -> Unit)? = null,
     onNotificationsClick: (() -> Unit)? = null,
     onIncomingInvitationsClick: (() -> Unit)? = null,
+    onDeleteAccountClick: (() -> Unit)? = null,
     endSession: suspend () -> Result<Unit> = { authRepository.signOut() },
     onStillSignedIn: () -> Unit = {},
 ) {
@@ -134,6 +137,7 @@ fun ProfileRoute(
       unreadCount = unreadCount,
       onNotificationsClick = onNotificationsClick,
       onIncomingInvitationsClick = onIncomingInvitationsClick,
+      onDeleteAccountClick = onDeleteAccountClick,
   )
 }
 
@@ -180,8 +184,8 @@ internal fun isProfileSigningOut(
 }
 
 /**
- * Shows the signed-in account. A null [onEditNameClick] or [onChangePictureClick] hides its button,
- * so the screen never offers an action that does nothing.
+ * Shows the signed-in account. A null [onEditNameClick], [onChangePictureClick] or
+ * [onDeleteAccountClick] hides its button, so the screen never offers an action that does nothing.
  *
  * While [ProfileUiState.signingOut] is true, which can last several seconds offline while the
  * downloaded data is cleared, the bottom bar, Back and the rows that open other screens do nothing
@@ -201,6 +205,7 @@ fun ProfileScreen(
     unreadCount: Int = 0,
     onNotificationsClick: (() -> Unit)? = null,
     onIncomingInvitationsClick: (() -> Unit)? = null,
+    onDeleteAccountClick: (() -> Unit)? = null,
 ) {
   var confirmingLogOut by rememberSaveable { mutableStateOf(false) }
   val canLeave = !state.signingOut
@@ -254,14 +259,15 @@ fun ProfileScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
           Box(
-              modifier = Modifier.size(88.dp).background(Sun, CircleShape),
+              modifier =
+                  Modifier.size(88.dp).background(MaterialTheme.colorScheme.secondary, CircleShape),
               contentAlignment = Alignment.Center,
           ) {
             Text(
                 state.user.displayName.take(1),
                 modifier = Modifier.testTag(C.Tag.profile_avatar),
                 style = MaterialTheme.typography.displaySmall,
-                color = Ink,
+                color = MaterialTheme.colorScheme.onSecondary,
             )
             // Drawn over the initial, which stays visible while loading or if the photo fails.
             state.user.profilePictureUrl?.let { url ->
@@ -340,6 +346,15 @@ fun ProfileScreen(
         } else {
           Text(stringResource(R.string.profile_log_out))
         }
+      }
+      if (onDeleteAccountClick != null) {
+        DestructiveTextButton(
+            label = stringResource(R.string.delete_account_title),
+            onClick = onDeleteAccountClick,
+            enabled = !state.signedOut && canLeave,
+            modifier =
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(C.Tag.profile_delete_account),
+        )
       }
     }
   }
@@ -446,17 +461,25 @@ private fun ProfileCardRow(
       }
     }
   }
-  val shape = MaterialTheme.shapes.small
-  val color = MaterialTheme.colorScheme.surfaceVariant
+  val shape = MaterialTheme.shapes.medium
+  val color = MaterialTheme.colorScheme.surface
+  val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
   if (onClick != null) {
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = shape,
         color = color,
+        border = border,
         content = content,
     )
   } else {
-    Surface(modifier = modifier.fillMaxWidth(), shape = shape, color = color, content = content)
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = shape,
+        color = color,
+        border = border,
+        content = content,
+    )
   }
 }

@@ -19,6 +19,16 @@ interface AuthRepository {
    */
   suspend fun signInWithGoogle(credential: Credential): Result<AuthenticatedUser>
 
+  /**
+   * Confirms that the signed-in user still owns the account, which renews its last sign-in time.
+   * The signed-in account never changes: a credential of another account fails with
+   * [AuthException.DifferentAccount].
+   *
+   * @return Success, or an [AuthException] on failure. Coroutine cancellation is thrown instead of
+   *   returned as a failure.
+   */
+  suspend fun reauthenticateWithGoogle(credential: Credential): Result<Unit>
+
   /** Returns a snapshot of the current account, or null when no user is signed in. */
   fun getCurrentUser(): AuthenticatedUser?
 

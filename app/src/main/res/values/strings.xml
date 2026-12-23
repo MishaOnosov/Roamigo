@@ -478,6 +478,35 @@
     <string name="profile_log_out">Log out</string>
     <string name="profile_signing_out">Signing out…</string>
     <string name="profile_email">%1$s · Signed in with Google</string>
+    <!-- Account deletion. The rows say exactly what functions/src/accountDeletion.ts does. -->
+    <string name="delete_account_title">Delete account</string>
+    <string name="delete_account_close">Close</string>
+    <string name="delete_account_heading">What happens to your data</string>
+    <string name="delete_account_trips">You leave every trip</string>
+    <string name="delete_account_trips_description">Your friends keep the trips and plans, without your name on what you added. Trips you organise go to the member who joined first.</string>
+    <string name="delete_account_photos">Your photos are removed</string>
+    <string name="delete_account_photos_description">Including ones shared with a group</string>
+    <string name="delete_account_votes">Your votes no longer show your name</string>
+    <string name="delete_account_votes_description">Finished votes keep their result. In open votes your choice is withdrawn, and the organiser takes over the ones you started.</string>
+    <string name="delete_account_solo_trips">Trips only you are in are deleted</string>
+    <string name="delete_account_solo_trips_description">They can’t be recovered</string>
+    <string name="delete_account_profile">Your profile and friends are removed</string>
+    <string name="delete_account_profile_description">With your friend requests, trip invitations, notifications and shared locations</string>
+    <string name="delete_account_warning">This can’t be undone. You may be asked to sign in again to confirm it’s you.</string>
+    <string name="delete_account_action">Delete my account</string>
+    <string name="delete_account_keep">Keep my account</string>
+    <string name="delete_account_in_progress">Deleting your account…</string>
+    <string name="delete_account_finish">Finish signing out</string>
+    <string name="delete_account_confirm_title">Delete your account for good?</string>
+    <string name="delete_account_confirm_message">Your profile, your photos and the trips only you are in will be deleted. Nobody can bring them back.</string>
+    <string name="delete_account_offline">You need a connection to delete your account. Connect and try again.</string>
+    <string name="delete_account_not_available">Deleting accounts isn’t available right now. Nothing was deleted. Please try again later.</string>
+    <string name="delete_account_failed">Your account couldn’t be deleted completely. Some of your data may already be gone. Try again to finish.</string>
+    <string name="delete_account_sign_in_cancelled">Sign in again to confirm it’s you. Your account was not deleted.</string>
+    <string name="delete_account_sign_in_failed">We couldn’t confirm it’s you. Your account was not deleted. Please try again.</string>
+    <string name="delete_account_wrong_account">That’s a different Google account. Choose the one you’re signed in with. Your account was not deleted.</string>
+    <string name="delete_account_session_changed">You’re no longer signed in to this account. Go back and open your profile again.</string>
+    <string name="delete_account_sign_out_failed">Your account is deleted, but this phone couldn’t finish signing out. Please try again.</string>
     <!-- In-app notifications -->
     <string name="notifications_title">Notifications</string>
     <string name="notifications_profile_description">Trip votes</string>

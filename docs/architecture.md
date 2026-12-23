@@ -167,6 +167,7 @@ Collection layout, as enforced by `firestore.rules`. The field-level schema, inc
 | `trips/{tripId}/votes/{voteId}` and `.../ballots/{userId}` | Votes and one ballot per member. Live results come from Firestore snapshot listeners. |
 | `users/{userId}` and `users/{userId}/notifications/{id}` | Profiles and the in-app notification inbox. |
 | `friendships/{id}`, `userSearchMetadata`, `userEmailLookups` | Friends and the lookups behind friend search. |
+| `accountDeletions/{userId}` | Progress of an account deletion that has not finished; functions only. |
 
 **Photos are stored in Firestore, not in Cloud Storage**, because Cloud Storage needs a paid plan. The client compresses to at most 700,000 bytes (`BitmapPhotoCompressor`); the rules accept up to 800,000 bytes, which leaves room for metadata inside Firestore's 1 MiB document limit. If photos ever move to Cloud Storage, `storage.rules` must keep them member-only.
 
@@ -198,6 +199,7 @@ Source in `functions/src`, region `europe-west1`, Node 24. Deploy with `firebase
 | `deleteTrip` | callable | Lets the trip owner delete the trip: revokes its pending invitations, removes the trip with all its sub-collections, then its Realtime Database entries. Clients can never delete a trip themselves. |
 | `updateTrip` | callable | Lets the trip organiser change the name, destinations and dates of a trip that has not ended. The caller sends the `detailsVersion` it opened: when the trip was edited since, the edit is refused with `aborted` and nothing is overwritten, unless the trip already stores exactly these details, as after a lost answer. Activities outside the new dates stay; the Plan still offers their days. |
 | `leaveTrip` | callable | Lets a member leave, with the same removal as `removeTripMember`: `memberIds`, the member document, their own friend invitation, and their live location through `syncTripMember`. The organiser is refused. The invite links keep working, because leaving is the person's own choice. Leaving a trip one is not in succeeds, so a retry is safe. |
+| `deleteAccount` | callable | Deletes the caller's own account, data first and sign-in last. See [Account deletion](#account-deletion). |
 | `reclaimEmailLookup` | callable | Lets a user with a verified email take over the lookup entry that friend search uses to find them by email. |
 | `createRevote`, `resolveVoteByOwner` | callable | Trusted resolution of tied votes. See [functions/README.md](../functions/README.md). |
 | `syncTripMember` | Firestore trigger | When `trips/{id}/members/{uid}` changes, updates the `tripMembers` mirror in the Realtime Database. |
@@ -207,6 +209,30 @@ Source in `functions/src`, region `europe-west1`, Node 24. Deploy with `firebase
 The Android side calls callables through a service interface (for example `TripInvitationService` with its `...Functions` implementation) so ViewModels can be tested with a fake. A callable's `HttpsError` codes are mapped to typed exceptions there.
 
 `functions/src/backfillTripMembersCli.ts` is a one-off tool (`npm --prefix functions run backfill:trip-members`) that repairs the `members` documents of trips created before membership was mirrored.
+
+### Account deletion
+
+`deleteAccount` (`functions/src/accountDeletion.ts`) takes no arguments: the account is the one in the verified token. It refuses a sign-in older than five minutes (`auth_time`) with `failed-precondition`, and the app then asks for the Google account again and repeats the call.
+
+| Data | What happens |
+|---|---|
+| Trips with no other member | Deleted, with the same code as `deleteTrip`. |
+| Trips of others | The user leaves; the plan stays. |
+| Trips they organise with others | Handed to the member with the earliest `joinTime`, then left. `ownerId` and the member's `OWNER` role change in the same transaction. Members without a sign-in account are passed over while there is another. |
+| Photos | Deleted in every trip, also in trips they were removed from. |
+| Ballots | In a closed vote, moved to a random ID so the count and result stay; in an open vote, deleted. |
+| Votes and suggestions they created | An open vote goes to the organiser, because only its creator can close it, together with its suggestion. Anything else names `deleted-user`. |
+| Activities, tie resolutions | Kept, naming `deleted-user`. |
+| Invitations sent and received, the inbox entries of people they invited, friendships and requests, activity markers | Deleted. |
+| Live locations and the `tripMembers` mirror | Deleted. |
+| Profile, inbox, email lookup, search metadata | Deleted. |
+| Firebase Authentication account | Deleted last. |
+
+Each step searches for what is left, so repeating a call that crashed or timed out finishes it, and the user can still sign in until the last step. Trips that were left or partly deleted can no longer be found from the user, so their IDs are kept in `accountDeletions/{userId}` until the end. If another device joins or creates a trip meanwhile, the call stops with `aborted` before the sign-in account is touched.
+
+The user's data inside trips is found with collection group queries, which need the field overrides in `firestore.indexes.json`. Deploy those indexes and wait until they are built before the function; it checks them first and changes nothing when one is missing. Removing the sign-in account does not end an ID token that is already issued: another device can still act as the user for up to an hour, for example publish the profile again.
+
+On the phone nothing changes until the server confirms. The app then runs the normal sign-out, which leaves this account's waiting offline drafts on the device, as for any sign-out.
 
 ## Security boundaries
 

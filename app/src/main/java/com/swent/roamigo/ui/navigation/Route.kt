@@ -17,6 +17,7 @@ object Route {
   const val AUTHENTICATION = "authentication"
   const val TRIPS = "trips"
   const val PROFILE = "profile"
+  const val DELETE_ACCOUNT = "profile/delete_account"
   const val NOTIFICATIONS = "notifications"
   const val INCOMING_INVITATIONS = "incoming_invitations"
   const val FRIENDS = "friends"

@@ -155,6 +155,41 @@ class AuthRepositoryFirebaseTest {
   }
 
   @Test
+  fun reauthenticationConfirmsTheCurrentUserWithoutSigningInAgain() = runTest {
+    val user = firebaseUser()
+    `when`(auth.currentUser).thenReturn(user)
+    `when`(user.reauthenticate(firebaseCredential)).thenReturn(Tasks.forResult(null))
+
+    assertTrue(repository.reauthenticateWithGoogle(credential()).isSuccess)
+
+    verify(user).reauthenticate(firebaseCredential)
+    verify(auth, never()).signInWithCredential(any())
+  }
+
+  @Test
+  fun reauthenticationWithAnotherAccountIsToldApartFromARejectedCredential() = runTest {
+    val user = firebaseUser()
+    `when`(auth.currentUser).thenReturn(user)
+    suspend fun failureFor(code: String): Throwable? {
+      `when`(user.reauthenticate(firebaseCredential))
+          .thenReturn(Tasks.forException(FirebaseAuthInvalidCredentialsException(code, "no")))
+      return repository.reauthenticateWithGoogle(credential()).exceptionOrNull()
+    }
+
+    assertTrue(failureFor("ERROR_USER_MISMATCH") is AuthException.DifferentAccount)
+    val rejected = failureFor("ERROR_INVALID_CREDENTIAL")
+    assertTrue(rejected is AuthException.InvalidCredential)
+    assertFalse(rejected is AuthException.DifferentAccount)
+  }
+
+  @Test
+  fun reauthenticationNeedsASignedInUser() = runTest {
+    val result = repository.reauthenticateWithGoogle(credential())
+
+    assertTrue(result.exceptionOrNull() is AuthException.Unknown)
+  }
+
+  @Test
   fun authObservationEmitsCurrentAccountSignOutAndAccountChanges() = runTest {
     var currentAccount: FirebaseUser? = firebaseUser()
     lateinit var listener: FirebaseAuth.AuthStateListener

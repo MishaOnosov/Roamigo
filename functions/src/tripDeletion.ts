@@ -11,17 +11,34 @@ import {requireOwner, userIdOf} from "./tripInvitations.js";
 export const deleteTrip = onCall(callableOptions, async (request) => {
   const userId = userIdOf(request);
   const tripId = documentId(request.data?.tripId);
+  await removeTrip(tripId, (trip) => {
+    requireOwner(trip, userId);
+    return true;
+  });
+  return {};
+});
+
+/**
+ * Deletes a trip with its sub-collections, pending invitations and live entries. Safe to repeat.
+ *
+ * mayDelete is asked inside the transaction that stops the invitations: it may throw to refuse, or
+ * return false to leave the trip untouched. Returns whether the trip was deleted.
+ */
+export async function removeTrip(
+  tripId: string,
+  mayDelete: (trip: FirebaseFirestore.DocumentData) => boolean,
+): Promise<boolean> {
   const db = getFirestore();
   const tripRef = db.doc(`trips/${tripId}`);
 
   // Invitations are stopped first, in one transaction with the owner check, so nobody can join
   // the trip while it is being removed.
-  await db.runTransaction(async (transaction) => {
+  const allowed = await db.runTransaction(async (transaction) => {
     const trip = (await transaction.get(tripRef)).data();
     // Without a trip document there is no owner left to protect: this is a retry, and only what
     // a previous attempt left behind remains to clean up.
-    if (!trip) return;
-    requireOwner(trip, userId);
+    if (!trip) return true;
+    if (!mayDelete(trip)) return false;
 
     const links = await transaction.get(db.collection("tripInvitations")
       .where("tripId", "==", tripId)
@@ -40,7 +57,9 @@ export const deleteTrip = onCall(callableOptions, async (request) => {
     notifications
       .filter((notification) => notification.exists && notification.get("isRead") !== true)
       .forEach((notification) => transaction.update(notification.ref, {isRead: true}));
+    return true;
   });
+  if (!allowed) return false;
 
   // Both steps are idempotent, so they always run: a retry also removes what a part-way failure
   // left behind, since recursiveDelete deletes the trip document even when some of its
@@ -50,5 +69,5 @@ export const deleteTrip = onCall(callableOptions, async (request) => {
     [`tripMembers/${tripId}`]: null,
     [`locations/${tripId}`]: null,
   });
-  return {};
-});
+  return true;
+}
