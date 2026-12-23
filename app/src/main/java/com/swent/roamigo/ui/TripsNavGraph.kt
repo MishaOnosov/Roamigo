@@ -166,13 +166,14 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
   composable(Route.TRIP_OVERVIEW_MAP) {
     TripOverviewMapRoute(
         tripRepository = env.tripRepository,
-        onMarkerClick = { tripId ->
+        onOpenTrip = { tripId ->
           navController.navigate(Route.tripDetails(tripId, openMap = true))
         },
         onTripsClick = env.onTripsClick,
         onMapClick = {},
         onFriendsClick = env.onFriendsClick,
         destinationRepository = env.destinationRepository,
+        connectivityRepository = env.connectivityRepository,
     )
   }
 }

@@ -4,6 +4,8 @@ package com.swent.roamigo.ui.map
 import androidx.lifecycle.ViewModelStore
 import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.connectivity.ConnectivityRepository
+import com.swent.roamigo.model.connectivity.FakeConnectivityRepository
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.FakeDestinationRepository
 import com.swent.roamigo.model.trip.FakeTripRepository
@@ -15,6 +17,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -279,8 +282,105 @@ class TripOverviewMapViewModelTest {
   private fun createViewModel(
       repository: TripRepository,
       destinations: FakeDestinationRepository? = null,
+      connectivity: ConnectivityRepository? = null,
   ): TripOverviewMapViewModel =
-      TripOverviewMapViewModel(repository, destinations).also { store.put("map", it) }
+      TripOverviewMapViewModel(repository, destinations, connectivity).also { store.put("map", it) }
+
+  @Test
+  fun countsTheDifferentCountriesOfAllDestinations() = runTest {
+    val viewModel = createViewModel(repository { listOf(trip("a", listOf(lisbon, porto))) })
+
+    advanceUntilIdle()
+
+    assertEquals(1, viewModel.uiState.value.countryCount)
+  }
+
+  @Test
+  fun doesNotCountCountriesWhenOneIsUnknown() = runTest {
+    val viewModel = createViewModel(repository { listOf(trip("a", listOf(lisbon, paris))) })
+
+    advanceUntilIdle()
+
+    assertNull(viewModel.uiState.value.countryCount)
+  }
+
+  @Test
+  fun aDestinationOffTheGlobeHasNoPin() = runTest {
+    val nowhere = TripLocation(latitude = 120.0, longitude = 0.0, name = "Nowhere")
+    val viewModel =
+        createViewModel(repository { listOf(trip("bad", listOf(nowhere)), trip("good")) })
+
+    advanceUntilIdle()
+
+    assertEquals(listOf("good"), viewModel.uiState.value.markers.map { it.tripId })
+  }
+
+  @Test
+  fun selectsAndClosesAKnownTripOnly() = runTest {
+    val viewModel = createViewModel(repository { listOf(trip("a")) })
+    advanceUntilIdle()
+
+    viewModel.selectTrip("unknown")
+    assertNull(viewModel.uiState.value.selectedTripId)
+    viewModel.selectTrip("a")
+    assertEquals("a", viewModel.uiState.value.selectedTripId)
+    viewModel.closeTrip()
+    assertNull(viewModel.uiState.value.selectedTripId)
+  }
+
+  @Test
+  fun aReloadKeepsTheSelectionOnlyWhileTheTripExists() = runTest {
+    var trips = listOf(trip("a"), trip("b"))
+    val viewModel = createViewModel(repository { trips })
+    advanceUntilIdle()
+    viewModel.selectTrip("a")
+
+    viewModel.loadTrips()
+    advanceUntilIdle()
+    assertEquals("a", viewModel.uiState.value.selectedTripId)
+
+    trips = listOf(trip("b"))
+    viewModel.loadTrips()
+    advanceUntilIdle()
+    assertNull(viewModel.uiState.value.selectedTripId)
+  }
+
+  @Test
+  fun aPhotoNotFoundOfflineIsLookedUpAgainWhenBackOnline() = runTest {
+    val connectivity = FakeConnectivityRepository(isOnlineInitially = false)
+    var found: DestinationPhoto? = null
+    val destinations = FakeDestinationRepository(cachedPhoto = { found })
+    val viewModel =
+        createViewModel(
+            repository { listOf(trip("a", listOf(lisbon))) },
+            destinations,
+            connectivity,
+        )
+    advanceUntilIdle()
+    assertTrue(viewModel.uiState.value.isOffline)
+    assertTrue(viewModel.uiState.value.photos.isEmpty())
+
+    found = photoOf("l")
+    connectivity.online.value = true
+    advanceUntilIdle()
+
+    assertFalse(viewModel.uiState.value.isOffline)
+    assertEquals(mapOf("a" to photoOf("l")), viewModel.uiState.value.photos)
+  }
+
+  @Test
+  fun aFailingConnectivityCheckDoesNotStopTheTripsFromLoading() = runTest {
+    val broken =
+        object : ConnectivityRepository {
+          override val isOnline = flow<Boolean> { error("no network service") }
+        }
+    val viewModel = createViewModel(repository { listOf(trip("a")) }, connectivity = broken)
+
+    advanceUntilIdle()
+
+    assertFalse(viewModel.uiState.value.isOffline)
+    assertEquals(listOf("a"), viewModel.uiState.value.markers.map { it.tripId })
+  }
 
   private val lisbon = TripLocation(38.7, -9.1, "Lisbon", "PT", destinationId = "geonames:1")
   private val porto = TripLocation(41.1, -8.6, "Porto", "PT", destinationId = "geonames:2")
@@ -310,9 +410,9 @@ class TripOverviewMapViewModelTest {
     advanceUntilIdle()
 
     assertEquals(mapOf("a" to photoOf("lisbon")), viewModel.uiState.value.photos)
-    // Only the first destination is asked for, and a trip without a city id is not.
+    // Only the first destination is asked for; a trip without a city id is searched by name.
     assertEquals(listOf("geonames:1"), destinations.cachedPhotoRequests)
-    assertTrue(destinations.searchQueries.isEmpty())
+    assertEquals(listOf("Paris"), destinations.searchQueries)
   }
 
   @Test

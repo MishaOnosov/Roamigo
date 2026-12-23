@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
-class TripRowsTest {
+class TripCardsTest {
   @get:Rule val composeRule = createComposeRule()
 
   private fun marker(id: String, tripId: String, title: String, place: String) =
@@ -38,90 +38,88 @@ class TripRowsTest {
           longitude = 0.0,
       )
 
-  @Test
-  fun eachTripGetsOneRowListingItsDestinationsInOrder() {
+  private val today = LocalDate.of(2026, 10, 9)
+
+  private fun show(
+      vararg markers: TripMarkerUiState,
+      photos: Map<String, DestinationPhoto> = emptyMap(),
+      onTripClick: (String) -> Unit = {},
+  ) {
     composeRule.setContent {
-      RoamigoTheme {
-        TripRows(
-            markers =
-                listOf(
-                    marker("a1", "trip-a", "Portugal", "Lisbon"),
-                    marker("a2", "trip-a", "Portugal", "Porto"),
-                    marker("b1", "trip-b", "Japan", "Kyoto"),
-                ),
-            onTripClick = {},
-        )
-      }
+      RoamigoTheme { TripCards(markers.toList(), photos, today, onTripClick) }
     }
+  }
+
+  private fun dated(start: LocalDate, end: LocalDate) =
+      marker("a1", "trip-a", "Portugal", "Lisbon").copy(startDate = start, endDate = end)
+
+  @Test
+  fun eachTripGetsOneCardNamingItsCity() {
+    show(marker("a1", "trip-a", "Portugal", "Lisbon"), marker("b1", "trip-b", "Japan", "Kyoto"))
 
     composeRule.onNodeWithTag(C.Tag.trip_overview_row_prefix + "trip-a").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.trip_overview_row_prefix + "trip-b").assertIsDisplayed()
-    composeRule.onNodeWithText("Lisbon → Porto").assertIsDisplayed()
+    composeRule.onNodeWithText("Lisbon").assertIsDisplayed()
     composeRule.onNodeWithText("Kyoto").assertIsDisplayed()
   }
 
   @Test
-  fun clickingARowOpensThatTrip() {
-    val opened = mutableListOf<String>()
-    composeRule.setContent {
-      RoamigoTheme {
-        TripRows(
-            markers =
-                listOf(
-                    marker("a1", "trip-a", "Portugal", "Lisbon"),
-                    marker("b1", "trip-b", "Japan", "Kyoto"),
-                ),
-            onTripClick = { opened += it },
-        )
-      }
-    }
+  fun clickingACardChoosesThatTrip() {
+    val chosen = mutableListOf<String>()
+    show(
+        marker("a1", "trip-a", "Portugal", "Lisbon"),
+        marker("b1", "trip-b", "Japan", "Kyoto"),
+        onTripClick = { chosen += it },
+    )
 
     composeRule.onNodeWithTag(C.Tag.trip_overview_row_prefix + "trip-b").performClick()
 
-    assertEquals(listOf("trip-b"), opened)
+    assertEquals(listOf("trip-b"), chosen)
   }
 
   @Test
-  fun aTripNamedAfterItsOnlyDestinationIsNotRepeatedInItsRow() {
-    composeRule.setContent {
-      RoamigoTheme {
-        TripRows(
-            markers = listOf(marker("w1", "trip-w", "Warsaw", "Warsaw")),
-            onTripClick = {},
-        )
-      }
-    }
+  fun aTripNamedAfterItsCityIsNotRepeatedOnItsCard() {
+    show(marker("w1", "trip-w", "Warsaw", "Warsaw"))
 
     composeRule.onAllNodesWithText("Warsaw").assertCountEquals(1)
   }
 
   @Test
-  fun aRowShowsTheTripDatesAndHowSoonItStarts() {
-    composeRule.setContent {
-      RoamigoTheme {
-        TripRows(
-            markers =
-                listOf(
-                    marker("a1", "trip-a", "Portugal", "Lisbon")
-                        .copy(
-                            startDate = LocalDate.of(2026, 10, 12),
-                            endDate = LocalDate.of(2026, 10, 19),
-                        )
-                ),
-            onTripClick = {},
-            today = LocalDate.of(2026, 10, 9),
-        )
-      }
-    }
+  fun anUpcomingTripSaysSoAndHowSoonItStarts() {
+    show(dated(LocalDate.of(2026, 10, 12), LocalDate.of(2026, 10, 19)))
 
-    composeRule.onNodeWithText("Mon 12 Oct – Mon 19 Oct, in 3 days").assertIsDisplayed()
+    composeRule.onNodeWithText("12 Oct – 19 Oct").assertIsDisplayed()
+    composeRule.onNodeWithText("Upcoming, in 3 days").assertIsDisplayed()
   }
 
   @Test
-  fun withoutTripsNoRowIsShown() {
-    composeRule.setContent { RoamigoTheme { TripRows(markers = emptyList(), onTripClick = {}) } }
+  fun aTripFarAheadIsOnlyUpcoming() {
+    show(dated(today.plusDays(SOON_DAYS + 1), today.plusDays(30)))
 
-    composeRule.onNodeWithTag(C.Tag.trip_overview_row_prefix + "trip-a").assertDoesNotExist()
+    composeRule.onNodeWithText("Upcoming").assertIsDisplayed()
+  }
+
+  @Test
+  fun aTripEndingTodayIsInProgress() {
+    show(dated(today.minusDays(2), today))
+
+    composeRule.onNodeWithText("In progress").assertIsDisplayed()
+  }
+
+  @Test
+  fun aTripOfAnotherYearIsPastAndShowsTheYear() {
+    show(dated(LocalDate.of(2025, 5, 1), LocalDate.of(2025, 5, 1)))
+
+    composeRule.onNodeWithText("1 May 2025").assertIsDisplayed()
+    composeRule.onNodeWithText("Past").assertIsDisplayed()
+  }
+
+  @Test
+  fun aTripWithoutDatesHasNoStatus() {
+    show(marker("a1", "trip-a", "Portugal", "Lisbon"))
+
+    composeRule.onNodeWithText("Upcoming").assertDoesNotExist()
+    composeRule.onNodeWithText("Past").assertDoesNotExist()
   }
 
   private val photo =
@@ -135,32 +133,25 @@ class TripRowsTest {
       )
 
   @Test
-  fun aRowShowsThePhotoOfItsTripOrAPlaceholderAndOnlyAPhotoHasACredit() {
-    composeRule.setContent {
-      RoamigoTheme {
-        TripRows(
-            markers =
-                listOf(
-                    marker("a1", "trip-a", "Portugal", "Lisbon"),
-                    marker("b1", "trip-b", "Japan", "Kyoto"),
-                ),
-            onTripClick = {},
-            photos = mapOf("trip-a" to photo),
-        )
-      }
-    }
+  fun aCardShowsThePhotoOfItsTripOrItsInitialAndOnlyAPhotoHasACredit() {
+    show(
+        marker("a1", "trip-a", "Portugal", "Lisbon"),
+        marker("b1", "trip-b", "Japan", "Kyoto"),
+        photos = mapOf("trip-a" to photo),
+        onTripClick = {},
+    )
 
     composeRule
-        .onNodeWithTag(TripRowTestTags.photo("trip-a"), useUnmergedTree = true)
+        .onNodeWithTag(TripImageTestTags.photo("trip-a"), useUnmergedTree = true)
         .assertExists()
     composeRule
-        .onNodeWithTag(TripRowTestTags.placeholder("trip-a"), useUnmergedTree = true)
-        .assertDoesNotExist()
+        .onNodeWithTag(TripImageTestTags.fallback("trip-a"), useUnmergedTree = true)
+        .assertExists()
     composeRule
-        .onNodeWithTag(TripRowTestTags.placeholder("trip-b"), useUnmergedTree = true)
+        .onNodeWithTag(TripImageTestTags.fallback("trip-b"), useUnmergedTree = true)
         .assertIsDisplayed()
     composeRule
-        .onNodeWithTag(TripRowTestTags.photo("trip-b"), useUnmergedTree = true)
+        .onNodeWithTag(TripImageTestTags.photo("trip-b"), useUnmergedTree = true)
         .assertDoesNotExist()
     composeRule
         .onNodeWithTag(TripRowTestTags.credit("trip-a"), useUnmergedTree = true)
@@ -173,15 +164,11 @@ class TripRowsTest {
   @Test
   fun thePhotoCreditOpensWithoutOpeningTheTripAndCanBeClosed() {
     val opened = mutableListOf<String>()
-    composeRule.setContent {
-      RoamigoTheme {
-        TripRows(
-            markers = listOf(marker("a1", "trip-a", "Portugal", "Lisbon")),
-            onTripClick = { opened += it },
-            photos = mapOf("trip-a" to photo),
-        )
-      }
-    }
+    show(
+        marker("a1", "trip-a", "Portugal", "Lisbon"),
+        photos = mapOf("trip-a" to photo),
+        onTripClick = { opened += it },
+    )
 
     composeRule
         .onNodeWithTag(TripRowTestTags.credit("trip-a"), useUnmergedTree = true)
@@ -198,15 +185,11 @@ class TripRowsTest {
   @Test
   @GraphicsMode(GraphicsMode.Mode.NATIVE)
   fun aPhotoThatLoadsIsDrawnInTheThumbnail() {
-    composeRule.setContent {
-      RoamigoTheme {
-        TripRows(
-            markers = listOf(marker("a1", "trip-a", "Portugal", "Lisbon")),
-            onTripClick = {},
-            photos = mapOf("trip-a" to photo),
-        )
-      }
-    }
+    show(
+        marker("a1", "trip-a", "Portugal", "Lisbon"),
+        photos = mapOf("trip-a" to photo),
+        onTripClick = {},
+    )
 
     // The fixture is solid magenta, so its centre pixel shows the image rather than the stock
     // placeholder or an empty box. The image loads off the main thread, hence the wait.
@@ -216,7 +199,7 @@ class TripRowsTest {
   private fun centrePixel(tripId: String): Int {
     val bitmap =
         composeRule
-            .onNodeWithTag(TripRowTestTags.photo(tripId), useUnmergedTree = true)
+            .onNodeWithTag(TripImageTestTags.photo(tripId), useUnmergedTree = true)
             .captureToImage()
             .asAndroidBitmap()
     return bitmap.getPixel(bitmap.width / 2, bitmap.height / 2)

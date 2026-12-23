@@ -170,8 +170,6 @@
         <item quantity="other">%d travelers</item>
     </plurals>
     <!-- Trip overview map -->
-    <string name="trip_overview_map_subtitle">All your trips</string>
-    <string name="trip_overview_map_hint">Tap a marker to open the trip</string>
     <string name="trip_schedule_past">past</string>
     <string name="trip_schedule_in_progress">in progress</string>
     <plurals name="trip_schedule_starts_in">
@@ -245,9 +243,6 @@
     <string name="trip_map_kind_suggested">Suggested</string>
     <string name="trip_map_stop_card">Selected place: %1$s</string>
     <string name="trip_map_stop_close">Close place details</string>
-    <string name="trip_overview_legend_upcoming">Upcoming</string>
-    <string name="trip_overview_legend_past">Past</string>
-    <string name="trip_overview_pin_label">%1$s, %2$s</string>
     <string name="trip_map_suggestion_marker_description">Suggestion: %1$s</string>
     <string name="trip_map_suggestion_proposed_time">Proposed for %1$s</string>
     <string name="trip_map_time_range">%1$s–%2$s</string>
@@ -1243,4 +1238,23 @@
     <string name="category_parks_and_nature">Parks and nature</string>
     <string name="category_shopping">Shopping</string>
     <string name="category_other">Other</string>
+    <!-- World map of all trips -->
+    <string name="world_map_title">Your world</string>
+    <string name="world_map_offline">Offline, showing saved trips</string>
+    <string name="world_map_show_all">Show all trips</string>
+    <string name="world_map_open_trip">Open trip</string>
+    <string name="world_map_close_trip">Close trip card</string>
+    <string name="world_map_pair">%1$s, %2$s</string>
+    <string name="world_map_date_range">%1$s – %2$s</string>
+    <string name="world_map_status_upcoming">Upcoming</string>
+    <string name="world_map_status_in_progress">In progress</string>
+    <string name="world_map_status_past">Past</string>
+    <plurals name="world_map_trips">
+        <item quantity="one">%1$d trip</item>
+        <item quantity="other">%1$d trips</item>
+    </plurals>
+    <plurals name="world_map_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
 </resources>
