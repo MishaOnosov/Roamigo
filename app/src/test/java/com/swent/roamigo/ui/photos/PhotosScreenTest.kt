@@ -108,14 +108,14 @@ class PhotosScreenTest {
   fun countsOnePhotoWaitingForAConnection() {
     show(PhotosUiState(isOnline = false, photos = waiting(1)))
 
-    bannerText("1 photo saved on this phone · waiting for a connection")
+    bannerText("1 photo saved on this phone, waiting for a connection")
   }
 
   @Test
   fun countsSeveralPhotosWaitingForAConnection() {
     show(PhotosUiState(isOnline = false, photos = waiting(3)))
 
-    bannerText("3 photos saved on this phone · waiting for a connection")
+    bannerText("3 photos saved on this phone, waiting for a connection")
   }
 
   @Test
@@ -404,7 +404,7 @@ class PhotosScreenTest {
   fun showsThePhotoAndMemberCountsOnceThePhotosAreRead() {
     show(PhotosUiState(uploaded = listOf(tripPhoto("a"), tripPhoto("b"))), memberCount = 1)
 
-    composeRule.onNodeWithTag(C.Tag.photos_summary).assertTextContains("2 photos · 1 person")
+    composeRule.onNodeWithTag(C.Tag.photos_summary).assertTextContains("2 photos, 1 person")
   }
 
   @Test
@@ -435,7 +435,7 @@ class PhotosScreenTest {
 
     composeRule
         .onNodeWithTag(C.Tag.photos_uploaded_prefix + "a")
-        .assertTextEquals("Unknown photographer", "${timeOf(1_000L)} · on the map")
+        .assertTextEquals("Unknown photographer", "${timeOf(1_000L)}, on the map")
   }
 
   @Test

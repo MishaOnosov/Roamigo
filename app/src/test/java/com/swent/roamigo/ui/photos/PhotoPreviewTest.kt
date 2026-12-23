@@ -204,7 +204,7 @@ class PhotoPreviewTest {
             PhotoLocationStatus.Locating to "Getting location…",
             PhotoLocationStatus.Attached(46.52, 6.63) to "Location attached",
             PhotoLocationStatus.Unavailable to "Location unavailable",
-            PhotoLocationStatus.Off to "Location off · Turn on in Map",
+            PhotoLocationStatus.Off to "Location off, Turn on in Map",
         )
         .forEach { (value, text) ->
           status.value = value

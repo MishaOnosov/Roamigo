@@ -607,12 +607,12 @@ class VotesNavigationTest {
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.vote_close_dialog).assertDoesNotExist()
     composeRule.onNodeWithText(vote.question).assertIsDisplayed()
-    composeRule.onNodeWithText("Vote closed · loading results…").assertIsDisplayed()
-    composeRule.onNodeWithText("Vote closed · no votes").assertDoesNotExist()
+    composeRule.onNodeWithText("Vote closed, loading results…").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, no votes").assertDoesNotExist()
     composeRule.runOnIdle {
       finalSource.value = Result.success(VoteSnapshotSource.SERVER_CONFIRMED)
     }
-    composeRule.onNodeWithText("Vote closed · no votes").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, no votes").assertIsDisplayed()
     composeRule.onNodeWithText("Vote").assertDoesNotExist()
     composeRule.runOnIdle {
       assertEquals(
@@ -1245,11 +1245,11 @@ class VotesNavigationTest {
         Result.success(VoteSnapshotSource.SERVER_CONFIRMED)
     openVotes()
     composeRule.onNodeWithText(vote.question).performClick()
-    composeRule.onNodeWithText("No votes cast · no winner").assertIsDisplayed()
+    composeRule.onNodeWithText("No votes cast, no winner").assertIsDisplayed()
 
     composeRule.runOnIdle { auth.signOut() }
 
-    composeRule.onNodeWithText("No votes cast · no winner").assertDoesNotExist()
+    composeRule.onNodeWithText("No votes cast, no winner").assertDoesNotExist()
     composeRule.onNodeWithText(vote.question).assertDoesNotExist()
   }
 
@@ -1264,12 +1264,12 @@ class VotesNavigationTest {
     composeRule.onNodeWithText("Decided").assertDoesNotExist()
     composeRule.onNodeWithText(vote.question).performClick()
     composeRule.onNodeWithText("Final results need a server connection.").assertIsDisplayed()
-    composeRule.onNodeWithText("No votes cast · no winner").assertDoesNotExist()
+    composeRule.onNodeWithText("No votes cast, no winner").assertDoesNotExist()
     composeRule.runOnIdle {
       repository.finalBallotSource(tripId, vote.uid).value =
           Result.success(VoteSnapshotSource.SERVER_CONFIRMED)
     }
-    composeRule.onNodeWithText("No votes cast · no winner").assertIsDisplayed()
+    composeRule.onNodeWithText("No votes cast, no winner").assertIsDisplayed()
     composeRule.onNodeWithText("Submit vote").assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
     composeRule.runOnIdle {
@@ -1280,7 +1280,7 @@ class VotesNavigationTest {
     composeRule.onNodeWithText("Back").performClick()
     composeRule.onNodeWithText("Decided").assertDoesNotExist()
     composeRule.onNodeWithText(vote.question).performClick()
-    composeRule.onNodeWithText("No votes cast · no winner").assertIsDisplayed()
+    composeRule.onNodeWithText("No votes cast, no winner").assertIsDisplayed()
   }
 
   @Test
@@ -1317,7 +1317,7 @@ class VotesNavigationTest {
     )
     openVotes()
     composeRule.onNodeWithText("Decided").assertIsDisplayed()
-    composeRule.onNodeWithText("Market · your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Market, your vote").assertIsDisplayed()
     composeRule
         .onNodeWithTag(C.Tag.decidedCheck(vote.uid), useUnmergedTree = true)
         .assertIsDisplayed()
@@ -1330,12 +1330,12 @@ class VotesNavigationTest {
     composeRule.onNodeWithText("2/2 agreed").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.voteResult("a")).assertIsDisplayed()
     composeRule
-        .onNode(hasText("Market · your vote") and hasText("Winner") and hasText("2 votes"))
+        .onNode(hasText("Market, your vote") and hasText("Winner") and hasText("2 votes"))
         .assertIsDisplayed()
     composeRule.onNode(hasText("Restaurant") and hasText("0 votes")).assertIsDisplayed()
     composeRule.onNodeWithText("Submit vote").assertDoesNotExist()
     composeRule.onNodeWithText("Back").performClick()
-    composeRule.onNodeWithText("Market · your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Market, your vote").assertIsDisplayed()
   }
 
   @Test

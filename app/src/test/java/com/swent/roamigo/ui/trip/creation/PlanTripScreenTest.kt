@@ -246,7 +246,7 @@ class PlanTripScreenTest {
     composeRule.onNodeWithText("City skyline").assertIsDisplayed()
     composeRule.onNodeWithText("Photo: A. Photographer").assertIsDisplayed()
     composeRule.onNodeWithText("© A. Photographer").assertIsDisplayed()
-    composeRule.onNodeWithText("CC BY-SA 4.0 · Cropped for display").assertIsDisplayed()
+    composeRule.onNodeWithText("CC BY-SA 4.0, Cropped for display").assertIsDisplayed()
     composeRule.onNodeWithText("View original").assertHasClickAction()
     composeRule.onNodeWithText("View license").assertHasClickAction()
     assertFalse(repository.photoRequests.any { it.stableId == destinations.last().stableId })
@@ -279,7 +279,7 @@ class PlanTripScreenTest {
     composeRule.onNodeWithTag(DestinationCardTestTags.photoCreditsFor(city.stableId)).performClick()
     composeRule.onNodeWithText("View original").assertHasClickAction()
     composeRule.onNodeWithText("View license").assertDoesNotExist()
-    composeRule.onNodeWithText("CC BY 4.0 · Cropped for display").assertIsDisplayed()
+    composeRule.onNodeWithText("CC BY 4.0, Cropped for display").assertIsDisplayed()
   }
 
   @Test
@@ -468,7 +468,7 @@ class PlanTripScreenTest {
     showScreen { state }
     composeRule
         .onNodeWithTag(PlanTripTestTags.DATES_FIELD)
-        .assertTextEquals("${tripDateRange(start, start.plusDays(7))} · 8 days")
+        .assertTextEquals("${tripDateRange(start, start.plusDays(7))}, 8 days")
 
     composeRule.runOnIdle { state = state.copy(endDate = start, isSelectingEndDate = true) }
 

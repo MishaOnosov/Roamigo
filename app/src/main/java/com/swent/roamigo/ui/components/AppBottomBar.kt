@@ -1,7 +1,11 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.components
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Map
@@ -9,7 +13,6 @@ import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -20,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -72,12 +77,18 @@ internal fun AppBottomBar(
   val density = LocalDensity.current
   val barDensity = Density(density.density, density.fontScale.coerceAtMost(MAX_LABEL_FONT_SCALE))
   CompositionLocalProvider(LocalDensity provides barDensity) {
-    Column {
-      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
+    // The bar floats above the screen edge; the system bar inset stays outside the card.
+    Box(
+        Modifier.fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+            .shadow(18.dp, MaterialTheme.shapes.large)
+            .clip(MaterialTheme.shapes.large)
+    ) {
       NavigationBar(
-          containerColor = MaterialTheme.colorScheme.background,
+          containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
           tonalElevation = 0.dp,
+          windowInsets = WindowInsets(0),
       ) {
         NavigationBarItem(
             selected = tripsSelected,
@@ -162,5 +173,5 @@ private fun navigationColors() =
         selectedTextColor = MaterialTheme.colorScheme.primary,
         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        indicatorColor = MaterialTheme.colorScheme.surface,
+        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
     )

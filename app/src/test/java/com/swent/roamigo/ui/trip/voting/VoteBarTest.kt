@@ -118,7 +118,7 @@ class VoteBarTest {
     assertEquals(bar("a"), bar("b"), 0.5f)
     assertEquals(bar("a"), fill("a"), 0.5f)
     assertEquals(0f, fill("b"), 0.5f)
-    composeRule.onNodeWithText("Market · your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Market, your vote").assertIsDisplayed()
     composeRule.onNodeWithText("Restaurant").assertIsDisplayed()
   }
 

@@ -114,7 +114,7 @@ class TripRowsTest {
       }
     }
 
-    composeRule.onNodeWithText("Mon 12 Oct – Mon 19 Oct · in 3 days").assertIsDisplayed()
+    composeRule.onNodeWithText("Mon 12 Oct – Mon 19 Oct, in 3 days").assertIsDisplayed()
   }
 
   @Test
@@ -188,7 +188,7 @@ class TripRowsTest {
         .performClick()
 
     composeRule.onNodeWithText("Photo: Ann Photographer").assertIsDisplayed()
-    composeRule.onNodeWithText("CC BY 4.0 · Cropped for display").assertIsDisplayed()
+    composeRule.onNodeWithText("CC BY 4.0, Cropped for display").assertIsDisplayed()
     assertEquals(emptyList<String>(), opened)
 
     composeRule.onNodeWithText("Close").performClick()

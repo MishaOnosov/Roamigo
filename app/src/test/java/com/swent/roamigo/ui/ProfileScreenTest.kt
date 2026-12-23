@@ -76,7 +76,7 @@ class ProfileScreenTest {
     // The row only carries the tag; its text lives in child nodes.
     composeRule
         .onNodeWithTag(C.Tag.profile_location_sharing_row)
-        .assert(hasAnyDescendant(hasText("Off by default · you turn it on per trip")))
+        .assert(hasAnyDescendant(hasText("Off by default, you turn it on per trip")))
   }
 
   @Test
@@ -102,7 +102,7 @@ class ProfileScreenTest {
 
     composeRule
         .onNodeWithTag(C.Tag.profile_email)
-        .assertTextEquals("sam@epfl.ch · Signed in with Google")
+        .assertTextEquals("sam@epfl.ch, Signed in with Google")
   }
 
   @Test

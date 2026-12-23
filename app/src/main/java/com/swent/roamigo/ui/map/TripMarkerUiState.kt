@@ -214,7 +214,7 @@ fun TripMarkerIcon(
         )
         if (status != null) {
           Text(
-              text = " · $status",
+              text = ", $status",
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               maxLines = 1,

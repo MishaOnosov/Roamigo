@@ -22,7 +22,7 @@ class EndedTripBannerTest {
 
     composeRule.onNodeWithTag(C.Tag.trip_ended_banner).assertIsDisplayed()
     composeRule
-        .onNodeWithText("This trip has ended · view only. Photos and memories stay with the group.")
+        .onNodeWithText("This trip has ended, view only. Photos and memories stay with the group.")
         .assertIsDisplayed()
   }
 }

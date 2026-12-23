@@ -162,7 +162,7 @@ internal fun EditTripScreen(
   }
 }
 
-/** The dates as "Sat 12 Oct – Sat 19 Oct · 8 days", in the order of the user's locale. */
+/** The dates as "Sat 12 Oct – Sat 19 Oct, 8 days", in the order of the user's locale. */
 @Composable
 internal fun EditTripDetails.dateSummary(): String {
   val formatter = rememberDayFormatter()

@@ -347,7 +347,7 @@ class TripRouteTest {
       runCatching {
         composeRule
             .onNodeWithTag(C.Tag.photo_preview_location)
-            .assertTextEquals("Location is on for your next photo · Retake to add it")
+            .assertTextEquals("Location is on for your next photo, Retake to add it")
       }
           .isSuccess
     }
@@ -488,7 +488,7 @@ class TripRouteTest {
       runCatching {
         composeRule
             .onNodeWithTag(C.Tag.photo_preview_location)
-            .assertTextEquals("Location off · Turn on in Map")
+            .assertTextEquals("Location off, Turn on in Map")
       }
           .isSuccess
     }
@@ -622,7 +622,7 @@ class TripRouteTest {
 
     composeRule.openTripPhotos()
 
-    composeRule.onNodeWithTag(C.Tag.photos_summary).assertTextEquals("2 photos · 1 person")
+    composeRule.onNodeWithTag(C.Tag.photos_summary).assertTextEquals("2 photos, 1 person")
     composeRule.runOnIdle { assertEquals(listOf("trip-id"), photoRequests) }
   }
 
@@ -1365,7 +1365,7 @@ class TripRouteTest {
     val sync = FakeTripSyncRepository(TripSyncState.Offline(2))
     showRoute(fromHistory = false, tripSync = sync)
 
-    composeRule.onNodeWithText("Offline · 2 waiting").assertIsDisplayed()
+    composeRule.onNodeWithText("Offline, 2 waiting").assertIsDisplayed()
     composeRule.runOnIdle { sync.state.value = TripSyncState.Syncing }
     composeRule.onNodeWithText("Syncing…").assertIsDisplayed()
     composeRule.runOnIdle { sync.state.value = TripSyncState.Synced }
@@ -1382,22 +1382,22 @@ class TripRouteTest {
       if (auth.getCurrentUser()?.uid == "member") first else second.filterNotNull()
     }
     showRoute(fromHistory = false, authRepository = auth, tripSync = sync)
-    composeRule.onNodeWithText("Offline · 2 waiting").assertIsDisplayed()
+    composeRule.onNodeWithText("Offline, 2 waiting").assertIsDisplayed()
 
     composeRule.runOnIdle {
       auth.setCurrentAccount(AuthenticatedUser("other", "Other", null, null))
     }
-    composeRule.onNodeWithText("Offline · 2 waiting").assertDoesNotExist()
+    composeRule.onNodeWithText("Offline, 2 waiting").assertDoesNotExist()
     composeRule.onNodeWithText("Synced").assertDoesNotExist()
 
     composeRule.runOnIdle { first.value = TripSyncState.Offline(5) }
-    composeRule.onNodeWithText("Offline · 5 waiting").assertDoesNotExist()
+    composeRule.onNodeWithText("Offline, 5 waiting").assertDoesNotExist()
 
     composeRule.runOnIdle { second.value = TripSyncState.Synced }
     composeRule.onNodeWithText("Synced").assertIsDisplayed()
     composeRule.runOnIdle { first.value = TripSyncState.Offline(7) }
     composeRule.onNodeWithText("Synced").assertIsDisplayed()
-    composeRule.onNodeWithText("Offline · 7 waiting").assertDoesNotExist()
+    composeRule.onNodeWithText("Offline, 7 waiting").assertDoesNotExist()
   }
 
   @Test
@@ -1417,7 +1417,7 @@ class TripRouteTest {
     showRoute(fromHistory = false, authRepository = auth, tripSync = sync)
     composeRule.waitUntil(timeoutMillis = 5_000) { offlineBanners() == 1 }
     composeRule.runOnIdle { first.sent.tryEmit(TripSentWork(photos = 1)) }
-    composeRule.onNodeWithText("Back online · sent 1 photo").assertIsDisplayed()
+    composeRule.onNodeWithText("Back online, sent 1 photo").assertIsDisplayed()
 
     composeRule.runOnIdle {
       auth.setCurrentAccount(AuthenticatedUser("other", "Other", null, null))
@@ -1432,7 +1432,7 @@ class TripRouteTest {
 
     // The new account is told its own work only, without the first account's photo.
     composeRule.runOnIdle { second.sent.tryEmit(TripSentWork(photos = 2)) }
-    composeRule.onNodeWithText("Back online · sent 2 photos").assertIsDisplayed()
+    composeRule.onNodeWithText("Back online, sent 2 photos").assertIsDisplayed()
     composeRule.runOnIdle { second.state.value = TripSyncState.Offline(0) }
     composeRule.openItinerary()
     composeRule.waitUntil(timeoutMillis = 5_000) { offlineBanners() == 1 }
@@ -1451,13 +1451,13 @@ class TripRouteTest {
       if (tripId == "trip-id") first else second.filterNotNull()
     }
     showRoute(fromHistory = false, displayedTripId = { currentTrip.value }, tripSync = sync)
-    composeRule.onNodeWithText("Offline · 2 waiting").assertIsDisplayed()
+    composeRule.onNodeWithText("Offline, 2 waiting").assertIsDisplayed()
 
     composeRule.runOnIdle { currentTrip.value = "another-trip" }
-    composeRule.onNodeWithText("Offline · 2 waiting").assertDoesNotExist()
+    composeRule.onNodeWithText("Offline, 2 waiting").assertDoesNotExist()
 
     composeRule.runOnIdle { first.value = TripSyncState.Offline(5) }
-    composeRule.onNodeWithText("Offline · 5 waiting").assertDoesNotExist()
+    composeRule.onNodeWithText("Offline, 5 waiting").assertDoesNotExist()
 
     composeRule.runOnIdle { second.value = TripSyncState.Synced }
     composeRule.onNodeWithText("Synced").assertIsDisplayed()
@@ -1479,7 +1479,7 @@ class TripRouteTest {
         }
     showRoute(fromHistory = false, displayedTripId = { currentTrip.value }, tripSync = sync)
     composeRule.runOnIdle { first.sent.tryEmit(TripSentWork(photos = 1)) }
-    composeRule.onNodeWithText("Back online · sent 1 photo").assertIsDisplayed()
+    composeRule.onNodeWithText("Back online, sent 1 photo").assertIsDisplayed()
 
     composeRule.runOnIdle { currentTrip.value = "another-trip" }
     composeRule.onNodeWithText("Back online", substring = true).assertDoesNotExist()
@@ -1487,7 +1487,7 @@ class TripRouteTest {
     composeRule.onNodeWithText("Back online", substring = true).assertDoesNotExist()
 
     composeRule.runOnIdle { second.sent.tryEmit(TripSentWork(photos = 2)) }
-    composeRule.onNodeWithText("Back online · sent 2 photos").assertIsDisplayed()
+    composeRule.onNodeWithText("Back online, sent 2 photos").assertIsDisplayed()
   }
 
   @Test
@@ -1499,7 +1499,7 @@ class TripRouteTest {
       flowOf(if (newTripComposed) TripSyncState.Synced else TripSyncState.Offline(2))
     }
     showRoute(fromHistory = false, displayedTripId = { currentTrip.value }, tripSync = sync)
-    composeRule.onNodeWithText("Offline · 2 waiting").assertIsDisplayed()
+    composeRule.onNodeWithText("Offline, 2 waiting").assertIsDisplayed()
 
     composeRule.mainClock.autoAdvance = false
     composeRule.runOnUiThread {
@@ -1512,7 +1512,7 @@ class TripRouteTest {
     while (!newTripComposed && frames++ < 10) composeRule.mainClock.advanceTimeByFrame()
     assertTrue(newTripComposed)
 
-    composeRule.onNodeWithText("Offline · 2 waiting").assertDoesNotExist()
+    composeRule.onNodeWithText("Offline, 2 waiting").assertDoesNotExist()
   }
 
   @Test
@@ -1537,7 +1537,7 @@ class TripRouteTest {
     composeRule.onNodeWithText("Undo").performClick()
 
     composeRule.onNodeWithText("Undo").assertDoesNotExist()
-    composeRule.onNodeWithText("Back online · sent 1 photo").assertIsDisplayed()
+    composeRule.onNodeWithText("Back online, sent 1 photo").assertIsDisplayed()
   }
 
   @Test
@@ -1554,7 +1554,7 @@ class TripRouteTest {
     composeRule.runOnIdle { sync.sent.tryEmit(sentEdits("edit")) }
     composeRule.runOnIdle { nav.popBackStack() }
 
-    composeRule.onNodeWithText("Back online · sent 1 plan change").assertIsDisplayed()
+    composeRule.onNodeWithText("Back online, sent 1 plan change").assertIsDisplayed()
   }
 
   @Test
@@ -1570,7 +1570,7 @@ class TripRouteTest {
 
     composeRule
         .onNodeWithTag(C.Tag.trip_sync_confirmation)
-        .assert(hasAnyDescendant(hasText("Back online · sent 2 plan changes and 1 photo")))
+        .assert(hasAnyDescendant(hasText("Back online, sent 2 plan changes and 1 photo")))
     composeRule.runOnIdle { assertTrue(sync.acknowledged.isEmpty()) }
     composeRule.onNodeWithContentDescription("Dismiss").performClick()
     composeRule.runOnIdle { assertEquals(listOf(shown), sync.acknowledged.map { it.second }) }
@@ -1581,7 +1581,7 @@ class TripRouteTest {
     val sync = FakeTripSyncRepository(TripSyncState.Syncing)
     val restoration = StateRestorationTester(composeRule)
     showRoute(fromHistory = false, tripSync = sync, restoration = restoration)
-    val message = "Back online · sent 3 photos"
+    val message = "Back online, sent 3 photos"
 
     composeRule.runOnIdle {
       sync.state.value = TripSyncState.Synced
@@ -1613,17 +1613,17 @@ class TripRouteTest {
       sync.state.value = TripSyncState.Synced
       sync.sent.tryEmit(TripSentWork(photos = 1))
     }
-    composeRule.onNodeWithText("Back online · sent 1 photo").assertIsDisplayed()
+    composeRule.onNodeWithText("Back online, sent 1 photo").assertIsDisplayed()
     composeRule.runOnIdle { sync.sent.tryEmit(TripSentWork(photos = 1)) }
 
-    composeRule.onNodeWithText("Back online · sent 2 photos").assertIsDisplayed()
+    composeRule.onNodeWithText("Back online, sent 2 photos").assertIsDisplayed()
   }
 
   @Test
   fun aDismissedConfirmationDoesNotComeBackWhenTheStateChanges() {
     val sync = FakeTripSyncRepository(TripSyncState.Syncing)
     showRoute(fromHistory = false, tripSync = sync)
-    val message = "Back online · sent 1 plan change"
+    val message = "Back online, sent 1 plan change"
 
     composeRule.runOnIdle {
       sync.state.value = TripSyncState.Synced

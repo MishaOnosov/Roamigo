@@ -170,7 +170,7 @@ class TripOptionsScreensTest {
 
     composeRule.onNodeWithText("Lisbon, Porto", useUnmergedTree = true).assertIsDisplayed()
     composeRule
-        .onNodeWithText("Sat, Oct 12 – Sat, Oct 19 · 8 days", useUnmergedTree = true)
+        .onNodeWithText("Sat, Oct 12 – Sat, Oct 19, 8 days", useUnmergedTree = true)
         .assertIsDisplayed()
     node(C.Tag.trip_edit_outside).assertDoesNotExist()
     node(C.Tag.trip_edit_save).assertIsNotEnabled()

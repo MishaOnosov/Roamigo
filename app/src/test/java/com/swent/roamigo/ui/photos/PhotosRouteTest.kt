@@ -442,7 +442,7 @@ class PhotosRouteTest {
     show(locationRepository = location)
     tap(C.Tag.photos_take_photo)
     writePicture()
-    waitForPill("Location off · Turn on in Map")
+    waitForPill("Location off, Turn on in Map")
 
     tap(C.Tag.photo_preview_location)
 
@@ -542,7 +542,7 @@ class PhotosRouteTest {
     assertEquals(listOf(picked.toString()), importer.sources)
     composeRule
         .onNodeWithTag(C.Tag.photo_preview_location)
-        .assertTextEquals("No location · it won’t appear on the trip map")
+        .assertTextEquals("No location, it won’t appear on the trip map")
     tap(C.Tag.photo_preview_save)
 
     val photo = runBlocking { repository.pendingPhotos("trip").first() }.single()

@@ -34,12 +34,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -84,6 +86,7 @@ internal fun MainTripCard(
   Box(
       modifier =
           Modifier.fillMaxWidth()
+              .shadow(14.dp, MaterialTheme.shapes.large)
               .clip(MaterialTheme.shapes.large)
               .clickable(onClick = onOpenTrip)
               .semantics { testTag = C.Tag.trips_main_trip_card }
@@ -111,7 +114,7 @@ internal fun MainTripCard(
 
     // The card grows with its text, so nothing is cut at large font sizes.
     Column(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 192.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = heroHeight()),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
       Row(
@@ -135,7 +138,7 @@ internal fun MainTripCard(
         Text(
             text = trip.name,
             modifier = Modifier.testTag(C.Tag.trips_main_trip_name),
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.displayMedium,
             color = PhotoTextColor,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -158,7 +161,7 @@ internal fun MainTripCard(
             )
 
         Text(
-            text = "${trip.dateRange} · $durationText · $stopsText",
+            text = "${trip.dateRange}, $durationText, $stopsText",
             modifier = Modifier.testTag(C.Tag.trips_main_trip_dates),
             style = MaterialTheme.typography.bodyMedium,
             color = PhotoTextColor,
@@ -226,6 +229,11 @@ internal fun MainTripCard(
     )
   }
 }
+
+/** Most of a tall screen, and less on a short one so the next activity stays in view. */
+@Composable
+private fun heroHeight() =
+    (LocalConfiguration.current.screenHeightDp * 0.45f).dp.coerceIn(192.dp, 400.dp)
 
 /** How soon the trip starts, or that it is under way. */
 @Composable

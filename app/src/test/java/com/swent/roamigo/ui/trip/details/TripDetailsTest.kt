@@ -70,9 +70,9 @@ class TripDetailsTest {
         isSharing = true,
     )
 
-    composeRule.onNodeWithText("3 travelers · you’re sharing location").assertIsDisplayed()
-    composeRule.onNodeWithText("14 suggested · 6 waiting for votes").assertIsDisplayed()
-    composeRule.onNodeWithText("2 open · closes today").assertIsDisplayed()
+    composeRule.onNodeWithText("3 travelers, you’re sharing location").assertIsDisplayed()
+    composeRule.onNodeWithText("14 suggested, 6 waiting for votes").assertIsDisplayed()
+    composeRule.onNodeWithText("2 open, closes today").assertIsDisplayed()
 
     listOf(
             C.Tag.trip_overview_members,

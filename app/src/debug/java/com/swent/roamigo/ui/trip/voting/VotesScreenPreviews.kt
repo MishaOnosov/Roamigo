@@ -10,7 +10,7 @@ import com.swent.roamigo.model.trip.voting.VoteResult
 import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.ui.theme.RoamigoTheme
 
-@Preview(name = "Votes · Ready", showBackground = true, widthDp = 390, heightDp = 844)
+@Preview(name = "Votes, Ready", showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun VotesReadyPreview() {
   val dinner =
@@ -72,7 +72,7 @@ private fun VotesReadyPreview() {
   )
 }
 
-@Preview(name = "Votes · Empty", showBackground = true, widthDp = 390, heightDp = 844)
+@Preview(name = "Votes, Empty", showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun VotesEmptyPreview() = VotesPreview(VotesUiState.Empty)
 

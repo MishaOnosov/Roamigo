@@ -140,8 +140,8 @@ private fun StopDetails(marker: TripMarkerUiState) {
 }
 
 /**
- * When the activity takes place, such as "Sat, 12 Dec · 17:30". An end on the same day adds only
- * its time ("17:30–19:00"); an end on a later day repeats the day so the span cannot be misread.
+ * When the activity takes place, such as "Sat, 12 Dec, 17:30". An end on the same day adds only its
+ * time ("17:30–19:00"); an end on a later day repeats the day so the span cannot be misread.
  */
 @Composable
 private fun timeSpan(start: LocalDateTime, end: LocalDateTime?): String {

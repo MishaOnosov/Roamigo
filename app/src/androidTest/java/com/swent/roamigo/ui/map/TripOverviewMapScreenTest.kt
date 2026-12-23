@@ -118,7 +118,7 @@ class TripOverviewMapScreenTest {
 
     composeRule
         .onNodeWithTag(TripMarkerTestTags.markerFor(marker.id))
-        .assertContentDescriptionEquals("Eurotrip · in 3 days")
+        .assertContentDescriptionEquals("Eurotrip, in 3 days")
   }
 
   @Test

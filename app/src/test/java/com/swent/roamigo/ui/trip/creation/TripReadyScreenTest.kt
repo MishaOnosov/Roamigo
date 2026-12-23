@@ -75,7 +75,7 @@ class TripReadyScreenTest {
         .assertIsDisplayed()
         .assertTextEquals("Your trip is ready!")
     rule.onNodeWithTag(TripReadyTestTags.ROUTE).assertTextEquals("Lisbon → Porto")
-    rule.onNodeWithTag(TripReadyTestTags.SUMMARY).assertTextEquals("2 stops · 8 days")
+    rule.onNodeWithTag(TripReadyTestTags.SUMMARY).assertTextEquals("2 stops, 8 days")
     rule
         .onNodeWithTag(TripReadyTestTags.LOCATION, useUnmergedTree = true)
         .assertTextEquals("See the trip map")
@@ -104,7 +104,7 @@ class TripReadyScreenTest {
         }
     rule.setContent { RoamigoTheme { TestTripReadyScreen(ready(oneDayTrip), null) } }
 
-    rule.onNodeWithTag(TripReadyTestTags.SUMMARY).assertTextEquals("1 stop · 1 day")
+    rule.onNodeWithTag(TripReadyTestTags.SUMMARY).assertTextEquals("1 stop, 1 day")
   }
 
   @Test

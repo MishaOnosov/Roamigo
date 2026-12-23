@@ -132,7 +132,7 @@ class TripScreenTest {
     this.today = today
     show()
 
-    composeRule.onNodeWithText("09:15 · available offline").assertIsDisplayed()
+    composeRule.onNodeWithText("09:15, available offline").assertIsDisplayed()
     composeRule
         .onNodeWithContentDescription("Trip plan last updated at 09:15, available offline")
         .assertIsDisplayed()
@@ -208,13 +208,13 @@ class TripScreenTest {
     show()
 
     composeRule.runOnIdle { sentConfirmation = TripSentWork(photos = 1) }
-    composeRule.onNodeWithText("Back online · sent 1 photo").assertIsDisplayed()
+    composeRule.onNodeWithText("Back online, sent 1 photo").assertIsDisplayed()
     composeRule.onNodeWithContentDescription("Dismiss").performClick()
 
-    composeRule.onNodeWithText("Back online · sent 1 photo").assertDoesNotExist()
+    composeRule.onNodeWithText("Back online, sent 1 photo").assertDoesNotExist()
     composeRule.runOnIdle { assertEquals(1, confirmationsShown) }
     composeRule.runOnIdle { sentConfirmation = sentEdits("edit") }
-    composeRule.onNodeWithText("Back online · sent 1 plan change").assertIsDisplayed()
+    composeRule.onNodeWithText("Back online, sent 1 plan change").assertIsDisplayed()
   }
 
   @Test
@@ -230,7 +230,7 @@ class TripScreenTest {
     syncState = TripSyncState.Offline(3)
     show()
 
-    composeRule.onNodeWithText("Offline · 3 waiting").assertIsDisplayed()
+    composeRule.onNodeWithText("Offline, 3 waiting").assertIsDisplayed()
     composeRule
         .onNodeWithContentDescription("Offline, 3 changes or photos waiting to be sent")
         .assertIsDisplayed()
@@ -259,13 +259,13 @@ class TripScreenTest {
 
     composeRule.runOnIdle { syncState = TripSyncState.Offline(1) }
     assertChip(
-        text = "Offline · 1 waiting",
+        text = "Offline, 1 waiting",
         description = "Offline, 1 change or photo waiting to be sent",
     )
 
     composeRule.runOnIdle { syncState = TripSyncState.Offline(2) }
     assertChip(
-        text = "Offline · 2 waiting",
+        text = "Offline, 2 waiting",
         description = "Offline, 2 changes or photos waiting to be sent",
     )
 
@@ -307,7 +307,7 @@ class TripScreenTest {
     syncState = TripSyncState.Offline(12)
     show(withAddButton = true)
 
-    composeRule.onNodeWithText("Offline · 12 waiting").assertIsDisplayed()
+    composeRule.onNodeWithText("Offline, 12 waiting").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.trip_add_button).assertIsDisplayed()
     composeRule.onNodeWithText("Primary action").assertIsDisplayed()
   }
@@ -325,11 +325,11 @@ class TripScreenTest {
     today = firstDay
     show()
 
-    composeRule.onNodeWithText("09:15 · available offline").assertIsDisplayed()
+    composeRule.onNodeWithText("09:15, available offline").assertIsDisplayed()
 
     val date = DateFormat.getMediumDateFormat(composeRule.activity).format(Date.from(refreshedAt))
     composeRule.runOnIdle { today = firstDay.plusDays(1) }
-    composeRule.onNodeWithText("$date, 09:15 · available offline").assertIsDisplayed()
+    composeRule.onNodeWithText("$date, 09:15, available offline").assertIsDisplayed()
   }
 
   @Test

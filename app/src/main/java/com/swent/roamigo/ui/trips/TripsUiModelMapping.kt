@@ -148,14 +148,14 @@ internal fun Activity.toUiModel(
 
   val formatter =
       DateTimeFormatter.ofPattern(
-          "EEE d MMM · HH:mm",
+          "EEE d MMM, HH:mm",
           TRIPS_HOME_LOCALE,
       )
 
   return ActivityCardUiModel(
       id = uid,
       name = name,
-      subtitle = "Day $dayNumber · ${activityDateTime.format(formatter)}",
+      subtitle = "Day $dayNumber, ${activityDateTime.format(formatter)}",
   )
 }
 

@@ -9,6 +9,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -309,7 +314,14 @@ private fun RoamigoNavigation(
     if (!signingOut) openHomeTripPhotos(env)
   }
   CompositionLocalProvider(LocalOpenHomeTripPhotos provides openPhotos) {
-    NavHost(navController = navController, startDestination = startDestination) {
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        enterTransition = { fadeIn(tween(280)) + slideInHorizontally(tween(320)) { it / 6 } },
+        exitTransition = { fadeOut(tween(200)) },
+        popEnterTransition = { fadeIn(tween(280)) + slideInHorizontally(tween(320)) { -it / 6 } },
+        popExitTransition = { fadeOut(tween(200)) + slideOutHorizontally(tween(260)) { it / 6 } },
+    ) {
       authGraph(env)
       tripsGraph(env)
       tripDetailsGraph(env)

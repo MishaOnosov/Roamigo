@@ -71,7 +71,7 @@ class VotePreviewsTest {
   @Test
   fun unresolvedTieOwnerScreen() {
     renderPreview("VoteResultPreviews", "UnresolvedTieOwnerPreview")
-    composeRule.onNodeWithText("Vote closed · tied").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, tied").assertIsDisplayed()
     composeRule.onNodeWithText("Revote").assertIsDisplayed()
     composeRule.onNodeWithText("Owner decides").assertIsDisplayed()
   }

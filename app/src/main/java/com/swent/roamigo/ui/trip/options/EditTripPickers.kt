@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -13,10 +15,13 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.resources.C
@@ -24,10 +29,11 @@ import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.creation.CreateTripUiState
 import com.swent.roamigo.ui.trip.creation.DestinationSearchStatus
 import com.swent.roamigo.ui.trip.creation.components.CalendarCard
-import com.swent.roamigo.ui.trip.creation.components.DestinationList
 import com.swent.roamigo.ui.trip.creation.components.DestinationScreenTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationSearchBar
 import com.swent.roamigo.ui.trip.creation.components.SelectedDestinations
+import com.swent.roamigo.ui.trip.creation.components.destinationCards
+import com.swent.roamigo.ui.trip.creation.fullWidthItem
 import java.time.LocalDate
 
 // The only file that depends on the components of trip creation, which are used as they are.
@@ -54,28 +60,43 @@ internal fun EditCitiesScreen(
       actions = { DoneButton(onDone, enabled = cities.isNotEmpty()) },
   ) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacing.large)) {
-      DestinationSearchBar(search.destinationQuery, onQueryChange)
-      if (cities.isNotEmpty()) SelectedDestinations(cities, onRemove = onToggleCity)
+      val searchFocus = remember { FocusRequester() }
+      DestinationSearchBar(search.destinationQuery, onQueryChange, focusRequester = searchFocus)
+      SelectedDestinations(
+          cities,
+          onRemove = onToggleCity,
+          onAddStop = { searchFocus.requestFocus() },
+      )
       when (search.destinationSearchStatus) {
         DestinationSearchStatus.INITIAL,
         DestinationSearchStatus.RESULTS -> {
           val hasResults = search.destinationSearchStatus == DestinationSearchStatus.RESULTS
-          DestinationList(
-              title =
-                  stringResource(
-                      if (hasResults) R.string.destination_search_results
-                      else R.string.destination_popular_title
-                  ),
-              destinations =
-                  if (hasResults) search.visibleDestinations else search.popularDestinations,
-              selectedDestinations = cities,
-              photosByDestinationId = search.photosByDestinationId,
-              destinationIdsWithoutPhoto = search.destinationIdsWithoutPhoto,
-              onToggleDestination = onToggleCity,
-              onRequestPhoto = onRequestPhoto,
-              modifier = Modifier.weight(1f),
-              showGeonamesCredit = hasResults,
-          )
+          LazyVerticalGrid(
+              columns = GridCells.Fixed(2),
+              modifier = Modifier.weight(1f).fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
+              verticalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            destinationCards(
+                title =
+                    if (hasResults) R.string.destination_search_results
+                    else R.string.destination_popular_title,
+                destinations =
+                    if (hasResults) search.visibleDestinations else search.popularDestinations,
+                uiState = search.copy(selectedDestinations = cities),
+                onToggleDestination = onToggleCity,
+                onRequestPhoto = onRequestPhoto,
+            )
+            if (hasResults) {
+              fullWidthItem("geonames") {
+                Text(
+                    stringResource(R.string.destination_geonames_credit),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+            }
+          }
         }
         DestinationSearchStatus.LOADING ->
             Box(
