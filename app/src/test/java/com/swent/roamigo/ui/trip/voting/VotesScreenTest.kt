@@ -1033,7 +1033,7 @@ class VotesScreenTest {
     )
     composeRule.onNodeWithText("How the group decides").assertIsDisplayed()
     composeRule
-        .onNodeWithText("1 Someone suggests a place, 2 Everyone votes, 3 The winner joins the plan")
+        .onNodeWithText("1 Someone suggests a place. 2 Everyone votes. 3 The winner joins the plan")
         .assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.votes_hint_dismiss).performClick()
     composeRule.runOnIdle { assertEquals(1, dismissals) }

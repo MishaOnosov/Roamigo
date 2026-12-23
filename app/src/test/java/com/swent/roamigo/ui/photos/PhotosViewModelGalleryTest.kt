@@ -113,6 +113,22 @@ class PhotosViewModelGalleryTest {
   }
 
   @Test
+  fun aPreviewWithoutADateSaysSoUntilItCloses() {
+    viewModel.onPhotoPicked(SOURCE)
+    assertTrue(state.previewDateUnknown)
+
+    restartProcess()
+    assertTrue(state.previewDateUnknown)
+
+    viewModel.onPreviewClosed()
+    assertFalse(state.previewDateUnknown)
+
+    importer.takenAtMillis = 5_000L
+    viewModel.onPhotoPicked(SOURCE)
+    assertFalse(state.previewDateUnknown)
+  }
+
+  @Test
   fun thePhonesOwnPositionIsNeverReadForAPickedPhoto() {
     viewModel.onPhotoPicked(SOURCE)
     // Neither turning the location on, nor saving, gives it one.

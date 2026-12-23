@@ -17,6 +17,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -842,7 +843,11 @@ class VotesNavigationTest {
   fun theExploredWorldOpensFromTripsHomeWithoutTheHistory() {
     openVotes()
     composeRule.onNodeWithTag(C.Tag.trips_navigation_trips).performClick()
-    composeRule.onNodeWithTag(C.Tag.trips_explored_world).performScrollTo().performClick()
+    // The card is below the fold of the list, which only composes what is near the screen.
+    composeRule
+        .onNode(hasScrollToNodeAction())
+        .performScrollToNode(hasTestTag(C.Tag.trips_explored_world))
+    composeRule.onNodeWithTag(C.Tag.trips_explored_world).performClick()
     composeRule.onNodeWithTag(C.Tag.heatmap_back).performClick()
 
     composeRule.onNodeWithTag(C.Tag.trips_screen).assertIsDisplayed()

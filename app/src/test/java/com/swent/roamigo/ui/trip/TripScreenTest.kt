@@ -187,7 +187,7 @@ class TripScreenTest {
     TripSection.entries.forEach { section ->
       composeRule.runOnIdle { selectedTab = section }
       composeRule.onNodeWithText("Offline").assertIsDisplayed()
-      composeRule.onNodeWithText("· last synced $date, 17:05").assertIsDisplayed()
+      composeRule.onNodeWithText("last synced $date, 17:05").assertIsDisplayed()
       composeRule
           .onNodeWithContentDescription("Trip plan last updated at $date, 17:05")
           .assertIsDisplayed()

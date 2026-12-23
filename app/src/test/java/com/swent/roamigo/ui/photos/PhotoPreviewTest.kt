@@ -37,6 +37,7 @@ class PhotoPreviewTest {
       saveFailed: Boolean = false,
       location: PhotoLocationStatus? = null,
       fromGallery: Boolean = false,
+      dateUnknown: Boolean = false,
   ) {
     composeRule.setContent {
       RoamigoTheme {
@@ -51,6 +52,7 @@ class PhotoPreviewTest {
             onClose = { calls += "close" },
             onOpenMap = { calls += "map" },
             fromGallery = fromGallery,
+            dateUnknown = dateUnknown,
         )
       }
     }
@@ -119,6 +121,26 @@ class PhotoPreviewTest {
     val pill = composeRule.onNodeWithTag(C.Tag.photo_preview_location).assertIsDisplayed()
     val save = composeRule.onNodeWithTag(C.Tag.photo_preview_save).assertIsDisplayed()
     assertTrue(pill.getUnclippedBoundsInRoot().bottom <= save.getUnclippedBoundsInRoot().top)
+  }
+
+  @Test
+  fun aGalleryPhotoWithoutADateSaysItWillCountAsTakenToday() {
+    show(
+        location = PhotoLocationStatus.GalleryPhoto,
+        fromGallery = true,
+        dateUnknown = true,
+    )
+
+    composeRule
+        .onNodeWithTag(C.Tag.photo_preview_date_unknown)
+        .assertTextEquals("No capture date found, so it will be saved as taken today")
+  }
+
+  @Test
+  fun aPhotoWithADateSaysNothingAboutIt() {
+    show(location = PhotoLocationStatus.GalleryPhoto, fromGallery = true)
+
+    composeRule.onNodeWithTag(C.Tag.photo_preview_date_unknown).assertDoesNotExist()
   }
 
   @Test
