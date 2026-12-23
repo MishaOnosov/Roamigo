@@ -56,8 +56,6 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.theme.Warning
-import com.swent.roamigo.ui.theme.WarningBorder
-import com.swent.roamigo.ui.theme.WarningSurface
 import com.swent.roamigo.ui.weather.formattedAs
 import com.swent.roamigo.ui.weather.iconRes
 import com.swent.roamigo.ui.weather.labelRes
@@ -194,18 +192,17 @@ private fun StaleNotice(age: String) {
   Surface(
       Modifier.fillMaxWidth().testTag(C.Tag.weather_stale_notice),
       shape = MaterialTheme.shapes.small,
-      color = WarningSurface,
-      border = BorderStroke(1.dp, WarningBorder),
+      color = MaterialTheme.colorScheme.secondaryContainer,
+      contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
   ) {
     Row(
         Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Icon(Icons.Default.Warning, contentDescription = null, Modifier.size(16.dp), tint = Warning)
+      Icon(Icons.Default.Warning, contentDescription = null, Modifier.size(16.dp))
       Text(
           stringResource(R.string.weather_stale_notice, age),
           style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurface,
       )
     }
   }

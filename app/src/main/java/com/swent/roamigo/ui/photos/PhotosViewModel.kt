@@ -73,6 +73,7 @@ class PhotosViewModel(
       val saving: Boolean = false,
       val saveFailed: Boolean = false,
       val location: PhotoLocationStatus? = null,
+      val dateUnknown: Boolean = false,
       val viewingId: String? = null,
       val importing: Boolean = false,
       val day: LocalDate? = null,
@@ -143,6 +144,7 @@ class PhotosViewModel(
                 preview = local.preview,
                 saving = local.saving,
                 saveFailed = local.saveFailed,
+                previewDateUnknown = local.dateUnknown,
                 previewLocation = local.location,
                 importing = local.importing,
                 requestedDay = local.day,
@@ -411,7 +413,7 @@ class PhotosViewModel(
         val takenAt = importer.import(source, target)
         ensureActive()
         endImport()
-        showGalleryPhoto(target, takenAt ?: clock())
+        showGalleryPhoto(target, takenAt)
       } catch (e: CancellationException) {
         repository.discard(target)
         throw e
@@ -432,11 +434,13 @@ class PhotosViewModel(
     local.update { it.copy(importing = false) }
   }
 
-  private fun showGalleryPhoto(file: File, takenAt: Long) {
-    takenAtMillis = takenAt
-    local.update { it.copy(preview = file, saveFailed = false) }
+  /** [takenAt] is null when the photo has no readable date: it then counts as taken now. */
+  private fun showGalleryPhoto(file: File, takenAt: Long?) {
+    takenAtMillis = takenAt ?: clock()
+    local.update { it.copy(preview = file, saveFailed = false, dateUnknown = takenAt == null) }
     savedStateHandle[PREVIEW_FILE_KEY] = file.path
-    savedStateHandle[TAKEN_AT_KEY] = takenAt
+    savedStateHandle[TAKEN_AT_KEY] = takenAtMillis
+    savedStateHandle[DATE_UNKNOWN_KEY] = takenAt == null
     setLocation(PhotoLocationStatus.GalleryPhoto)
   }
 
@@ -542,7 +546,7 @@ class PhotosViewModel(
     takenAtMillis = 0L
     fetchStartedAtMillis = 0L
     PREVIEW_KEYS.forEach { savedStateHandle.remove<Any>(it) }
-    local.update { it.copy(location = null) }
+    local.update { it.copy(location = null, dateUnknown = false) }
   }
 
   /** Brings back the preview that was open when the process was killed, and its position. */
@@ -555,7 +559,8 @@ class PhotosViewModel(
     }
     takenAtMillis = savedStateHandle.get<Long>(TAKEN_AT_KEY) ?: clock()
     fetchStartedAtMillis = savedStateHandle.get<Long>(FETCH_STARTED_AT_KEY) ?: takenAtMillis
-    local.update { it.copy(preview = file) }
+    val dateUnknown = savedStateHandle.get<Boolean>(DATE_UNKNOWN_KEY) ?: false
+    local.update { it.copy(preview = file, dateUnknown = dateUnknown) }
     val latitude = savedStateHandle.get<Double>(LATITUDE_KEY)
     val longitude = savedStateHandle.get<Double>(LONGITUDE_KEY)
     when (savedStateHandle.get<String>(LOCATION_STATUS_KEY)) {
@@ -619,6 +624,7 @@ class PhotosViewModel(
     const val LONGITUDE_KEY = "preview_longitude"
     const val TAKEN_AT_KEY = "preview_taken_at"
     const val FETCH_STARTED_AT_KEY = "preview_fetch_started_at"
+    const val DATE_UNKNOWN_KEY = "preview_date_unknown"
     val PREVIEW_KEYS =
         listOf(
             PREVIEW_FILE_KEY,
@@ -627,6 +633,7 @@ class PhotosViewModel(
             LONGITUDE_KEY,
             TAKEN_AT_KEY,
             FETCH_STARTED_AT_KEY,
+            DATE_UNKNOWN_KEY,
         )
     const val STATUS_LOCATING = "locating"
     const val STATUS_ATTACHED = "attached"
