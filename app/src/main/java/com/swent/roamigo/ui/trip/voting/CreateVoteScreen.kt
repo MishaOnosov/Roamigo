@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.withResumed
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.R
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteRepository
@@ -226,7 +226,7 @@ fun CreateVoteScreen(
       )
     }
     eligibility?.let { ResolutionEligibilityContent(it, onRetryEligibility) }
-    Button(
+    PrimaryButton(
         onClick = onSubmit,
         enabled = state.canSubmit && (eligibility == null || eligibility.canResolve),
         shape = MaterialTheme.shapes.small,

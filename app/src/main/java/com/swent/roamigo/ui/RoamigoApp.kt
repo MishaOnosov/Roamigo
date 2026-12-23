@@ -9,6 +9,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -41,6 +43,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.swent.roamigo.RoamigoApplication
+import com.swent.roamigo.ui.components.LocalSharedTripScope
 import com.swent.roamigo.model.authentication.AccountSignOut
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.authentication.AuthRepositoryFirebase
@@ -160,6 +163,7 @@ fun RoamigoApp(
   }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun RoamigoNavigation(
     voteRepository: VoteRepository,
@@ -314,22 +318,27 @@ private fun RoamigoNavigation(
     if (!signingOut) openHomeTripPhotos(env)
   }
   CompositionLocalProvider(LocalOpenHomeTripPhotos provides openPhotos) {
-    NavHost(
-        navController = navController,
-        startDestination = startDestination,
-        enterTransition = { fadeIn(tween(280)) + slideInHorizontally(tween(320)) { it / 6 } },
-        exitTransition = { fadeOut(tween(200)) },
-        popEnterTransition = { fadeIn(tween(280)) + slideInHorizontally(tween(320)) { -it / 6 } },
-        popExitTransition = { fadeOut(tween(200)) + slideOutHorizontally(tween(260)) { it / 6 } },
-    ) {
-      authGraph(env)
-      tripsGraph(env)
-      tripDetailsGraph(env)
-      voteGraph(env)
-      activityFormsGraph(env)
-      friendsGraph(env)
-      profileGraph(env)
-      invitationsGraph(env)
+    // Lets the trip card grow into the header of the trip it opens.
+    SharedTransitionLayout {
+      CompositionLocalProvider(LocalSharedTripScope provides this) {
+        NavHost(
+            navController = navController,
+            startDestination = startDestination,
+            enterTransition = { fadeIn(tween(280)) + slideInHorizontally(tween(320)) { it / 6 } },
+            exitTransition = { fadeOut(tween(200)) },
+            popEnterTransition = { fadeIn(tween(280)) + slideInHorizontally(tween(320)) { -it / 6 } },
+            popExitTransition = { fadeOut(tween(200)) + slideOutHorizontally(tween(260)) { it / 6 } },
+        ) {
+          authGraph(env)
+          tripsGraph(env)
+          tripDetailsGraph(env)
+          voteGraph(env)
+          activityFormsGraph(env)
+          friendsGraph(env)
+          profileGraph(env)
+          invitationsGraph(env)
+        }
+      }
     }
   }
   // After the NavHost, so that it is asked first (the last handler added is).

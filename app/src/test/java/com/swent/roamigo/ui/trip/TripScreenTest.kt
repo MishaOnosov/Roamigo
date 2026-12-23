@@ -4,6 +4,11 @@ package com.swent.roamigo.ui.trip
 import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -73,6 +78,7 @@ class TripScreenTest {
       memberCount: Int = 2,
       withAddButton: Boolean = false,
       withoutTrip: Boolean = false,
+      scrollingContent: Boolean = false,
       withShareButton: Boolean = false,
       withMoreButton: Boolean = false,
       sharingStopFailed: Boolean = false,
@@ -109,7 +115,11 @@ class TripScreenTest {
               sentConfirmation = null
             },
         ) {
-          Button(onClick = { primaryClicks++ }) { Text("Primary action") }
+          if (scrollingContent) {
+            LazyColumn(Modifier.fillMaxSize()) { items(40) { Text("Row $it") } }
+          } else {
+            Button(onClick = { primaryClicks++ }) { Text("Primary action") }
+          }
         }
       }
     }
@@ -370,6 +380,32 @@ class TripScreenTest {
       assertEquals(1, primaryClicks)
       assertEquals(TripSection.Itinerary, selectedTab)
     }
+  }
+
+  @Test
+  @Config(qualifiers = "w400dp-h800dp")
+  fun theTallHeaderCollapsesToItsActionsAsTheContentScrolls() {
+    show(withAddButton = true, scrollingContent = true)
+    val open = composeRule.onNodeWithText("Itinerary").getUnclippedBoundsInRoot().top
+
+    composeRule.onNodeWithText("Row 0").performTouchInput { swipeUp() }
+
+    assertTrue(composeRule.onNodeWithText("Itinerary").getUnclippedBoundsInRoot().top < open)
+    composeRule.onNodeWithTag(C.Tag.trip_add_button).assertIsDisplayed().performClick()
+    composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
+    composeRule.runOnIdle { assertEquals(1, addClicks) }
+  }
+
+  @Test
+  @Config(qualifiers = "w320dp-h480dp", fontScale = 2f)
+  fun headerActionsStayReachableAtTheLargestFontOnASmallDisplay() {
+    show(withAddButton = true, withMoreButton = true, isSharing = true)
+
+    composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.trip_add_button).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.trip_more_button).assertIsDisplayed()
+    composeRule.onNodeWithText("Pause sharing").assertIsDisplayed()
+    composeRule.onNodeWithText("Primary action").assertIsDisplayed()
   }
 
   @Test

@@ -25,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,6 +55,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.R
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.components.TripActionButtonMinHeight
@@ -257,7 +257,7 @@ internal fun ActivityFormContent(
       }
       afterFields()
     }
-    Button(
+    PrimaryButton(
         onClick = onSubmit,
         enabled = enabled,
         modifier =

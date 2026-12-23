@@ -65,6 +65,7 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.PHOTO_FADE_IN_MILLIS
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
 import com.swent.roamigo.ui.components.markNotImplemented
+import com.swent.roamigo.ui.components.sharedTripBounds
 import com.swent.roamigo.ui.trips.MainTripBadge
 import com.swent.roamigo.ui.trips.MainTripUiModel
 import com.swent.roamigo.ui.trips.WeatherChipUiModel
@@ -86,6 +87,7 @@ internal fun MainTripCard(
   Box(
       modifier =
           Modifier.fillMaxWidth()
+              .sharedTripBounds(trip.id)
               .shadow(14.dp, MaterialTheme.shapes.large)
               .clip(MaterialTheme.shapes.large)
               .clickable(onClick = onOpenTrip)

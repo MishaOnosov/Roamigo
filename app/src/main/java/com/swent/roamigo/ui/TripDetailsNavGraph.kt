@@ -2,6 +2,7 @@
 package com.swent.roamigo.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -10,6 +11,7 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.swent.roamigo.ui.components.LocalTripVisibilityScope
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.navigation.activityId
 import com.swent.roamigo.ui.navigation.highlightedVoteId
@@ -64,6 +66,7 @@ internal fun NavGraphBuilder.tripDetailsGraph(env: NavGraphEnvironment) {
         tripSyncRepository = env.tripSyncRepository,
         weatherRepository = env.weatherRepository,
         placePhotoRepository = env.placePhotoRepository,
+        destinationRepository = env.destinationRepository,
         onBack = dropUnlessResumed { navController.leaveTripDetails(entry) },
         onAuthenticationRequired = { redirectToAuthentication(navController) },
         onOpenVote = { voteId, readOnly ->
@@ -98,7 +101,11 @@ internal fun NavGraphBuilder.tripDetailsGraph(env: NavGraphEnvironment) {
         onFriendsClick = env.onFriendsClick,
     )
   }
-  composable(Route.TRIP_DETAILS) { TripDetailsDestination(it) }
+  composable(Route.TRIP_DETAILS) { entry ->
+    CompositionLocalProvider(LocalTripVisibilityScope provides this) {
+      TripDetailsDestination(entry)
+    }
+  }
   composable(Route.EDIT_TRIP) { entry ->
     env.SignedIn { userId ->
       EditTripRoute(

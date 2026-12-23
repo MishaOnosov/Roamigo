@@ -17,7 +17,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,6 +52,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.R
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.place.MAX_PLACE_QUERY_LENGTH
@@ -350,7 +350,7 @@ private fun PickerActions(
   ) {
     Text(stringResource(R.string.place_picker_attribution))
   }
-  Button(
+  PrimaryButton(
       onClick = onConfirm,
       enabled = state.canConfirm,
       modifier = Modifier.fillMaxWidth().testTag(PlacePickerTestTags.CONFIRM),

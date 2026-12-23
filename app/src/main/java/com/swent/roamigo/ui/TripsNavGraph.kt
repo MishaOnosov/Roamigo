@@ -2,6 +2,7 @@
 package com.swent.roamigo.ui
 
 import android.os.Bundle
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -9,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.swent.roamigo.ui.components.LocalTripVisibilityScope
 import com.swent.roamigo.ui.heatmap.ExploredWorldRoute
 import com.swent.roamigo.ui.map.TripOverviewMapRoute
 import com.swent.roamigo.ui.navigation.Route
@@ -27,26 +29,28 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
   composable(Route.TRIPS) { entry ->
     val refreshRequested by
         entry.savedStateHandle.getStateFlow(TRIP_CREATED_KEY, false).collectAsState()
-    TripsRoute(
-        refreshRequested = refreshRequested,
-        onRefreshConsumed = { entry.savedStateHandle[TRIP_CREATED_KEY] = false },
-        onMapClick = env.onMapClick,
-        tripRepository = env.tripRepository,
-        userRepository = env.userRepository,
-        destinationRepository = env.destinationRepository,
-        authRepository = env.authRepository,
-        weatherRepository = env.weatherRepository,
-        onInviteTrip = env.openInvitationSheet,
-        onJoinClick = { env.openJoinCodeDialog() },
-        onNewTripClick = { navController.navigate(Route.NEW_TRIP) },
-        onProfileClick = { navController.navigate(Route.PROFILE) },
-        onFriendsClick = env.onFriendsClick,
-        onHistoryClick = { navController.navigate(Route.TRIP_HISTORY) { launchSingleTop = true } },
-        onOpenTrip = { tripId -> navController.navigate(Route.tripDetails(tripId)) },
-        onExploredWorldClick = {
-          navController.navigate(Route.EXPLORED_WORLD) { launchSingleTop = true }
-        },
-    )
+    CompositionLocalProvider(LocalTripVisibilityScope provides this) {
+      TripsRoute(
+          refreshRequested = refreshRequested,
+          onRefreshConsumed = { entry.savedStateHandle[TRIP_CREATED_KEY] = false },
+          onMapClick = env.onMapClick,
+          tripRepository = env.tripRepository,
+          userRepository = env.userRepository,
+          destinationRepository = env.destinationRepository,
+          authRepository = env.authRepository,
+          weatherRepository = env.weatherRepository,
+          onInviteTrip = env.openInvitationSheet,
+          onJoinClick = { env.openJoinCodeDialog() },
+          onNewTripClick = { navController.navigate(Route.NEW_TRIP) },
+          onProfileClick = { navController.navigate(Route.PROFILE) },
+          onFriendsClick = env.onFriendsClick,
+          onHistoryClick = { navController.navigate(Route.TRIP_HISTORY) { launchSingleTop = true } },
+          onOpenTrip = { tripId -> navController.navigate(Route.tripDetails(tripId)) },
+          onExploredWorldClick = {
+            navController.navigate(Route.EXPLORED_WORLD) { launchSingleTop = true }
+          },
+      )
+    }
   }
   composable(Route.MEMBERS) { entry ->
     val tripId = entry.tripId()

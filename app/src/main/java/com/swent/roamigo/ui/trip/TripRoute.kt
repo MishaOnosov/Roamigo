@@ -23,7 +23,10 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.withResumed
 import com.swent.roamigo.model.authentication.AuthRepository
+import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
+import com.swent.roamigo.model.destination.DestinationPhoto
+import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.location.LocationRepository
 import com.swent.roamigo.model.photo.PhotoRepository
 import com.swent.roamigo.model.place.PlacePhotoRepository
@@ -83,6 +86,7 @@ internal fun TripRoute(
     tripSyncRepository: TripSyncRepository? = null,
     weatherRepository: WeatherRepository? = null,
     placePhotoRepository: PlacePhotoRepository? = null,
+    destinationRepository: DestinationRepository? = null,
     onBack: () -> Unit,
     onAuthenticationRequired: () -> Unit,
     onOpenVote: (String, Boolean) -> Unit,
@@ -238,8 +242,18 @@ internal fun TripRoute(
     )
   }
 
+  val photo =
+      rememberTripPhoto(
+          tripId,
+          tripDataOwner,
+          loaded?.trip?.destinations?.firstOrNull(),
+          destinationRepository,
+      )
+
   // Header, tabs and the selected section.
   TripScreen(
+      tripId = tripId,
+      photo = photo,
       trip = header,
       selectedTab = tab,
       isSharing = sharing.isSharing,
@@ -399,6 +413,26 @@ private fun <T> ((ActivityFormTrip, T) -> Unit).forWritableTrip(
 ): ((T) -> Unit)? {
   if (trip == null) return null
   return { input -> if (canUseTrip()) this(trip, input) }
+}
+
+/** The photo of where the trip goes, or `null` while unknown or without a source of photos. */
+@Composable
+private fun rememberTripPhoto(
+    tripId: String,
+    owner: TripScopeOwner,
+    destination: TripLocation?,
+    repository: DestinationRepository?,
+): DestinationPhoto? {
+  if (repository == null) return null
+  val model: TripPhotoViewModel =
+      viewModel(
+          owner,
+          key = "trip_photo_$tripId",
+          factory = TripPhotoViewModel.factory(repository),
+      )
+  LaunchedEffect(model, destination) { destination?.let(model::load) }
+  val photo by model.photo.collectAsStateWithLifecycle()
+  return photo
 }
 
 @Composable

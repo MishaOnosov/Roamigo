@@ -2,6 +2,25 @@
 package com.swent.roamigo.ui.trip
 
 import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Surface
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextDecoration
+import com.swent.roamigo.model.destination.DestinationPhoto
+import com.swent.roamigo.ui.components.PhotoCreditsDialog
+import com.swent.roamigo.ui.trips.components.PhotoTextColor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -107,6 +126,8 @@ internal fun TripScreen(
     onPhotosClick: () -> Unit,
     onFriendsClick: () -> Unit,
     modifier: Modifier = Modifier,
+    tripId: String? = null,
+    photo: DestinationPhoto? = null,
     onAddClick: (() -> Unit)? = null,
     onShareClick: (() -> Unit)? = null,
     onMoreClick: (() -> Unit)? = null,
@@ -135,7 +156,10 @@ internal fun TripScreen(
     TripSyncLine(syncState, lastConfirmedAt, today, zone, syncModifier, singleLine = cramped)
   }
   val pauseSharing = onPauseSharing.takeIf { isSharing && selectedTab != TripSection.Map }
-  Column(modifier.fillMaxSize().safeDrawingPadding()) {
+  val short = textHeight < SHORT_HEIGHT_DP
+  // Each tab starts with the header open.
+  val collapse = remember(selectedTab, landscape, short) { HeaderCollapse() }
+  Column(modifier.fillMaxSize().safeDrawingPadding().nestedScroll(collapse.connection)) {
     if (compact || cramped) {
       TripCompactRow(
           trip = trip,
@@ -151,9 +175,12 @@ internal fun TripScreen(
       )
     } else {
       TripHeader(
+          tripId = tripId,
           trip = trip,
+          photo = photo,
+          collapse = collapse,
           landscape = landscape,
-          short = textHeight < SHORT_HEIGHT_DP,
+          short = short,
           narrow = textWidth < NARROW_WIDTH_DP,
           onBack = onBack,
           onMembersClick = onMembersClick,
@@ -204,7 +231,9 @@ internal fun TripScreen(
 }
 
 /**
- * The trip's name, dates and members with its actions, identical on every tab.
+ * The trip's name, dates and members with its actions over the photo of its destination, identical
+ * on every tab. On a tall screen the name sits large under the actions and the header collapses to
+ * them as the content scrolls; where height is scarce it is a single row.
  *
  * @param short whether height is scarce, so that the members go beside the name and the dates.
  * @param narrow whether width is scarce too, so that members beside the name leave it no room; they
@@ -214,7 +243,10 @@ internal fun TripScreen(
  */
 @Composable
 private fun TripHeader(
+    tripId: String?,
     trip: TripHeaderUiState?,
+    photo: DestinationPhoto?,
+    collapse: HeaderCollapse,
     landscape: Boolean,
     short: Boolean,
     narrow: Boolean,
@@ -227,48 +259,141 @@ private fun TripHeader(
     syncLine: (@Composable (Modifier) -> Unit)?,
 ) {
   val membersBeside = landscape || short
+  var photoLoaded by remember(photo?.imageUrl) { mutableStateOf(false) }
+  var showCredits by remember(photo?.imageUrl) { mutableStateOf(false) }
+  // The members and the sync state have their own colours, so they keep the screen's background.
+  val pill = Modifier.background(MaterialTheme.colorScheme.background, CircleShape)
   val members: @Composable () -> Unit = {
-    if (trip != null) TripMemberAvatars(trip.members, trip.memberCount, onMembersClick)
+    if (trip != null) {
+      Surface(shape = CircleShape, color = MaterialTheme.colorScheme.background) {
+        TripMemberAvatars(
+            trip.members,
+            trip.memberCount,
+            onMembersClick,
+            Modifier.padding(horizontal = Spacing.extraSmall),
+        )
+      }
+    }
   }
-  // The end padding keeps the members visible when no button follows them.
-  Column(Modifier.fillMaxWidth().padding(end = Spacing.small)) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      BackButton(onBack)
-      Column(Modifier.weight(1f)) {
-        if (trip != null) {
-          Text(
-              trip.name,
-              style = MaterialTheme.typography.headlineLarge,
-              maxLines = if (landscape) 1 else 2,
-              overflow = TextOverflow.Ellipsis,
-          )
-          if (membersBeside) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
-              TripDates(trip, Modifier.align(Alignment.CenterVertically))
-              syncLine?.invoke(Modifier.align(Alignment.CenterVertically))
+  val credit: @Composable () -> Unit = {
+    if (photo != null && photoLoaded) PhotoCreditButton { showCredits = true }
+  }
+  val actions: @Composable RowScope.() -> Unit = {
+    if (onShareClick != null) ShareButton(onShareClick)
+    if (onAddClick != null) AddButton(onAddClick)
+    if (onMoreClick != null) MoreButton(onMoreClick)
+  }
+  TripPhotoHeader(tripId, photo, onPhotoLoaded = { photoLoaded = it }) {
+    // The end padding keeps the members visible when no button follows them.
+    Column(Modifier.fillMaxWidth().padding(end = Spacing.small)) {
+      if (membersBeside) {
+        Row(
+            Modifier.padding(vertical = Spacing.extraSmall),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+          BackButton(onBack)
+          Column(Modifier.weight(1f)) {
+            if (trip != null) {
+              Text(
+                  trip.name,
+                  style = MaterialTheme.typography.headlineLarge,
+                  maxLines = if (landscape) 1 else 2,
+                  overflow = TextOverflow.Ellipsis,
+              )
+              FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                TripDates(trip, Modifier.align(Alignment.CenterVertically))
+                syncLine?.invoke(
+                    Modifier.align(Alignment.CenterVertically)
+                        .then(pill)
+                        .padding(horizontal = Spacing.small)
+                )
+                credit()
+              }
+            }
+          }
+          if (!(narrow && onMoreClick != null)) members()
+          actions()
+          if (landscape && onPauseSharing != null) PauseSharingButton(onPauseSharing)
+        }
+        if (!landscape && onPauseSharing != null) {
+          PauseSharingButton(onPauseSharing, Modifier.align(Alignment.End))
+        }
+      } else {
+        Column(
+            collapse.modifier.heightIn(min = TallHeaderHeight),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+          Row(
+              Modifier.padding(vertical = Spacing.extraSmall),
+              verticalAlignment = Alignment.CenterVertically,
+          ) {
+            BackButton(onBack)
+            // The name moves up here once the large one is gone, which already names the screen.
+            Text(
+                trip?.name.orEmpty(),
+                modifier =
+                    Modifier.weight(1f).clearAndSetSemantics {}.graphicsLayer {
+                      alpha = collapse.fraction
+                    },
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            actions()
+          }
+          if (trip != null) {
+            Column(
+                Modifier.padding(start = Spacing.screenPadding, bottom = Spacing.medium)
+                    .graphicsLayer { alpha = 1f - collapse.fraction }
+            ) {
+              Text(
+                  trip.name,
+                  style = MaterialTheme.typography.displayMedium,
+                  maxLines = 2,
+                  overflow = TextOverflow.Ellipsis,
+              )
+              FlowRow(
+                  Modifier.fillMaxWidth(),
+                  horizontalArrangement = Arrangement.SpaceBetween,
+              ) {
+                TripDates(trip, Modifier.align(Alignment.CenterVertically))
+                credit()
+                members()
+              }
             }
           }
         }
+        // Outside what collapses, so that sharing can always be seen and paused.
+        if (onPauseSharing != null) {
+          PauseSharingButton(onPauseSharing, Modifier.align(Alignment.End))
+        }
       }
-      if (membersBeside && !(narrow && onMoreClick != null)) members()
-      if (onShareClick != null) ShareButton(onShareClick)
-      if (onAddClick != null) AddButton(onAddClick)
-      if (onMoreClick != null) MoreButton(onMoreClick)
-      if (landscape && onPauseSharing != null) PauseSharingButton(onPauseSharing)
-    }
-    if (!membersBeside && trip != null) {
-      FlowRow(
-          Modifier.fillMaxWidth().padding(start = HeaderTextStart),
-          horizontalArrangement = Arrangement.SpaceBetween,
-      ) {
-        TripDates(trip, Modifier.align(Alignment.CenterVertically))
-        members()
-        if (onPauseSharing != null) PauseSharingButton(onPauseSharing)
-      }
-    } else if (!landscape && onPauseSharing != null) {
-      PauseSharingButton(onPauseSharing, Modifier.align(Alignment.End))
     }
   }
+  if (showCredits && photo != null) {
+    PhotoCreditsDialog(
+        title = photo.title,
+        creator = photo.creator,
+        credit = photo.credit,
+        license = photo.license,
+        sourceUrl = photo.sourceUrl,
+        licenseUrl = photo.licenseUrl,
+        onDismiss = { showCredits = false },
+    )
+  }
+}
+
+/** Opens who took the header's photo, as its licence requires. */
+@Composable
+private fun PhotoCreditButton(onClick: () -> Unit) {
+  Text(
+      stringResource(R.string.trip_ready_photo_credit),
+      modifier =
+          Modifier.minimumInteractiveComponentSize()
+              .clickable(role = Role.Button, onClick = onClick),
+      style = MaterialTheme.typography.labelSmall,
+      textDecoration = TextDecoration.Underline,
+  )
 }
 
 /**
@@ -314,8 +439,8 @@ private fun TripCompactRow(
   }
 }
 
-/** Where the texts of the header start: after its 48dp back button. */
-private val HeaderTextStart = 48.dp
+/** The height of the header on a tall screen, enough to show the photo behind the name. */
+private val TallHeaderHeight = 192.dp
 
 /** Below this screen height, divided by the font scale, the header is reduced to one row. */
 private const val CRAMPED_HEIGHT_DP = 360
@@ -338,7 +463,6 @@ private fun TripDates(trip: TripHeaderUiState, modifier: Modifier) {
       "${formatter.format(trip.startDate)} – ${formatter.format(trip.endDate)}",
       modifier = modifier,
       style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
   )
 }
 
@@ -373,8 +497,8 @@ private fun ShareButton(onClick: () -> Unit) {
       modifier = Modifier.testTag(C.Tag.trip_share_button),
       colors =
           IconButtonDefaults.filledIconButtonColors(
-              containerColor = MaterialTheme.colorScheme.surfaceVariant,
-              contentColor = MaterialTheme.colorScheme.onSurface,
+              containerColor = PhotoTextColor.copy(alpha = 0.22f),
+              contentColor = PhotoTextColor,
           ),
   ) {
     Icon(
@@ -387,7 +511,12 @@ private fun ShareButton(onClick: () -> Unit) {
 
 @Composable
 private fun PauseSharingButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-  TextButton(onClick = onClick, modifier = modifier) {
+  // The colour of what is around it: white over the header's photo, plain in the compact row.
+  TextButton(
+      onClick = onClick,
+      modifier = modifier,
+      colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
+  ) {
     Text(stringResource(R.string.trip_map_pause_sharing))
   }
 }

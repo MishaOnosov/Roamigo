@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +40,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.R
 
 /** Test tags of the trip-creation scaffold. */
@@ -125,7 +125,7 @@ internal fun CreateTripScaffold(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
       }
-      Button(
+      PrimaryButton(
           onClick = onPrimaryAction,
           modifier =
               Modifier.fillMaxWidth().heightIn(min = 50.dp).semantics {

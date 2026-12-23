@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
@@ -266,7 +267,7 @@ private fun TripReadySuccessContent(
           icon = Icons.Outlined.Place,
           onClick = onShareLocationClick,
       )
-      Button(
+      PrimaryButton(
           onClick = onOpenItineraryClick,
           shape = MaterialTheme.shapes.extraSmall,
           contentPadding = PaddingValues(horizontal = 20.dp, vertical = 15.dp),

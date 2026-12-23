@@ -83,6 +83,7 @@ import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.components.TripActionButtonPadding
+import com.swent.roamigo.ui.components.entrance
 import com.swent.roamigo.ui.components.rememberTimeFormatter
 import com.swent.roamigo.ui.map.TripMemberProfiles
 import com.swent.roamigo.ui.theme.Spacing
@@ -474,7 +475,10 @@ private fun ItineraryContent(
           item { EmptyPlan(stringResource(R.string.itinerary_empty_day), addOnSelectedDay) }
       else ->
           itemsIndexed(state.activities, key = { _, activity -> activity.id }) { index, activity ->
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
+            Column(
+                Modifier.entrance(index),
+                verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
+            ) {
               state.activities.getOrNull(index - 1)?.let { previous ->
                 DistanceRow(
                     previous.location,

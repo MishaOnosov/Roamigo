@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.DestructiveTextButton
@@ -322,7 +323,7 @@ internal fun EditTripPage(
 
 @Composable
 internal fun PrimaryButton(label: String, onClick: () -> Unit, enabled: Boolean, tag: String) {
-  Button(
+  PrimaryButton(
       onClick = onClick,
       enabled = enabled,
       modifier = Modifier.fillMaxWidth().heightIn(min = TripActionButtonMinHeight).testTag(tag),
