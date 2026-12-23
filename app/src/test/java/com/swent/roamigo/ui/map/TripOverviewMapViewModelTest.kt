@@ -346,6 +346,63 @@ class TripOverviewMapViewModelTest {
   }
 
   @Test
+  fun aSlowPhotoDoesNotHoldUpTheOthersAndOnlyAFewAreAskedAtOnce() = runTest {
+    val release = CompletableDeferred<Unit>()
+    val destinations =
+        FakeDestinationRepository(
+            cachedPhoto = { id ->
+              if (id != "geonames:6") release.await()
+              photoOf(id)
+            }
+        )
+    val trips = (1..6).map { trip("t$it", listOf(lisbon.copy(destinationId = "geonames:$it"))) }
+    val viewModel = createViewModel(repository { trips }, destinations)
+
+    runCurrent()
+    assertEquals(4, destinations.cachedPhotoRequests.size)
+
+    release.complete(Unit)
+    advanceUntilIdle()
+    assertEquals(6, viewModel.uiState.value.photos.size)
+  }
+
+  @Test
+  fun tripsSharingACityAreLookedUpOnce() = runTest {
+    val destinations = FakeDestinationRepository(cachedPhoto = { photoOf("l") })
+    val viewModel =
+        createViewModel(
+            repository { listOf(trip("a", listOf(lisbon)), trip("b", listOf(lisbon))) },
+            destinations,
+        )
+
+    advanceUntilIdle()
+
+    assertEquals(listOf("geonames:1"), destinations.cachedPhotoRequests)
+    assertEquals(setOf("a", "b"), viewModel.uiState.value.photos.keys)
+  }
+
+  @Test
+  fun closingGoesFromTheCardToTheOpenedPinAndThenToAllTrips() = runTest {
+    val viewModel = createViewModel(repository { listOf(trip("a"), trip("b"), trip("c")) })
+    advanceUntilIdle()
+
+    viewModel.openGroup(listOf("a"))
+    assertTrue(viewModel.uiState.value.groupTripIds.isEmpty())
+    viewModel.openGroup(listOf("a", "b"))
+    viewModel.selectTrip("b")
+    viewModel.closeTrip()
+    assertEquals(listOf("a", "b"), viewModel.uiState.value.groupTripIds)
+    viewModel.closeTrip()
+    assertTrue(viewModel.uiState.value.groupTripIds.isEmpty())
+
+    viewModel.openGroup(listOf("a", "b"))
+    viewModel.selectTrip("c")
+    assertTrue(viewModel.uiState.value.groupTripIds.isEmpty())
+    viewModel.showAll()
+    assertNull(viewModel.uiState.value.selectedTripId)
+  }
+
+  @Test
   fun aPhotoNotFoundOfflineIsLookedUpAgainWhenBackOnline() = runTest {
     val connectivity = FakeConnectivityRepository(isOnlineInitially = false)
     var found: DestinationPhoto? = null
@@ -427,7 +484,7 @@ class TripOverviewMapViewModelTest {
   }
 
   @Test
-  fun reloadingDoesNotAskAgainForACityAlreadyLookedUp() = runTest {
+  fun reloadingAsksAgainOnlyForCitiesStillWithoutAPhoto() = runTest {
     val destinations =
         FakeDestinationRepository(
             cachedPhoto = { id -> if (id == "geonames:1") photoOf("l") else null }
@@ -442,7 +499,10 @@ class TripOverviewMapViewModelTest {
     viewModel.loadTrips()
     advanceUntilIdle()
 
-    assertEquals(listOf("geonames:1", "geonames:2"), destinations.cachedPhotoRequests)
+    assertEquals(
+        listOf("geonames:1", "geonames:2", "geonames:2"),
+        destinations.cachedPhotoRequests,
+    )
     assertEquals(mapOf("a" to photoOf("l")), viewModel.uiState.value.photos)
   }
 

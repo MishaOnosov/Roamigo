@@ -6,9 +6,6 @@ import com.swent.roamigo.model.validCountryCodeOrNull
 import java.time.LocalDate
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.atan
-import kotlin.math.cos
-import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sin
@@ -45,85 +42,80 @@ internal fun countryCountOf(trips: List<Trip>): Int? {
 
 /** What the camera of the world map looks at. */
 internal sealed interface WorldCamera {
-  /** The world, fitted to every trip. */
-  data class Overview(val viewport: TripMapViewport) : WorldCamera
+  /** Several places fitted on the map, no closer than [maxZoom]. */
+  data class Fit(val viewport: TripMapViewport, val maxZoom: Double) : WorldCamera
 
-  /** The one trip whose card is open. */
+  /** One place: the trip whose card is open, or the city that several trips share. */
   data class Trip(val coordinate: MapCoordinate) : WorldCamera
 }
 
-/** Looks at the selected trip, or at all of them when none (or an unknown one) is selected. */
+/**
+ * Looks at the selected trip; without one, at the trips of the opened pin ([groupTripIds]); and
+ * otherwise at all trips.
+ */
 internal fun worldCameraOf(
     markers: List<TripMarkerUiState>,
     selectedTripId: String?,
+    groupTripIds: List<String> = emptyList(),
 ): WorldCamera {
   val selected = markers.firstOrNull { it.tripId == selectedTripId }
-  return if (selected != null) {
-    WorldCamera.Trip(MapCoordinate(selected.latitude, selected.longitude))
-  } else {
-    WorldCamera.Overview(
-        tripMapViewportOf(markers.map { MapCoordinate(it.latitude, it.longitude) })
-    )
+  if (selected != null) return WorldCamera.Trip(selected.coordinate())
+  val group = markers.filter { it.tripId in groupTripIds }
+  return when {
+    group.isEmpty() ->
+        WorldCamera.Fit(tripMapViewportOf(markers.map { it.coordinate() }), WORLD_MAX_ZOOM)
+    canSeparate(group) ->
+        WorldCamera.Fit(tripMapViewportOf(group.map { it.coordinate() }), CLUSTER_MAX_ZOOM)
+    else -> WorldCamera.Trip(group.first().coordinate())
   }
 }
 
+private fun TripMarkerUiState.coordinate() = MapCoordinate(latitude, longitude)
+
 /**
- * Where to draw each pin at [zoom] so that no pin hides another one: a pin that would cover an
- * earlier one is moved to the nearest free place around its city. The pin of [firstId] is placed
- * first, so the selected trip stays exactly on its city.
- *
- * Mapbox hides or stacks annotations that overlap, and two trips to the same city would never part
- * however far the map is zoomed in.
- *
- * @return the drawing coordinate of each marker, by marker trip ID.
+ * One pin of the world map: one trip, or several that would cover each other at the current zoom.
+ * It is drawn at the real place of its first trip.
  */
-internal fun spreadPins(
+internal data class PinCluster(val markers: List<TripMarkerUiState>)
+
+/**
+ * Groups the trips whose pins would overlap at [zoom], rather than moving pins away from their
+ * cities. The trip [firstId] leads its group, so the selected trip is drawn exactly on its city.
+ */
+internal fun clusterPins(
     markers: List<TripMarkerUiState>,
     zoom: Double,
     firstId: String? = null,
-): Map<String, MapCoordinate> {
+): List<PinCluster> {
   val worldSize = TILE_SIZE * 2.0.pow(zoom)
-  val placed = mutableListOf<Pair<Double, Double>>()
-  val result = LinkedHashMap<String, MapCoordinate>()
-
-  fun isFree(x: Double, y: Double) = placed.none { (otherX, otherY) ->
-    // The map repeats east to west, so two pins either side of the date line are close.
-    val straight = abs(x - otherX) % worldSize
-    minOf(straight, worldSize - straight) < PIN_SPACING_X && abs(y - otherY) < PIN_SPACING_Y
-  }
-
+  val seeds = mutableListOf<Pair<Double, Double>>()
+  val clusters = mutableListOf<MutableList<TripMarkerUiState>>()
   for (marker in markers.sortedByDescending { it.tripId == firstId }) {
     val x = (marker.longitude + 180.0) / 360.0 * worldSize
     val latitude = marker.latitude.coerceIn(-MAX_MERCATOR_LATITUDE, MAX_MERCATOR_LATITUDE)
     val sine = sin(latitude * PI / 180)
     val y = (0.5 - ln((1 + sine) / (1 - sine)) / (4 * PI)) * worldSize
-    if (isFree(x, y)) {
-      placed += x to y
-      result[marker.tripId] = MapCoordinate(marker.latitude, marker.longitude)
-      continue
+    val index = seeds.indexOfFirst { (seedX, seedY) ->
+      // The map repeats east to west, so two pins either side of the date line are close.
+      val straight = abs(x - seedX) % worldSize
+      minOf(straight, worldSize - straight) < PIN_SPACING_X && abs(y - seedY) < PIN_SPACING_Y
     }
-    // Rings of places further and further out; each ring has more places than pins placed need.
-    val (freeX, freeY) =
-        generateSequence(1) { it + 1 }
-            .flatMap { ring ->
-              val places = ring * PLACES_PER_RING
-              (0 until places).asSequence().map { place ->
-                val angle = 2 * PI * place / places
-                x + ring * PIN_SPACING_X * cos(angle) to y + ring * PIN_SPACING_Y * sin(angle)
-              }
-            }
-            .first { (candidateX, candidateY) -> isFree(candidateX, candidateY) }
-    placed += freeX to freeY
-    result[marker.tripId] =
-        MapCoordinate(
-            latitude = atan(sinh(PI * (1 - 2 * freeY / worldSize))) * 180 / PI,
-            longitude = freeX / worldSize * 360.0 - 180.0,
-        )
+    if (index >= 0) {
+      clusters[index] += marker
+    } else {
+      seeds += x to y
+      clusters += mutableListOf(marker)
+    }
   }
-  return result
+  return clusters.map { PinCluster(it) }
 }
 
-private fun sinh(value: Double) = (exp(value) - exp(-value)) / 2
+/**
+ * Whether zooming in as far as the world map goes parts these trips. Trips to one city never part,
+ * so they are chosen from a list instead.
+ */
+internal fun canSeparate(markers: List<TripMarkerUiState>): Boolean =
+    clusterPins(markers, CLUSTER_MAX_ZOOM).size > 1
 
 /** Width and height of the world at zoom 0, in the map's density-independent pixels. */
 private const val TILE_SIZE = 512.0
@@ -132,5 +124,7 @@ private const val TILE_SIZE = 512.0
 internal const val PIN_SPACING_X = 64.0
 internal const val PIN_SPACING_Y = 80.0
 
-private const val PLACES_PER_RING = 8
+/** The closest a tap on a pin of several trips zooms: a city and its surroundings. */
+internal const val CLUSTER_MAX_ZOOM = 12.0
+
 private const val MAX_MERCATOR_LATITUDE = 85.0

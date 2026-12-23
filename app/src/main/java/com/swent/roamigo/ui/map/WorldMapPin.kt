@@ -35,7 +35,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -50,6 +49,7 @@ import com.swent.roamigo.ui.theme.Spacing
 /**
  * The pin of a trip on the world map: a rounded photo with its city under it.
  *
+ * @param count how many trips this pin stands for; more than one shows the number.
  * @param description what a screen reader says for the pin, which carries the trip's state.
  * @param isUpcoming whether the photo has the dashed outline of a trip still to come.
  * @param isSelected whether this is the trip whose card is open, which enlarges the pin.
@@ -64,12 +64,18 @@ internal fun WorldMapPin(
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    count: Int = 1,
+    clickLabel: String? = null,
 ) {
+  val density = LocalDensity.current
+  // Text on the map has a limited size: a larger one would cover other pins, and the list and the
+  // descriptions repeat it.
+  val textScale = density.fontScale.coerceAtMost(MAX_PIN_FONT_SCALE) / density.fontScale
   Column(
       modifier =
           modifier
               .testTag(TripMarkerTestTags.markerFor(tripId))
-              .clickable(role = Role.Button, onClick = onClick)
+              .clickable(role = Role.Button, onClickLabel = clickLabel, onClick = onClick)
               .semantics {
                 contentDescription = description
                 selected = isSelected
@@ -90,11 +96,27 @@ internal fun WorldMapPin(
           photo = photo,
           modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(PIN_CORNER - PIN_FRAME)),
       )
+      if (count > 1) {
+        // Inside the pin: the annotation would cut off anything drawn past its edge.
+        Surface(
+            modifier = Modifier.align(Alignment.TopEnd),
+            shape = RoundedCornerShape(PIN_CORNER),
+            color = Lagoon,
+        ) {
+          Text(
+              count.toString(),
+              modifier =
+                  Modifier.clearAndSetSemantics {}
+                      .padding(horizontal = 6.dp, vertical = Spacing.extraSmall),
+              color = Color.White,
+              fontSize = LABEL_SIZE * textScale,
+              fontWeight = FontWeight.ExtraBold,
+          )
+        }
+      }
     }
-    // The map is light in both themes, so the label does not follow the theme. It is drawn at a
-    // limited text size: a larger one would cover the other pins, and the list repeats every name.
+    // The map is light in both themes, so the label does not follow the theme.
     Surface(shape = RoundedCornerShape(PIN_CORNER), color = Color.White) {
-      val density = LocalDensity.current
       Text(
           city,
           modifier =
@@ -102,11 +124,7 @@ internal fun WorldMapPin(
                   .widthIn(max = LABEL_MAX_WIDTH)
                   .padding(horizontal = Spacing.small, vertical = Spacing.extraSmall),
           color = Ink,
-          fontSize =
-              with(Density(density.density, density.fontScale.coerceAtMost(MAX_PIN_FONT_SCALE))) {
-                    LABEL_SIZE.toPx()
-                  }
-                  .let { with(density) { it.toSp() } },
+          fontSize = LABEL_SIZE * textScale,
           fontWeight = FontWeight.ExtraBold,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,

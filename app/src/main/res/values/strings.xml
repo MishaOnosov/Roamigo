@@ -1253,6 +1253,12 @@
         <item quantity="one">%1$d trip</item>
         <item quantity="other">%1$d trips</item>
     </plurals>
+    <string name="world_map_zoom_in">Zoom in</string>
+    <string name="world_map_list_trips">List these trips</string>
+    <plurals name="world_map_trips_near">
+        <item quantity="one">%1$d trip near %2$s</item>
+        <item quantity="other">%1$d trips near %2$s</item>
+    </plurals>
     <plurals name="world_map_days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>

@@ -65,11 +65,11 @@ private suspend fun MapViewportState.worldCameraOptions(
   return when (camera) {
     is WorldCamera.Trip ->
         centred(camera.coordinate.latitude, camera.coordinate.longitude, SELECTED_TRIP_ZOOM)
-    is WorldCamera.Overview ->
+    is WorldCamera.Fit ->
         when (val viewport = camera.viewport) {
           TripMapViewport.None -> null
           is TripMapViewport.Centered ->
-              centred(viewport.latitude, viewport.longitude, WORLD_MAX_ZOOM)
+              centred(viewport.latitude, viewport.longitude, camera.maxZoom)
           is TripMapViewport.FitAll -> {
             val none = EdgeInsets(0.0, 0.0, 0.0, 0.0)
             val fitted =
@@ -88,7 +88,7 @@ private suspend fun MapViewportState.worldCameraOptions(
             val zoom = fitted.zoom
             // Without a centre the map had no room for the points; keep the camera where it is.
             if (fitted.center == null || zoom == null) null
-            else fitted.toBuilder().padding(none).zoom(minOf(zoom, WORLD_MAX_ZOOM)).build()
+            else fitted.toBuilder().padding(none).zoom(minOf(zoom, camera.maxZoom)).build()
           }
         }
   }

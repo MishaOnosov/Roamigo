@@ -140,6 +140,25 @@ class TripOverviewMapScreenStateTest {
   }
 
   @Test
+  fun tripsThatShareACityAreListedOnTheirOwn() {
+    val again = marker.copy(tripId = "trip-b", title = "Spring break")
+    val elsewhere = marker.copy(tripId = "trip-c", title = "Japan", longitude = 139.0)
+    show(
+        TripOverviewMapUiState(
+            markers = listOf(marker, again, elsewhere),
+            groupTripIds = listOf("trip-a", "trip-b"),
+        )
+    )
+
+    composeRule.onNodeWithText("2 trips near Paris").assertIsDisplayed()
+    composeRule.onNodeWithText("Japan").assertDoesNotExist()
+    composeRule.onNodeWithTag(C.Tag.trip_overview_row_prefix + "trip-a").performClick()
+
+    assertEquals(listOf("trip-a"), selected)
+    composeRule.onNodeWithTag(WorldMapTestTags.ALL_TRIPS).assertIsDisplayed()
+  }
+
+  @Test
   @Config(qualifiers = "w320dp-h480dp")
   fun openTripStaysInReachOnASmallScreenWithLargeText() {
     show(loaded.copy(selectedTripId = "trip-a"), fontScale = 2f)

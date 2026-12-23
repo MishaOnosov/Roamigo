@@ -26,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +52,12 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
-/** One card per trip. Choosing a card shows that trip on the map. */
+/**
+ * One card per trip. Choosing a card shows that trip on the map.
+ *
+ * @param title the heading of the list; "Trips" by default.
+ * @param onShowAll when the list holds only some trips, leads back to all of them.
+ */
 @Composable
 internal fun TripCards(
     markers: List<TripMarkerUiState>,
@@ -59,6 +65,8 @@ internal fun TripCards(
     today: LocalDate,
     onTripClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    title: String = stringResource(R.string.trips_nav_trips),
+    onShowAll: (() -> Unit)? = null,
 ) {
   var creditsFor by rememberSaveable { mutableStateOf<String?>(null) }
   LazyColumn(
@@ -68,10 +76,15 @@ internal fun TripCards(
   ) {
     item {
       Text(
-          stringResource(R.string.trips_nav_trips),
+          title,
           modifier = Modifier.fillMaxWidth().semantics { heading() },
           style = MaterialTheme.typography.headlineSmall,
       )
+      if (onShowAll != null) {
+        TextButton(onClick = onShowAll, modifier = Modifier.testTag(WorldMapTestTags.ALL_TRIPS)) {
+          Text(stringResource(R.string.world_map_show_all))
+        }
+      }
     }
     items(markers, key = { it.tripId }) { marker ->
       val photo = photos[marker.tripId]

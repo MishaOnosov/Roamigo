@@ -13,6 +13,7 @@ import com.swent.roamigo.model.destination.DestinationPhoto
  *   has no photo yet, or none was found for its city.
  * @property countryCount Countries the trips go to, or null when it is not known for all of them.
  * @property selectedTripId The trip whose card is open, or null.
+ * @property groupTripIds The trips of the opened pin of several trips, or empty.
  * @property isOffline Whether the device is offline, so the trips shown are the saved ones.
  */
 data class TripOverviewMapUiState(
@@ -22,5 +23,6 @@ data class TripOverviewMapUiState(
     val photos: Map<String, DestinationPhoto> = emptyMap(),
     val countryCount: Int? = null,
     val selectedTripId: String? = null,
+    val groupTripIds: List<String> = emptyList(),
     val isOffline: Boolean = false,
 )
