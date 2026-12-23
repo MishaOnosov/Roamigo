@@ -218,6 +218,25 @@ class TripOverviewMapViewModelTest {
   }
 
   @Test
+  fun returningToAFailedMapLeavesTheRetryToTheUser() = runTest {
+    var requests = 0
+    val viewModel =
+        createViewModel(
+            repository {
+              requests++
+              throw IllegalStateException("Load failed")
+            }
+        )
+    advanceUntilIdle()
+
+    viewModel.refresh()
+    advanceUntilIdle()
+
+    assertEquals(1, requests)
+    assertEquals("Load failed", viewModel.uiState.value.errorMessage)
+  }
+
+  @Test
   fun newLoadCancelsThePreviousRequestAndIgnoresItsResult() = runTest {
     val firstResult = CompletableDeferred<List<Trip>>()
     val latestResult = CompletableDeferred<List<Trip>>()

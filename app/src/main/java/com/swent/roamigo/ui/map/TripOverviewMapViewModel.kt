@@ -68,10 +68,10 @@ class TripOverviewMapViewModel(
 
   /**
    * Reads the trips again behind the map already shown, as when it is returned to. Without an
-   * answer what is shown stays.
+   * answer what is shown stays. A failed load is left for the user to retry.
    */
   fun refresh() {
-    if (loadTripsJob?.isActive == true) return
+    if (loadTripsJob?.isActive == true || _uiState.value.errorMessage != null) return
     load(quiet = _uiState.value.markers.isNotEmpty())
   }
 

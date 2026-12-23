@@ -2,8 +2,10 @@
 package com.swent.roamigo.ui.map
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,6 +13,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -267,11 +271,9 @@ class RoamigoAppMapNavigationTest {
   }
 
   @Test
-  fun markerOpensTheSelectedTripsDetailsWithItsDecodedId() {
+  fun aTripChosenOnTheMapOpensItsDetailsWithItsDecodedId() {
     openMap()
-    val markerTag = TripMarkerTestTags.markerFor(otherTrip.toTripMarkerUiStates().single().id)
-    waitForTag(markerTag)
-    composeRule.onNodeWithTag(markerTag).performClick()
+    openFromTripList(otherTrip)
 
     waitForRoute(Route.TRIP_DETAILS)
     composeRule.onNodeWithText(otherTrip.name).assertIsDisplayed()
@@ -351,9 +353,7 @@ class RoamigoAppMapNavigationTest {
   @Test
   fun completedTripOpenedFromGlobalMapStaysReadOnlyAcrossTripTabs() {
     openMap()
-    val markerTag = TripMarkerTestTags.markerFor(completedTrip.toTripMarkerUiStates().single().id)
-    waitForTag(markerTag)
-    composeRule.onNodeWithTag(markerTag).performClick()
+    openFromTripList(completedTrip)
 
     waitForRoute(Route.TRIP_DETAILS)
     composeRule.runOnIdle {
@@ -451,6 +451,17 @@ class RoamigoAppMapNavigationTest {
     composeRule
         .onNodeWithContentDescription(composeRule.activity.getString(R.string.trip_details_back))
         .performClick()
+  }
+
+  // Trips close together share one pin on the world map, so the list names the one wanted.
+  private fun openFromTripList(trip: Trip) {
+    val row = C.Tag.trip_overview_row_prefix + trip.uid
+    waitForTag(WorldMapTestTags.TRIP_LIST)
+    composeRule.onNodeWithTag(WorldMapTestTags.TRIP_LIST).performScrollToNode(hasTestTag(row))
+    // The panel is only partly on screen until dragged up, where a tap could miss the row.
+    composeRule.onNodeWithTag(row).performSemanticsAction(SemanticsActions.OnClick)
+    waitForTag(WorldMapTestTags.OPEN_TRIP)
+    composeRule.onNodeWithTag(WorldMapTestTags.OPEN_TRIP).performClick()
   }
 
   private fun openMap() {

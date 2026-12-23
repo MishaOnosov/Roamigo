@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.navigation.NavHostController
@@ -225,6 +226,10 @@ class ActivityFormNavigationTest {
   fun addingFromAnEmptyDayOfThePlanStartsTheFormOnThatDay() {
     val tomorrow = LocalDate.now().plusDays(1)
     openTrip()
+    // Just after midnight the trip began yesterday, which leaves tomorrow below the fold.
+    composeRule
+        .onNodeWithTag(C.Tag.itinerary_list)
+        .performScrollToNode(hasTestTag(C.Tag.itineraryAdd(tomorrow)))
     composeRule.onNodeWithTag(C.Tag.itineraryAdd(tomorrow)).performClick()
     // The day's button opens the grid of places, which still leads to the single form.
     composeRule.waitForTag(AddPlacesTestTags.DETAILS)
