@@ -219,7 +219,9 @@ class ItineraryRouteTest {
       }
     }
 
-    composeRule.onNodeWithText("Added by Sam", substring = true).assertIsDisplayed()
+    composeRule.onNodeWithText("Added by Sam").assertIsDisplayed()
+    // The place keeps its own text: the connected journey looks it up exactly.
+    composeRule.onNodeWithText(dinner.location.name).assertIsDisplayed()
     composeRule.onNodeWithText("Waiting to sync").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.itinerary_suggest_place).performClick()
     composeRule.onNodeWithTag(C.Tag.itinerary_open_map).performClick()

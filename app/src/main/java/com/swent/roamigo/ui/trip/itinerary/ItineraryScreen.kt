@@ -824,11 +824,14 @@ private fun ActivityRow(
               style = MaterialTheme.typography.titleSmall,
               color = MaterialTheme.colorScheme.onSurface,
           )
-          Text(
-              subtitle,
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
+          // Separate texts, so that the place can be read and found on its own.
+          subtitle.split('\n').forEach {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
           if (stacked) activity.status?.let { StatusTag(it) }
         }
         if (!stacked) activity.status?.let { StatusTag(it) }
