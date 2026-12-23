@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToKeyAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
@@ -25,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -162,7 +164,15 @@ class SuggestionEndToEndTest {
     openAddForm(R.string.trip_add_suggestion, Route.NEW_SUGGESTION)
     fillPlaceDetails(suggestionName)
     clickTag(ActivityFormTestTags.SUBMIT)
-    compose.waitFor(hasTestTag(C.Tag.votes_suggestions_heading))
+    // Below the fold of a lazy list the heading is not composed until it is scrolled to.
+    compose.waitUntil(timeoutMillis = 30_000) {
+      runCatching {
+        compose
+            .onNode(hasScrollToNodeAction())
+            .performScrollToNode(hasTestTag(C.Tag.votes_suggestions_heading))
+      }
+          .isSuccess
+    }
     assertSame(origin, awaitDestination(Route.TRIP_DETAILS))
     compose.onNodeWithText(text(R.string.trip_details_votes)).assertIsSelected()
 

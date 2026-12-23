@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isNotEnabled
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.firebase.FirebaseApp
@@ -116,7 +118,7 @@ class VotingEndToEndTest {
     composeRule.onNodeWithTag(C.Tag.voteOption(1)).performScrollTo().performTextInput("Beach")
     composeRule.onNodeWithTag(C.Tag.vote_submit).performClick()
     waitFor(hasText(text(R.string.vote_new)) and hasClickAction())
-    waitFor(hasText("Where tomorrow?"))
+    scrollToVote(hasText("Where tomorrow?"))
 
     val savedVote = runBlocking {
       withTimeout(30_000.milliseconds) {
@@ -234,6 +236,14 @@ class VotingEndToEndTest {
         .performClick()
     composeRule.waitUntil(timeoutMillis = 30_000) {
       composeRule.onAllNodes(hasText(text(R.string.vote_saved))).fetchSemanticsNodes().isEmpty()
+    }
+  }
+
+  // The list composes only what is near the screen, and the photo header leaves it less of it.
+  private fun scrollToVote(matcher: SemanticsMatcher) {
+    composeRule.waitUntil(timeoutMillis = 30_000) {
+      runCatching { composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(matcher) }
+          .isSuccess
     }
   }
 
