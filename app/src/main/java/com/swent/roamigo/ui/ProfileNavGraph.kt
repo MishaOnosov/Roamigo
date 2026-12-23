@@ -10,7 +10,6 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import com.swent.roamigo.model.authentication.AccountDeletionService
 import com.swent.roamigo.model.authentication.AccountDeletionServiceFunctions
 import com.swent.roamigo.model.authentication.AuthRepository
@@ -37,7 +36,7 @@ internal fun NavGraphBuilder.profileGraph(
     accountDeletionService: AccountDeletionService = AccountDeletionServiceFunctions(),
 ) {
   val navController = env.navController
-  composable(Route.PROFILE) {
+  screen(Route.PROFILE) {
     ProfileRoute(
         authRepository = env.authRepository,
         notificationRepository = env.notificationRepository,
@@ -75,7 +74,7 @@ internal fun NavGraphBuilder.profileGraph(
     )
   }
 
-  composable(Route.DELETE_ACCOUNT) {
+  screen(Route.DELETE_ACCOUNT) {
     env.SignedIn {
       DeleteAccountRoute(
           authRepository = env.authRepository,
@@ -90,7 +89,7 @@ internal fun NavGraphBuilder.profileGraph(
     }
   }
 
-  composable(Route.NOTIFICATIONS) {
+  screen(Route.NOTIFICATIONS) {
     env.SignedIn { userId ->
       NotificationsRoute(
           notificationRepository = env.notificationRepository,

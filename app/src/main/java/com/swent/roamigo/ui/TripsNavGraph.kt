@@ -26,7 +26,7 @@ import com.swent.roamigo.ui.trips.TripsRoute
 /** Trips home, trip creation, history, the world map and the members screen. */
 internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
   val navController = env.navController
-  composable(Route.TRIPS) { entry ->
+  screen(Route.TRIPS) { entry ->
     val refreshRequested by
         entry.savedStateHandle.getStateFlow(TRIP_CREATED_KEY, false).collectAsState()
     CompositionLocalProvider(LocalTripVisibilityScope provides this) {
@@ -54,7 +54,7 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
       )
     }
   }
-  composable(Route.MEMBERS) { entry ->
+  screen(Route.MEMBERS) { entry ->
     val tripId = entry.tripId()
     env.SignedIn { userId ->
       TripMembersRoute(
@@ -75,7 +75,7 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
       )
     }
   }
-  composable(Route.TRIP_HISTORY) { entry ->
+  screen(Route.TRIP_HISTORY) { entry ->
     TripHistoryRoute(
         tripRepository = env.tripRepository,
         countryCounts = env.countryCounts,
@@ -93,7 +93,7 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
     )
   }
 
-  composable(Route.EXPLORED_WORLD) { entry ->
+  screen(Route.EXPLORED_WORLD) { entry ->
     // Opened from the history it shares the trips loaded there; from Trips home it loads its own.
     val owner =
         remember(entry) {
@@ -163,7 +163,7 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
     )
   }
 
-  composable(Route.TRIP_OVERVIEW_MAP) {
+  screen(Route.TRIP_OVERVIEW_MAP) {
     TripOverviewMapRoute(
         tripRepository = env.tripRepository,
         onOpenTrip = { tripId ->

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -103,7 +104,9 @@ private const val GRID_COLUMNS = 2
 /** Position of the search field in the list, brought to the top while searching. */
 private const val SEARCH_ITEM_INDEX = 1
 /** Share of the screen above the search field on the picker, and above the sheet afterwards. */
-private const val TITLE_SHARE = 0.42f
+private const val MIN_TITLE_SHARE = 0.25f
+/** Height of what the picker shows below its title: the field, the ideas and the gaps. */
+private val BELOW_TITLE = 360.dp
 private const val HERO_SHARE = 0.55f
 
 /**
@@ -219,7 +222,8 @@ private fun CityPicker(
         )
       }
       BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-        val titleRoom = maxHeight * TITLE_SHARE
+        // The ideas sit at the bottom, with the title and the field resting on them.
+        val titleRoom = (maxHeight - BELOW_TITLE).coerceAtLeast(maxHeight * MIN_TITLE_SHARE)
         LazyVerticalGrid(
             columns = GridCells.Fixed(GRID_COLUMNS),
             state = gridState,
@@ -236,7 +240,7 @@ private fun CityPicker(
               if (!searching) {
                 Text(
                     stringResource(R.string.create_trip_title),
-                    style = MaterialTheme.typography.displayMedium,
+                    style = MaterialTheme.typography.displayLarge,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color.White,
                     modifier = Modifier.semantics { heading() },
@@ -496,7 +500,8 @@ private fun ChosenCity(
     Column(
         Modifier.fillMaxWidth()
             .background(colors.background)
-            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
+            .navigationBarsPadding()
+            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       if (error != null) {

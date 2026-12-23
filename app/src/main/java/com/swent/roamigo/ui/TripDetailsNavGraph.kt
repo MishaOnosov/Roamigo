@@ -10,7 +10,6 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.composable
 import com.swent.roamigo.ui.components.LocalTripVisibilityScope
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.navigation.activityId
@@ -105,12 +104,12 @@ internal fun NavGraphBuilder.tripDetailsGraph(env: NavGraphEnvironment) {
         onFriendsClick = env.onFriendsClick,
     )
   }
-  composable(Route.TRIP_DETAILS) { entry ->
+  screen(Route.TRIP_DETAILS) { entry ->
     CompositionLocalProvider(LocalTripVisibilityScope provides this) {
       TripDetailsDestination(entry)
     }
   }
-  composable(Route.EDIT_TRIP) { entry ->
+  screen(Route.EDIT_TRIP) { entry ->
     env.SignedIn { userId ->
       EditTripRoute(
           tripId = entry.tripId(),
@@ -134,7 +133,7 @@ internal fun NavGraphBuilder.tripDetailsGraph(env: NavGraphEnvironment) {
       )
     }
   }
-  composable(Route.TRIP_DETAILS_FOR_VOTE) { entry ->
+  screen(Route.TRIP_DETAILS_FOR_VOTE) { entry ->
     TripDetailsDestination(
         entry,
         voteNotificationReadAction(

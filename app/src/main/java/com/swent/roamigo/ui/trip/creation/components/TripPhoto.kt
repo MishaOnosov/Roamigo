@@ -11,13 +11,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -88,7 +92,12 @@ internal fun TripPhoto(
         onError = { imageLoaded = false },
     )
     Box(Modifier.fillMaxSize().background(photoShade))
-    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+    Column(
+        Modifier.fillMaxSize()
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+            )
+    ) {
       Row(
           Modifier.fillMaxWidth().padding(horizontal = 14.dp),
           horizontalArrangement = Arrangement.SpaceBetween,
@@ -179,11 +188,11 @@ internal fun TripButton(
 @Composable
 internal fun LightStatusBarContent() {
   val view = LocalView.current
-  DisposableEffect(view) {
-    val window = (view.context as? Activity)?.window
-    val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-    val darkIcons = controller?.isAppearanceLightStatusBars ?: false
-    controller?.isAppearanceLightStatusBars = false
-    onDispose { controller?.isAppearanceLightStatusBars = darkIcons }
+  val window = (view.context as? Activity)?.window ?: return
+  DisposableEffect(window) {
+    val controller = WindowCompat.getInsetsController(window, view)
+    val darkIcons = controller.isAppearanceLightStatusBars
+    controller.isAppearanceLightStatusBars = false
+    onDispose { controller.isAppearanceLightStatusBars = darkIcons }
   }
 }

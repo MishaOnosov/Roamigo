@@ -13,7 +13,6 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.composable
 import com.swent.roamigo.R
 import com.swent.roamigo.RoamigoApplication
 import com.swent.roamigo.model.authentication.AuthRepository
@@ -41,7 +40,7 @@ import com.swent.roamigo.ui.trip.suggestion.SuggestionFormSession
 /** The forms that add an activity or a suggestion to a trip, and the one that edits an activity. */
 internal fun NavGraphBuilder.activityFormsGraph(env: NavGraphEnvironment) {
   val navController = env.navController
-  composable(Route.NEW_ACTIVITY) { entry ->
+  screen(Route.NEW_ACTIVITY) { entry ->
     val tripId = entry.tripId()
     val trip = remember(entry) { entry.activityFormTrip() }
     val day = remember(entry) { entry.activityFormDay() }
@@ -63,7 +62,7 @@ internal fun NavGraphBuilder.activityFormsGraph(env: NavGraphEnvironment) {
       )
     }
   }
-  composable(Route.ADD_PLACES) { entry ->
+  screen(Route.ADD_PLACES) { entry ->
     val tripId = entry.tripId()
     val trip = remember(entry) { entry.activityFormTrip() }
     val day = remember(entry) { entry.activityFormDay() ?: trip.startDate }
@@ -91,7 +90,7 @@ internal fun NavGraphBuilder.activityFormsGraph(env: NavGraphEnvironment) {
       )
     }
   }
-  composable(Route.SORT_DAY) { entry ->
+  screen(Route.SORT_DAY) { entry ->
     val tripId = entry.tripId()
     val day = remember(entry) { requireNotNull(entry.activityFormDay()) }
     env.SignedIn {
@@ -105,7 +104,7 @@ internal fun NavGraphBuilder.activityFormsGraph(env: NavGraphEnvironment) {
       )
     }
   }
-  composable(Route.NEW_SUGGESTION) { entry ->
+  screen(Route.NEW_SUGGESTION) { entry ->
     SuggestionDestination(
         entry,
         navController,
@@ -115,7 +114,7 @@ internal fun NavGraphBuilder.activityFormsGraph(env: NavGraphEnvironment) {
         rememberPlaceRepository(env.placeRepository),
     )
   }
-  composable(Route.EDIT_ACTIVITY) { entry ->
+  screen(Route.EDIT_ACTIVITY) { entry ->
     val tripId = entry.tripId()
     val activityId = entry.activityId()
     val trip = remember(entry) { entry.activityFormTrip() }

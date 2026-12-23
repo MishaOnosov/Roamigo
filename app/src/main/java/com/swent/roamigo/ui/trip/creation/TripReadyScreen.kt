@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -256,6 +257,7 @@ private fun TripReadySuccessContent(
           Column(
               Modifier.fillMaxWidth()
                   .heightIn(min = screenHeight)
+                  .navigationBarsPadding()
                   .padding(horizontal = 24.dp, vertical = 16.dp),
               verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
           ) {
@@ -327,6 +329,7 @@ private fun TripReadySuccessContent(
                       colors.background,
                       RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
                   )
+                  .navigationBarsPadding()
                   .padding(20.dp),
               verticalArrangement = Arrangement.spacedBy(12.dp),
           ) {

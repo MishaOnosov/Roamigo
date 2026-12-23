@@ -12,7 +12,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.trip.inviting.InvitationLinks
@@ -27,7 +26,7 @@ import com.swent.roamigo.ui.trip.inviting.JoinTripRoute
 /** Joining a trip by link or code, and the invitations received. */
 internal fun NavGraphBuilder.invitationsGraph(env: NavGraphEnvironment) {
   val navController = env.navController
-  composable(Route.INCOMING_INVITATIONS) { entry ->
+  screen(Route.INCOMING_INVITATIONS) { entry ->
     IncomingInvitationsDestination(
         entry = entry,
         navController = navController,
@@ -35,7 +34,7 @@ internal fun NavGraphBuilder.invitationsGraph(env: NavGraphEnvironment) {
         invitationService = env.invitationService,
     )
   }
-  composable(
+  screen(
       Route.JOIN,
       deepLinks =
           listOf(

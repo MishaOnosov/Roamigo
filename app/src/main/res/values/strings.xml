@@ -76,7 +76,7 @@
         <item quantity="other">You can invite up to %1$d friends to a trip.</item>
     </plurals>
     <string name="tripmate_remove_description">Remove %1$s</string>
-    <string name="destination_search_hint">Where to?</string>
+    <string name="destination_search_hint">Search a city</string>
     <string name="destination_search_clear">Clear search</string>
     <string name="destination_search_done">Done</string>
     <string name="destination_search_description">Search cities</string>
