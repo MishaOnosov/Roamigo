@@ -62,6 +62,8 @@ sealed interface PhotoLocationStatus {
  * @param preview the photo just taken or picked, waiting for the user to keep it or not.
  * @param saving whether [preview] is being saved.
  * @param saveFailed whether the last attempt to save [preview] failed.
+ * @param previewDateUnknown whether [preview] was picked without a readable capture date, so it
+ *   will be saved as taken when it was picked.
  * @param previewLocation whether [preview] has a position, or null when there is no preview.
  * @param importing whether a photo picked from the gallery is being read.
  * @param requestedDay the day the user filtered by, or null for all. See [selectedDay].
@@ -80,6 +82,7 @@ data class PhotosUiState(
     val preview: File? = null,
     val saving: Boolean = false,
     val saveFailed: Boolean = false,
+    val previewDateUnknown: Boolean = false,
     val previewLocation: PhotoLocationStatus? = null,
     val importing: Boolean = false,
     val requestedDay: LocalDate? = null,

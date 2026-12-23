@@ -929,6 +929,7 @@
     <string name="photo_preview_from_gallery">From your gallery</string>
     <string name="photo_preview_share_gallery">Share with the group</string>
     <string name="photo_preview_choose_another">Choose another photo</string>
+    <string name="photo_preview_date_unknown">No capture date found, so it will be saved as taken today</string>
     <string name="photo_preview_cancel">Cancel</string>
     <string name="photo_preview_offline">You’re offline, it will be saved on this phone</string>
     <string name="photo_preview_note_online">Shared with the group once saved</string>

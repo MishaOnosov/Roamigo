@@ -189,6 +189,7 @@ fun PhotosRoute(
         onClose = viewModel::onPreviewClosed,
         onOpenMap = onOpenMap,
         fromGallery = state.previewFromGallery,
+        dateUnknown = state.previewDateUnknown,
         modifier = modifier,
     )
   } else if (viewing != null) {
