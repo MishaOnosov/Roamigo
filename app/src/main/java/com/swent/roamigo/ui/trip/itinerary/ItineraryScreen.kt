@@ -689,16 +689,19 @@ private fun DayChips(
   }
 }
 
-/** Who added the activity, or its place while the member's name is unknown. */
+/** The activity's place, and on a second line who added it once the member's name is known. */
 @Composable
 private fun ItineraryActivity.subtitle(
     authorNames: Map<String, String>,
     currentUserId: String?,
 ): String {
   val author = createdByUserId ?: return locationName
-  if (author == currentUserId) return stringResource(R.string.itinerary_added_by_you)
-  val name = authorNames[author] ?: return locationName
-  return stringResource(R.string.itinerary_added_by, name)
+  val addedBy =
+      if (author == currentUserId) stringResource(R.string.itinerary_added_by_you)
+      else
+          authorNames[author]?.let { stringResource(R.string.itinerary_added_by, it) }
+              ?: return locationName
+  return "$locationName\n$addedBy"
 }
 
 /**

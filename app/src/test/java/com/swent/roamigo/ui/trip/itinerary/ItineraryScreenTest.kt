@@ -669,10 +669,10 @@ class ItineraryScreenTest {
         currentUserId = "alex",
     )
 
-    composeRule.onNodeWithText("Added by Sam").assertIsDisplayed()
-    composeRule.onNodeWithText("Added by you").assertIsDisplayed()
+    composeRule.onNodeWithText("Added by Sam", substring = true).assertIsDisplayed()
+    composeRule.onNodeWithText("Added by you", substring = true).assertIsDisplayed()
     composeRule.onNodeWithText("Bica").assertIsDisplayed()
-    composeRule.onNodeWithText("Added by Z").assertDoesNotExist()
+    composeRule.onNodeWithText("Added by Z", substring = true).assertDoesNotExist()
   }
 
   @Test
