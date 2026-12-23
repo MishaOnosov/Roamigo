@@ -31,9 +31,12 @@ import com.swent.roamigo.model.location.LocationRepository
 import com.swent.roamigo.model.photo.PhotoRepository
 import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.sync.TripSyncRepository
+import com.swent.roamigo.model.toLocalDate
+import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.activity.ActivityRepository
+import com.swent.roamigo.model.trip.defaultActivityDay
 import com.swent.roamigo.model.trip.isOrganizer
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.model.users.UserRepository
@@ -54,6 +57,7 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.delay
 
 /**
@@ -385,7 +389,18 @@ internal fun TripRoute(
     val suggest = onCreateSuggestion?.takeIf { canSuggest }
     AddToTripSheet(
         onDismiss = dismissAdd,
-        onActivity = { openActivityForm?.invoke(planDay) },
+        onActivity = {
+          // The day tapped in the plan, else today or the next free day.
+          openActivityForm?.invoke(
+              defaultActivityDay(
+                  trip.startDate,
+                  trip.endDate,
+                  LocalDate.now(clock),
+                  plannedDays(shared.model.activityState.value, shared.zone),
+                  tapped = planDay,
+              )
+          )
+        },
         onSuggestion =
             suggest?.let { create ->
               {
@@ -399,6 +414,15 @@ internal fun TripRoute(
     )
   }
 }
+
+/** The days that already have an accepted activity; empty while the activities are unknown. */
+private fun plannedDays(state: TripActivityState, zone: ZoneId): Set<LocalDate> =
+    state.snapshot
+        ?.activities
+        .orEmpty()
+        .filter { it.activityType == ActivityType.ACCEPTED }
+        .mapNotNull { it.startTime?.toLocalDate(zone) }
+        .toSet()
 
 /** The organiser cannot leave the trip, only delete it. */
 private fun Trip.canBeLeftBy(userId: String): Boolean = userId in memberIds && ownerId != userId
