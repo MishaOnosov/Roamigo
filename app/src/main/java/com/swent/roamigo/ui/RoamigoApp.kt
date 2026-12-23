@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
@@ -72,6 +73,7 @@ import com.swent.roamigo.ui.friends.PendingFriendRequestsViewModel
 import com.swent.roamigo.ui.heatmap.VisitedCountryCounts
 import com.swent.roamigo.ui.map.LocationSharingRestoreViewModel
 import com.swent.roamigo.ui.navigation.Route
+import com.swent.roamigo.ui.navigation.opensPhotos
 import com.swent.roamigo.ui.navigation.token
 import com.swent.roamigo.ui.navigation.tripId
 import com.swent.roamigo.ui.profile.isProfileSigningOut
@@ -324,13 +326,24 @@ private fun RoamigoNavigation(
         NavHost(
             navController = navController,
             startDestination = startDestination,
-            enterTransition = { fadeIn(tween(280)) + slideInHorizontally(tween(320)) { it / 6 } },
-            exitTransition = { fadeOut(tween(200)) },
+            // Between the screens of the bottom bar nothing slides, so the bar stays where it is:
+            // the new screen fades in over the old one, which stays opaque underneath.
+            enterTransition = {
+              if (switchesTabs()) fadeIn(tween(TAB_FADE_MILLIS))
+              else fadeIn(tween(280)) + slideInHorizontally(tween(320)) { it / 6 }
+            },
+            exitTransition = {
+              if (switchesTabs()) fadeOut(tween(1, delayMillis = TAB_FADE_MILLIS))
+              else fadeOut(tween(200))
+            },
             popEnterTransition = {
-              fadeIn(tween(280)) + slideInHorizontally(tween(320)) { -it / 6 }
+              // The leaving screen is on top while going back, so it is the one that fades.
+              if (switchesTabs()) fadeIn(tween(1))
+              else fadeIn(tween(280)) + slideInHorizontally(tween(320)) { -it / 6 }
             },
             popExitTransition = {
-              fadeOut(tween(200)) + slideOutHorizontally(tween(260)) { it / 6 }
+              if (switchesTabs()) fadeOut(tween(TAB_FADE_MILLIS))
+              else fadeOut(tween(200)) + slideOutHorizontally(tween(260)) { it / 6 }
             },
         ) {
           authGraph(env)
@@ -473,3 +486,19 @@ private suspend fun publishProfileSafely(userRepository: UserRepository) {
     Log.w("RoamigoApp", "Could not publish user directory profile", error)
   }
 }
+
+private const val TAB_FADE_MILLIS = 220
+
+/** Whether this goes from one destination of the bottom bar to another. */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.switchesTabs(): Boolean =
+    initialState.isBarDestination() && targetState.isBarDestination()
+
+private fun NavBackStackEntry.isBarDestination(): Boolean =
+    when (destination.route) {
+      Route.TRIPS,
+      Route.TRIP_OVERVIEW_MAP,
+      Route.FRIENDS -> true
+      // The Photos item opens the current trip on its photos.
+      Route.TRIP_DETAILS -> opensPhotos()
+      else -> false
+    }
