@@ -37,6 +37,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,11 +56,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
+import com.swent.roamigo.model.place.ActivityCategory
+import com.swent.roamigo.model.place.categorizeActivity
 import com.swent.roamigo.ui.components.PlaceSquare
 import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.components.rememberDayFormatter
 import com.swent.roamigo.ui.components.rememberTimeFormatter
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.grouping.CategoryFilterChips
+import com.swent.roamigo.ui.trip.grouping.labelRes
 import java.time.LocalDate
 
 /** Test tags of [AddPlacesScreen]. */
@@ -95,6 +103,16 @@ internal fun AddPlacesScreen(
 ) {
   val dayFormatter = rememberDayFormatter()
   val timeFormatter = rememberTimeFormatter()
+  val categories = state.tiles.associate { it.id to it.category() }
+  val present = categories.values.distinct().sorted()
+  var chosen by rememberSaveable { mutableStateOf<ActivityCategory?>(null) }
+  // A search can leave nothing of the chosen category, which would hide every result.
+  val filter = chosen?.takeIf { it in present }
+  val groups =
+      state.tiles
+          .groupBy { categories.getValue(it.id) }
+          .toSortedMap()
+          .filterKeys { filter == null || it == filter }
   Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
     BoxWithConstraints(Modifier.safeDrawingPadding().imePadding()) {
       val width = maxWidth - Spacing.screenPadding * 2
@@ -153,54 +171,70 @@ internal fun AddPlacesScreen(
               }
             }
           }
-          items(state.tiles, key = { it.id }) { tile ->
-            val pick = state.picks.find { it.tileId == tile.id }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-              PlaceSquare(
-                  size = tileSize,
-                  name = tile.name,
-                  detail =
-                      pick?.let {
-                        stringResource(
-                            if (it.status == PickStatus.ADDED) R.string.add_places_added_at
-                            else R.string.add_places_picked_at,
-                            dayFormatter.format(it.day),
-                            timeFormatter.format(it.time),
-                        )
-                      } ?: tile.detail,
-                  photoUrl = tile.photoUrl,
-                  modifier =
-                      Modifier.testTag(AddPlacesTestTags.tile(tile.id))
-                          .toggleable(
-                              value = pick != null,
-                              enabled = !state.saving && state.resolvingId == null,
-                              role = Role.Checkbox,
-                              onValueChange = { onToggle(tile) },
-                          ),
-              ) {
-                Tick(
-                    ticked = pick != null,
-                    busy = state.resolvingId == tile.id,
-                    modifier = Modifier.align(Alignment.TopEnd),
+          if (present.size > 1) {
+            item(key = "categories", span = { GridItemSpan(maxLineSpan) }) {
+              CategoryFilterChips(present, filter, onSelect = { chosen = it })
+            }
+          }
+          groups.forEach { (category, tiles) ->
+            if (present.size > 1) {
+              item(key = "heading-${category.name}", span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    stringResource(category.labelRes),
+                    Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
                 )
               }
-              if (pick != null && pick.status != PickStatus.ADDED) {
-                TextButton(
-                    onClick = { onEditTime(pick) },
-                    enabled = !state.saving,
+            }
+            items(tiles, key = { it.id }) { tile ->
+              val pick = state.picks.find { it.tileId == tile.id }
+              Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                PlaceSquare(
+                    size = tileSize,
+                    name = tile.name,
+                    detail =
+                        pick?.let {
+                          stringResource(
+                              if (it.status == PickStatus.ADDED) R.string.add_places_added_at
+                              else R.string.add_places_picked_at,
+                              dayFormatter.format(it.day),
+                              timeFormatter.format(it.time),
+                          )
+                        } ?: tile.detail,
+                    photoUrl = tile.photoUrl,
                     modifier =
-                        Modifier.heightIn(min = 48.dp).testTag(AddPlacesTestTags.time(tile.id)),
+                        Modifier.testTag(AddPlacesTestTags.tile(tile.id))
+                            .toggleable(
+                                value = pick != null,
+                                enabled = !state.saving && state.resolvingId == null,
+                                role = Role.Checkbox,
+                                onValueChange = { onToggle(tile) },
+                            ),
                 ) {
-                  Text(
-                      stringResource(
-                          if (pick.status == PickStatus.FAILED) R.string.add_places_not_added
-                          else R.string.add_places_change_time,
-                          timeFormatter.format(pick.time),
-                      ),
-                      color =
-                          if (pick.status == PickStatus.FAILED) MaterialTheme.colorScheme.error
-                          else Color.Unspecified,
+                  Tick(
+                      ticked = pick != null,
+                      busy = state.resolvingId == tile.id,
+                      modifier = Modifier.align(Alignment.TopEnd),
                   )
+                }
+                if (pick != null && pick.status != PickStatus.ADDED) {
+                  TextButton(
+                      onClick = { onEditTime(pick) },
+                      enabled = !state.saving,
+                      modifier =
+                          Modifier.heightIn(min = 48.dp).testTag(AddPlacesTestTags.time(tile.id)),
+                  ) {
+                    Text(
+                        stringResource(
+                            if (pick.status == PickStatus.FAILED) R.string.add_places_not_added
+                            else R.string.add_places_change_time,
+                            timeFormatter.format(pick.time),
+                        ),
+                        color =
+                            if (pick.status == PickStatus.FAILED) MaterialTheme.colorScheme.error
+                            else Color.Unspecified,
+                    )
+                  }
                 }
               }
             }
@@ -219,6 +253,10 @@ internal fun AddPlacesScreen(
     }
   }
 }
+
+/** Only a suggestion's detail describes the place; a search result's is its address. */
+private fun PlaceTile.category(): ActivityCategory =
+    categorizeActivity(name, detail.takeIf { candidate == null })
 
 @Composable
 private fun SearchStatus(state: AddPlacesUiState, onRetry: () -> Unit) {
