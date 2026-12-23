@@ -32,6 +32,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -133,6 +134,7 @@ fun ItineraryRoute(
     activityRepository: ActivityRepository? = null,
     onSuggestPlace: (() -> Unit)? = null,
     onOpenMap: (() -> Unit)? = null,
+    onSortDay: ((LocalDate) -> Unit)? = null,
 ) {
   val model: ItineraryViewModel =
       viewModel(
@@ -185,6 +187,7 @@ fun ItineraryRoute(
       onDismissFailureShown = model::onDismissFailureShown,
       onSuggestPlace = onSuggestPlace,
       onOpenMap = onOpenMap,
+      onSortDay = onSortDay,
   )
 }
 
@@ -215,6 +218,7 @@ enum class TripLoadError {
  *   told again.
  * @param onSuggestPlace opens the suggestion form, or `null` to hide its button.
  * @param onOpenMap opens the trip's map, or `null` to hide its button.
+ * @param onSortDay proposes a new order for a day with enough activities, or `null` to offer none.
  */
 @Composable
 fun ItineraryScreen(
@@ -235,6 +239,7 @@ fun ItineraryScreen(
     onDismissFailureShown: () -> Unit = {},
     onSuggestPlace: (() -> Unit)? = null,
     onOpenMap: (() -> Unit)? = null,
+    onSortDay: ((LocalDate) -> Unit)? = null,
 ) {
   val snackbars = remember { SnackbarHostState() }
   val removalText = removalMessage?.let { message ->
@@ -332,6 +337,7 @@ fun ItineraryScreen(
                   onSuggestPlace = onSuggestPlace.takeUnless { actionsFixed },
                   onOpenMap = onOpenMap.takeUnless { actionsFixed },
                   bottomInset = overlayHeight,
+                  onSortDay = onSortDay,
               )
         }
         // Stacked, so a message lifts the Map button instead of covering it. The list ends above
@@ -403,6 +409,7 @@ private fun ItineraryContent(
     onSuggestPlace: (() -> Unit)?,
     onOpenMap: (() -> Unit)?,
     bottomInset: Dp,
+    onSortDay: ((LocalDate) -> Unit)?,
 ) {
   val listState = rememberLazyListState()
   // The plan opens on its day once; afterwards the list stays where the user left it. Anything said
@@ -486,6 +493,7 @@ private fun ItineraryContent(
                 },
             onOpenActivity = onOpenActivity,
             onDismissSyncFailure = onDismissSyncFailure,
+            onSort = onSortDay?.let { sort -> { sort(day) } },
             modifier = Modifier.entrance(index),
         )
       }
@@ -543,6 +551,7 @@ private fun DaySection(
     onAdd: (() -> Unit)?,
     onOpenActivity: ((String) -> Unit)?,
     onDismissSyncFailure: (String) -> Unit,
+    onSort: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
   val locale = LocalConfiguration.current.locales[0]
@@ -555,14 +564,33 @@ private fun DaySection(
       modifier.fillMaxWidth().padding(horizontal = Spacing.screenPadding),
       verticalArrangement = Arrangement.spacedBy(Spacing.small),
   ) {
-    Text(
-        shortDay,
-        Modifier.testTag(C.Tag.itineraryDay(day)).semantics {
-          heading()
-          contentDescription = fullDay
-        },
-        style = MaterialTheme.typography.titleMedium,
-    )
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+          shortDay,
+          Modifier.weight(1f).testTag(C.Tag.itineraryDay(day)).semantics {
+            heading()
+            contentDescription = fullDay
+          },
+          style = MaterialTheme.typography.titleMedium,
+      )
+      // The first stays first, so fewer activities leave nothing to reorder.
+      if (onSort != null && activities.size >= MIN_SORTABLE) {
+        val description = stringResource(R.string.sort_day_button) + ", " + fullDay
+        FilledTonalButton(
+            onClick = onSort,
+            modifier =
+                Modifier.testTag(C.Tag.itinerarySort(day)).semantics {
+                  contentDescription = description
+                },
+        ) {
+          Text(stringResource(R.string.sort_day_button))
+        }
+      }
+    }
     if (activities.isEmpty()) {
       Text(
           stringResource(R.string.itinerary_empty_day),
@@ -801,6 +829,8 @@ private fun RefreshFailedBanner(onRetry: () -> Unit) {
 }
 
 private val SQUARE_GAP = 8.dp
+
+private const val MIN_SORTABLE = 3
 
 /** Below this width, divided by the text size, a third of the row is too narrow for a name. */
 private val MIN_WIDTH_THREE_SQUARES = 320.dp

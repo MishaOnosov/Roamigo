@@ -692,6 +692,20 @@ class ItineraryScreenTest {
     composeRule.onNodeWithTag(C.Tag.weather_card).assertDoesNotExist()
   }
 
+  @Test
+  fun aDayWithThreeActivitiesOffersToSortIt() {
+    val sorted = mutableListOf<LocalDate>()
+    val three = listOf(belem, lx, lx.copy(id = "x", name = "Dinner"))
+    composeRule.setContent {
+      RoamigoTheme { ItineraryScreen(ready(three), {}, {}, {}, {}, onSortDay = { sorted += it }) }
+    }
+
+    composeRule.onNodeWithTag(C.Tag.itinerarySort(sat)).assertDoesNotExist()
+    composeRule.onNodeWithTag(C.Tag.itinerarySort(sun)).performClick()
+
+    composeRule.runOnIdle { assertEquals(listOf(sun), sorted) }
+  }
+
   private companion object {
     const val DISMISS_FAILED = "Couldn't dismiss this. Try again."
   }

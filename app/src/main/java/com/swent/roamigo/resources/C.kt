@@ -222,6 +222,9 @@ object C {
     const val itinerary_retry = "itinerary_retry"
     const val itinerary_photo_credits = "itinerary_photo_credits"
 
+    /** The button that sorts [day]. */
+    fun itinerarySort(day: LocalDate) = "itinerary_sort_" + day
+
     /** The square that adds to [day]. */
     fun itineraryAdd(day: LocalDate) = "itinerary_add_" + day
 

@@ -34,6 +34,7 @@ import com.swent.roamigo.ui.trip.activity.EditActivityRoute
 import com.swent.roamigo.ui.trip.addplaces.AddPlacesRoute
 import com.swent.roamigo.ui.trip.itinerary.PendingActivityRemoval
 import com.swent.roamigo.ui.trip.itinerary.activityRemovalUndoWindowMillis
+import com.swent.roamigo.ui.trip.sortday.SortDayRoute
 import com.swent.roamigo.ui.trip.suggestion.SuggestionFormRoute
 import com.swent.roamigo.ui.trip.suggestion.SuggestionFormSession
 
@@ -87,6 +88,20 @@ internal fun NavGraphBuilder.activityFormsGraph(env: NavGraphEnvironment) {
           popularPlaces = env.popularPlaceRepository,
           placePhotos = env.placePhotoRepository,
           connectivityRepository = env.connectivityRepository,
+      )
+    }
+  }
+  composable(Route.SORT_DAY) { entry ->
+    val tripId = entry.tripId()
+    val day = remember(entry) { requireNotNull(entry.activityFormDay()) }
+    env.SignedIn {
+      val leave = dropUnlessResumed { navController.popBackStack() }
+      SortDayRoute(
+          tripId = tripId,
+          day = day,
+          activityRepository = env.activityRepository,
+          onClose = leave,
+          placePhotos = env.placePhotoRepository,
       )
     }
   }

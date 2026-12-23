@@ -97,6 +97,7 @@ internal fun TripRoute(
     onCreateVote: () -> Unit,
     onCreateActivity: (ActivityFormTrip, LocalDate?) -> Unit,
     onAddPlaces: ((ActivityFormTrip, LocalDate) -> Unit)? = null,
+    onSortDay: ((LocalDate) -> Unit)? = null,
     consumeSuggestionResult: (() -> Boolean)? = null,
     onCreateSuggestion: ((ActivityFormTrip, String) -> Unit)? = null,
     onEditActivity: ((ActivityFormTrip, String) -> Unit)? = null,
@@ -324,6 +325,10 @@ internal fun TripRoute(
                 weatherRepository = weatherRepository,
                 placePhotoRepository = placePhotoRepository,
                 onAddActivity = addFromPlan,
+                onSortDay =
+                    onSortDay
+                        ?.takeIf { writableTrip != null }
+                        ?.let { sort -> { day -> if (canUseTrip()) sort(day) } },
                 onOpenActivity = editActivity,
                 activityRemovals = scopedRemovals,
                 onOpenVotes = { openTab(TripSection.Votes) },
