@@ -1058,6 +1058,20 @@
     </plurals>
     <string name="add_places_discard_title">Leave without adding?</string>
     <string name="add_places_discard_message">The places you ticked will not be added.</string>
+    <string name="sort_day_button">Sort my day</string>
+    <string name="sort_day_title">Sort %1$s</string>
+    <string name="sort_day_explanation">Nearby places together, measured in a straight line. Meals stay near meal times.</string>
+    <string name="sort_day_unchanged">This day is already in a good order.</string>
+    <string name="sort_day_stays_first">Stays first</string>
+    <string name="sort_day_was">Was %1$s</string>
+    <string name="sort_day_apply">Apply new order</string>
+    <string name="sort_day_try_again">Try again</string>
+    <string name="sort_day_keep">Keep as it is</string>
+    <string name="sort_day_unavailable">The day could not be read. Check your connection and try again.</string>
+    <plurals name="sort_day_failed">
+        <item quantity="one">%1$d activity could not be moved. The plan may be partly sorted.</item>
+        <item quantity="other">%1$d activities could not be moved. The plan may be partly sorted.</item>
+    </plurals>
     <string name="place_preview_photo">Photo of %1$s</string>
     <string name="place_preview_back">Choose another place</string>
     <string name="place_preview_not_shown">Opening hours and prices are not shown.</string>

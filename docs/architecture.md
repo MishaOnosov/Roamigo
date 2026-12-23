@@ -64,6 +64,13 @@ or failed, the restored form shows the retry message. Retrying the same draft re
 option IDs and creation timestamp. Editing the draft starts a new request. A confirmed creation
 restores the completion event.
 
+### Adding several places and sorting a day
+
+`ui/trip/addplaces` adds the ticked places one by one through `ActivityRepository`, so offline
+additions use the activity queue. Each tick keeps its activity ID, so a retry adds nothing twice.
+`ui/trip/sortday` previews the order proposed by `model/trip/DaySorter` and writes new start times
+only when the user applies it.
+
 ### Trip activity observation
 
 The trip navigation entry owns a ViewModel that clears its child store when the entry is removed or the authenticated account or trip changes. This includes account changes while an editor or another destination covers the trip. The Map and Shared Plan use the same activity observer, which starts once the trip loads and continues while the entry is on the back stack. The Plan still owns day selection, photo lookups and vote observation.

@@ -79,6 +79,7 @@ internal fun NavGraphBuilder.tripDetailsGraph(env: NavGraphEnvironment) {
         onAddPlaces = { trip, day ->
           navController.openTripForm(entry, Route.addPlaces(tripId, trip, day))
         },
+        onSortDay = { day -> navController.openTripForm(entry, Route.sortDay(tripId, day)) },
         consumeSuggestionResult =
             suggestionAuthor?.let {
               { consumeSuggestionResult(entry, env.authRepository, env.context) }
