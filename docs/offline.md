@@ -17,6 +17,7 @@ the [README](../README.md#offline-mode); the design problems behind it are in th
 | Remove an activity | Hidden at once, restorable with Undo for a few seconds, then stored in the queue. |
 | Photos | Stored in an on-device queue and uploaded by a background worker. |
 | Weather forecast, country codes | Cached on the phone. |
+| Edit or leave a trip | Needs a connection and is never queued: an edit is checked against the version on the server. The screen says it is offline and changes nothing. |
 | Live locations, new votes, invitations | Need a connection. The screen shows the last data it has and says it is offline. |
 
 Nothing the user did offline is shown as confirmed. The activity snapshots tell whether their data

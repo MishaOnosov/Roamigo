@@ -28,6 +28,7 @@ import com.swent.roamigo.model.location.LocationRepository
 import com.swent.roamigo.model.photo.PhotoRepository
 import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.sync.TripSyncRepository
+import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.isOrganizer
@@ -42,6 +43,9 @@ import com.swent.roamigo.ui.trip.components.AddToTripSheet
 import com.swent.roamigo.ui.trip.components.PrivateTripScreen
 import com.swent.roamigo.ui.trip.details.TripDetailsRoute
 import com.swent.roamigo.ui.trip.itinerary.ActivityRemovalViewModel
+import com.swent.roamigo.ui.trip.options.LeaveTripHost
+import com.swent.roamigo.ui.trip.options.LeaveTripViewModel
+import com.swent.roamigo.ui.trip.options.TripOptionsSheet
 import java.io.File
 import java.time.Clock
 import java.time.Duration
@@ -57,6 +61,10 @@ import kotlinx.coroutines.delay
  * @param tripSyncRepository tells the header whether the trip's offline work is waiting, being sent
  *   or sent; without it the header only follows the connection.
  * @param openPhotos opens the trip on its photos.
+ * @param onEditTrip opens the form that edits the trip; `null` hides it.
+ * @param reloadRequested whether the trip was edited and must be read again, after which
+ *   [onReloadStarted] is called.
+ * @param onTripLeft called once the user left the trip; `null` hides leaving it.
  * @param clock tells today's date, which decides when the trip has ended and becomes read-only.
  */
 @Composable
@@ -86,6 +94,10 @@ internal fun TripRoute(
     activityRemovals: ActivityRemovalViewModel? = null,
     onMembersClick: () -> Unit,
     onInviteClick: (() -> Unit)? = null,
+    onEditTrip: (() -> Unit)? = null,
+    reloadRequested: Boolean = false,
+    onReloadStarted: () -> Unit = {},
+    onTripLeft: (() -> Unit)? = null,
     onTripsClick: () -> Unit,
     onMapClick: () -> Unit,
     onFriendsClick: () -> Unit,
@@ -153,6 +165,18 @@ internal fun TripRoute(
           connectivity = shared.connectivity,
       )
 
+  LaunchedEffect(reloadRequested, shared.model) {
+    if (reloadRequested) {
+      shared.model.retryTrip()
+      onReloadStarted()
+    }
+  }
+
+  // Leaving is shown before the private trip screen, because a user whose answer was lost sees
+  // the trip as private and must still be able to retry.
+  val leaving = rememberLeaveTrip(tripId, tripDataOwner, tripRepository, locationRepository, shared)
+  if (onTripLeft != null) LeaveTripHost(leaving, beforeLeaving = sharing.pause, onTripLeft)
+
   if (shared.isPrivate) {
     BackHandler(onBack = onBack)
     PrivateTripScreen(onBackToTrips = onTripsClick)
@@ -197,6 +221,23 @@ internal fun TripRoute(
           ?.takeIf { loaded?.trip?.isOrganizer(currentUserId) == true }
           ?.forTripAccount(::canUseTrip)
 
+  // The options sheet offers what this user may do with the trip as a whole.
+  var showOptions by key(tripDataOwner.saveKey) { rememberSaveable { mutableStateOf(false) } }
+  val isOrganizer = loaded?.trip?.isOrganizer(currentUserId) == true
+  if (showOptions && header != null) {
+    TripOptionsSheet(
+        tripName = header.name,
+        memberCount = header.memberCount,
+        onDismiss = { showOptions = false },
+        onEdit = onEditTrip?.takeIf { isOrganizer && !readOnly }?.forTripAccount(::canUseTrip),
+        onMembers = onMembersClick.forTripAccount(::canUseTrip),
+        onLeave =
+            onTripLeft
+                ?.takeIf { loaded?.trip?.canBeLeftBy(currentUserId) == true }
+                ?.let { { leaving.request(header.name) } },
+    )
+  }
+
   // Header, tabs and the selected section.
   TripScreen(
       trip = header,
@@ -217,6 +258,7 @@ internal fun TripRoute(
       onMembersClick = onMembersClick.forTripAccount(::canUseTrip),
       onAddClick = openAdd,
       onShareClick = invite?.takeUnless { readOnly },
+      onMoreClick = if (header == null) null else ({ showOptions = true }),
       showEndedBanner = readOnly && loaded?.trip != null,
       onRetryStopSharing = sharing.onRetryStop,
       sentConfirmation = shared.sentConfirmation.takeUnless { planTellsRemoval },
@@ -344,6 +386,9 @@ internal fun TripRoute(
   }
 }
 
+/** The organiser cannot leave the trip, only delete it. */
+private fun Trip.canBeLeftBy(userId: String): Boolean = userId in memberIds && ownerId != userId
+
 private fun (() -> Unit).forTripAccount(canUseTrip: () -> Boolean): () -> Unit = {
   if (canUseTrip()) this()
 }
@@ -354,6 +399,25 @@ private fun <T> ((ActivityFormTrip, T) -> Unit).forWritableTrip(
 ): ((T) -> Unit)? {
   if (trip == null) return null
   return { input -> if (canUseTrip()) this(trip, input) }
+}
+
+@Composable
+private fun rememberLeaveTrip(
+    tripId: String,
+    owner: TripScopeOwner,
+    tripRepository: TripRepository,
+    locationRepository: LocationRepository?,
+    shared: TripSharedState,
+): LeaveTripViewModel {
+  val context = LocalContext.current
+  return viewModel(
+      owner,
+      key = "trip_leave_$tripId",
+      factory =
+          LeaveTripViewModel.factory(tripId, tripRepository, shared.connectivity) {
+            resolveLocationRepository(locationRepository, context)
+          },
+  )
 }
 
 @Composable

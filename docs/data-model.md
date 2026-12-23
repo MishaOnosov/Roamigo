@@ -61,6 +61,9 @@ trips/{tripId}
     memberIds: array<string>   // contains ownerId at creation
     status: "PLANNED" | "ACTIVE" | "COMPLETED"
     createdAt: timestamp       // set by the server when the trip is created
+    detailsVersion?: int       // edits of name, destinations and dates so far; absent means 0.
+                               // written only by the updateTrip function, which refuses an edit
+                               // based on an older version; members joining or leaving keep it
     members/{userId}
         userId: string
         role: "OWNER" | "EDITOR" | "VIEWER"

@@ -37,6 +37,7 @@ object Route {
   const val NEW_SUGGESTION = "trip/{tripId}/new_suggestion?$ACTIVITY_FORM_TRIP"
   const val EDIT_ACTIVITY = "trip/{tripId}/activity/{activityId}/edit?$ACTIVITY_FORM_TRIP"
   const val MEMBERS = "trip/{tripId}/members"
+  const val EDIT_TRIP = "trip/{tripId}/edit"
   const val TRIP_OVERVIEW_MAP = "trip_overview_map"
   const val JOIN = "join/{token}"
 
@@ -64,6 +65,9 @@ object Route {
 
   /** The members of trip [tripId]. */
   fun members(tripId: String): String = "trip/${Uri.encode(tripId)}/members"
+
+  /** The form that changes the name, cities and dates of trip [tripId]. */
+  fun editTrip(tripId: String): String = "trip/${Uri.encode(tripId)}/edit"
 
   /** The form for a new vote in trip [tripId]. */
   fun newVote(tripId: String): String = "trip/${Uri.encode(tripId)}/new_vote"

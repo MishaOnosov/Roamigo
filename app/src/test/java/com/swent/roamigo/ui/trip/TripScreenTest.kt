@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -64,6 +65,7 @@ class TripScreenTest {
   private var addClicks = 0
   private var shareClicks = 0
   private var photosClicks = 0
+  private var moreClicks = 0
 
   private fun show(
       isSharing: Boolean = false,
@@ -72,6 +74,7 @@ class TripScreenTest {
       withAddButton: Boolean = false,
       withoutTrip: Boolean = false,
       withShareButton: Boolean = false,
+      withMoreButton: Boolean = false,
       sharingStopFailed: Boolean = false,
   ) {
     val date = LocalDate.of(2026, 11, 5)
@@ -97,6 +100,7 @@ class TripScreenTest {
             onFriendsClick = {},
             onAddClick = if (withAddButton) ({ addClicks++ }) else null,
             onShareClick = if (withShareButton) ({ shareClicks++ }) else null,
+            onMoreClick = if (withMoreButton) ({ moreClicks++ }) else null,
             showEndedBanner = sharingStopFailed,
             onRetryStopSharing = if (sharingStopFailed) ({}) else null,
             sentConfirmation = sentConfirmation,
@@ -561,5 +565,60 @@ class TripScreenTest {
     composeRule.onNodeWithTag(C.Tag.trips_navigation_photos).performClick()
 
     composeRule.runOnIdle { assertEquals(1, photosClicks) }
+  }
+
+  @Test
+  @Config(qualifiers = "w411dp-h891dp")
+  fun aRoomyHeaderShowsShareAddMoreAndTheMembers() {
+    show(withShareButton = true, withAddButton = true, withMoreButton = true)
+
+    composeRule.onNodeWithTag(C.Tag.trip_share_button).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.trip_add_button).assertIsDisplayed()
+    composeRule.onNodeWithContentDescription("Members").assertIsDisplayed()
+    composeRule.onNodeWithContentDescription("Trip options").assertIsDisplayed().performClick()
+
+    composeRule.runOnIdle { assertEquals(1, moreClicks) }
+  }
+
+  @Test
+  @Config(qualifiers = "w320dp-h800dp")
+  fun aNarrowHeaderGivesTheRoomOfShareToTheName() {
+    show(withShareButton = true, withAddButton = true, withMoreButton = true)
+
+    composeRule.onNodeWithTag(C.Tag.trip_share_button).assertDoesNotExist()
+    composeRule.onNodeWithContentDescription("Members").assertIsDisplayed()
+    assertHeaderFits()
+  }
+
+  @Test
+  @Config(qualifiers = "w320dp-h480dp")
+  fun aSmallHeaderLeavesTheMembersToTheOptions() {
+    show(withShareButton = true, withAddButton = true, withMoreButton = true)
+
+    composeRule.onNodeWithContentDescription("Members").assertDoesNotExist()
+    assertHeaderFits()
+  }
+
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  @Config(qualifiers = "w320dp-h480dp", fontScale = 2f)
+  fun theLargestTextOnASmallScreenKeepsTheNameAndTheOptions() {
+    show(withShareButton = true, withAddButton = true, withMoreButton = true)
+
+    TripSection.entries.forEach { section ->
+      composeRule.runOnIdle { selectedTab = section }
+      assertHeaderFits()
+    }
+  }
+
+  /** The actions stay on screen at full size, and the name keeps a third of a 320dp screen. */
+  private fun assertHeaderFits() {
+    listOf(C.Tag.trip_add_button, C.Tag.trip_more_button).forEach { tag ->
+      composeRule.onNodeWithTag(tag).assertIsDisplayed().assertTouchWidthIsEqualTo(48.dp)
+      assertTrue(composeRule.onNodeWithTag(tag).getUnclippedBoundsInRoot().right <= 320.dp)
+    }
+    val back = composeRule.onNodeWithContentDescription("Back").getUnclippedBoundsInRoot()
+    val add = composeRule.onNodeWithTag(C.Tag.trip_add_button).getUnclippedBoundsInRoot()
+    assertTrue(add.left - back.right >= 106.dp)
   }
 }
