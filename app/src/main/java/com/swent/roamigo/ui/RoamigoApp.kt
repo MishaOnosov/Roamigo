@@ -266,7 +266,20 @@ private fun RoamigoNavigation(
   // Bottom-bar destinations are defined once so every screen switches tabs the same way.
   val onMapClick: () -> Unit = { navigateRoot(navController, Route.TRIP_OVERVIEW_MAP) }
   val onFriendsClick: () -> Unit = { navigateRoot(navController, Route.FRIENDS) }
-  val onTripsClick: () -> Unit = { navController.popBackStack(Route.TRIPS, inclusive = false) }
+  val onTripsClick: () -> Unit = {
+    navController.popBackStack(Route.TRIPS, inclusive = false, saveState = true)
+  }
+  // Kept screens belong to the account that opened them, so signing out drops them.
+  DisposableEffect(navController) {
+    val listener = NavController.OnDestinationChangedListener { controller, destination, _ ->
+      if (destination.route == Route.AUTHENTICATION) {
+        controller.clearBackStack(Route.FRIENDS)
+        controller.clearBackStack(Route.TRIP_OVERVIEW_MAP)
+      }
+    }
+    navController.addOnDestinationChangedListener(listener)
+    onDispose { navController.removeOnDestinationChangedListener(listener) }
+  }
   val startDestination =
       remember(authRepository) {
         if (authRepository.getCurrentUser() == null) Route.AUTHENTICATION else Route.TRIPS

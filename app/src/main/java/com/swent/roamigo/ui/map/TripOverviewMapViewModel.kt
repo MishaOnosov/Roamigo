@@ -64,11 +64,22 @@ class TripOverviewMapViewModel(
   }
 
   /** Loads trip markers, cancelling any previous load so only the latest request updates the UI. */
-  fun loadTrips() {
+  fun loadTrips() = load(quiet = false)
+
+  /**
+   * Reads the trips again behind the map already shown, as when it is returned to. Without an
+   * answer what is shown stays.
+   */
+  fun refresh() {
+    if (loadTripsJob?.isActive == true) return
+    load(quiet = _uiState.value.markers.isNotEmpty())
+  }
+
+  private fun load(quiet: Boolean) {
     loadTripsJob?.cancel()
     photosJob?.cancel()
     loadTripsJob = viewModelScope.launch {
-      _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+      if (!quiet) _uiState.update { it.copy(isLoading = true, errorMessage = null) }
       val result = runCatching { tripRepository.getTrips() }
       result.fold(
           onSuccess = { loaded ->
@@ -95,6 +106,7 @@ class TripOverviewMapViewModel(
           },
           onFailure = { error ->
             if (error is CancellationException) throw error
+            if (quiet) return@fold
             trips = emptyList()
             _uiState.update {
               TripOverviewMapUiState(

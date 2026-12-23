@@ -57,6 +57,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mapbox.geojson.Point
@@ -100,6 +102,8 @@ fun TripOverviewMapRoute(
     TripOverviewMapViewModel(tripRepository, destinationRepository, connectivityRepository)
   }
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  // The screen is kept while another tab is open, so what changed meanwhile is read on return.
+  LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
 
   TripOverviewMapScreen(
       uiState = uiState,
