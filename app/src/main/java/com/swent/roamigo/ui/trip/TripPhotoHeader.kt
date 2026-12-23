@@ -111,13 +111,12 @@ internal class HeaderCollapse {
   }
 
   /** Cuts the bottom of the header off as it collapses, down to its row of actions. */
-  val modifier =
-      Modifier.layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
-        range = (placeable.height - CollapsedHeight.roundToPx()).coerceAtLeast(0).toFloat()
-        val height = placeable.height - offset.coerceAtMost(range).toInt()
-        layout(placeable.width, height) { placeable.place(0, 0) }
-      }
+  val modifier = Modifier.layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    range = (placeable.height - CollapsedHeight.roundToPx()).coerceAtLeast(0).toFloat()
+    val height = placeable.height - offset.coerceAtMost(range).toInt()
+    layout(placeable.width, height) { placeable.place(0, 0) }
+  }
 }
 
 private val CollapsedHeight = 56.dp

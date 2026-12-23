@@ -103,6 +103,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class VotesNavigationTest {
@@ -226,6 +227,8 @@ class VotesNavigationTest {
           hasAnyAncestor(hasTestTag(C.Tag.trip_add_sheet))
 
   @Test
+  // Taller than the default, so the list under the photo header keeps both rows in view.
+  @Config(qualifiers = "w360dp-h800dp-xhdpi")
   fun notificationHighlightsTheExactOlderVoteAndMarksOnlyThatEntryRead() {
     val newer = vote.copy(uid = "newer", question = "Lunch?", creationTime = Timestamp(2, 0))
     runBlocking { repository.createVote(newer) }
@@ -1043,6 +1046,8 @@ class VotesNavigationTest {
   }
 
   @Test
+  // Taller than the default, so the list under the photo header keeps both rows in view.
+  @Config(qualifiers = "w360dp-h800dp-xhdpi")
   fun suggestionReusesVotingDialogAndClosesItWhenTheLinkedActivityBecomesConverted() {
     val pair = marketSuggestion()
     activityPayload.value = listOf(pair.activity)
@@ -1125,6 +1130,8 @@ class VotesNavigationTest {
   }
 
   @Test
+  // Taller than the default, so the list under the photo header keeps both rows in view.
+  @Config(qualifiers = "w360dp-h800dp-xhdpi")
   fun temporarilyUnavailableSuggestionCanBeReadAndThenVotedOn() {
     val pair = marketSuggestion()
     activityPayload.value = listOf(pair.activity)

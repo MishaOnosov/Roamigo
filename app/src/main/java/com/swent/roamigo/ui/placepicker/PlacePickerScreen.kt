@@ -52,7 +52,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.R
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.place.MAX_PLACE_QUERY_LENGTH
@@ -60,6 +59,7 @@ import com.swent.roamigo.model.place.MIN_PLACE_QUERY_LENGTH
 import com.swent.roamigo.model.place.PlaceCandidate
 import com.swent.roamigo.model.place.PlacePhoto
 import com.swent.roamigo.model.place.PopularPlace
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.theme.Spacing
 import java.text.NumberFormat
 

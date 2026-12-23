@@ -55,8 +55,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.R
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.components.TripActionButtonMinHeight
 import com.swent.roamigo.ui.components.markNotImplemented

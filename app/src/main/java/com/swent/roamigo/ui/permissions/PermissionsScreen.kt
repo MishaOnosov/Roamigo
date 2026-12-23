@@ -14,10 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.InfoRow
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.theme.Spacing
 
 // Informational only: Roamigo requests each permission in context, never up front.

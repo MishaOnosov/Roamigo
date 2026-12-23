@@ -43,7 +43,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.swent.roamigo.RoamigoApplication
-import com.swent.roamigo.ui.components.LocalSharedTripScope
 import com.swent.roamigo.model.authentication.AccountSignOut
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.authentication.AuthRepositoryFirebase
@@ -68,6 +67,7 @@ import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.model.weather.WeatherRepository
 import com.swent.roamigo.ui.components.LocalHasPendingFriendRequests
 import com.swent.roamigo.ui.components.LocalOpenHomeTripPhotos
+import com.swent.roamigo.ui.components.LocalSharedTripScope
 import com.swent.roamigo.ui.friends.PendingFriendRequestsViewModel
 import com.swent.roamigo.ui.heatmap.VisitedCountryCounts
 import com.swent.roamigo.ui.map.LocationSharingRestoreViewModel
@@ -326,8 +326,12 @@ private fun RoamigoNavigation(
             startDestination = startDestination,
             enterTransition = { fadeIn(tween(280)) + slideInHorizontally(tween(320)) { it / 6 } },
             exitTransition = { fadeOut(tween(200)) },
-            popEnterTransition = { fadeIn(tween(280)) + slideInHorizontally(tween(320)) { -it / 6 } },
-            popExitTransition = { fadeOut(tween(200)) + slideOutHorizontally(tween(260)) { it / 6 } },
+            popEnterTransition = {
+              fadeIn(tween(280)) + slideInHorizontally(tween(320)) { -it / 6 }
+            },
+            popExitTransition = {
+              fadeOut(tween(200)) + slideOutHorizontally(tween(260)) { it / 6 }
+            },
         ) {
           authGraph(env)
           tripsGraph(env)

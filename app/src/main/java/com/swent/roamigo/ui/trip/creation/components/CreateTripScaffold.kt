@@ -40,8 +40,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.R
+import com.swent.roamigo.ui.components.PrimaryButton
 
 /** Test tags of the trip-creation scaffold. */
 internal object CreateTripScaffoldTestTags {

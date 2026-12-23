@@ -34,8 +34,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.R
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.theme.Spacing
 
 /** Map and editable name share a scroll area; confirmation stays reachable above the keyboard. */

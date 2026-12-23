@@ -44,7 +44,9 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
           onNewTripClick = { navController.navigate(Route.NEW_TRIP) },
           onProfileClick = { navController.navigate(Route.PROFILE) },
           onFriendsClick = env.onFriendsClick,
-          onHistoryClick = { navController.navigate(Route.TRIP_HISTORY) { launchSingleTop = true } },
+          onHistoryClick = {
+            navController.navigate(Route.TRIP_HISTORY) { launchSingleTop = true }
+          },
           onOpenTrip = { tripId -> navController.navigate(Route.tripDetails(tripId)) },
           onExploredWorldClick = {
             navController.navigate(Route.EXPLORED_WORLD) { launchSingleTop = true }
