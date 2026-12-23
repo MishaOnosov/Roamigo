@@ -1124,7 +1124,7 @@ class TripRouteTest {
       nav.popBackStack()
     }
 
-    composeRule.onNodeWithTag(C.Tag.itineraryDay(tomorrow)).assertIsSelected()
+    composeRule.onNodeWithTag(C.Tag.itineraryDay(tomorrow)).assertExists()
     composeRule.onNodeWithTag(C.Tag.itineraryActivity(lunch.uid)).assertExists()
     composeRule.runOnIdle {
       assertSame(originalModel, modelForEntry())
@@ -2138,19 +2138,6 @@ class TripRouteTest {
   }
 
   @Test
-  fun addMenuOpensTheActivityFormOnTheDayShownInThePlan() {
-    val days = mutableListOf<LocalDate?>()
-    showRoute(fromHistory = false, onCreateActivity = { _, day -> days += day })
-    val tomorrow = today().plusDays(1)
-
-    composeRule.onNodeWithTag(C.Tag.itineraryDay(tomorrow)).performClick()
-    composeRule.onNodeWithTag(C.Tag.trip_add_button).performClick()
-    addActivityInSheet().performClick()
-
-    composeRule.runOnIdle { assertEquals(listOf<LocalDate?>(tomorrow), days) }
-  }
-
-  @Test
   fun addSheetLetsTheOrganizerInvitePeople() {
     var inviteClicks = 0
     showRoute(fromHistory = false, onInviteClick = { inviteClicks++ })
@@ -2179,7 +2166,7 @@ class TripRouteTest {
     composeRule.onNodeWithTag(C.Tag.trip_add_button).performClick()
     addActivityInSheet().performClick()
 
-    // Without another choice the form starts on the day the Plan shows, which is today.
+    // The trip is running, so the form starts on today.
     val today = LocalDate.now(ZoneId.systemDefault())
     composeRule.runOnIdle {
       assertEquals(
@@ -2197,8 +2184,7 @@ class TripRouteTest {
     showRoute(fromHistory = false, onCreateActivity = { _, day -> days += day })
     val tomorrow = LocalDate.now(ZoneId.systemDefault()).plusDays(1)
 
-    composeRule.onNodeWithTag(C.Tag.itineraryDay(tomorrow)).performClick()
-    composeRule.onNodeWithTag(C.Tag.itinerary_add_activity).performClick()
+    composeRule.onNodeWithTag(C.Tag.itineraryAdd(tomorrow)).performClick()
 
     composeRule.runOnIdle { assertEquals(listOf<LocalDate?>(tomorrow), days) }
   }

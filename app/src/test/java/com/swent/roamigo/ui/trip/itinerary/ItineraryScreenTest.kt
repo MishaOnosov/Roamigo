@@ -18,9 +18,6 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotSelected
-import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
@@ -28,9 +25,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onChildren
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -46,8 +41,6 @@ import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.place.PlacePhoto
 import com.swent.roamigo.model.trip.activity.ActivitySyncFailure
 import com.swent.roamigo.resources.C
-import com.swent.roamigo.ui.map.MemberDisplayInfo
-import com.swent.roamigo.ui.map.TripMemberProfiles
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.details.ForecastUiState
 import com.swent.roamigo.ui.trip.details.TripForecastUi
@@ -79,7 +72,7 @@ class ItineraryScreenTest {
       ItineraryUiState.Ready(
           listOf(sat, sun),
           sun,
-          activities,
+          mapOf(sun to activities),
           hasActivities,
           refreshFailed,
           waitingSuggestions,
@@ -149,51 +142,22 @@ class ItineraryScreenTest {
       )
 
   @Test
-  fun aRowWithAPhotoOffersItsSourceAndLicense() {
+  fun thePhotoCreditsOfferEachSourceAndLicense() {
     val opened = mutableListOf<String>()
     showWithPhotos(listOf(belem.copy(photo = photo), lx), opened)
 
-    composeRule.onNodeWithContentDescription(creditLabel).performClick()
+    composeRule.onNodeWithTag(C.Tag.itinerary_photo_credits).performClick()
+    composeRule.onNodeWithText(creditLabel).performClick()
 
     composeRule.runOnIdle { assertEquals(listOf(photo.sourceUrl), opened) }
   }
 
   @Test
-  fun aFoundPhotoSitsOnTheSamePlaceIconThatShowsWhileItLoadsOrFailsToLoad() {
-    showWithPhotos(listOf(belem.copy(photo = photo), lx))
-
-    // One icon under Belém's photo and one for LX Factory, which has none: no blank box.
-    composeRule
-        .onAllNodesWithTag(C.Tag.itinerary_place_icon, useUnmergedTree = true)
-        .assertCountEquals(2)
-  }
-
-  @Test
-  fun aRowWithoutAPhotoStaysCompleteAndOffersNoCredit() {
+  fun withoutPhotosNoCreditIsOffered() {
     showWithPhotos(listOf(belem, lx))
 
     composeRule.onNodeWithText("Belém Tower").assertIsDisplayed()
-    composeRule.onNodeWithText("Belém").assertIsDisplayed()
-    composeRule.onAllNodesWithContentDescription("Photo of", substring = true).assertCountEquals(0)
-  }
-
-  @Test
-  fun theCreditFollowsTheRowWhenItsPlaceChanges() {
-    var rows by mutableStateOf(listOf(belem.copy(photo = photo)))
-    composeRule.setContent {
-      CompositionLocalProvider(LocalInspectionMode provides true) {
-        RoamigoTheme { ItineraryScreen(ready(rows), {}, {}, {}, {}) }
-      }
-    }
-    composeRule.onNodeWithContentDescription(creditLabel).assertIsDisplayed()
-
-    // The same activity, now at another place with its own photo: the old credit must not stay.
-    rows = listOf(belem.copy(location = place("Park Güell"), photo = photo.copy(sourceUrl = "x")))
-
-    composeRule.onNodeWithContentDescription(creditLabel).assertDoesNotExist()
-    composeRule
-        .onNodeWithContentDescription("Photo of Park Güell. Open its source and license")
-        .assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.itinerary_photo_credits).assertDoesNotExist()
   }
 
   @Test
@@ -270,8 +234,6 @@ class ItineraryScreenTest {
 
     composeRule
         .onNodeWithTag(C.Tag.itineraryActivity(lx.id))
-        .onChildren()
-        .filterToOne(hasClickAction())
         .assert(
             SemanticsMatcher("is labelled Edit activity") {
               it.config.getOrNull(SemanticsActions.OnClick)?.label == "Edit activity"
@@ -297,18 +259,15 @@ class ItineraryScreenTest {
   }
 
   @Test
-  fun showsDayChipsAndTheSelectedDaysActivitiesInOrder() {
-    val selected = mutableListOf<LocalDate>()
-    show(ready(), onSelectDay = { selected += it })
+  fun showsEveryDayWithItsActivitiesAsSquares() {
+    show(ready())
 
-    composeRule.onNodeWithTag(C.Tag.itineraryDay(sun)).assertIsSelected()
-    composeRule.onNodeWithTag(C.Tag.itineraryDay(sat)).assertIsNotSelected().performClick()
     composeRule.onNodeWithText("Sat 10").assertIsDisplayed()
+    composeRule.onNodeWithText("Sun 11").assertIsDisplayed()
     composeRule.onNodeWithText("Belém Tower").assertIsDisplayed()
-    composeRule.onNodeWithText("Alcântara").assertIsDisplayed()
+    composeRule.onNodeWithText("LX Factory").assertIsDisplayed()
     // Some JDKs put a narrow no-break space before AM.
     composeRule.onNodeWithText("9:30", substring = true).assertIsDisplayed()
-    composeRule.runOnIdle { assertEquals(listOf(sat), selected) }
   }
 
   @Test
@@ -335,67 +294,48 @@ class ItineraryScreenTest {
   }
 
   @Test
-  fun aLaterSelectedDayKeepsThePreviousDayFullyInView() {
-    // Enough days after the selection that the row can scroll it to the start.
+  fun thePlanOpensScrolledToItsDay() {
     val days = (0L until 20L).map { sat.plusDays(it) }
-    val selected = days[10]
-    show(ItineraryUiState.Ready(days, selected, emptyList(), hasActivities = true))
+    show(ItineraryUiState.Ready(days, days[10], emptyMap(), hasActivities = true))
 
-    composeRule.onNodeWithTag(C.Tag.itineraryDay(selected)).assertIsSelected().assertIsDisplayed()
-    val previous = composeRule.onNodeWithTag(C.Tag.itineraryDay(days[9])).getUnclippedBoundsInRoot()
-    assertTrue("previous day is cut off at ${previous.left}", previous.left >= 0.dp)
+    composeRule.onNodeWithTag(C.Tag.itineraryDay(days[10])).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.itineraryDay(days[0])).assertDoesNotExist()
   }
 
   @Test
-  fun activityNamesLineUpWhateverTheWidthOfTheirTime() {
-    val morning = ItineraryActivity("m", "Belém Tower", place("Belém"), LocalTime.of(9, 30))
-    val noon =
-        ItineraryActivity(
-            "n",
-            "Lunch at Time Out Market",
-            place("Cais do Sodré"),
-            LocalTime.of(12, 30),
-        )
-    show(ready(listOf(morning, noon)))
-
-    // Each row merges its texts for TalkBack, so the names are read from the unmerged tree.
-
-    val morningName =
-        composeRule.onNodeWithText("Belém Tower", useUnmergedTree = true).getUnclippedBoundsInRoot()
-    val noonName =
-        composeRule
-            .onNodeWithText("Lunch at Time Out Market", useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
-    assertEquals(noonName.left, morningName.left)
-  }
-
-  @Test
-  fun dayChipsAnnounceTheFullDate() {
+  fun dayNamesAnnounceTheFullDate() {
     show(ready())
 
     composeRule.onNodeWithContentDescription("Sunday, October 11, 2026").assertIsDisplayed()
   }
 
   @Test
-  fun anEmptyTripInvitesToAddTheFirstActivityOnTheSelectedDay() {
+  fun anEmptyTripInvitesToAddAndEveryDayHasItsOwnAddSquare() {
     val adds = mutableListOf<LocalDate?>()
-    show(ready(emptyList(), hasActivities = false), onAddActivity = { adds += it })
+    val days = mutableListOf<LocalDate>()
+    show(
+        ready(emptyList(), hasActivities = false),
+        onSelectDay = { days += it },
+        onAddActivity = { adds += it },
+    )
 
     composeRule
         .onNodeWithText("Nothing planned yet. Add the first activity for the group.")
         .assertIsDisplayed()
-    composeRule.onNodeWithTag(C.Tag.itinerary_add_activity).performClick()
-    composeRule.runOnIdle { assertEquals(listOf<LocalDate?>(sun), adds) }
+    composeRule.onNodeWithTag(C.Tag.itineraryAdd(sat)).performClick()
+    composeRule.onNodeWithTag(C.Tag.itineraryAdd(sun)).performClick()
+    composeRule.runOnIdle {
+      assertEquals(listOf<LocalDate?>(sat, sun), adds)
+      assertEquals(listOf(sat, sun), days)
+    }
   }
 
   @Test
-  fun anEmptyDayOfAPlannedTripOffersToAddOnThatDay() {
-    val adds = mutableListOf<LocalDate?>()
-    show(ready(emptyList(), hasActivities = true), onAddActivity = { adds += it })
+  fun anEmptyDaySaysSo() {
+    show(ready(emptyList(), hasActivities = true))
 
-    composeRule.onNodeWithText("Nothing planned this day.").assertIsDisplayed()
-    composeRule.onNodeWithTag(C.Tag.itinerary_add_activity).assertIsDisplayed().performClick()
-    composeRule.runOnIdle { assertEquals(listOf<LocalDate?>(sun), adds) }
+    composeRule.onAllNodesWithText("Nothing planned yet").assertCountEquals(2)
+    composeRule.onNodeWithTag(C.Tag.itineraryAdd(sun)).assertIsDisplayed()
   }
 
   @Test
@@ -425,7 +365,7 @@ class ItineraryScreenTest {
   fun aReadOnlyTripOffersNoAddAction() {
     show(ready(emptyList(), hasActivities = false), onAddActivity = null)
 
-    composeRule.onNodeWithTag(C.Tag.itinerary_add_activity).assertDoesNotExist()
+    composeRule.onNodeWithTag(C.Tag.itineraryAdd(sun)).assertDoesNotExist()
   }
 
   @Test
@@ -475,7 +415,11 @@ class ItineraryScreenTest {
 
     composeRule
         .onNodeWithTag(C.Tag.itinerarySyncFailure("lx"))
-        .assert(hasAnyDescendant(hasText("Not saved: someone else removed this activity.")))
+        .assert(
+            hasAnyDescendant(
+                hasText("Not saved: someone else removed this activity.", substring = true)
+            )
+        )
     composeRule.onNodeWithTag(C.Tag.itinerarySyncFailure("belem")).assertDoesNotExist()
     composeRule
         .onNodeWithContentDescription("Dismiss the unsaved change to LX Factory")
@@ -568,7 +512,7 @@ class ItineraryScreenTest {
       composeRule.runOnIdle { failure = reason }
       composeRule
           .onNodeWithTag(C.Tag.itinerarySyncFailure("lx"))
-          .assert(hasAnyDescendant(hasText(message)))
+          .assert(hasAnyDescendant(hasText(message, substring = true)))
     }
   }
 
@@ -611,8 +555,6 @@ class ItineraryScreenTest {
 
   private fun showWithActions(
       state: ItineraryUiState,
-      members: TripMemberProfiles? = null,
-      currentUserId: String? = null,
       fontScale: Float = 1f,
       onSuggestPlace: (() -> Unit)? = {},
       onOpenMap: (() -> Unit)? = {},
@@ -629,8 +571,6 @@ class ItineraryScreenTest {
               {},
               {},
               {},
-              members = members,
-              currentUserId = currentUserId,
               onSuggestPlace = onSuggestPlace,
               onOpenMap = onOpenMap,
               forecast = forecast,
@@ -641,74 +581,24 @@ class ItineraryScreenTest {
     }
   }
 
-  private fun member(name: String) = MemberDisplayInfo(name, name.take(1), null)
-
   private fun bounds(tag: String) = composeRule.onNodeWithTag(tag).getUnclippedBoundsInRoot()
 
   @Test
-  fun eachActivitySaysWhoAddedItOrItsPlaceWhileTheNameIsUnknown() {
-    showWithActions(
-        ready(
-            listOf(
-                belem.copy(createdByUserId = "sam"),
-                lx.copy(createdByUserId = "alex"),
-                lx.copy(
-                    id = "x",
-                    name = "Dinner",
-                    location = place("Bica"),
-                    createdByUserId = "zoe",
-                ),
-            )
-        ),
-        // Zoe's profile was not read, so "Z" is only a stand-in for her name.
-        members =
-            TripMemberProfiles(
-                mapOf("sam" to member("Sam"), "alex" to member("Alex"), "zoe" to member("Z")),
-                setOf("sam", "alex"),
-            ),
-        currentUserId = "alex",
-    )
-
-    composeRule.onNodeWithText("Added by Sam").assertIsDisplayed()
-    composeRule.onNodeWithText("Added by you").assertIsDisplayed()
-    composeRule.onNodeWithText("Bica").assertIsDisplayed()
-    composeRule.onNodeWithText("Added by Z").assertDoesNotExist()
-  }
-
-  @Test
-  fun theApproximateDistanceShowsBetweenConsecutivePlacesOnly() {
-    val near = lx.copy(id = "near", location = TripLocation(38.7058, -9.1, "Near"))
-    val far = lx.copy(id = "far", location = TripLocation(38.7337, -9.1, "Far"))
-    val nowhere = lx.copy(id = "nowhere", location = TripLocation(Double.NaN, -9.1, "Nowhere"))
-    showWithActions(ready(listOf(belem, near, far, nowhere)))
-
-    composeRule.onNodeWithTag(C.Tag.itineraryDistance("belem")).assertDoesNotExist()
-    composeRule.onNodeWithText("About 640 m apart").assertIsDisplayed()
-    composeRule.onNodeWithText("About 3.1 km apart").assertIsDisplayed()
-    composeRule
-        .onNodeWithTag(C.Tag.itinerary_list)
-        .performScrollToNode(hasTestTag(C.Tag.itineraryActivity("nowhere")))
-    composeRule.onNodeWithTag(C.Tag.itineraryDistance("nowhere")).assertDoesNotExist()
-  }
-
-  @Test
-  fun aStatusTagShowsOnlyWhenTheStatusIsKnown() {
+  fun aSquareSaysWhenItsActivityIsNotYetConfirmed() {
     var status by mutableStateOf<ItineraryActivityStatus?>(null)
     composeRule.setContent {
       RoamigoTheme { ItineraryScreen(ready(listOf(lx.copy(status = status))), {}, {}, {}, {}) }
     }
-    val labels =
-        mapOf(
-            ItineraryActivityStatus.CONFIRMED to "Confirmed",
-            ItineraryActivityStatus.WAITING to "Waiting to sync",
-            ItineraryActivityStatus.REFUSED to "Not saved",
-        )
-    for (label in labels.values) composeRule.onNodeWithText(label).assertDoesNotExist()
+    val labels = listOf("Waiting to sync", "Not saved")
+    val shown = { text: String -> composeRule.onNodeWithText(text, substring = true) }
+    labels.forEach { shown(it).assertDoesNotExist() }
 
-    for ((value, label) in labels) {
-      composeRule.runOnIdle { status = value }
-      composeRule.onNodeWithText(label).assertIsDisplayed()
-    }
+    composeRule.runOnIdle { status = ItineraryActivityStatus.CONFIRMED }
+    labels.forEach { shown(it).assertDoesNotExist() }
+    composeRule.runOnIdle { status = ItineraryActivityStatus.WAITING }
+    shown(labels[0]).assertIsDisplayed()
+    composeRule.runOnIdle { status = ItineraryActivityStatus.REFUSED }
+    shown(labels[1]).assertIsDisplayed()
   }
 
   @Test
@@ -775,11 +665,11 @@ class ItineraryScreenTest {
   @Config(qualifiers = "en-rUS-w320dp-h480dp")
   fun onASmallScreenWithLargeTextTheActionsScrollWithThePlan() {
     showWithActions(
-        ready(listOf(belem.copy(status = ItineraryActivityStatus.CONFIRMED), lx)),
+        ready(listOf(belem.copy(status = ItineraryActivityStatus.WAITING), lx)),
         fontScale = 2f,
     )
 
-    composeRule.onNodeWithText("Confirmed").assertIsDisplayed()
+    composeRule.onNodeWithText("Waiting to sync", substring = true).assertExists()
     assertActionsScrollWithThePlan()
   }
 

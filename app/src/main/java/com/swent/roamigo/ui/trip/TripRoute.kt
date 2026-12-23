@@ -210,7 +210,6 @@ internal fun TripRoute(
   val addFromPlan: ((LocalDate?) -> Unit)? =
       if (addPlaces == null || writableTrip == null) openActivityForm
       else { day -> addPlaces(day ?: writableTrip.startDate) }
-  val (planDay, onPlanDayChange) = key(tripDataOwner.saveKey) { rememberPlanDay() }
   val createVote = onCreateVote.forTripAccount(::canUseTrip)
   val editActivity = onEditActivity?.forWritableTrip(writableTrip, ::canUseTrip)
   var showAdd by key(tripDataOwner.saveKey) { rememberSaveable { mutableStateOf(false) } }
@@ -325,12 +324,10 @@ internal fun TripRoute(
                 weatherRepository = weatherRepository,
                 placePhotoRepository = placePhotoRepository,
                 onAddActivity = addFromPlan,
-                onSelectedDayChange = onPlanDayChange,
                 onOpenActivity = editActivity,
                 activityRemovals = scopedRemovals,
                 onOpenVotes = { openTab(TripSection.Votes) },
                 activityRepository = activityRepository,
-                currentUserId = currentUserId,
                 onSuggestPlace = suggestPlace,
                 onOpenMap = { openTab(TripSection.Map) },
             )
@@ -396,14 +393,13 @@ internal fun TripRoute(
     AddToTripSheet(
         onDismiss = dismissAdd,
         onActivity = {
-          // The day tapped in the plan, else today or the next free day.
+          // Today, or the next day with nothing planned.
           openActivityForm?.invoke(
               defaultActivityDay(
                   trip.startDate,
                   trip.endDate,
                   LocalDate.now(clock),
                   plannedDays(shared.model.activityState.value, shared.zone),
-                  tapped = planDay,
               )
           )
         },
@@ -522,13 +518,3 @@ internal fun rememberLocalDate(clock: Clock) =
         value = LocalDate.now(clock)
       }
     }
-
-/**
- * The day the plan shows, and how to change it. A plan that shows no day yet keeps the last chosen
- * one. It is saved as text, since a day is not a type the saved state can hold.
- */
-@Composable
-private fun rememberPlanDay(): Pair<LocalDate?, (LocalDate?) -> Unit> {
-  var text by rememberSaveable { mutableStateOf<String?>(null) }
-  return text?.let(LocalDate::parse) to { day -> day?.let { text = it.toString() } }
-}

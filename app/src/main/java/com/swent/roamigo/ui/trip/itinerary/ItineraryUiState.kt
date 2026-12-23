@@ -31,8 +31,8 @@ sealed interface ItineraryUiState {
    * The plan is available, possibly with an outdated or empty day.
    *
    * @property days every day offered as a chip, in calendar order.
-   * @property selectedDay the day whose activities are listed, or `null` when [days] is empty.
-   * @property activities the activities of [selectedDay], ordered by start time.
+   * @property selectedDay the day the plan opens on, or `null` when [days] is empty.
+   * @property activitiesByDay the activities of each day that has some, ordered by start time.
    * @property hasActivities whether the trip has at least one activity on any day.
    * @property refreshFailed whether live updates of the activities stopped; the last known plan is
    *   still shown.
@@ -46,26 +46,29 @@ sealed interface ItineraryUiState {
   data class Ready(
       val days: List<LocalDate>,
       val selectedDay: LocalDate?,
-      val activities: List<ItineraryActivity>,
+      val activitiesByDay: Map<LocalDate, List<ItineraryActivity>>,
       val hasActivities: Boolean,
       val refreshFailed: Boolean = false,
       val waitingSuggestions: Int = 0,
       val unplacedFailures: Set<String> = emptySet(),
       val dismissFailed: Boolean = false,
-  ) : ItineraryUiState
+  ) : ItineraryUiState {
+    /** The activities of [selectedDay]. */
+    val activities: List<ItineraryActivity>
+      get() = activitiesByDay[selectedDay].orEmpty()
+  }
 }
 
 /**
  * One row of the plan.
  *
  * @property id the activity ID, used to identify the row.
- * @property location the activity's place; its name is shown while the author's is unknown.
+ * @property location the activity's place.
  * @property startTime the local start time in the plan's zone.
  * @property photo the photo of the place once found, or `null` while it loads and when none
  *   matches.
  * @property syncFailure why the server refused the latest change saved offline for this activity,
  *   shown under its row, or `null`.
- * @property createdByUserId the member who added the activity, or `null` when unknown.
  * @property status whether the plan everyone sees includes this activity as shown, or `null` while
  *   that is unknown.
  */
@@ -76,7 +79,6 @@ data class ItineraryActivity(
     val startTime: LocalTime,
     val photo: PlacePhoto? = null,
     val syncFailure: ActivitySyncFailure? = null,
-    val createdByUserId: String? = null,
     val status: ItineraryActivityStatus? = null,
 ) {
   /** The name of the activity's place. */

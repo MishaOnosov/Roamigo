@@ -219,16 +219,17 @@ object C {
     const val itinerary_list = "itinerary_list"
     const val itinerary_offline_banner = "itinerary_offline_banner"
     const val itinerary_unplaced_failures = "itinerary_unplaced_failures"
-    const val itinerary_place_icon = "itinerary_place_icon"
     const val itinerary_retry = "itinerary_retry"
-    const val itinerary_add_activity = "itinerary_add_activity"
+    const val itinerary_photo_credits = "itinerary_photo_credits"
+
+    /** The square that adds to [day]. */
+    fun itineraryAdd(day: LocalDate) = "itinerary_add_" + day
+
     const val itinerary_waiting_suggestions = "itinerary_waiting_suggestions"
     const val itinerary_removal_snackbar = "itinerary_removal_snackbar"
 
     const val itinerary_suggest_place = "itinerary_suggest_place"
     const val itinerary_open_map = "itinerary_open_map"
-
-    fun itineraryDistance(activityId: String) = "itinerary_distance_" + activityId
 
     fun itineraryDay(day: LocalDate) = "itinerary_day_" + day
 

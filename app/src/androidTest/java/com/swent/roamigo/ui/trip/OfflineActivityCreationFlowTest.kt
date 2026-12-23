@@ -6,7 +6,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -169,7 +171,7 @@ class OfflineActivityCreationFlowTest {
 
     waitFor("Offline")
     compose.onNodeWithText("Itinerary").performClick()
-    compose.onNodeWithTag(C.Tag.itinerary_add_activity).performClick()
+    compose.onAllNodesWithContentDescription("Add to ", substring = true).onFirst().performClick()
     compose.onNodeWithTag(ActivityFormTestTags.PLACE).performScrollTo().performClick()
     compose.waitUntil(timeoutMillis = 15_000) {
       compose

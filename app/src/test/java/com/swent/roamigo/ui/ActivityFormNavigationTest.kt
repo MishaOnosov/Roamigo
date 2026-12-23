@@ -225,8 +225,7 @@ class ActivityFormNavigationTest {
   fun addingFromAnEmptyDayOfThePlanStartsTheFormOnThatDay() {
     val tomorrow = LocalDate.now().plusDays(1)
     openTrip()
-    composeRule.onNodeWithTag(C.Tag.itineraryDay(tomorrow)).performClick()
-    composeRule.onNodeWithTag(C.Tag.itinerary_add_activity).performClick()
+    composeRule.onNodeWithTag(C.Tag.itineraryAdd(tomorrow)).performClick()
     // The day's button opens the grid of places, which still leads to the single form.
     composeRule.waitForTag(AddPlacesTestTags.DETAILS)
     composeRule.onNodeWithTag(AddPlacesTestTags.DETAILS).performClick()
