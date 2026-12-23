@@ -19,8 +19,12 @@ import com.swent.roamigo.ui.navigation.opensPhotos
 import com.swent.roamigo.ui.navigation.tripId
 import com.swent.roamigo.ui.navigation.voteId
 import com.swent.roamigo.ui.trip.TripRoute
+import com.swent.roamigo.ui.trip.options.EditTripRoute
 
-/** The trip screen, opened from Trips home or from a vote notification. */
+/** The saved-state key that asks the trip screen to reload, after the organiser edited the trip. */
+private const val TRIP_EDITED_KEY = "trip_edited"
+
+/** The trip screen, opened from Trips home or from a vote notification, and the trip's form. */
 internal fun NavGraphBuilder.tripDetailsGraph(env: NavGraphEnvironment) {
   val navController = env.navController
   @Composable
@@ -34,6 +38,8 @@ internal fun NavGraphBuilder.tripDetailsGraph(env: NavGraphEnvironment) {
         entry.savedStateHandle
             .getStateFlow<String?>(SUGGESTION_CREATED_KEY, null)
             .collectAsStateWithLifecycle()
+    val edited by
+        entry.savedStateHandle.getStateFlow(TRIP_EDITED_KEY, false).collectAsStateWithLifecycle()
     TripRoute(
         tripId = tripId,
         entryOwner = entry,
@@ -80,12 +86,43 @@ internal fun NavGraphBuilder.tripDetailsGraph(env: NavGraphEnvironment) {
         activityRemovals = env.activityRemovals,
         onMembersClick = { navController.navigate(Route.members(tripId)) },
         onInviteClick = { env.openInvitationSheet(tripId) },
+        onEditTrip = { navController.openTripForm(entry, Route.editTrip(tripId)) },
+        reloadRequested = edited,
+        onReloadStarted = { entry.savedStateHandle[TRIP_EDITED_KEY] = false },
+        onTripLeft = {
+          requestTripsRefresh(navController)
+          leaveForTrips(navController)
+        },
         onTripsClick = env.onTripsClick,
         onMapClick = env.onMapClick,
         onFriendsClick = env.onFriendsClick,
     )
   }
   composable(Route.TRIP_DETAILS) { TripDetailsDestination(it) }
+  composable(Route.EDIT_TRIP) { entry ->
+    env.SignedIn { userId ->
+      EditTripRoute(
+          tripId = entry.tripId(),
+          currentUserId = userId,
+          tripRepository = env.tripRepository,
+          destinationRepository = env.destinationRepository,
+          connectivityRepository = env.connectivityRepository,
+          deletionService = env.tripDeletionService,
+          onClose = dropUnlessResumed { navController.popBackStack() },
+          onSaved = {
+            // The trip screen and Trips home read the trip once, so they are asked to read it
+            // again.
+            navController.previousBackStackEntry?.savedStateHandle?.set(TRIP_EDITED_KEY, true)
+            requestTripsRefresh(navController)
+            navController.popBackStack()
+          },
+          onTripDeleted = {
+            requestTripsRefresh(navController)
+            leaveForTrips(navController)
+          },
+      )
+    }
+  }
   composable(Route.TRIP_DETAILS_FOR_VOTE) { entry ->
     TripDetailsDestination(
         entry,

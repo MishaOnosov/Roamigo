@@ -65,4 +65,31 @@ interface TripRepository {
    * @throws TripCreationException for any other failure, using the matching subtype.
    */
   suspend fun createTrip(tripId: String, draft: TripDraft): Trip
+
+  /**
+   * Stores the details of [edit] if the signed-in user is the organiser and the trip has not been
+   * edited since the version the edit is based on.
+   *
+   * It needs a connection and is never queued. Repeating the same edit after a lost answer
+   * succeeds. A repository that cannot change stored trips reports
+   * [TripChangeException.Unavailable].
+   *
+   * @throws TripChangeException for any failure, using the matching subtype.
+   */
+  suspend fun updateTrip(edit: TripEdit) {
+    throw TripChangeException.Unavailable()
+  }
+
+  /**
+   * Takes the signed-in user off [tripId], with their live location. The organiser is refused.
+   *
+   * It needs a connection and is never queued. Leaving a trip the user is no longer in succeeds, so
+   * a retry after a lost answer is safe. A repository that cannot change stored trips reports
+   * [TripChangeException.Unavailable].
+   *
+   * @throws TripChangeException for any failure, using the matching subtype.
+   */
+  suspend fun leaveTrip(tripId: String) {
+    throw TripChangeException.Unavailable()
+  }
 }

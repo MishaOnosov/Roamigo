@@ -65,3 +65,4 @@ export {
 } from "./directTripInvitations.js";
 export {notifyTripVoteCreated} from "./notifications.js";
 export {deleteTrip} from "./tripDeletion.js";
+export {updateTrip, leaveTrip} from "./tripChanges.js";

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -82,6 +83,7 @@ internal enum class TripSection(val label: Int, val isTab: Boolean = true) {
  * photos have a title of their own, so they get a compact row instead of the header and the tabs.
  *
  * @param onShareClick opens the invitation of the trip; `null` when this user cannot invite.
+ * @param onMoreClick opens the options of the trip; `null` until the trip is known.
  * @param onRetryStopSharing tries again to stop sharing the location with an ended trip. When not
  *   null, the last attempt failed and the screen says so.
  * @param sentConfirmation what a sync just sent of the trip, shown once as a snackbar, after which
@@ -107,6 +109,7 @@ internal fun TripScreen(
     modifier: Modifier = Modifier,
     onAddClick: (() -> Unit)? = null,
     onShareClick: (() -> Unit)? = null,
+    onMoreClick: (() -> Unit)? = null,
     showEndedBanner: Boolean = false,
     onRetryStopSharing: (() -> Unit)? = null,
     sentConfirmation: TripSentWork?,
@@ -124,6 +127,7 @@ internal fun TripScreen(
   val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
   // Large text on a short screen would leave no room for the content under the full header.
   val textHeight = LocalConfiguration.current.screenHeightDp / LocalDensity.current.fontScale
+  val textWidth = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale
   val cramped = textHeight < CRAMPED_HEIGHT_DP
   // Beside the name or the dates where there is room, and under the tabs otherwise.
   val syncInHeader = !cramped && (compact || (landscape && trip != null))
@@ -139,6 +143,9 @@ internal fun TripScreen(
           onBack = onBack,
           onMembersClick = onMembersClick,
           onAddClick = onAddClick,
+          onMoreClick = onMoreClick,
+          // The options list the members too, so the name gets the room of their pictures first.
+          showMembers = onMoreClick == null || textWidth >= NARROW_WIDTH_DP,
           onPauseSharing = pauseSharing,
           syncLine = syncLine.takeIf { syncInHeader },
       )
@@ -147,11 +154,16 @@ internal fun TripScreen(
           trip = trip,
           landscape = landscape,
           short = textHeight < SHORT_HEIGHT_DP,
+          narrow = textWidth < NARROW_WIDTH_DP,
           onBack = onBack,
           onMembersClick = onMembersClick,
           onAddClick = onAddClick,
           // The share button only repeats Invite on Details, so the name gets its room first.
-          onShareClick = onShareClick.takeIf { landscape || textHeight >= SHORT_HEIGHT_DP },
+          onShareClick =
+              onShareClick.takeIf {
+                landscape || (textHeight >= SHORT_HEIGHT_DP && textWidth >= NARROW_WIDTH_DP)
+              },
+          onMoreClick = onMoreClick,
           onPauseSharing = pauseSharing,
           syncLine = syncLine.takeIf { syncInHeader },
       )
@@ -195,6 +207,8 @@ internal fun TripScreen(
  * The trip's name, dates and members with its actions, identical on every tab.
  *
  * @param short whether height is scarce, so that the members go beside the name and the dates.
+ * @param narrow whether width is scarce too, so that members beside the name leave it no room; they
+ *   are then left to the trip's options.
  * @param onPauseSharing stops sharing the location; `null` when it is not shared.
  * @param syncLine shows the sync state beside the dates, where there is room for it.
  */
@@ -203,10 +217,12 @@ private fun TripHeader(
     trip: TripHeaderUiState?,
     landscape: Boolean,
     short: Boolean,
+    narrow: Boolean,
     onBack: () -> Unit,
     onMembersClick: () -> Unit,
     onAddClick: (() -> Unit)?,
     onShareClick: (() -> Unit)?,
+    onMoreClick: (() -> Unit)?,
     onPauseSharing: (() -> Unit)?,
     syncLine: (@Composable (Modifier) -> Unit)?,
 ) {
@@ -234,9 +250,10 @@ private fun TripHeader(
           }
         }
       }
-      if (membersBeside) members()
+      if (membersBeside && !(narrow && onMoreClick != null)) members()
       if (onShareClick != null) ShareButton(onShareClick)
       if (onAddClick != null) AddButton(onAddClick)
+      if (onMoreClick != null) MoreButton(onMoreClick)
       if (landscape && onPauseSharing != null) PauseSharingButton(onPauseSharing)
     }
     if (!membersBeside && trip != null) {
@@ -265,6 +282,8 @@ private fun TripCompactRow(
     onBack: () -> Unit,
     onMembersClick: () -> Unit,
     onAddClick: (() -> Unit)?,
+    onMoreClick: (() -> Unit)?,
+    showMembers: Boolean,
     onPauseSharing: (() -> Unit)?,
     syncLine: (@Composable (Modifier) -> Unit)?,
 ) {
@@ -282,8 +301,11 @@ private fun TripCompactRow(
         }
         syncLine?.invoke(Modifier)
       }
-      if (trip != null) TripMemberAvatars(trip.members, trip.memberCount, onMembersClick)
+      if (trip != null && showMembers) {
+        TripMemberAvatars(trip.members, trip.memberCount, onMembersClick)
+      }
       if (onAddClick != null) AddButton(onAddClick)
+      if (onMoreClick != null) MoreButton(onMoreClick)
       if (landscape && onPauseSharing != null) PauseSharingButton(onPauseSharing)
     }
     if (!landscape && onPauseSharing != null) {
@@ -302,6 +324,11 @@ private const val CRAMPED_HEIGHT_DP = 360
  * Below this one, the header keeps its members beside the name instead of on a row of their own.
  */
 private const val SHORT_HEIGHT_DP = 600
+
+/**
+ * Below this screen width, divided by the font scale, the header keeps only what is nowhere else.
+ */
+private const val NARROW_WIDTH_DP = 360
 
 @Composable
 private fun TripDates(trip: TripHeaderUiState, modifier: Modifier) {
@@ -329,6 +356,13 @@ private fun BackButton(onClick: () -> Unit) {
 private fun AddButton(onClick: () -> Unit) {
   IconButton(onClick = onClick, modifier = Modifier.testTag(C.Tag.trip_add_button)) {
     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.trip_add_menu))
+  }
+}
+
+@Composable
+private fun MoreButton(onClick: () -> Unit) {
+  IconButton(onClick = onClick, modifier = Modifier.testTag(C.Tag.trip_more_button)) {
+    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.trip_options))
   }
 }
 
