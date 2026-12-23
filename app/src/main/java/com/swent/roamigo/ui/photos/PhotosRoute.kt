@@ -16,7 +16,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
@@ -92,11 +95,21 @@ fun PhotosRoute(
         viewModel.onPictureTaken(taken)
       }
   // Registered with a saved key, so a pick made after the app was killed still arrives here.
+  // Held while the actions are closed: after the app was killed the pick arrives before the trip
+  // has
+  // loaded. A trip that has ended never opens them again, so its pick is never read.
+  var pendingPick by rememberSaveable { mutableStateOf<String?>(null) }
   val pickerLauncher =
       rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        // The trip may have ended while the picker was open.
-        if (!readOnly) viewModel.onPhotoPicked(uri?.toString())
+        pendingPick = uri?.toString()
       }
+  LaunchedEffect(pendingPick, readOnly) {
+    val pick = pendingPick
+    if (pick != null && !readOnly) {
+      pendingPick = null
+      viewModel.onPhotoPicked(pick)
+    }
+  }
   val permissionLauncher =
       rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         // Asked after the answer: only then does the system tell a refusal it will repeat from one
