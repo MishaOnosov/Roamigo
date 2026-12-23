@@ -109,6 +109,7 @@ data class AddPlacesUiState(
     val addFailed: Boolean = false,
     /** True once every ticked place is in the plan, or saved to be sent to it. */
     val done: Boolean = false,
+    val plannedNames: Set<String> = emptySet(),
 ) {
   /** The ticked places still to add. */
   val pending: List<PlacePick>
@@ -120,7 +121,11 @@ data class AddPlacesUiState(
    */
   val tiles: List<PlaceTile>
     get() {
-      val listed = if (searchStatus == AddSearchStatus.IDLE) suggestions else results
+      // A search can still find a planned place, for a second visit.
+      val listed =
+          if (searchStatus == AddSearchStatus.IDLE)
+              suggestions.filterNot { it.name.lowercase() in plannedNames }
+          else results
       val listedIds = listed.map { it.id }.toSet()
       val kept =
           picks
@@ -198,6 +203,12 @@ class AddPlacesViewModel(
                   is TripReadResult.Cached -> read.value
                   else -> return@collect
                 }
+            val names =
+                snapshot.activities
+                    .filter { it.activityType == ActivityType.ACCEPTED }
+                    .map { it.location.name.lowercase() }
+                    .toSet()
+            _uiState.update { it.copy(plannedNames = names) }
             planned =
                 snapshot.activities
                     .filter { it.activityType == ActivityType.ACCEPTED }
@@ -246,7 +257,13 @@ class AddPlacesViewModel(
       // With no suggestion the trip's own places are still something to tick.
       val shown = tiles.ifEmpty {
         destinations.distinct().mapNotNull { destination ->
-          destination.usable()?.let { PlaceTile("saved:${it.name}", it.name, location = it) }
+          destination.usable()?.let {
+            PlaceTile(
+                "saved:${it.name}:${it.latitude},${it.longitude}",
+                it.name,
+                location = it,
+            )
+          }
         }
       }
       _uiState.update { it.copy(suggestions = shown, suggestionsLoading = false) }
@@ -291,6 +308,8 @@ class AddPlacesViewModel(
               .filter { it.id.isNotBlank() && it.name.isNotBlank() }
               .distinctBy { it.id }
               .map { PlaceTile("search:${it.id}", it.name, it.address, candidate = it) }
+      // A re-search after a tick is not cancelled by typing, so it can answer late.
+      if (query != _uiState.value.query.trim()) return
       _uiState.update {
         it.copy(
             results = tiles,

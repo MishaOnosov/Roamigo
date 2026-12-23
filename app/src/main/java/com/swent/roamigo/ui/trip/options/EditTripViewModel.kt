@@ -218,20 +218,24 @@ internal class EditTripViewModel(
         }
       }
 
-  private fun EditTripForm.toTripEdit(trip: Trip) =
-      TripEdit(
-          tripId = trip.uid,
-          expectedVersion = trip.detailsVersion,
-          name = edited.name.trim(),
-          destinations = edited.cities,
-          // A day that did not change keeps its instant, which may be midnight in another zone.
-          startDate =
-              if (edited.startDate == stored.startDate) trip.startDate.toDomainInstant()
-              else edited.startDate.toInstant(),
-          endDate =
-              if (edited.endDate == stored.endDate) trip.endDate.toDomainInstant()
-              else edited.endDate.toInstant(),
-      )
+  private fun EditTripForm.toTripEdit(trip: Trip): TripEdit {
+    // A day that did not change keeps its instant, which may be midnight in another zone.
+    val start =
+        if (edited.startDate == stored.startDate) trip.startDate.toDomainInstant()
+        else edited.startDate.toInstant()
+    val end =
+        if (edited.endDate == stored.endDate) trip.endDate.toDomainInstant()
+        else edited.endDate.toInstant()
+    return TripEdit(
+        tripId = trip.uid,
+        expectedVersion = trip.detailsVersion,
+        name = edited.name.trim(),
+        destinations = edited.cities,
+        startDate = start,
+        // Midnight here can be before a start kept from a zone to the west, on the same day.
+        endDate = maxOf(start, end),
+    )
+  }
 
   private fun LocalDate.toInstant(): Instant = atStartOfDay(clock.zone).toInstant()
 

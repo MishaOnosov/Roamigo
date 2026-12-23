@@ -48,6 +48,9 @@ class WalkingDaySorter : DaySorter {
     return best.mapIndexed { index, stop -> stop.copy(start = slots[index]) }
   }
 
+  // Matching the names is the slow part, and every order tried asks again.
+  private val meals = mutableMapOf<DayStop, List<ClosedRange<LocalTime>>>()
+
   private data class Cost(val mealsOutOfTime: Int, val meters: Double)
 
   // A shorter walk must be worth the change: a few metres are not.
@@ -67,9 +70,11 @@ class WalkingDaySorter : DaySorter {
   private fun hasPlace(stop: DayStop) = stop.location.hasValidCoordinates()
 
   private fun atItsMealTime(stop: DayStop, slot: LocalTime): Boolean {
-    val meals = mealsOf(stop) ?: return true
+    val meals = meals.getOrPut(stop) { mealsOf(stop) ?: ANY_TIME }
     return meals.any { slot >= it.start && slot <= it.endInclusive }
   }
+
+  private val ANY_TIME = listOf(LocalTime.MIN..LocalTime.MAX)
 
   // The meals a stop can stand for, or null when its name is not about eating.
   private fun mealsOf(stop: DayStop): List<ClosedRange<LocalTime>>? =

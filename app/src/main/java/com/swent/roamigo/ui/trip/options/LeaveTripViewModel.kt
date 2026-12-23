@@ -72,21 +72,22 @@ internal class LeaveTripViewModel(
   }
 
   /** Leaves the trip once confirmed, or tries again after a failure the server did not refuse. */
-  fun confirm() {
+  fun confirm(beforeLeaving: () -> Unit = {}) {
     val current = _uiState.value as? LeaveTripUiState.Asking ?: return
     if (current.isLeaving || current.failure == LeaveTripFailure.NOT_ALLOWED) return
     _uiState.value = current.copy(isLeaving = true, failure = null)
     viewModelScope.launch {
-      val failure = leave()
+      val failure = leave(beforeLeaving)
       _uiState.value =
           if (failure == null) LeaveTripUiState.Left
           else current.copy(isLeaving = false, failure = failure)
     }
   }
 
-  private suspend fun leave(): LeaveTripFailure? {
+  private suspend fun leave(beforeLeaving: () -> Unit): LeaveTripFailure? {
     if (!connectivityRepository.isOnline.first()) return LeaveTripFailure.OFFLINE
     try {
+      beforeLeaving()
       locationRepository().stopSharing(tripId)
     } catch (error: LocationSharingException) {
       // The device no longer publishes; only removing the last position failed, which leaving does.

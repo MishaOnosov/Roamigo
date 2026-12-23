@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -66,11 +67,13 @@ class LeaveTripViewModelTest {
       runTest(dispatcher) {
         connectivity.online.value = false
 
-        model.confirm()
+        var mapSessionStopped = false
+        model.confirm { mapSessionStopped = true }
         advanceUntilIdle()
 
         assertEquals(LeaveTripFailure.OFFLINE, failure())
         assertTrue(trips.leaveCalls.isEmpty() && location.stopSharingCalls.isEmpty())
+        assertFalse(mapSessionStopped)
       }
 
   @Test

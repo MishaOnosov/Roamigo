@@ -53,10 +53,7 @@ internal fun LeaveTripHost(
   (state as? LeaveTripUiState.Asking)?.let { asking ->
     LeaveTripSheet(
         asking,
-        onConfirm = {
-          beforeLeaving()
-          viewModel.confirm()
-        },
+        onConfirm = { viewModel.confirm(beforeLeaving) },
         onDismiss = viewModel::dismiss,
     )
   }
