@@ -3,10 +3,12 @@ package com.swent.roamigo.ui.trip
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
@@ -171,7 +173,16 @@ class OfflineActivityCreationFlowTest {
 
     waitFor("Offline")
     compose.onNodeWithText("Itinerary").performClick()
-    compose.onAllNodesWithContentDescription("Add to ", substring = true).onFirst().performClick()
+    // The header's add button reads like a day's square, so the square is found by its tag.
+    compose
+        .onAllNodes(
+            SemanticsMatcher("is a day's add square") {
+              it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("itinerary_add_") == true
+            }
+        )
+        .onFirst()
+        .performScrollTo()
+        .performClick()
     compose.onNodeWithTag(ActivityFormTestTags.PLACE).performScrollTo().performClick()
     compose.waitUntil(timeoutMillis = 15_000) {
       compose
