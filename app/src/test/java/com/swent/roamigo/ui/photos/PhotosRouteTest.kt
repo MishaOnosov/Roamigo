@@ -635,6 +635,26 @@ class PhotosRouteTest {
   }
 
   @Test
+  fun aPickThatReturnsBeforeTheTripHasLoadedIsReadOnceItHas() {
+    registry.pickedUri = picked
+    registry.closePicker = {}
+    show()
+    tap(C.Tag.photos_add_from_gallery)
+
+    // Read-only is also how a trip that is still loading looks.
+    tripEnded = true
+    composeRule.waitForIdle()
+    composeRule.runOnUiThread { registry.closePicker!!.invoke() }
+    composeRule.waitForIdle()
+    assertTrue(importer.sources.isEmpty())
+
+    tripEnded = false
+    composeRule.waitForIdle()
+
+    assertEquals(1, importer.sources.size)
+  }
+
+  @Test
   fun aDayFilterNarrowsTheGridAndSurvivesTheViewer() {
     val day = 24 * 60 * 60 * 1000L
     repository.setUploaded(
