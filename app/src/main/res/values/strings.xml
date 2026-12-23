@@ -1193,4 +1193,18 @@
     <string name="suggestions_converted">Added to the itinerary</string>
     <string name="direct_invite_profiles_partial">Some friend profiles are unavailable. Refresh to identify them before inviting.</string>
     <string name="direct_invite_profiles_unavailable">Friend profiles are unavailable. Refresh before sending new invitations.</string>
+    <string name="category_all">All</string>
+    <string name="category_sights">Sights</string>
+    <string name="category_museums">Museums</string>
+    <string name="category_food_and_drink">Food and drink</string>
+    <string name="category_nightlife">Nightlife</string>
+    <string name="category_parks_and_nature">Parks and nature</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_other">Other</string>
+    <string name="place_square_add">Add</string>
+    <string name="ideas_title">Ideas</string>
+    <plurals name="ideas_count">
+        <item quantity="one">%d saved, not on a day yet</item>
+        <item quantity="other">%d saved, not on a day yet</item>
+    </plurals>
 </resources>
