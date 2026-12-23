@@ -146,7 +146,7 @@ class TripCreationEndToEndTest {
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     waitFor("trip_ready")
-    composeRule.onNodeWithTag(TripReadyTestTags.TITLE).assertTextEquals("Your trip is ready!")
+    composeRule.onNodeWithTag(TripReadyTestTags.TITLE).assertTextEquals("Lisbon,\nhere we come!")
     composeRule.onNodeWithTag(TripReadyTestTags.ROUTE).assertTextEquals("Lisbon → Porto")
     composeRule.onNodeWithTag(TripReadyTestTags.SUMMARY).assertTextEquals("2 stops, 3 days")
     composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }

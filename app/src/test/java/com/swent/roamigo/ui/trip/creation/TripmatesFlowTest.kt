@@ -124,16 +124,21 @@ class TripmatesFlowTest {
   @Test
   fun removingAChosenFriendAndLeavingAsksFirst() {
     openForm(friendsOfAlex("sam"))
+    choose("Lisbon")
     composeRule.onNodeWithTag(PlanTripTestTags.TRIPMATES_FIELD).performClick()
     waitForTag(TripmatesTestTags.rowFor("sam"))
     composeRule.onNodeWithTag(TripmatesTestTags.rowFor("sam")).performClick()
-    // Back keeps the choice, and a chosen friend alone is worth asking about.
+    // Back keeps the choice, and leaving asks before dropping it.
     composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.CLOSE).performClick()
     composeRule.onNodeWithText("Keep editing").performClick()
 
     composeRule.onNodeWithTag(SelectedDestinationsTestTags.removeTripmateFor("sam")).performClick()
+    composeRule
+        .onNodeWithTag(SelectedDestinationsTestTags.removeTripmateFor("sam"))
+        .assertDoesNotExist()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.CLOSE).performClick()
+    composeRule.onNodeWithTag(C.Tag.create_trip_discard_confirm).performClick()
 
     waitForTag(C.Tag.trips_new_trip_button)
   }

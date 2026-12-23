@@ -4,8 +4,10 @@
 package com.swent.roamigo.ui.trip.creation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -58,7 +60,7 @@ internal object SelectedDestinationsTestTags {
 fun SelectedDestinations(
     destinations: List<Destination>,
     onRemove: (Destination) -> Unit,
-    onAddStop: () -> Unit,
+    onAddStop: (() -> Unit)? = null,
 ) {
   if (destinations.isEmpty()) return
   FlowRow(
@@ -79,33 +81,76 @@ fun SelectedDestinations(
           onRemove = { onRemove(destination) },
       )
     }
-    ActionChip(
-        label = stringResource(R.string.create_trip_add_stop),
-        icon = Icons.Outlined.Add,
-        container = MaterialTheme.colorScheme.surfaceVariant,
-        content = MaterialTheme.colorScheme.onSurfaceVariant,
-        onClick = onAddStop,
-        modifier = Modifier.semantics { testTag = SelectedDestinationsTestTags.ADD_STOP },
-    )
-  }
-}
-
-/** The friends already chosen, each with a button to leave them out. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun SelectedTripmates(tripmates: List<Tripmate>, onRemove: (Tripmate) -> Unit) {
-  if (tripmates.isEmpty()) return
-  FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    tripmates.forEach { tripmate ->
-      RemovableChip(
-          label = tripmate.name,
-          description = stringResource(R.string.tripmate_remove_description, tripmate.name),
-          tag = SelectedDestinationsTestTags.removeTripmateFor(tripmate.userId),
-          onRemove = { onRemove(tripmate) },
+    if (onAddStop != null) {
+      ActionChip(
+          label = stringResource(R.string.create_trip_add_stop),
+          icon = Icons.Outlined.Add,
+          container = MaterialTheme.colorScheme.surfaceVariant,
+          content = MaterialTheme.colorScheme.onSurfaceVariant,
+          onClick = onAddStop,
+          modifier = Modifier.semantics { testTag = SelectedDestinationsTestTags.ADD_STOP },
       )
     }
   }
 }
+
+/** The friends already chosen, as initials to tap to leave them out, then [onAdd] to pick more. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun SelectedTripmates(
+    tripmates: List<Tripmate>,
+    onRemove: (Tripmate) -> Unit,
+    onAdd: () -> Unit,
+    addLabel: String,
+    enabled: Boolean,
+    addModifier: Modifier = Modifier,
+) {
+  val colors = MaterialTheme.colorScheme
+  FlowRow(
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    tripmates.forEachIndexed { index, tripmate ->
+      val description = stringResource(R.string.tripmate_remove_description, tripmate.name)
+      val warm = index % 2 == 0
+      Box(
+          Modifier.size(AVATAR_SIZE)
+              .clip(CircleShape)
+              .background(if (warm) colors.secondary else colors.primary)
+              .clickable(enabled = enabled, role = Role.Button) { onRemove(tripmate) }
+              .semantics {
+                contentDescription = description
+                testTag = SelectedDestinationsTestTags.removeTripmateFor(tripmate.userId)
+              },
+          contentAlignment = Alignment.Center,
+      ) {
+        Text(
+            tripmate.name.take(1).uppercase(),
+            color = if (warm) colors.onSecondary else colors.onPrimary,
+            style = MaterialTheme.typography.titleLarge,
+        )
+      }
+    }
+    Box(
+        addModifier
+            .size(AVATAR_SIZE)
+            .clip(CircleShape)
+            .border(1.5.dp, colors.outline, CircleShape)
+            .clickable(
+                enabled = enabled,
+                onClickLabel = addLabel,
+                role = Role.Button,
+                onClick = onAdd,
+            )
+            .semantics { contentDescription = addLabel },
+        contentAlignment = Alignment.Center,
+    ) {
+      Icon(Icons.Outlined.Add, contentDescription = null, tint = colors.primary)
+    }
+  }
+}
+
+private val AVATAR_SIZE = 56.dp
 
 @Composable
 private fun RemovableChip(

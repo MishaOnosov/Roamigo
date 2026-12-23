@@ -3,48 +3,91 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.creation
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.model.trip.TripCreationException
-import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffold
-import com.swent.roamigo.ui.trip.creation.components.CreateTripTitle
+import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
+import com.swent.roamigo.ui.trip.creation.components.DestinationCard
 import com.swent.roamigo.ui.trip.creation.components.DestinationScreenTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationSearchBar
-import com.swent.roamigo.ui.trip.creation.components.PlanTripField
+import com.swent.roamigo.ui.trip.creation.components.LightStatusBarContent
+import com.swent.roamigo.ui.trip.creation.components.PhotoAction
 import com.swent.roamigo.ui.trip.creation.components.SelectedDestinations
+import com.swent.roamigo.ui.trip.creation.components.SelectedDestinationsTestTags
 import com.swent.roamigo.ui.trip.creation.components.SelectedTripmates
+import com.swent.roamigo.ui.trip.creation.components.TripButton
+import com.swent.roamigo.ui.trip.creation.components.TripPhoto
 import com.swent.roamigo.ui.trip.creation.components.destinationCards
+import com.swent.roamigo.ui.trip.creation.components.glass
+import com.swent.roamigo.ui.trip.creation.components.photoShade
 
 /** Test tags of [PlanTripScreen]. */
 internal object PlanTripTestTags {
@@ -52,15 +95,20 @@ internal object PlanTripTestTags {
   const val DATES_FIELD = "plan_trip_dates"
   const val TRIPMATES_FIELD = "plan_trip_tripmates"
   const val PRIVACY_NOTE = "plan_trip_privacy_note"
+  const val IDEAS = "plan_trip_ideas"
+  const val CITY = "plan_trip_city"
 }
 
 private const val GRID_COLUMNS = 2
 /** Position of the search field in the list, brought to the top while searching. */
 private const val SEARCH_ITEM_INDEX = 1
+/** Share of the screen above the search field on the picker, and above the sheet afterwards. */
+private const val TITLE_SHARE = 0.42f
+private const val HERO_SHARE = 0.55f
 
 /**
- * The new-trip form: where, when and with whom. While the user searches for a city, the results
- * replace everything below the search field, and the primary action returns to the form.
+ * The new-trip form: a full-screen city picker ("Where to next?"), then the chosen city with when
+ * and with whom. Searching replaces the popular cities with the results, around the same field.
  */
 @Composable
 fun PlanTripScreen(
@@ -77,94 +125,199 @@ fun PlanTripScreen(
     onStartPlanning: () -> Unit,
     onSignIn: () -> Unit,
 ) {
+  // Whether the user went back to the picker from the chosen city, and why.
+  var picking by rememberSaveable { mutableStateOf(false) }
+  var addingStop by rememberSaveable { mutableStateOf(false) }
+  val choosing =
+      uiState.selectedDestinations.isEmpty() || picking || uiState.isSearchingDestinations
+
+  if (choosing) {
+    CityPicker(
+        uiState = uiState,
+        focusSearch = addingStop,
+        onClose = onClose,
+        // Someone who is typing stays here, even after emptying the field to type something else.
+        onQueryChange = {
+          picking = true
+          onQueryChange(it)
+        },
+        onToggleDestination = onToggleDestination,
+        onRemoveDestination = onRemoveDestination,
+        onRetrySearch = onRetrySearch,
+        onRequestPhoto = onRequestPhoto,
+        onPicked = {
+          picking = false
+          addingStop = false
+        },
+    )
+  } else {
+    BackHandler(enabled = !uiState.isSubmitting) { picking = true }
+    ChosenCity(
+        uiState = uiState,
+        onBack = { picking = true },
+        onClose = onClose,
+        onAddStop = {
+          picking = true
+          addingStop = true
+        },
+        onRemoveDestination = onRemoveDestination,
+        onRequestPhoto = onRequestPhoto,
+        onOpenDates = onOpenDates,
+        onOpenTripmates = onOpenTripmates,
+        onRemoveTripmate = onRemoveTripmate,
+        onStartPlanning = onStartPlanning,
+        onSignIn = onSignIn,
+    )
+  }
+}
+
+/** The first screen: a photo, the search field and popular cities to swipe through. */
+@Composable
+private fun CityPicker(
+    uiState: CreateTripUiState,
+    focusSearch: Boolean,
+    onClose: () -> Unit,
+    onQueryChange: (String) -> Unit,
+    onToggleDestination: (Destination) -> Unit,
+    onRemoveDestination: (Destination) -> Unit,
+    onRetrySearch: () -> Unit,
+    onRequestPhoto: (Destination) -> Unit,
+    onPicked: () -> Unit,
+) {
   val searching = uiState.isSearchingDestinations
+  val colors = MaterialTheme.colorScheme
   val focusManager = LocalFocusManager.current
+  val keyboard = LocalSoftwareKeyboardController.current
   val searchFocus = remember { FocusRequester() }
   val gridState = rememberLazyGridState()
   LaunchedEffect(searching) { if (searching) gridState.scrollToItem(SEARCH_ITEM_INDEX) }
+  if (!searching) LightStatusBarContent()
+  val onPhoto = if (searching) colors.onBackground else Color.White
 
-  val error = uiState.creationError
-  // The date field can be scrolled out of sight, so the button says what is missing and opens it.
-  val needsDates = uiState.selectedDestinations.isNotEmpty() && !uiState.hasValidDates
-
-  CreateTripScaffold(
-      label = stringResource(R.string.create_trip_label),
-      onClose = onClose,
-      primaryActionLabel =
-          stringResource(
-              when {
-                searching -> R.string.destination_search_done
-                needsDates -> R.string.create_trip_choose_dates
-                else -> startPlanningLabel(error)
+  Box(Modifier.fillMaxSize().background(colors.background)) {
+    if (!searching) {
+      Image(
+          painterResource(R.drawable.auth_lisbon),
+          contentDescription = null,
+          contentScale = ContentScale.Crop,
+          modifier = Modifier.fillMaxSize(),
+      )
+      Box(Modifier.fillMaxSize().background(photoShade))
+    }
+    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
+      Row(
+          Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+          horizontalArrangement = Arrangement.End,
+      ) {
+        PhotoAction(
+            label = stringResource(R.string.close),
+            icon = Icons.Outlined.Close,
+            tag = CreateTripScaffoldTestTags.CLOSE,
+            onClick = onClose,
+            tint = onPhoto,
+            enabled = !uiState.isSubmitting,
+        )
+      }
+      BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+        val titleRoom = maxHeight * TITLE_SHARE
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(GRID_COLUMNS),
+            state = gridState,
+            modifier = Modifier.fillMaxSize().testTag(PlanTripTestTags.CONTENT),
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+          fullWidthItem("title") {
+            Column(
+                Modifier.heightIn(min = if (searching) 0.dp else titleRoom),
+                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
+            ) {
+              if (!searching) {
+                Text(
+                    stringResource(R.string.create_trip_title),
+                    style = MaterialTheme.typography.displayMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                    modifier = Modifier.semantics { heading() },
+                )
               }
-          ),
-      onPrimaryAction = {
-        when {
-          searching -> {
-            focusManager.clearFocus()
-            onQueryChange("")
+              if (uiState.draftRestoreFailed) {
+                Text(
+                    text = stringResource(R.string.create_trip_draft_restore_error),
+                    color = colors.onErrorContainer,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier =
+                        Modifier.background(colors.errorContainer, MaterialTheme.shapes.small)
+                            .padding(12.dp)
+                            .testTag(DestinationScreenTestTags.DRAFT_RESTORE_ERROR),
+                )
+              }
+            }
           }
-          needsDates -> onOpenDates()
-          error is TripCreationException.NotAuthenticated -> onSignIn()
-          else -> onStartPlanning()
-        }
-      },
-      primaryActionEnabled = searching || needsDates || uiState.canCreateTrip,
-      navigationEnabled = !uiState.isSubmitting,
-      isBusy = uiState.isSubmitting,
-      message = error?.let { stringResource(creationErrorText(it)) },
-  ) {
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(GRID_COLUMNS),
-        state = gridState,
-        modifier = Modifier.fillMaxSize().testTag(PlanTripTestTags.CONTENT),
-        contentPadding = PaddingValues(bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      fullWidthItem("title") {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-          CreateTripTitle(
-              stringResource(R.string.create_trip_title),
-              stringResource(R.string.create_trip_subtitle),
-          )
-          if (uiState.draftRestoreFailed) {
-            Text(
-                text = stringResource(R.string.create_trip_draft_restore_error),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.testTag(DestinationScreenTestTags.DRAFT_RESTORE_ERROR),
+          fullWidthItem("search") {
+            LaunchedEffect(Unit) { if (focusSearch) searchFocus.requestFocus() }
+            DestinationSearchBar(
+                query = uiState.destinationQuery,
+                onQueryChange = onQueryChange,
+                enabled = !uiState.isSubmitting,
+                focusRequester = searchFocus,
+                shape = CircleShape,
+                containerColor = colors.surface,
+                minHeight = 60.dp,
+                trailing = {
+                  val label = stringResource(R.string.create_trip_search_go)
+                  Box(
+                      Modifier.padding(end = 8.dp)
+                          .size(48.dp)
+                          .clip(CircleShape)
+                          .background(colors.secondary)
+                          .clickable(role = Role.Button) {
+                            if (uiState.destinationQuery.isBlank()) searchFocus.requestFocus()
+                            else keyboard?.hide()
+                          }
+                          .semantics { contentDescription = label },
+                      contentAlignment = Alignment.Center,
+                  ) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.ArrowForward,
+                        contentDescription = null,
+                        tint = colors.onSecondary,
+                    )
+                  }
+                },
             )
           }
+          if (uiState.selectedDestinations.isNotEmpty()) {
+            fullWidthItem("selected") {
+              SelectedDestinations(uiState.selectedDestinations, onRemoveDestination)
+            }
+          }
+          if (searching) {
+            searchResults(uiState, onToggleDestination, onRetrySearch, onRequestPhoto)
+          } else {
+            fullWidthItem("ideas") {
+              CityIdeas(uiState, onToggleDestination, onRequestPhoto, onPicked)
+            }
+          }
         }
       }
-      fullWidthItem("search") {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          DestinationSearchBar(
-              query = uiState.destinationQuery,
-              onQueryChange = onQueryChange,
-              enabled = !uiState.isSubmitting,
-              focusRequester = searchFocus,
-          )
-          SelectedDestinations(
-              destinations = uiState.selectedDestinations,
-              onRemove = onRemoveDestination,
-              onAddStop = { searchFocus.requestFocus() },
-          )
-        }
-      }
-      if (searching) {
-        searchResults(uiState, onToggleDestination, onRetrySearch, onRequestPhoto)
-      } else {
-        fullWidthItem("details") {
-          TripDetailsFields(uiState, onOpenDates, onOpenTripmates, onRemoveTripmate)
-        }
-        destinationCards(
-            title = R.string.destination_popular_title,
-            destinations = uiState.popularDestinations,
-            uiState = uiState,
-            onToggleDestination = onToggleDestination,
-            onRequestPhoto = onRequestPhoto,
+      if (searching || uiState.selectedDestinations.isNotEmpty()) {
+        TripButton(
+            text =
+                stringResource(
+                    if (searching) R.string.destination_search_done
+                    else R.string.create_trip_continue
+                ),
+            onClick = {
+              focusManager.clearFocus()
+              if (searching) onQueryChange("")
+              onPicked()
+            },
+            modifier =
+                Modifier.padding(horizontal = 24.dp, vertical = 12.dp).semantics {
+                  testTag = CreateTripScaffoldTestTags.PRIMARY_ACTION
+                },
         )
       }
     }
@@ -172,57 +325,282 @@ fun PlanTripScreen(
 }
 
 @Composable
-private fun TripDetailsFields(
+private fun CityIdeas(
     uiState: CreateTripUiState,
+    onToggleDestination: (Destination) -> Unit,
+    onRequestPhoto: (Destination) -> Unit,
+    onPicked: () -> Unit,
+) {
+  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Text(
+        stringResource(R.string.destination_popular_title),
+        style = MaterialTheme.typography.titleSmall,
+        color = Color.White,
+        modifier = Modifier.semantics { heading() },
+    )
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.testTag(PlanTripTestTags.IDEAS),
+    ) {
+      items(uiState.popularDestinations, key = { it.stableId }) { destination ->
+        val selected = uiState.selectedDestinations.any { it.stableId == destination.stableId }
+        DestinationCard(
+            destination = destination,
+            selected = selected,
+            photo = uiState.photosByDestinationId[destination.stableId],
+            photoUnavailable = destination.stableId in uiState.destinationIdsWithoutPhoto,
+            onRequestPhoto = { onRequestPhoto(destination) },
+            onClick = {
+              onToggleDestination(destination)
+              if (!selected) onPicked()
+            },
+            modifier = Modifier.size(width = 132.dp, height = 200.dp),
+        )
+      }
+    }
+  }
+}
+
+/** The chosen city fills the screen, with the dates and the group on a sheet below it. */
+@Composable
+private fun ChosenCity(
+    uiState: CreateTripUiState,
+    onBack: () -> Unit,
+    onClose: () -> Unit,
+    onAddStop: () -> Unit,
+    onRemoveDestination: (Destination) -> Unit,
+    onRequestPhoto: (Destination) -> Unit,
     onOpenDates: () -> Unit,
     onOpenTripmates: () -> Unit,
     onRemoveTripmate: (Tripmate) -> Unit,
+    onStartPlanning: () -> Unit,
+    onSignIn: () -> Unit,
 ) {
-  val dates = datesText(uiState)
-  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    PlanTripField(
-        icon = Icons.Outlined.CalendarMonth,
-        text = dates,
-        description = stringResource(R.string.create_trip_dates_description, dates),
-        clickLabel = stringResource(R.string.create_trip_change_dates),
-        enabled = !uiState.isSubmitting,
-        onClick = onOpenDates,
-        modifier = Modifier.testTag(PlanTripTestTags.DATES_FIELD).padding(bottom = 8.dp),
-        highlighted = uiState.startDate == null,
-    )
-    PlanTripField(
-        icon = Icons.Outlined.Group,
-        text = stringResource(R.string.create_trip_tripmates_field),
-        clickLabel = stringResource(R.string.create_trip_tripmates_choose),
-        enabled = !uiState.isSubmitting,
-        onClick = onOpenTripmates,
-        modifier = Modifier.testTag(PlanTripTestTags.TRIPMATES_FIELD),
-    )
-    SelectedTripmates(uiState.selectedTripmates, onRemoveTripmate)
-    Text(
-        stringResource(R.string.create_trip_privacy_note),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(vertical = 4.dp).testTag(PlanTripTestTags.PRIVACY_NOTE),
-    )
+  val colors = MaterialTheme.colorScheme
+  val first = uiState.selectedDestinations.first()
+  val photo = uiState.photosByDestinationId[first.stableId]
+  LaunchedEffect(first.stableId) { onRequestPhoto(first) }
+  val error = uiState.creationError
+  // The date card can be scrolled out of sight, so the button says what is missing and opens it.
+  val needsDates = !uiState.hasValidDates
+  val sheetShape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
+  LightStatusBarContent()
+
+  TripPhoto(
+      photo = remember(photo) { photo?.toBundle() },
+      topBar = { credits ->
+        PhotoAction(
+            label = stringResource(R.string.create_trip_back),
+            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+            tag = CreateTripScaffoldTestTags.BACK,
+            onClick = onBack,
+            enabled = !uiState.isSubmitting,
+        )
+        credits()
+        PhotoAction(
+            label = stringResource(R.string.close),
+            icon = Icons.Outlined.Close,
+            tag = CreateTripScaffoldTestTags.CLOSE,
+            onClick = onClose,
+            enabled = !uiState.isSubmitting,
+        )
+      },
+  ) {
+    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+      val heroHeight = maxHeight * HERO_SHARE
+      val sheetHeight = maxHeight - heroHeight
+      Column(
+          Modifier.fillMaxSize()
+              .verticalScroll(rememberScrollState())
+              .testTag(PlanTripTestTags.CONTENT)
+      ) {
+        Column(
+            Modifier.fillMaxWidth()
+                .heightIn(min = heroHeight)
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom),
+        ) {
+          Text(
+              stringResource(R.string.create_trip_going_to),
+              color = Color.White,
+              style = MaterialTheme.typography.titleMedium,
+          )
+          Text(
+              first.name,
+              color = Color.White,
+              style = MaterialTheme.typography.displayLarge,
+              fontWeight = FontWeight.ExtraBold,
+              modifier =
+                  Modifier.semantics {
+                    heading()
+                    testTag = PlanTripTestTags.CITY
+                  },
+          )
+          // With several stops they are all listed, so each can be taken out.
+          if (uiState.selectedDestinations.size > 1) {
+            SelectedDestinations(uiState.selectedDestinations, onRemoveDestination)
+          }
+          Row(
+              Modifier.clip(CircleShape)
+                  .background(glass)
+                  .clickable(
+                      enabled = !uiState.isSubmitting,
+                      role = Role.Button,
+                      onClick = onAddStop,
+                  )
+                  .semantics { testTag = SelectedDestinationsTestTags.ADD_STOP }
+                  .heightIn(min = 48.dp)
+                  .padding(horizontal = 18.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Icon(Icons.Outlined.Add, contentDescription = null, tint = Color.White)
+            Text(
+                stringResource(R.string.create_trip_add_stop),
+                color = Color.White,
+                style = MaterialTheme.typography.labelLarge,
+            )
+          }
+        }
+        Column(
+            Modifier.fillMaxWidth()
+                .heightIn(min = sheetHeight)
+                .background(colors.background, sheetShape)
+                .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+          WhenCard(uiState, onOpenDates)
+          Text(
+              stringResource(R.string.create_trip_whos_coming),
+              style = MaterialTheme.typography.titleSmall,
+              color = colors.onBackground,
+              modifier = Modifier.semantics { heading() },
+          )
+          SelectedTripmates(
+              tripmates = uiState.selectedTripmates,
+              onRemove = onRemoveTripmate,
+              onAdd = onOpenTripmates,
+              addLabel = stringResource(R.string.create_trip_tripmates_field),
+              enabled = !uiState.isSubmitting,
+              addModifier = Modifier.testTag(PlanTripTestTags.TRIPMATES_FIELD),
+          )
+          Text(
+              stringResource(R.string.create_trip_privacy_note),
+              style = MaterialTheme.typography.bodyMedium,
+              color = colors.onSurfaceVariant,
+              modifier = Modifier.testTag(PlanTripTestTags.PRIVACY_NOTE),
+          )
+        }
+      }
+    }
+    Column(
+        Modifier.fillMaxWidth()
+            .background(colors.background)
+            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      if (error != null) {
+        Text(
+            stringResource(creationErrorText(error)),
+            color = colors.error,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+      }
+      TripButton(
+          text =
+              stringResource(
+                  if (needsDates) R.string.create_trip_choose_dates else startPlanningLabel(error)
+              ),
+          onClick = {
+            when {
+              needsDates -> onOpenDates()
+              error is TripCreationException.NotAuthenticated -> onSignIn()
+              else -> onStartPlanning()
+            }
+          },
+          enabled = needsDates && !uiState.isSubmitting || uiState.canCreateTrip,
+          busy = uiState.isSubmitting,
+          modifier = Modifier.semantics { testTag = CreateTripScaffoldTestTags.PRIMARY_ACTION },
+      )
+    }
   }
 }
 
 @Composable
-private fun datesText(uiState: CreateTripUiState): String {
-  val startDate = uiState.startDate
-  val endDate = uiState.endDate
-  if (startDate == null || endDate == null) return stringResource(R.string.c2_title)
-  if (uiState.isSelectingEndDate) {
-    val start = tripDay(startDate, needsYear(startDate, startDate))
-    return stringResource(R.string.create_trip_dates_incomplete, start)
+private fun WhenCard(uiState: CreateTripUiState, onOpenDates: () -> Unit) {
+  val colors = MaterialTheme.colorScheme
+  val start = uiState.startDate
+  val end = uiState.endDate
+  val complete = start != null && end != null && !uiState.isSelectingEndDate
+  val value =
+      when {
+        start == null || end == null -> stringResource(R.string.c2_title)
+        uiState.isSelectingEndDate ->
+            stringResource(
+                R.string.create_trip_dates_incomplete,
+                tripDay(start, needsYear(start, start)),
+            )
+        else -> tripDateRange(start, end)
+      }
+  val length =
+      if (complete) {
+        val days = uiState.tripDays.toInt()
+        pluralStringResource(R.plurals.c2_trip_days, days, days)
+      } else null
+  val description =
+      stringResource(
+          R.string.create_trip_dates_description,
+          listOfNotNull(value, length).joinToString(", "),
+      )
+  val clickLabel = stringResource(R.string.create_trip_change_dates)
+  Row(
+      Modifier.fillMaxWidth()
+          .clip(RoundedCornerShape(28.dp))
+          .background(colors.surfaceVariant)
+          .clickable(
+              enabled = !uiState.isSubmitting,
+              onClickLabel = clickLabel,
+              role = Role.Button,
+              onClick = onOpenDates,
+          )
+          .semantics {
+            contentDescription = description
+            testTag = PlanTripTestTags.DATES_FIELD
+          }
+          .padding(20.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    Column(Modifier.weight(1f)) {
+      Text(
+          stringResource(R.string.create_trip_when),
+          style = MaterialTheme.typography.labelMedium,
+          color = colors.onSurfaceVariant,
+      )
+      Text(
+          value,
+          style =
+              if (complete) MaterialTheme.typography.headlineSmall
+              else MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.ExtraBold,
+          color = colors.onSurface,
+      )
+      if (length != null) {
+        Text(
+            length,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+        )
+      }
+    }
+    Box(
+        Modifier.size(52.dp).clip(CircleShape).background(colors.primary),
+        contentAlignment = Alignment.Center,
+    ) {
+      Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = colors.onPrimary)
+    }
   }
-  val days = uiState.tripDays.toInt()
-  return stringResource(
-      R.string.create_trip_dates_field,
-      tripDateRange(startDate, endDate),
-      pluralStringResource(R.plurals.c2_trip_days, days, days),
-  )
 }
 
 private fun LazyGridScope.searchResults(

@@ -74,6 +74,7 @@ fun DestinationCard(
     photoUnavailable: Boolean,
     onRequestPhoto: () -> Unit,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(CARD_ASPECT_RATIO),
 ) {
   var photoLoaded by remember(photo?.imageUrl) { mutableStateOf(false) }
   var showPhotoCredits by remember(photo?.imageUrl) { mutableStateOf(false) }
@@ -94,8 +95,7 @@ fun DestinationCard(
       stringResource(R.string.destination_photo_info_description, destination.name)
   Box(
       modifier =
-          Modifier.fillMaxWidth()
-              .aspectRatio(CARD_ASPECT_RATIO)
+          modifier
               .clip(MaterialTheme.shapes.medium)
               .then(
                   if (selected) Modifier.border(3.dp, colors.primary, MaterialTheme.shapes.medium)

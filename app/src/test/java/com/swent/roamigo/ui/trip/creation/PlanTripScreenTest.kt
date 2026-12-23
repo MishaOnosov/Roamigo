@@ -108,7 +108,7 @@ class PlanTripScreenTest {
     showRoute(FakeDestinationRepository())
     val london = PopularDestinations.all.first { it.name == "London" }
 
-    composeRule.onNodeWithText("Popular with students").assertIsDisplayed()
+    composeRule.onNodeWithText("Or swipe for ideas").assertIsDisplayed()
     composeRule
         .onNodeWithTag(
             DestinationCardTestTags.forDestination(PopularDestinations.all.first().stableId)
@@ -118,12 +118,7 @@ class PlanTripScreenTest {
         .onNodeWithTag(DestinationCardTestTags.forDestination(london.stableId))
         .performClick()
 
-    composeRule
-        .onNodeWithTag(
-            SelectedDestinationsTestTags.removeFor(london.stableId),
-            useUnmergedTree = true,
-        )
-        .assertExists()
+    composeRule.onNodeWithTag(PlanTripTestTags.CITY).assertTextEquals("London")
   }
 
   @Test
@@ -184,7 +179,7 @@ class PlanTripScreenTest {
     search("Paris")
     waitForTag(DestinationCardTestTags.forDestination(paris.stableId))
 
-    composeRule.onNodeWithText("Popular with students").assertDoesNotExist()
+    composeRule.onNodeWithText("Or swipe for ideas").assertDoesNotExist()
   }
 
   @Test
@@ -254,7 +249,7 @@ class PlanTripScreenTest {
     composeRule.onNodeWithTag(PhotoCreditsDialogTestTags.CLOSE).performClick()
     // While searching the primary action only returns to the form.
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
-    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertDoesNotExist()
   }
 
   @Test
@@ -473,7 +468,9 @@ class PlanTripScreenTest {
     val lisbon = destination("lisbon-pt", "Lisbon", "Portugal", "PT", 2267057)
     showScreen(CreateTripUiState(selectedDestinations = listOf(lisbon)))
 
-    composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).assertTextEquals("When are you going?")
+    composeRule
+        .onNodeWithTag(PlanTripTestTags.DATES_FIELD)
+        .assertTextEquals("When", "When are you going?")
     // The field can be scrolled away, so the button asks for the dates too.
     composeRule
         .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
@@ -484,11 +481,19 @@ class PlanTripScreenTest {
   @Test
   fun datesFieldShowsTheRangeAndAsksForAMissingEndDate() {
     val start = LocalDate.now().plusDays(1)
-    var state by mutableStateOf(CreateTripUiState(startDate = start, endDate = start.plusDays(7)))
+    val lisbon = destination("lisbon-pt", "Lisbon", "Portugal", "PT", 2267057)
+    var state by
+        mutableStateOf(
+            CreateTripUiState(
+                selectedDestinations = listOf(lisbon),
+                startDate = start,
+                endDate = start.plusDays(7),
+            )
+        )
     showScreen { state }
     composeRule
         .onNodeWithTag(PlanTripTestTags.DATES_FIELD)
-        .assertTextEquals("${tripDateRange(start, start.plusDays(7))}, 8 days")
+        .assertTextEquals("When", tripDateRange(start, start.plusDays(7)), "8 days")
 
     composeRule.runOnIdle { state = state.copy(endDate = start, isSelectingEndDate = true) }
 
@@ -523,10 +528,44 @@ class PlanTripScreenTest {
 
     composeRule.onNodeWithTag(DestinationSearchBarTestTags.CLEAR).performClick()
 
-    composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).assertIsDisplayed()
     composeRule.onNodeWithTag(DestinationSearchBarTestTags.CLEAR).assertDoesNotExist()
+    composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).assertDoesNotExist()
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).assertIsDisplayed()
     composeRule.onNodeWithTag(SelectedDestinationsTestTags.ADD_STOP).performClick()
     composeRule.onNodeWithTag(DestinationSearchBarTestTags.SEARCH_FIELD).assertIsFocused()
+  }
+
+  @Test
+  fun backFromTheChosenCityReturnsToThePickerAndContinueComesBack() {
+    showRoute(FakeDestinationRepository())
+    val london = PopularDestinations.all.first { it.name == "London" }
+    val card = DestinationCardTestTags.forDestination(london.stableId)
+    composeRule.onNodeWithTag(card).performClick()
+
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.BACK).performClick()
+
+    composeRule
+        .onNodeWithTag(SelectedDestinationsTestTags.removeFor(london.stableId))
+        .assertIsDisplayed()
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.onNodeWithTag(PlanTripTestTags.CITY).assertTextEquals("London")
+  }
+
+  @Test
+  fun aSecondStopIsListedAndEitherCanBeRemoved() {
+    showRoute(FakeDestinationRepository())
+    val (first, second) = PopularDestinations.all.take(2)
+    composeRule.onNodeWithTag(DestinationCardTestTags.forDestination(first.stableId)).performClick()
+    composeRule.onNodeWithTag(SelectedDestinationsTestTags.ADD_STOP).performClick()
+
+    composeRule
+        .onNodeWithTag(DestinationCardTestTags.forDestination(second.stableId))
+        .performClick()
+
+    composeRule.onNodeWithTag(PlanTripTestTags.CITY).assertTextEquals(first.name)
+    composeRule.onNodeWithTag(SelectedDestinationsTestTags.removeFor(first.stableId)).performClick()
+    composeRule.onNodeWithTag(PlanTripTestTags.CITY).assertTextEquals(second.name)
   }
 
   @Test

@@ -48,17 +48,20 @@
     <!-- Shared trip creation -->
     <string name="create_trip_back">Back</string>
     <string name="create_trip_label">New trip</string>
-    <string name="create_trip_title">Plan a new trip</string>
-    <string name="create_trip_subtitle">Where, when and with whom. You can change it later.</string>
+    <string name="create_trip_title">Where to\nnext?</string>
     <string name="create_trip_start_planning">Start planning</string>
     <string name="create_trip_choose_dates">Choose dates</string>
-    <string name="create_trip_add_stop">Add stop</string>
+    <string name="create_trip_add_stop">Add a stop</string>
     <string name="create_trip_dates_field">%1$s, %2$s</string>
     <string name="create_trip_dates_description">Dates, %1$s</string>
     <string name="create_trip_dates_incomplete">From %1$s, choose an end date</string>
     <string name="create_trip_change_dates">change the dates</string>
     <string name="create_trip_tripmates_field">Invite tripmates (optional)</string>
-    <string name="create_trip_tripmates_choose">choose tripmates</string>
+    <string name="create_trip_search_go">Search</string>
+    <string name="create_trip_continue">Continue</string>
+    <string name="create_trip_going_to">You’re going to</string>
+    <string name="create_trip_when">When</string>
+    <string name="create_trip_whos_coming">Who’s coming</string>
     <string name="create_trip_privacy_note">Only invited members can see this trip</string>
     <string name="tripmates_label">Tripmates</string>
     <string name="tripmates_title">Who is coming?</string>
@@ -77,7 +80,7 @@
     <string name="destination_search_clear">Clear search</string>
     <string name="destination_search_done">Done</string>
     <string name="destination_search_description">Search cities</string>
-    <string name="destination_popular_title">Popular with students</string>
+    <string name="destination_popular_title">Or swipe for ideas</string>
     <string name="destination_search_empty">No destinations found. Try another search.</string>
     <string name="destination_search_error">Couldn’t load destinations. Check your connection and try again.</string>
     <string name="destination_search_not_configured">City search is temporarily unavailable. Please try again later.</string>
@@ -554,7 +557,13 @@
     <string name="votes_hint_show">How voting works</string>
     <string name="votes_load_error">Unable to load votes. Please try again.</string>
     <string name="votes_sync_error">Unable to update votes. Showing the last available votes.</string>
-    <string name="trip_ready_title">Your trip is ready!</string>
+    <string name="trip_ready_title">%1$s,\nhere we come!</string>
+    <string name="trip_ready_starts_today">It starts today</string>
+    <string name="trip_ready_under_way">Your trip is on</string>
+    <plurals name="trip_ready_days_to_go">
+        <item quantity="one">%1$d day to go</item>
+        <item quantity="other">%1$d days to go</item>
+    </plurals>
     <string name="trip_ready_dates">%1$s, %2$s</string>
     <string name="trip_ready_summary">%1$s, %2$s</string>
     <string name="trip_ready_inviting">Inviting %1$s…</string>
@@ -565,8 +574,7 @@
     <string name="trip_ready_invite_failed_detail">Your trip is saved. Try again, or invite them another way.</string>
     <string name="trip_ready_invite_failed_retry_only">Your trip is saved. You can try again.</string>
     <string name="trip_ready_invite_other_way">Invite another way</string>
-    <string name="trip_ready_invite">Invite your friends</string>
-    <string name="trip_ready_invite_detail">Invite friends directly or share a link so they can join this trip</string>
+    <string name="trip_ready_invite">Invite your group</string>
     <string name="invite_title">Invite friends</string>
     <string name="invite_description">Anyone with this link can join the trip until it expires.</string>
     <string name="invite_description_until">Anyone with this link can join the trip until %1$s.</string>
@@ -651,7 +659,7 @@
     <string name="trip_ready_suggest_detail">Add sights and hotels for the group to vote on</string>
     <string name="trip_ready_location">See the trip map</string>
     <string name="trip_ready_location_detail">Turn location sharing on from the Map tab</string>
-    <string name="trip_ready_itinerary">Open trip detail</string>
+    <string name="trip_ready_itinerary">Add the first places</string>
     <string name="trip_ready_share">Share trip</string>
     <string name="trip_ready_back_to_trips">Back to my trips</string>
     <string name="trip_ready_error">Could not load this trip. Please try again.</string>

@@ -7,7 +7,6 @@ import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -51,11 +50,7 @@ class DestinationSelectionScreenTest {
 
     composeRule.onNodeWithTag(DatesScreenTestTags.SCREEN).assertIsDisplayed()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.BACK).performClick()
-    composeRule
-        .onNodeWithTag(
-            SelectedDestinationsTestTags.removeFor(sampleDestination("Barcelona").stableId)
-        )
-        .assertIsDisplayed()
+    composeRule.onNodeWithTag(PlanTripTestTags.CITY).assertTextEquals("Barcelona")
     composeRule
         .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
         .assertTextEquals("Choose dates")
@@ -68,10 +63,10 @@ class DestinationSelectionScreenTest {
   }
 
   @Test
-  fun startPlanningIsDisabledWithoutSelectedDestinations() {
+  fun thereIsNothingToStartBeforeADestinationIsChosen() {
     showScreen { CreateTripUiState() }
 
-    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertDoesNotExist()
   }
 
   @Test

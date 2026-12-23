@@ -26,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -33,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 
@@ -49,6 +52,10 @@ fun DestinationSearchBar(
     onQueryChange: (String) -> Unit,
     enabled: Boolean = true,
     focusRequester: FocusRequester = remember { FocusRequester() },
+    shape: Shape = MaterialTheme.shapes.extraSmall,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    minHeight: Dp = 48.dp,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
   val colors = MaterialTheme.colorScheme
   val keyboard = LocalSoftwareKeyboardController.current
@@ -56,8 +63,8 @@ fun DestinationSearchBar(
   Row(
       modifier =
           Modifier.fillMaxWidth()
-              .heightIn(min = 48.dp)
-              .background(colors.surfaceVariant, MaterialTheme.shapes.extraSmall)
+              .heightIn(min = minHeight)
+              .background(containerColor, shape)
               .padding(start = 14.dp),
       verticalAlignment = Alignment.CenterVertically,
   ) {
@@ -107,5 +114,6 @@ fun DestinationSearchBar(
         )
       }
     }
+    trailing?.invoke()
   }
 }
