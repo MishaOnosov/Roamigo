@@ -35,6 +35,7 @@ object Route {
   const val VOTE = "trip/{tripId}/vote/{voteId}?readOnly={readOnly}"
   const val NEW_VOTE = "trip/{tripId}/new_vote"
   const val NEW_ACTIVITY = "trip/{tripId}/new_activity?$ACTIVITY_FORM_TRIP&day={day}"
+  const val ADD_PLACES = "trip/{tripId}/add_places?$ACTIVITY_FORM_TRIP&day={day}"
   const val NEW_SUGGESTION = "trip/{tripId}/new_suggestion?$ACTIVITY_FORM_TRIP"
   const val EDIT_ACTIVITY = "trip/{tripId}/activity/{activityId}/edit?$ACTIVITY_FORM_TRIP"
   const val MEMBERS = "trip/{tripId}/members"
@@ -80,6 +81,10 @@ object Route {
   fun newActivity(tripId: String, trip: ActivityFormTrip, day: LocalDate? = null): String =
       "trip/${Uri.encode(tripId)}/new_activity?${trip.toQuery()}" +
           day?.let { "&day=$it" }.orEmpty()
+
+  /** Opens the grid that adds several places to [trip], starting on [day]. */
+  fun addPlaces(tripId: String, trip: ActivityFormTrip, day: LocalDate): String =
+      "trip/${Uri.encode(tripId)}/add_places?${trip.toQuery()}&day=$day"
 
   /** Opens a suggestion form with the trip name and dates used to render its draft. */
   fun newSuggestion(tripId: String, trip: ActivityFormTrip): String =

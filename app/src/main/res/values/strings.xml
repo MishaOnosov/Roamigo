@@ -1038,6 +1038,26 @@
     <string name="place_picker_search_everywhere">Search everywhere</string>
     <string name="place_picker_confirm">Confirm location</string>
     <string name="place_picker_confirm_named">Confirm %1$s</string>
+    <string name="add_places_title">Add to %1$s</string>
+    <string name="add_places_search_in">Search places in %1$s</string>
+    <string name="add_places_offline">You are offline. What you add is saved on this phone and sent when you are back online.</string>
+    <string name="add_places_resolve_failed">That place could not be looked up. Tick it again to retry.</string>
+    <string name="add_places_one_with_details">Add one with all details</string>
+    <string name="add_places_picked_at">%1$s at %2$s</string>
+    <string name="add_places_added_at">Added, %1$s at %2$s</string>
+    <string name="add_places_change_time">Change time, %1$s</string>
+    <string name="add_places_not_added">Not added, %1$s</string>
+    <string name="add_places_none">Tick places to add them</string>
+    <plurals name="add_places_add">
+        <item quantity="one">Add %1$d place</item>
+        <item quantity="other">Add %1$d places</item>
+    </plurals>
+    <plurals name="add_places_failed">
+        <item quantity="one">%1$d place could not be added. It stays ticked so you can try again.</item>
+        <item quantity="other">%1$d places could not be added. They stay ticked so you can try again.</item>
+    </plurals>
+    <string name="add_places_discard_title">Leave without adding?</string>
+    <string name="add_places_discard_message">The places you ticked will not be added.</string>
     <string name="place_preview_photo">Photo of %1$s</string>
     <string name="place_preview_back">Choose another place</string>
     <string name="place_preview_not_shown">Opening hours and prices are not shown.</string>

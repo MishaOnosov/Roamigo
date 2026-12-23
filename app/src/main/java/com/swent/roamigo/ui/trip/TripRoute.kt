@@ -96,6 +96,7 @@ internal fun TripRoute(
     onOpenVote: (String, Boolean) -> Unit,
     onCreateVote: () -> Unit,
     onCreateActivity: (ActivityFormTrip, LocalDate?) -> Unit,
+    onAddPlaces: ((ActivityFormTrip, LocalDate) -> Unit)? = null,
     consumeSuggestionResult: (() -> Boolean)? = null,
     onCreateSuggestion: ((ActivityFormTrip, String) -> Unit)? = null,
     onEditActivity: ((ActivityFormTrip, String) -> Unit)? = null,
@@ -204,6 +205,11 @@ internal fun TripRoute(
   val writableTrip =
       header?.takeUnless { readOnly }?.let { ActivityFormTrip(it.name, it.startDate, it.endDate) }
   val openActivityForm = onCreateActivity.forWritableTrip(writableTrip, ::canUseTrip)
+  // The plan adds through the grid of places; the "+" menu keeps the single-activity form.
+  val addPlaces = onAddPlaces?.forWritableTrip(writableTrip, ::canUseTrip)
+  val addFromPlan: ((LocalDate?) -> Unit)? =
+      if (addPlaces == null || writableTrip == null) openActivityForm
+      else { day -> addPlaces(day ?: writableTrip.startDate) }
   val (planDay, onPlanDayChange) = key(tripDataOwner.saveKey) { rememberPlanDay() }
   val createVote = onCreateVote.forTripAccount(::canUseTrip)
   val editActivity = onEditActivity?.forWritableTrip(writableTrip, ::canUseTrip)
@@ -318,7 +324,7 @@ internal fun TripRoute(
                 voteRepository = voteRepository,
                 weatherRepository = weatherRepository,
                 placePhotoRepository = placePhotoRepository,
-                onAddActivity = openActivityForm,
+                onAddActivity = addFromPlan,
                 onSelectedDayChange = onPlanDayChange,
                 onOpenActivity = editActivity,
                 activityRemovals = scopedRemovals,
