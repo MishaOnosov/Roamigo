@@ -2,8 +2,7 @@
 // Co-author : ChatGPT-Codex
 package com.swent.roamigo.ui.trip.creation.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,70 +12,42 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.swent.roamigo.R
 import com.swent.roamigo.ui.trip.creation.CreateTripUiState
-import com.swent.roamigo.ui.trip.creation.needsYear
-import com.swent.roamigo.ui.trip.creation.tripDay
 
 /** Test tags of [DateSummary]. */
 internal object DateSummaryTestTags {
-  const val DATE_RANGE = "c2_date_range"
   const val DURATION_SUMMARY = "c2_duration_summary"
 }
 
-/** The chosen date range and its length, or a prompt while the end date is still missing. */
+/** The length of the chosen range, or what is still to be picked. [DateBoxes] shows the days. */
 @Composable
 internal fun DateSummary(state: CreateTripUiState, modifier: Modifier = Modifier) {
-  val withYear = needsYear(state.startDate, state.endDate)
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-    if (!state.isSelectingEndDate) {
-      Text(
-          modifier = Modifier.semantics { testTag = DateSummaryTestTags.DATE_RANGE },
-          text =
-              stringResource(
-                  R.string.c2_date_range,
-                  tripDay(state.startDate, withYear),
-                  tripDay(state.endDate, withYear),
-              ),
-          style =
-              MaterialTheme.typography.bodyMedium.copy(
-                  fontSize = 15.sp,
-                  fontWeight = FontWeight.SemiBold,
-              ),
-          color = MaterialTheme.colorScheme.onBackground,
-      )
-      Text(
-          modifier = Modifier.semantics { testTag = DateSummaryTestTags.DURATION_SUMMARY },
-          text =
-              stringResource(
-                  R.string.c2_duration_summary,
-                  pluralStringResource(
-                      R.plurals.c2_trip_days,
-                      state.tripDays.toInt(),
-                      state.tripDays.toInt(),
-                  ),
-                  pluralStringResource(
-                      R.plurals.c2_trip_nights,
-                      state.tripNights.toInt(),
-                      state.tripNights.toInt(),
-                  ),
-              ),
-          style =
-              MaterialTheme.typography.bodySmall.copy(
-                  fontSize = 12.sp,
-                  fontWeight = FontWeight.Normal,
-              ),
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    } else {
-      Text(
-          text = stringResource(R.string.c2_select_end_date),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
+  val text =
+      when {
+        state.startDate == null -> stringResource(R.string.c2_select_start_date)
+        state.isSelectingEndDate -> stringResource(R.string.c2_select_end_date)
+        else ->
+            stringResource(
+                R.string.c2_duration_summary,
+                pluralStringResource(
+                    R.plurals.c2_trip_days,
+                    state.tripDays.toInt(),
+                    state.tripDays.toInt(),
+                ),
+                pluralStringResource(
+                    R.plurals.c2_trip_nights,
+                    state.tripNights.toInt(),
+                    state.tripNights.toInt(),
+                ),
+            )
+      }
+  Box(modifier.fillMaxWidth()) {
+    Text(
+        text = text,
+        modifier = Modifier.semantics { testTag = DateSummaryTestTags.DURATION_SUMMARY },
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
   }
 }

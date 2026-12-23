@@ -30,6 +30,7 @@ import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.sampleDestination
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
+import com.swent.roamigo.ui.trip.creation.components.DateBoxesTestTags
 import com.swent.roamigo.ui.trip.creation.components.DateSummary
 import com.swent.roamigo.ui.trip.creation.components.DateSummaryTestTags
 import com.swent.roamigo.ui.trip.creation.components.TripCalendarTestTags
@@ -121,23 +122,51 @@ class DatesScreenTest {
 
     val context = ApplicationProvider.getApplicationContext<Context>()
     val withYear = needsYear(start, end)
-    val expectedDateRange =
-        context.getString(
-            R.string.c2_date_range,
-            tripDay(start, withYear),
-            tripDay(end, withYear),
-        )
     val expectedDuration =
         context.getString(
             R.string.c2_duration_summary,
             context.resources.getQuantityString(R.plurals.c2_trip_days, 3, 3),
             context.resources.getQuantityString(R.plurals.c2_trip_nights, 2, 2),
         )
-    composeRule.onNodeWithTag(DateSummaryTestTags.DATE_RANGE).assertTextEquals(expectedDateRange)
+    composeRule
+        .onNodeWithTag(DateBoxesTestTags.FROM)
+        .assertTextEquals("From", tripDay(start, withYear))
+    composeRule.onNodeWithTag(DateBoxesTestTags.TO).assertTextEquals("To", tripDay(end, withYear))
     composeRule
         .onNodeWithTag(DateSummaryTestTags.DURATION_SUMMARY)
         .assertTextEquals(expectedDuration)
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsEnabled()
+  }
+
+  @Test
+  fun bothEndsStayOnScreenWhileAnotherMonthIsShown() {
+    val start = futureMonth.atDay(28)
+    var state by
+        mutableStateOf(
+            validDraft().copy(startDate = start, endDate = start, isSelectingEndDate = true)
+        )
+    showScreen(state = { state })
+
+    composeRule.runOnIdle { state = state.copy(visibleMonth = futureMonth.plusMonths(2)) }
+
+    composeRule
+        .onNodeWithTag(DateBoxesTestTags.FROM)
+        .assertIsDisplayed()
+        .assertTextEquals("From", tripDay(start, needsYear(start, start)))
+    composeRule.onNodeWithTag(DateBoxesTestTags.TO).assertTextEquals("To", "Not chosen")
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
+  }
+
+  @Test
+  fun withoutDatesBothBoxesAreEmptyAndTheyCannotBeSet() {
+    showScreen(state = { CreateTripUiState() })
+
+    composeRule.onNodeWithTag(DateBoxesTestTags.FROM).assertTextEquals("From", "Not chosen")
+    composeRule.onNodeWithTag(DateBoxesTestTags.TO).assertTextEquals("To", "Not chosen")
+    composeRule
+        .onNodeWithTag(DateSummaryTestTags.DURATION_SUMMARY)
+        .assertTextEquals("Select your start date")
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
   }
 
   @Test

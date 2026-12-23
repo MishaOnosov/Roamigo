@@ -41,6 +41,7 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.creation.TripReadyTestTags
+import com.swent.roamigo.ui.trip.creation.chooseSampleDates
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationCardTestTags
 import com.swent.roamigo.ui.trip.creation.searchSampleDestinations
@@ -208,6 +209,7 @@ class RoamigoAppInjectionTest {
         .onNodeWithTag(DestinationCardTestTags.forDestination(sampleDestination("Lisbon").stableId))
         .performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.chooseSampleDates()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.CLOSE).assertIsNotEnabled()
@@ -308,6 +310,7 @@ class RoamigoAppInjectionTest {
         .onNodeWithTag(DestinationCardTestTags.forDestination(destination.stableId))
         .performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.chooseSampleDates()
   }
 
   @Test
@@ -373,5 +376,6 @@ class RoamigoAppInjectionTest {
         .onNodeWithTag(DestinationCardTestTags.forDestination(sampleDestination("Lisbon").stableId))
         .performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.chooseSampleDates()
   }
 }

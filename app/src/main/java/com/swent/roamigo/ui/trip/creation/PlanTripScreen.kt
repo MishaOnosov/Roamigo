@@ -180,6 +180,7 @@ private fun TripDetailsFields(
         enabled = !uiState.isSubmitting,
         onClick = onOpenDates,
         modifier = Modifier.testTag(PlanTripTestTags.DATES_FIELD).padding(bottom = 8.dp),
+        highlighted = uiState.startDate == null,
     )
     PlanTripField(
         icon = Icons.Outlined.Group,
@@ -201,14 +202,17 @@ private fun TripDetailsFields(
 
 @Composable
 private fun datesText(uiState: CreateTripUiState): String {
+  val startDate = uiState.startDate
+  val endDate = uiState.endDate
+  if (startDate == null || endDate == null) return stringResource(R.string.c2_title)
   if (uiState.isSelectingEndDate) {
-    val start = tripDay(uiState.startDate, needsYear(uiState.startDate, uiState.startDate))
+    val start = tripDay(startDate, needsYear(startDate, startDate))
     return stringResource(R.string.create_trip_dates_incomplete, start)
   }
   val days = uiState.tripDays.toInt()
   return stringResource(
       R.string.create_trip_dates_field,
-      tripDateRange(uiState.startDate, uiState.endDate),
+      tripDateRange(startDate, endDate),
       pluralStringResource(R.plurals.c2_trip_days, days, days),
   )
 }

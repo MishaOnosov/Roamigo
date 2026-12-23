@@ -431,7 +431,13 @@ class PlanTripScreenTest {
     var signIns = 0
     var starts = 0
     showScreen(onSignIn = { signIns++ }, onStartPlanning = { starts++ }) {
-      CreateTripUiState(selectedDestinations = listOf(lisbon), creationError = error)
+      val day = LocalDate.now().plusDays(1)
+      CreateTripUiState(
+          selectedDestinations = listOf(lisbon),
+          startDate = day,
+          endDate = day,
+          creationError = error,
+      )
     }
 
     val start = R.string.create_trip_start_planning
@@ -459,6 +465,15 @@ class PlanTripScreenTest {
     }
     assertEquals(1, signIns)
     assertEquals(4, starts)
+  }
+
+  @Test
+  fun datesFieldAsksWhenYouAreGoingUntilDatesAreChosen() {
+    val lisbon = destination("lisbon-pt", "Lisbon", "Portugal", "PT", 2267057)
+    showScreen(CreateTripUiState(selectedDestinations = listOf(lisbon)))
+
+    composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).assertTextEquals("When are you going?")
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
   }
 
   @Test

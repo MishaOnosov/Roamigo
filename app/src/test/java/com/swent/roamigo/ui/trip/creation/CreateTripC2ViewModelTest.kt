@@ -8,25 +8,28 @@ import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CreateTripC2ViewModelTest {
   @Test
-  fun initialDateRangeStartsTodayAndCoversThreeDays() {
-    val today = LocalDate.now()
+  fun noDatesAreChosenForTheUser() {
     val viewModel =
         createTestCreateTripViewModel(
             repository = com.swent.roamigo.model.trip.FakeTripRepository(),
             destinationRepository = FakeDestinationRepository(),
         )
+    viewModel.toggleDestination(sampleDestination("Lisbon"))
 
-    assertEquals(today, viewModel.uiState.value.startDate)
-    assertEquals(today.plusDays(2), viewModel.uiState.value.endDate)
-    assertEquals(3L, viewModel.uiState.value.tripDays)
-    assertEquals(2L, viewModel.uiState.value.tripNights)
-    assertFalse(viewModel.uiState.value.isSelectingEndDate)
+    assertNull(viewModel.uiState.value.startDate)
+    assertNull(viewModel.uiState.value.endDate)
+    assertEquals(0L, viewModel.uiState.value.tripDays)
+    assertEquals(0L, viewModel.uiState.value.tripNights)
     assertFalse(viewModel.uiState.value.canCreateTrip)
+
+    viewModel.selectSampleDates()
+    assertTrue(viewModel.uiState.value.canCreateTrip)
   }
 
   @Test

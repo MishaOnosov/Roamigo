@@ -178,15 +178,16 @@ private fun CalendarMonthButton(
 @Composable
 private fun CalendarDay(
     date: LocalDate,
-    startDate: LocalDate,
-    endDate: LocalDate,
+    startDate: LocalDate?,
+    endDate: LocalDate?,
     dateDescription: String,
     onClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
   val isPast = date.isBefore(LocalDate.now())
   val isEndpoint = !isPast && (date == startDate || date == endDate)
-  val inRange = !isPast && date > startDate && date < endDate
+  val inRange =
+      !isPast && startDate != null && endDate != null && date > startDate && date < endDate
   val colors = MaterialTheme.colorScheme
   Box(
       modifier =

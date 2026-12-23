@@ -16,6 +16,7 @@ import com.swent.roamigo.R
 import com.swent.roamigo.ui.trip.creation.components.CalendarCard
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffold
 import com.swent.roamigo.ui.trip.creation.components.CreateTripTitle
+import com.swent.roamigo.ui.trip.creation.components.DateBoxes
 import com.swent.roamigo.ui.trip.creation.components.DateSummary
 import java.time.LocalDate
 
@@ -46,6 +47,11 @@ fun DatesScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       CreateTripTitle(stringResource(R.string.c2_title))
+      // Above the calendar, so both ends stay in view while the months change.
+      DateBoxes(
+          start = uiState.startDate,
+          end = uiState.endDate.takeUnless { uiState.isSelectingEndDate },
+      )
       CalendarCard(
           state = uiState,
           onPreviousMonth = onPreviousMonth,

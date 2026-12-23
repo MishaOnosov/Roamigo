@@ -54,8 +54,10 @@ data class CreateTripUiState(
     /** Cities offered before the user types anything. */
     val popularDestinations: List<Destination> = PopularDestinations.all,
     val visibleMonth: YearMonth = YearMonth.now(),
-    val startDate: LocalDate = LocalDate.now(),
-    val endDate: LocalDate = startDate.plusDays(DEFAULT_TRIP_DURATION_DAYS - 1),
+    /** `null` until the user picks it: no date is chosen for them. */
+    val startDate: LocalDate? = null,
+    /** Set together with [startDate]; equal to it while the end is still being picked. */
+    val endDate: LocalDate? = null,
     val isSelectingEndDate: Boolean = false,
     /** Friends to invite once the trip exists; they are not part of the trip that is saved. */
     val selectedTripmates: List<Tripmate> = emptyList(),
@@ -68,11 +70,14 @@ data class CreateTripUiState(
   val visibleDestinations: List<Destination>
     get() = destinations
 
+  /** Days of the chosen range, both ends included, or 0 while no date is chosen. */
   val tripDays: Long
-    get() = endDate.toEpochDay() - startDate.toEpochDay() + 1
+    get() = if (startDate == null || endDate == null) 0 else tripNights + 1
 
   val tripNights: Long
-    get() = endDate.toEpochDay() - startDate.toEpochDay()
+    get() =
+        if (startDate == null || endDate == null) 0
+        else endDate.toEpochDay() - startDate.toEpochDay()
 
   /** Whether a results list, a message or the progress of a search is shown. */
   val isSearchingDestinations: Boolean
@@ -80,11 +85,15 @@ data class CreateTripUiState(
 
   /** Whether leaving would lose something the user chose. */
   val hasChoices: Boolean
-    get() = selectedDestinations.isNotEmpty() || selectedTripmates.isNotEmpty()
+    get() = selectedDestinations.isNotEmpty() || selectedTripmates.isNotEmpty() || startDate != null
 
   val hasValidDates: Boolean
     get() =
-        !isSelectingEndDate && !startDate.isBefore(LocalDate.now()) && !endDate.isBefore(startDate)
+        startDate != null &&
+            endDate != null &&
+            !isSelectingEndDate &&
+            !startDate.isBefore(LocalDate.now()) &&
+            !endDate.isBefore(startDate)
 
   val canCreateTrip: Boolean
     get() =
@@ -96,8 +105,6 @@ data class CreateTripUiState(
  * invitations, and the Firestore rules require a count for a group trip.
  */
 internal const val DEFAULT_GROUP_SIZE = 3
-/** Length of the range offered before the user picks dates, in days. */
-internal const val DEFAULT_TRIP_DURATION_DAYS = 3L
 
 /** What the destination search is doing. */
 enum class DestinationSearchStatus {
@@ -166,7 +173,7 @@ class CreateTripViewModel(
   fun createTrip() {
     val state = uiState.value
     if (!state.canCreateTrip) return
-    val draft = state.toTripDraft(zoneId)
+    val draft = state.toTripDraft(zoneId) ?: return
     val errors = draft.validate()
     if (errors.isNotEmpty()) {
       _uiState.update { it.copy(creationError = TripCreationException.Validation(errors)) }
@@ -201,25 +208,29 @@ class CreateTripViewModel(
     }
   }
 
-  private fun CreateTripUiState.toTripDraft(zone: ZoneId): TripDraft =
-      TripDraft(
-          name = selectedDestinations.joinToString(" → ") { it.name },
-          destinations =
-              selectedDestinations.map { destination ->
-                TripLocation(
-                    latitude = destination.latitude,
-                    longitude = destination.longitude,
-                    name = destination.name,
-                    countryCode = destination.countryCode.validCountryCodeOrNull(),
-                    destinationId = destination.stableId,
-                )
-              },
-          startDate = startDate.atStartOfDay(zone).toInstant(),
-          endDate = endDate.atStartOfDay(zone).toInstant(),
-          flexibleDates = false,
-          travelMode = TravelMode.GROUP,
-          travelerCount = DEFAULT_GROUP_SIZE,
-      )
+  /** The trip described by this state, or `null` while its dates are not chosen. */
+  private fun CreateTripUiState.toTripDraft(zone: ZoneId): TripDraft? {
+    val start = startDate ?: return null
+    val end = endDate ?: return null
+    return TripDraft(
+        name = selectedDestinations.joinToString(" → ") { it.name },
+        destinations =
+            selectedDestinations.map { destination ->
+              TripLocation(
+                  latitude = destination.latitude,
+                  longitude = destination.longitude,
+                  name = destination.name,
+                  countryCode = destination.countryCode.validCountryCodeOrNull(),
+                  destinationId = destination.stableId,
+              )
+            },
+        startDate = start.atStartOfDay(zone).toInstant(),
+        endDate = end.atStartOfDay(zone).toInstant(),
+        flexibleDates = false,
+        travelMode = TravelMode.GROUP,
+        travelerCount = DEFAULT_GROUP_SIZE,
+    )
+  }
 
   private fun edit(update: (CreateTripUiState) -> CreateTripUiState) {
     val before = _uiState.value
@@ -234,7 +245,8 @@ class CreateTripViewModel(
     val state = uiState.value
     savedStateHandle.saveTripDraft(state)
     val id = submissionId
-    if (id != null && state.toTripDraft(zoneId) == submittedDraft) {
+    val draft = state.toTripDraft(zoneId)
+    if (id != null && draft != null && draft == submittedDraft) {
       savedStateHandle[CreateTripSavedStateKeys.SUBMISSION_ID] = id
     } else {
       savedStateHandle.remove<String>(CreateTripSavedStateKeys.SUBMISSION_ID)
@@ -406,7 +418,7 @@ class CreateTripViewModel(
     if (date.isBefore(LocalDate.now())) return
     edit { state ->
       when {
-        !state.isSelectingEndDate ->
+        !state.isSelectingEndDate || state.startDate == null ->
             state.copy(
                 startDate = date,
                 endDate = date,

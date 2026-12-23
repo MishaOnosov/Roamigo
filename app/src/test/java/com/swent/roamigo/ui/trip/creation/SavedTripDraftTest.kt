@@ -8,6 +8,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SavedTripDraftTest {
@@ -21,17 +22,39 @@ class SavedTripDraftTest {
   }
 
   @Test
-  fun pastDatesAreReplacedByARangeStartingToday() {
+  fun pastDatesAreDroppedSoTheUserChoosesAgain() {
     val handle = savedDraft(startDate = LocalDate.of(2026, 10, 10))
     handle[CreateTripSavedStateKeys.SELECTING_END_DATE] = true
 
     val restored = (handle.restoreTripDraft(today) as SavedTripDraft.Restored).state
 
-    assertEquals(today, restored.startDate)
-    assertEquals(today.plusDays(DEFAULT_TRIP_DURATION_DAYS - 1), restored.endDate)
+    assertNull(restored.startDate)
+    assertNull(restored.endDate)
     assertFalse(restored.isSelectingEndDate)
     assertEquals(YearMonth.from(today), restored.visibleMonth)
     assertEquals(listOf(sampleDestination("Lisbon")), restored.selectedDestinations)
+  }
+
+  @Test
+  fun draftWithoutDatesIsRestoredWithoutAny() {
+    val handle = SavedStateHandle()
+    handle.saveTripDraft(
+        CreateTripUiState(selectedDestinations = listOf(sampleDestination("Lisbon")))
+    )
+
+    val restored = (handle.restoreTripDraft(today) as SavedTripDraft.Restored).state
+
+    assertNull(restored.startDate)
+    assertNull(restored.endDate)
+    assertEquals(listOf(sampleDestination("Lisbon")), restored.selectedDestinations)
+  }
+
+  @Test
+  fun aSingleSavedDateIsUnreadable() {
+    val handle = savedDraft()
+    handle.remove<Any?>(CreateTripSavedStateKeys.END_DATE)
+
+    assertEquals(SavedTripDraft.Unreadable, handle.restoreTripDraft(today))
   }
 
   @Test

@@ -99,11 +99,14 @@
     <string name="c2_title">When are you going?</string>
     <string name="c2_label">Dates</string>
     <string name="c2_set_dates">Set dates</string>
-    <string name="c2_date_range">%1$s → %2$s</string>
     <string name="c2_duration_summary">%1$s, %2$s</string>
     <string name="c2_previous_month">Previous month</string>
     <string name="c2_next_month">Next month</string>
     <string name="c2_select_end_date">Select your end date</string>
+    <string name="c2_select_start_date">Select your start date</string>
+    <string name="c2_from">From</string>
+    <string name="c2_to">To</string>
+    <string name="c2_date_not_chosen">Not chosen</string>
 
     <plurals name="c2_trip_days">
         <item quantity="one">%d day</item>

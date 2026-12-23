@@ -2,6 +2,7 @@
 package com.swent.roamigo.ui.trip.creation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -32,13 +33,20 @@ internal fun PlanTripField(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
+    highlighted: Boolean = false,
 ) {
   val colors = MaterialTheme.colorScheme
+  val content = if (highlighted) colors.primary else colors.onSurfaceVariant
   Row(
       modifier
           .fillMaxWidth()
           .clip(MaterialTheme.shapes.extraSmall)
           .background(colors.surfaceVariant)
+          .then(
+              if (highlighted)
+                  Modifier.border(2.dp, colors.primary, MaterialTheme.shapes.extraSmall)
+              else Modifier
+          )
           .clickable(
               enabled = enabled,
               onClickLabel = clickLabel,
@@ -54,9 +62,9 @@ internal fun PlanTripField(
     Icon(
         icon,
         contentDescription = null,
-        tint = colors.onSurfaceVariant,
+        tint = content,
         modifier = Modifier.size(20.dp),
     )
-    Text(text, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
+    Text(text, color = content, style = MaterialTheme.typography.bodyLarge)
   }
 }

@@ -220,6 +220,7 @@ class TripmatesFlowTest {
         .onNodeWithTag(DestinationCardTestTags.forDestination(sampleDestination(city).stableId))
         .performClick()
     clickPrimary()
+    composeRule.chooseSampleDates()
   }
 
   private fun clickPrimary() =

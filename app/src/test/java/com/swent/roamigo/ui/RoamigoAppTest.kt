@@ -43,6 +43,7 @@ import com.swent.roamigo.ui.authentication.AuthenticationScreenTestTags
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.creation.DatesScreenTestTags
 import com.swent.roamigo.ui.trip.creation.PlanTripTestTags
+import com.swent.roamigo.ui.trip.creation.chooseSampleDates
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.DateSummaryTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationCardTestTags
@@ -317,14 +318,18 @@ class RoamigoAppTest {
         .onNodeWithTag(TripCalendarTestTags.dayFor(LocalDate.now()))
         .performScrollTo()
         .performClick()
-    composeRule.onAllNodesWithTag(DateSummaryTestTags.DATE_RANGE).assertCountEquals(0)
+    composeRule
+        .onNodeWithTag(DateSummaryTestTags.DURATION_SUMMARY)
+        .assertTextEquals("Select your end date")
 
     pressBack()
     composeRule
         .onNodeWithTag(SelectedDestinationsTestTags.removeFor(sampleDestination("Lisbon").stableId))
         .assertIsDisplayed()
     composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).performClick()
-    composeRule.onAllNodesWithTag(DateSummaryTestTags.DATE_RANGE).assertCountEquals(0)
+    composeRule
+        .onNodeWithTag(DateSummaryTestTags.DURATION_SUMMARY)
+        .assertTextEquals("Select your end date")
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.CLOSE).performClick()
     composeRule.onNodeWithTag(C.Tag.create_trip_discard_confirm).performClick()
     waitForTrips()
@@ -343,6 +348,7 @@ class RoamigoAppTest {
         .onNodeWithTag(DestinationCardTestTags.forDestination(sampleDestination("Lisbon").stableId))
         .performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.chooseSampleDates()
     composeRule
         .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
         .assertIsEnabled()
@@ -386,6 +392,7 @@ class RoamigoAppTest {
         .onNodeWithTag(DestinationCardTestTags.forDestination(sampleDestination("Lisbon").stableId))
         .performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.chooseSampleDates()
     composeRule
         .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
         .assertIsEnabled()

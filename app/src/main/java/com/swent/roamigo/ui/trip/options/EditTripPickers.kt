@@ -29,6 +29,7 @@ import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.creation.CreateTripUiState
 import com.swent.roamigo.ui.trip.creation.DestinationSearchStatus
 import com.swent.roamigo.ui.trip.creation.components.CalendarCard
+import com.swent.roamigo.ui.trip.creation.components.DateBoxes
 import com.swent.roamigo.ui.trip.creation.components.DestinationScreenTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationSearchBar
 import com.swent.roamigo.ui.trip.creation.components.SelectedDestinations
@@ -154,6 +155,10 @@ internal fun EditDatesScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(Spacing.large),
     ) {
+      DateBoxes(
+          start = form.edited.startDate,
+          end = form.edited.endDate.takeUnless { form.pickingEnd },
+      )
       CalendarCard(
           state =
               CreateTripUiState(
