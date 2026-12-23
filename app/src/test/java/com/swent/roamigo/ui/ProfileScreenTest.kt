@@ -257,6 +257,43 @@ class ProfileScreenTest {
   }
 
   @Test
+  fun deleteAccountIsOfferedOnlyWhenItOpensSomethingAndNotWhileSigningOut() {
+    val profile = mutableStateOf(state)
+    val action = mutableStateOf<(() -> Unit)?>(null)
+    var opened = 0
+    composeRule.setContent {
+      RoamigoTheme { ProfileScreen(profile.value, onDeleteAccountClick = action.value) }
+    }
+    composeRule.onNodeWithTag(C.Tag.profile_delete_account).assertDoesNotExist()
+
+    composeRule.runOnIdle { action.value = { opened++ } }
+    composeRule.onNodeWithTag(C.Tag.profile_delete_account).assertIsDisplayed().performClick()
+    composeRule.runOnIdle { assertEquals(1, opened) }
+
+    composeRule.runOnIdle { profile.value = state.copy(signingOut = true) }
+    composeRule.onNodeWithTag(C.Tag.profile_delete_account).assertIsNotEnabled()
+  }
+
+  @Test
+  fun accountActionsStayReachableOnASmallScreenWithTheLargestFont() {
+    composeRule.setContent {
+      val density = LocalDensity.current
+      CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+        RoamigoTheme {
+          Box(Modifier.height(480.dp)) { ProfileScreen(state, onDeleteAccountClick = {}) }
+        }
+      }
+    }
+
+    composeRule.onNodeWithTag(C.Tag.profile_log_out).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.profile_delete_account).assertIsDisplayed()
+    composeRule
+        .onNodeWithTag(C.Tag.profile_location_sharing_row)
+        .performScrollTo()
+        .assertIsDisplayed()
+  }
+
+  @Test
   fun logOutButtonIsDisabledWhileSigningOut() {
     composeRule.setContent { RoamigoTheme { ProfileScreen(state = state.copy(signingOut = true)) } }
 

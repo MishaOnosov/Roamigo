@@ -38,6 +38,15 @@ data class ProfileUiState(
     @StringRes val errorMessageRes: Int? = null,
 )
 
+/** Stops every sharing; a failure is only logged, because it must not keep the user signed in. */
+internal suspend fun LocationRepository.stopSharingBeforeSignOut() {
+  try {
+    stopAllSharing()
+  } catch (error: LocationSharingException) {
+    Log.w("ProfileViewModel", "Could not stop location sharing before sign-out", error)
+  }
+}
+
 /**
  * Exposes the profile and unread notifications for the account that opened it, and handles
  * sign-out. The friend count is a placeholder until friends have a source.
@@ -73,11 +82,7 @@ class ProfileViewModel(
     if (_uiState.value.signedOut || _uiState.value.signingOut) return
     _uiState.value = _uiState.value.copy(signingOut = true, errorMessageRes = null)
     viewModelScope.launch {
-      try {
-        locationRepository.stopAllSharing()
-      } catch (error: LocationSharingException) {
-        Log.w("ProfileViewModel", "Could not stop location sharing before sign-out", error)
-      }
+      locationRepository.stopSharingBeforeSignOut()
       val result = endSession()
       result.exceptionOrNull()?.let { Log.w("ProfileViewModel", "Sign-out failed", it) }
       _uiState.value =

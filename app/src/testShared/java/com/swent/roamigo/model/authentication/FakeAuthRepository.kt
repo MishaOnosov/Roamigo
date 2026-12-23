@@ -28,6 +28,19 @@ internal class FakeAuthRepository(
     return Result.success(user)
   }
 
+  /** Returned by [reauthenticateWithGoogle] when set. */
+  var reauthenticationFailure: Exception? = null
+
+  /** Number of [reauthenticateWithGoogle] requests, including those that fail. */
+  var reauthentications = 0
+    private set
+
+  override suspend fun reauthenticateWithGoogle(credential: Credential): Result<Unit> {
+    lastCredential = credential
+    reauthentications++
+    return reauthenticationFailure?.let { Result.failure(it) } ?: Result.success(Unit)
+  }
+
   override fun getCurrentUser(): AuthenticatedUser? = currentAccount.value
 
   override fun observeCurrentUser(): Flow<AuthenticatedUser?> = currentAccount.asStateFlow()

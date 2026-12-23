@@ -11,6 +11,8 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.swent.roamigo.model.authentication.AccountDeletionService
+import com.swent.roamigo.model.authentication.AccountDeletionServiceFunctions
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.notification.Notification
 import com.swent.roamigo.model.notification.NotificationEvent
@@ -21,11 +23,19 @@ import com.swent.roamigo.ui.navigation.tripId
 import com.swent.roamigo.ui.navigation.voteId
 import com.swent.roamigo.ui.notifications.NotificationsRoute
 import com.swent.roamigo.ui.notifications.inboxViewModel
+import com.swent.roamigo.ui.profile.DeleteAccountRoute
 import com.swent.roamigo.ui.profile.ProfileRoute
 import java.io.Serializable
 
-/** Profile and the notification inbox, with the actions a notification opens. */
-internal fun NavGraphBuilder.profileGraph(env: NavGraphEnvironment) {
+/**
+ * Profile, account deletion and the notification inbox, with the actions a notification opens.
+ *
+ * @param accountDeletionService Deletes the signed-in account.
+ */
+internal fun NavGraphBuilder.profileGraph(
+    env: NavGraphEnvironment,
+    accountDeletionService: AccountDeletionService = AccountDeletionServiceFunctions(),
+) {
   val navController = env.navController
   composable(Route.PROFILE) {
     ProfileRoute(
@@ -58,7 +68,26 @@ internal fun NavGraphBuilder.profileGraph(env: NavGraphEnvironment) {
             dropUnlessResumed {
               navController.navigate(Route.INCOMING_INVITATIONS) { launchSingleTop = true }
             },
+        onDeleteAccountClick =
+            dropUnlessResumed {
+              navController.navigate(Route.DELETE_ACCOUNT) { launchSingleTop = true }
+            },
     )
+  }
+
+  composable(Route.DELETE_ACCOUNT) {
+    env.SignedIn {
+      DeleteAccountRoute(
+          authRepository = env.authRepository,
+          deletionService = accountDeletionService,
+          locationRepository = env.locationRepository,
+          connectivityRepository = env.connectivityRepository,
+          credentialManager = env.credentialManager,
+          endSession = env.endProfileSession,
+          onBack = dropUnlessResumed { navController.popBackStack() },
+          onDeleted = { redirectToAuthentication(navController) },
+      )
+    }
   }
 
   composable(Route.NOTIFICATIONS) {

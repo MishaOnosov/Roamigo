@@ -13,8 +13,11 @@ sealed class AuthException(message: String, cause: Throwable? = null) : Exceptio
   class Network(cause: Throwable) : AuthException("Authentication network failure", cause)
 
   /** The supplied credential is unsupported, malformed, or rejected. */
-  class InvalidCredential(cause: Throwable? = null) :
+  open class InvalidCredential(cause: Throwable? = null) :
       AuthException("Invalid authentication credential", cause)
+
+  /** The credential is valid, but belongs to another account than the signed-in one. */
+  class DifferentAccount(cause: Throwable? = null) : InvalidCredential(cause)
 
   /** An unclassified failure, including a successful response without a user. */
   class Unknown(cause: Throwable? = null) :
