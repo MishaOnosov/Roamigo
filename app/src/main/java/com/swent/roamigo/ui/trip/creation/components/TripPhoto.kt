@@ -1,7 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.creation.components
 
-import android.app.Activity
 import android.os.Bundle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,7 +42,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -52,16 +49,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
 import coil.compose.AsyncImage
 import com.swent.roamigo.R
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
 import com.swent.roamigo.ui.theme.Lagoon
 import com.swent.roamigo.ui.trip.creation.TripReadyTestTags
 
+/** Each stop keeps white text readable even over a white photo. */
+internal val photoShadeStops = listOf(Color(0x9906171F), Color(0x9906171F), Color(0xE606171F))
+
 /** Darkens a photo towards the bottom so that white text on it stays readable. */
-internal val photoShade =
-    Brush.verticalGradient(listOf(Color(0x4006171F), Color(0x6606171F), Color(0xE606171F)))
+internal val photoShade = Brush.verticalGradient(photoShadeStops)
 
 /** The frosted fill of controls drawn on a photo. */
 internal val glass = Color.White.copy(alpha = 0.2f)
@@ -181,18 +179,5 @@ internal fun TripButton(
       Spacer(Modifier.width(8.dp))
     }
     Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
-  }
-}
-
-/** Keeps the status bar icons light while a dark photo is behind them. */
-@Composable
-internal fun LightStatusBarContent() {
-  val view = LocalView.current
-  val window = (view.context as? Activity)?.window ?: return
-  DisposableEffect(window) {
-    val controller = WindowCompat.getInsetsController(window, view)
-    val darkIcons = controller.isAppearanceLightStatusBars
-    controller.isAppearanceLightStatusBars = false
-    onDispose { controller.isAppearanceLightStatusBars = darkIcons }
   }
 }

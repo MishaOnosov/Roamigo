@@ -97,6 +97,30 @@ class TripDetailsTest {
     assertEquals(listOf("places"), clicks)
   }
 
+  @Test
+  fun aTripThatCannotBePlannedDoesNotOfferToAddPlaces() {
+    composeRule.setContent {
+      RoamigoTheme {
+        TripDetailsScreen(
+            state = TripDetailsUiState(nothingAhead = true),
+            memberCount = 3,
+            tripError = null,
+            onRetryTrip = {},
+            isSharing = false,
+            onMembersClick = {},
+            onInviteClick = null,
+            onPlacesClick = {},
+            onVotesClick = {},
+            onPhotosClick = {},
+            onMapClick = {},
+            canPlan = false,
+        )
+      }
+    }
+
+    composeRule.onNodeWithTag(C.Tag.trip_overview_nothing_ahead).assertDoesNotExist()
+  }
+
   private val stop =
       NextStop(
           "stop",

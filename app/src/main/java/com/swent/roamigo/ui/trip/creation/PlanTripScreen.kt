@@ -75,11 +75,11 @@ import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.model.trip.TripCreationException
+import com.swent.roamigo.ui.theme.LightStatusBarContent
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationCard
 import com.swent.roamigo.ui.trip.creation.components.DestinationScreenTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationSearchBar
-import com.swent.roamigo.ui.trip.creation.components.LightStatusBarContent
 import com.swent.roamigo.ui.trip.creation.components.PhotoAction
 import com.swent.roamigo.ui.trip.creation.components.SelectedDestinations
 import com.swent.roamigo.ui.trip.creation.components.SelectedDestinationsTestTags
@@ -135,6 +135,17 @@ fun PlanTripScreen(
       uiState.selectedDestinations.isEmpty() || picking || uiState.isSearchingDestinations
 
   if (choosing) {
+    // Back from adding a stop returns to the chosen city, not to leaving the whole trip.
+    BackHandler(
+        enabled =
+            addingStop &&
+                uiState.selectedDestinations.isNotEmpty() &&
+                !uiState.isSearchingDestinations &&
+                !uiState.isSubmitting
+    ) {
+      picking = false
+      addingStop = false
+    }
     CityPicker(
         uiState = uiState,
         focusSearch = addingStop,

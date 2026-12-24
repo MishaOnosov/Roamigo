@@ -78,6 +78,7 @@ internal fun TripDetailsRoute(
     onMapClick: () -> Unit,
     clock: Clock,
     modifier: Modifier = Modifier,
+    canPlan: Boolean = true,
 ) {
   val viewModel: TripDetailsViewModel =
       viewModel(
@@ -99,6 +100,7 @@ internal fun TripDetailsRoute(
       onPhotosClick = onPhotosClick,
       onMapClick = onMapClick,
       modifier = modifier,
+      canPlan = canPlan,
   )
 }
 
@@ -118,6 +120,7 @@ internal fun TripDetailsScreen(
     onMapClick: () -> Unit,
     modifier: Modifier = Modifier,
     uriNavigator: UriNavigator = rememberUriNavigator(),
+    canPlan: Boolean = true,
 ) {
   val unavailable =
       if (state.loadFailed) stringResource(R.string.trip_overview_unavailable) else null
@@ -151,7 +154,8 @@ internal fun TripDetailsScreen(
           pluralStringResource(R.plurals.trip_overview_travelers, it, it)
         }
         state.nextStop?.let { NextStopCard(it, uriNavigator) }
-        if (state.nothingAhead && tripError == null) NothingAheadCard(onPlacesClick)
+        // A trip that is over or read-only has nothing left to plan.
+        if (canPlan && state.nothingAhead && tripError == null) NothingAheadCard(onPlacesClick)
         TileRow {
           SummaryCard(
               icon = Icons.Outlined.Group,

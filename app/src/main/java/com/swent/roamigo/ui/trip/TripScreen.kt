@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +36,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
+import androidx.compose.material3.TabIndicatorScope
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -68,11 +71,11 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.AppBottomBar
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
 import com.swent.roamigo.ui.map.MemberDisplayInfo
+import com.swent.roamigo.ui.theme.LightStatusBarContent
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.components.EndedTripBanner
 import com.swent.roamigo.ui.trip.components.TripMemberAvatars
 import com.swent.roamigo.ui.trip.components.TripSyncLine
-import com.swent.roamigo.ui.trip.creation.components.LightStatusBarContent
 import com.swent.roamigo.ui.trips.components.PhotoTextColor
 import java.time.Instant
 import java.time.LocalDate
@@ -590,6 +593,7 @@ private fun TripTabRow(
         selectedTabIndex = selectedTab.ordinal,
         containerColor = background,
         contentColor = content,
+        indicator = { SelectedTabMark(selectedTab, content, onPhoto) },
         edgePadding = 0.dp,
         tabs = tabs,
     )
@@ -598,9 +602,24 @@ private fun TripTabRow(
         selectedTabIndex = selectedTab.ordinal,
         containerColor = background,
         contentColor = content,
+        indicator = { SelectedTabMark(selectedTab, content, onPhoto) },
         tabs = tabs,
     )
   }
+}
+
+/** The line under the selected tab: white on the photo, where the brand colour would be lost. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TabIndicatorScope.SelectedTabMark(
+    selectedTab: TripSection,
+    content: Color,
+    onPhoto: Boolean,
+) {
+  TabRowDefaults.SecondaryIndicator(
+      Modifier.tabIndicatorOffset(selectedTab.ordinal, matchContentSize = false),
+      color = if (onPhoto) content else MaterialTheme.colorScheme.primary,
+  )
 }
 
 /** Says what a sync sent of the trip, for example "Sent 2 plan changes and 1 photo". */

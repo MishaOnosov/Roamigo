@@ -110,6 +110,8 @@ internal fun navigateRoot(navController: NavHostController, route: String) {
     // Only for the fixed destinations of the bar: a saved trip screen may be of another trip.
     restoreState = route == Route.TRIP_OVERVIEW_MAP || route == Route.FRIENDS
   }
+  // What was opened on top of a destination is restored with it; the bar leads to the destination.
+  navController.popBackStack(route, inclusive = false)
 }
 
 internal fun leaveForTrips(navController: NavHostController) {

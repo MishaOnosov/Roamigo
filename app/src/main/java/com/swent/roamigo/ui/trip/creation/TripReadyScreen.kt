@@ -57,8 +57,8 @@ import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.ui.components.PhotoCreditsDialogTestTags
 import com.swent.roamigo.ui.components.markNotImplemented
+import com.swent.roamigo.ui.theme.LightStatusBarContent
 import com.swent.roamigo.ui.trip.creation.components.Confetti
-import com.swent.roamigo.ui.trip.creation.components.LightStatusBarContent
 import com.swent.roamigo.ui.trip.creation.components.PhotoAction
 import com.swent.roamigo.ui.trip.creation.components.TripButton
 import com.swent.roamigo.ui.trip.creation.components.TripPhoto

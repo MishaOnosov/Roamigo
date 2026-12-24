@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -66,7 +69,7 @@ import com.swent.roamigo.ui.components.AppBottomBar
 import com.swent.roamigo.ui.components.entrance
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
-import com.swent.roamigo.ui.trip.creation.components.LightStatusBarContent
+import com.swent.roamigo.ui.theme.LightStatusBarContent
 import com.swent.roamigo.ui.trip.creation.components.TripButton
 import com.swent.roamigo.ui.trip.creation.components.photoShade
 import com.swent.roamigo.ui.trips.components.ExploredWorldCard
@@ -265,7 +268,14 @@ fun TripsScreen(
     PullToRefreshBox(
         isRefreshing = uiState.isRefreshing,
         onRefresh = { if (!uiState.isLoading && !uiState.isRefreshing) onRetryClick() },
-        modifier = Modifier.fillMaxSize().padding(bottom = innerPadding.calculateBottomPadding()),
+        modifier =
+            Modifier.fillMaxSize()
+                // The sides too, for a cutout or a navigation bar in landscape.
+                .padding(
+                    start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
+                    end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
+                    bottom = innerPadding.calculateBottomPadding(),
+                ),
     ) {
       LazyColumn(
           state = listState,

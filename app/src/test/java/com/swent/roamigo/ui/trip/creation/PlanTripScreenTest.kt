@@ -33,6 +33,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.Destination
@@ -550,6 +551,19 @@ class PlanTripScreenTest {
         .assertIsDisplayed()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     composeRule.onNodeWithTag(PlanTripTestTags.CITY).assertTextEquals("London")
+  }
+
+  @Test
+  fun backWhileAddingAStopReturnsToTheChosenCity() {
+    showRoute(FakeDestinationRepository())
+    val first = PopularDestinations.all.first()
+    composeRule.onNodeWithTag(DestinationCardTestTags.forDestination(first.stableId)).performClick()
+    composeRule.onNodeWithTag(SelectedDestinationsTestTags.ADD_STOP).performClick()
+    composeRule.onNodeWithTag(PlanTripTestTags.CITY).assertDoesNotExist()
+
+    Espresso.pressBack()
+
+    composeRule.onNodeWithTag(PlanTripTestTags.CITY).assertTextEquals(first.name)
   }
 
   @Test

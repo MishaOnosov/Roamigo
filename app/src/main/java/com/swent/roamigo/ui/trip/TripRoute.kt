@@ -316,6 +316,7 @@ internal fun TripRoute(
                 onPhotosClick = { openTab(TripSection.Photos) },
                 onMapClick = { openTab(TripSection.Map) },
                 clock = clock,
+                canPlan = !readOnly && header?.let { !shared.today.isAfter(it.endDate) } == true,
             )
         TripSection.Itinerary ->
             TripItinerarySection(

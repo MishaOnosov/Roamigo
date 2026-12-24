@@ -68,7 +68,7 @@ fun SelectedDestinations(
       itemVerticalAlignment = Alignment.CenterVertically,
   ) {
     destinations.forEachIndexed { index, destination ->
-      if (index > 0) Text("→", color = MaterialTheme.colorScheme.onSurfaceVariant)
+      if (index > 0) Text("→", color = Color.White)
       RemovableChip(
           label = destination.name,
           description =

@@ -28,9 +28,12 @@ import kotlin.random.Random
 private const val PIECES = 60
 private const val FALL_MILLIS = 2600
 
+/** The last part of the fall, during which the pieces fade out. */
+private const val FADE_PART = 0.25f
+
 private data class Piece(val x: Float, val y: Float, val turn: Float, val color: Color)
 
-/** Confetti that falls once over the top of the screen and settles. It is decoration only. */
+/** Confetti that falls once over the top of the screen and fades away. It is decoration only. */
 @Composable
 internal fun Confetti(modifier: Modifier = Modifier) {
   // Saved so that turning the phone does not celebrate again.
@@ -48,6 +51,9 @@ internal fun Confetti(modifier: Modifier = Modifier) {
     }
   }
   Canvas(modifier.fillMaxSize()) {
+    // Gone by the end, so that nothing stays over the title and the buttons.
+    val alpha = ((1f - progress.value) / FADE_PART).coerceIn(0f, 1f)
+    if (alpha == 0f) return@Canvas
     pieces.forEach { piece ->
       // Every piece starts above the screen and ends in the upper half.
       val end = piece.y * size.height * 0.5f
@@ -56,7 +62,7 @@ internal fun Confetti(modifier: Modifier = Modifier) {
       val x = piece.x * size.width
       val box = Size(7.dp.toPx(), 12.dp.toPx())
       rotate(piece.turn + 360f * progress.value, Offset(x, y)) {
-        drawRoundRect(piece.color, Offset(x, y), box, CornerRadius(2.dp.toPx()))
+        drawRoundRect(piece.color, Offset(x, y), box, CornerRadius(2.dp.toPx()), alpha = alpha)
       }
     }
   }
