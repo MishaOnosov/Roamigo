@@ -324,7 +324,9 @@ service cloud.firestore {
     }
 
     function isValidFriendshipIdentifier(value) {
-      return value is string && value.trim().size() > 0
+      // The other person downloads these, so their length is bounded. Firebase user ids and the
+      // app's request ids are well under 128 characters.
+      return value is string && value.trim().size() > 0 && value.size() <= 128
           && value.matches('[^/]+') && value != '.' && value != '..';
     }
 

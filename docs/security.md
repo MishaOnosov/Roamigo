@@ -25,9 +25,9 @@ rules and functions work is in [architecture.md](architecture.md).
 | --- | --- |
 | Reading or changing someone else's trip | Firestore and Realtime Database rules deny by default and check membership |
 | Joining without an invitation | Only Cloud Functions add members; invitation tokens are never readable by clients and expire after seven days |
-| Storing oversized text that every member downloads | Length limits in the rules, tested in `tests/firestore/text-limits.test.mjs` |
+| Storing oversized text that others download | Length limits in the rules, tested in `tests/firestore/text-limits.test.mjs` |
 | Trip data copied off the phone by backup or device transfer | Backups are off and every storage area is excluded |
-| Known flaws in server packages | Dependabot and `npm audit` |
+| Known flaws in server packages | Updated with `npm audit fix`; Dependabot proposes weekly updates, and no CI step audits |
 | A CI action changed under a version tag | Actions are pinned to commits |
 | Secrets committed by mistake | GitHub secret scanning with push protection |
 
@@ -40,7 +40,10 @@ rules and functions work is in [architecture.md](architecture.md).
 - **Accounts can be looked up.** A signed-in user can list profiles, twenty per query, and check
   whether an email address has an account. Friend search depends on it. A rate-limited search
   function would replace it.
-- **Moderate advisories** remain in packages that `firebase-admin` depends on. `npm audit fix` cannot
+- **Dependabot pull requests are likely to fail CI**, because they get no Actions secrets and have no
+  prioritised issue.
+- **Moderate advisories** remain in packages that `firebase-admin` and `firebase-functions-test`
+  depend on. `npm audit fix` cannot
   resolve them without a breaking change, and whether the functions reach that code has not been
   checked.
 

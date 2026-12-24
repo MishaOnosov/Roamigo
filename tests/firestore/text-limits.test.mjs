@@ -2,6 +2,7 @@
 // Run with: firebase emulators:exec --only firestore --project demo-roamigo 'node --test tests/firestore/text-limits.test.mjs'
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 
 const project = 'demo-roamigo';
 const host = process.env.FIRESTORE_EMULATOR_HOST;
@@ -63,4 +64,19 @@ test('a vote question and its options are limited in length', async () => {
   assert.equal(await createVote(text(501)), 403, 'question too long');
   assert.equal(await createVote('Dinner?', text(257)), 403, 'option too long');
   assert.equal(await createVote('Dinner?', 'Yes', text(129)), 403, 'option id too long');
+});
+
+function createFriendRequest(requestId) {
+  const recipient = unique('friend');
+  const [first, second] = [user, recipient].map(id => createHash('sha256').update(id).digest('hex')).sort();
+  return commit(`friendships/${first}_${second}`, {
+    requestId: str(requestId), senderUserId: str(user), recipientUserId: str(recipient),
+    participantIds: list([str(user), str(recipient)]), status: str('PENDING'),
+    respondedAt: { nullValue: null },
+  }, token(user), [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }]);
+}
+
+test('a friend request id is limited in length', async () => {
+  assert.equal(await createFriendRequest(text(128)), 200, 'at the limit');
+  assert.equal(await createFriendRequest(text(129)), 403, 'too long');
 });
