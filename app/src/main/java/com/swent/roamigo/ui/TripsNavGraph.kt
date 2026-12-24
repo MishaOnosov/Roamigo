@@ -26,7 +26,7 @@ import com.swent.roamigo.ui.trips.TripsRoute
 /** Trips home, trip creation, history, the world map and the members screen. */
 internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
   val navController = env.navController
-  screen(Route.TRIPS) { entry ->
+  composable(Route.TRIPS) { entry ->
     val refreshRequested by
         entry.savedStateHandle.getStateFlow(TRIP_CREATED_KEY, false).collectAsState()
     CompositionLocalProvider(LocalTripVisibilityScope provides this) {

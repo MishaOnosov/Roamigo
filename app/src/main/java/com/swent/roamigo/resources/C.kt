@@ -84,6 +84,7 @@ object C {
     const val trips_main_trip_card = "trips_main_trip_card"
     const val trips_next_activity_card = "trips_next_activity_card"
     const val trips_invite_button = "trips_invite_button"
+    const val trips_open_button = "trips_open_button"
     const val trips_new_trip_button = "trips_new_trip_button"
     const val trips_retry = "trips_retry"
     const val trips_empty = "trips_empty"

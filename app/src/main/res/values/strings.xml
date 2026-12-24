@@ -129,6 +129,9 @@
     <!-- Trips Home -->
     <string name="trips_title">Your trips</string>
     <string name="trips_next_up">Next up</string>
+    <string name="trips_open_today">Open today</string>
+    <string name="trips_open_trip">Open trip</string>
+    <string name="trips_loading">Loading your trips…</string>
     <string name="trips_other_trips">Other trips</string>
     <string name="trips_no_other_trips">No other trips planned yet.</string>
     <string name="trips_explored_view">View</string>

@@ -2,9 +2,12 @@
 package com.swent.roamigo.ui.trips
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,30 +15,40 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -50,16 +63,19 @@ import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.model.weather.WeatherRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.AppBottomBar
-import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.components.entrance
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
+import com.swent.roamigo.ui.trip.creation.components.LightStatusBarContent
+import com.swent.roamigo.ui.trip.creation.components.TripButton
+import com.swent.roamigo.ui.trip.creation.components.photoShade
 import com.swent.roamigo.ui.trips.components.ExploredWorldCard
 import com.swent.roamigo.ui.trips.components.HistoryButton
 import com.swent.roamigo.ui.trips.components.JoinTripButton
 import com.swent.roamigo.ui.trips.components.MainTripCard
 import com.swent.roamigo.ui.trips.components.NextActivityCard
 import com.swent.roamigo.ui.trips.components.OtherTripCard
+import com.swent.roamigo.ui.trips.components.PhotoTextColor
 import com.swent.roamigo.ui.trips.components.SectionTitle
 import com.swent.roamigo.ui.trips.components.TripsHeader
 import java.time.Clock
@@ -205,157 +221,247 @@ fun TripsScreen(
     onExploredWorldClick: (() -> Unit)? = null,
 ) {
   val hasTrips = uiState.mainTrip != null || uiState.otherTrips.isNotEmpty()
+  // The main trip fills the top of the screen. Without one, a city photo stands in its place.
+  val mainTrip = uiState.mainTrip?.takeUnless { uiState.isLoading || uiState.errorMessage != null }
+  val photoState = uiState.isLoading || uiState.errorMessage != null || !hasTrips
+  val listState = rememberLazyListState()
+  val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
+  val photoBehindStatusBar = atTop && (mainTrip != null || photoState)
+  if (photoBehindStatusBar) LightStatusBarContent()
+
+  @Composable
+  fun Header() {
+    TripsHeader(
+        greeting = uiState.greeting,
+        // The badge on the main trip card already says how far today is from the trip.
+        todayLabel =
+            uiState.todayLabel
+                .takeIf { !uiState.isLoading && uiState.mainTrip?.badge == null }
+                .orEmpty(),
+        userName = uiState.currentUserName,
+        userInitial = uiState.currentUserInitial,
+        photoUrl = uiState.currentUserPhotoUrl,
+        onProfileClick = onProfileClick,
+        onPhoto = mainTrip != null || photoState,
+    )
+  }
+
   Scaffold(
       modifier = Modifier.fillMaxSize().semantics { testTag = C.Tag.trips_screen },
       containerColor = MaterialTheme.colorScheme.background,
+      // The empty state has its own, larger button.
+      floatingActionButton = {
+        if (photoState.not() || uiState.isLoading || uiState.errorMessage != null)
+            NewTripAction(onNewTripClick)
+      },
       bottomBar = {
-        Column {
-          NewTripButton(onClick = onNewTripClick)
-          AppBottomBar(
-              onTripsClick = onTripsClick,
-              onMapClick = onMapClick,
-              onFriendsClick = onFriendsClick,
-          )
-        }
+        AppBottomBar(
+            onTripsClick = onTripsClick,
+            onMapClick = onMapClick,
+            onFriendsClick = onFriendsClick,
+        )
       },
   ) { innerPadding ->
     PullToRefreshBox(
         isRefreshing = uiState.isRefreshing,
         onRefresh = { if (!uiState.isLoading && !uiState.isRefreshing) onRetryClick() },
-        modifier = Modifier.fillMaxSize().padding(innerPadding),
+        modifier = Modifier.fillMaxSize().padding(bottom = innerPadding.calculateBottomPadding()),
     ) {
       LazyColumn(
-          modifier = Modifier.fillMaxSize().semantics { testTag = C.Tag.trips_list },
-          contentPadding =
-              PaddingValues(
-                  start = 20.dp,
-                  top = 20.dp,
-                  end = 20.dp,
-                  bottom = 28.dp,
-              ),
+          state = listState,
+          modifier =
+              Modifier.fillMaxSize()
+                  // Only a photo goes under the status bar.
+                  .padding(
+                      top =
+                          if (mainTrip != null || photoState) 0.dp
+                          else innerPadding.calculateTopPadding()
+                  )
+                  .semantics { testTag = C.Tag.trips_list },
+          contentPadding = PaddingValues(bottom = 88.dp),
           verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
-        item {
-          TripsHeader(
-              greeting = uiState.greeting,
-              // The badge on the main trip card already says how far today is from the trip.
-              todayLabel =
-                  uiState.todayLabel
-                      .takeIf { !uiState.isLoading && uiState.mainTrip?.badge == null }
-                      .orEmpty(),
-              userName = uiState.currentUserName,
-              userInitial = uiState.currentUserInitial,
-              photoUrl = uiState.currentUserPhotoUrl,
-              onProfileClick = onProfileClick,
-          )
+        if (photoState) {
+          item {
+            PhotoState(Modifier.fillParentMaxWidth().heightIn(min = fillParentHeight())) {
+              Header()
+              Spacer(Modifier.weight(1f))
+              when {
+                uiState.isLoading -> {
+                  CircularProgressIndicator(color = PhotoTextColor)
+                  Text(stringResource(R.string.trips_loading), color = PhotoTextColor)
+                }
+                uiState.errorMessage != null -> {
+                  Text(
+                      stringResource(uiState.errorMessage),
+                      style = MaterialTheme.typography.headlineMedium,
+                      color = PhotoTextColor,
+                  )
+                  PhotoButton(
+                      stringResource(R.string.trips_retry),
+                      onRetryClick,
+                      Modifier.testTag(C.Tag.trips_retry),
+                  )
+                  // Joining and the history do not depend on the list that failed to load.
+                  TripsActions(onJoinClick = onJoinClick, onHistoryClick = onHistoryClick, true)
+                }
+                else -> TripsEmptyState(onNewTripClick, onJoinClick, onHistoryClick)
+              }
+            }
+          }
         }
 
-        if (uiState.isLoading) {
+        mainTrip?.let { trip ->
           item {
-            Box(
-                modifier = Modifier.fillMaxWidth().height(160.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-              CircularProgressIndicator()
+            Box(Modifier.entrance(0)) {
+              MainTripCard(
+                  trip = trip,
+                  imageRes = mainTripImageRes,
+                  photo = uiState.mainTripPhoto,
+                  photoAttempt = uiState.mainTripPhotoAttempt,
+                  onPhotoLoadError = onPhotoLoadError,
+                  onInviteClick = onInviteClick,
+                  onOpenTrip = { onOpenTrip(trip.id) },
+                  weather = uiState.mainTripWeather,
+                  header = { Header() },
+              )
             }
           }
-        } else {
-          uiState.errorMessage?.let { errorMessage ->
-            item {
-              TripsLoadError(message = stringResource(errorMessage), onRetryClick = onRetryClick)
-            }
-          }
+        }
 
+        if (!photoState && mainTrip == null) {
+          item { Box(Modifier.padding(horizontal = 20.dp)) { Header() } }
+        }
+
+        if (!uiState.isLoading && uiState.errorMessage == null) {
           uiState.refreshError?.let { messageRes ->
             item {
-              TripsLoadError(
+              TripsRefreshError(
                   message = stringResource(messageRes),
                   onRetryClick = onRetryClick,
               )
             }
           }
 
-          if (uiState.errorMessage == null) {
-            if (!hasTrips) {
-              item { TripsEmptyState(onJoinClick = onJoinClick, onHistoryClick = onHistoryClick) }
-            }
-            uiState.mainTrip?.let { trip ->
-              item {
-                Box(Modifier.entrance(0)) {
-                  MainTripCard(
-                      trip = trip,
-                      imageRes = mainTripImageRes,
-                      photo = uiState.mainTripPhoto,
-                      photoAttempt = uiState.mainTripPhotoAttempt,
-                      onPhotoLoadError = onPhotoLoadError,
-                      onInviteClick = onInviteClick,
-                      onOpenTrip = { onOpenTrip(trip.id) },
-                      weather = uiState.mainTripWeather,
-                  )
-                }
-              }
-            }
+          uiState.nextActivity?.let { activity ->
+            item {
+              Column(Modifier.padding(horizontal = 20.dp).entrance(1)) {
+                SectionTitle(stringResource(R.string.trips_next_up))
 
-            uiState.nextActivity?.let { activity ->
-              item {
-                Column(Modifier.entrance(1)) {
-                  SectionTitle(stringResource(R.string.trips_next_up))
+                Spacer(modifier = Modifier.height(12.dp))
 
-                  Spacer(modifier = Modifier.height(12.dp))
-
-                  NextActivityCard(
-                      activity = activity,
-                      imageRes = nextActivityImageRes,
-                  )
-                }
+                NextActivityCard(
+                    activity = activity,
+                    imageRes = nextActivityImageRes,
+                )
               }
             }
           }
 
-          if (uiState.errorMessage != null) {
-            // Joining and the history do not depend on the list that failed to load.
-            item { TripsActions(onJoinClick = onJoinClick, onHistoryClick = onHistoryClick) }
-          } else {
-            if (hasTrips) {
-              item { OtherTripsHeading(onJoinClick = onJoinClick, onHistoryClick = onHistoryClick) }
-            }
-            if (uiState.mainTrip != null && uiState.otherTrips.isEmpty()) {
-              item {
-                Text(
-                    text = stringResource(R.string.trips_no_other_trips),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+          if (hasTrips) {
+            item {
+              Box(Modifier.padding(horizontal = 20.dp)) {
+                OtherTripsHeading(onJoinClick = onJoinClick, onHistoryClick = onHistoryClick)
               }
             }
-            itemsIndexed(
-                items = uiState.otherTrips,
-                key = { _, trip -> trip.id },
-            ) { index, trip ->
-              Box(Modifier.entrance(index + 2)) {
-                OtherTripCard(
-                    trip,
-                    onClick = { onOpenTrip(trip.id) },
-                )
-              }
+          }
+          if (uiState.mainTrip != null && uiState.otherTrips.isEmpty()) {
+            item {
+              Text(
+                  text = stringResource(R.string.trips_no_other_trips),
+                  modifier = Modifier.padding(horizontal = 20.dp),
+                  style = MaterialTheme.typography.bodyMedium,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
             }
-            // Someone without any trip has nothing explored yet either: one empty state is enough.
-            uiState.exploredWorld
-                ?.takeIf { hasTrips || it.completedTripCount > 0 }
-                ?.let { explored ->
-                  if (onExploredWorldClick != null) {
-                    item {
-                      Box(Modifier.entrance(uiState.otherTrips.size + 2)) {
-                        ExploredWorldCard(explored, onClick = onExploredWorldClick)
-                      }
+          }
+          itemsIndexed(
+              items = uiState.otherTrips,
+              key = { _, trip -> trip.id },
+          ) { index, trip ->
+            Box(Modifier.padding(horizontal = 20.dp).entrance(index + 2)) {
+              OtherTripCard(
+                  trip,
+                  onClick = { onOpenTrip(trip.id) },
+              )
+            }
+          }
+          // Someone without any trip has nothing explored yet either: one empty state is enough.
+          uiState.exploredWorld
+              ?.takeIf { hasTrips || it.completedTripCount > 0 }
+              ?.let { explored ->
+                if (onExploredWorldClick != null) {
+                  item {
+                    Box(
+                        Modifier.padding(horizontal = 20.dp).entrance(uiState.otherTrips.size + 2)
+                    ) {
+                      ExploredWorldCard(explored, onClick = onExploredWorldClick)
                     }
                   }
                 }
-          }
+              }
         }
+      }
+      // Once the photo has scrolled away, the list must not show through the status bar.
+      if (!atTop && (mainTrip != null || photoState)) {
+        Box(
+            Modifier.fillMaxWidth()
+                .height(innerPadding.calculateTopPadding())
+                .background(MaterialTheme.colorScheme.background)
+        )
       }
     }
   }
+}
+
+/** A city photo behind what there is to say when no trip can be shown. */
+@Composable
+private fun PhotoState(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+  Box(modifier) {
+    Image(
+        painterResource(R.drawable.auth_lisbon),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.matchParentSize(),
+    )
+    Box(Modifier.matchParentSize().background(photoShade))
+    Column(
+        Modifier.fillMaxWidth()
+            .heightIn(min = LocalConfiguration.current.screenHeightDp.dp * 0.7f)
+            .statusBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
+  }
+}
+
+/** The height a state without a trip takes: most of the screen. */
+@Composable private fun fillParentHeight() = LocalConfiguration.current.screenHeightDp.dp * 0.7f
+
+/** The floating button that starts a new trip, always within reach while the list scrolls. */
+@Composable
+private fun NewTripAction(onClick: () -> Unit) {
+  FloatingActionButton(
+      onClick = onClick,
+      shape = CircleShape,
+      containerColor = MaterialTheme.colorScheme.secondary,
+      contentColor = MaterialTheme.colorScheme.onSecondary,
+      modifier = Modifier.markNotImplemented(onClick).testTag(C.Tag.trips_new_trip_button),
+  ) {
+    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.trips_new_trip))
+  }
+}
+
+@Composable
+private fun PhotoButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+  TripButton(
+      text = text,
+      onClick = onClick,
+      container = MaterialTheme.colorScheme.secondary,
+      content = MaterialTheme.colorScheme.onSecondary,
+      modifier = modifier,
+  )
 }
 
 /** The heading of the secondary trips. The actions move below it when the row is too narrow. */
@@ -375,42 +481,58 @@ private fun OtherTripsHeading(onJoinClick: (() -> Unit)?, onHistoryClick: () -> 
 /** Joining someone else's trip, when it is available, and the history of completed trips. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TripsActions(onJoinClick: (() -> Unit)?, onHistoryClick: () -> Unit) {
-  FlowRow {
-    if (onJoinClick != null) JoinTripButton(onClick = onJoinClick)
-    HistoryButton(onClick = onHistoryClick)
+private fun TripsActions(
+    onJoinClick: (() -> Unit)?,
+    onHistoryClick: () -> Unit,
+    onPhoto: Boolean = false,
+) {
+  // Text buttons take the primary colour, which is too dark to read on a photo.
+  Surface(
+      color = if (onPhoto) MaterialTheme.colorScheme.surface else Color.Transparent,
+      shape = CircleShape,
+  ) {
+    FlowRow {
+      if (onJoinClick != null) JoinTripButton(onClick = onJoinClick)
+      HistoryButton(onClick = onHistoryClick)
+    }
   }
 }
 
 @Composable
-private fun TripsEmptyState(onJoinClick: (() -> Unit)?, onHistoryClick: () -> Unit) {
+private fun TripsEmptyState(
+    onNewTripClick: () -> Unit,
+    onJoinClick: (() -> Unit)?,
+    onHistoryClick: () -> Unit,
+) {
   Column(
-      modifier =
-          Modifier.fillMaxWidth().padding(vertical = 48.dp).semantics {
-            testTag = C.Tag.trips_empty
-          },
-      horizontalAlignment = Alignment.CenterHorizontally,
+      modifier = Modifier.fillMaxWidth().semantics { testTag = C.Tag.trips_empty },
       verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     Text(
         text = stringResource(R.string.trips_empty_title),
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.displayMedium,
+        color = PhotoTextColor,
     )
     Text(
         text = stringResource(R.string.trips_empty),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.bodyLarge,
+        color = PhotoTextColor,
     )
-    TripsActions(onJoinClick = onJoinClick, onHistoryClick = onHistoryClick)
+    PhotoButton(
+        stringResource(R.string.trips_new_trip),
+        onNewTripClick,
+        Modifier.markNotImplemented(onNewTripClick).testTag(C.Tag.trips_new_trip_button),
+    )
+    TripsActions(onJoinClick = onJoinClick, onHistoryClick = onHistoryClick, onPhoto = true)
   }
 }
 
 @Composable
-private fun TripsLoadError(message: String, onRetryClick: () -> Unit) {
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun TripsRefreshError(message: String, onRetryClick: () -> Unit) {
+  Column(
+      Modifier.padding(horizontal = 20.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
     Text(
         text = message,
         style = MaterialTheme.typography.bodyLarge,
@@ -422,31 +544,5 @@ private fun TripsLoadError(message: String, onRetryClick: () -> Unit) {
     ) {
       Text(stringResource(R.string.trips_retry))
     }
-  }
-}
-
-@Composable
-private fun NewTripButton(onClick: () -> Unit) {
-  PrimaryButton(
-      onClick = onClick,
-      modifier =
-          Modifier.fillMaxWidth()
-              .padding(horizontal = 20.dp, vertical = 8.dp)
-              .height(52.dp)
-              .markNotImplemented(onClick)
-              .semantics { testTag = C.Tag.trips_new_trip_button },
-      shape = MaterialTheme.shapes.medium,
-      colors =
-          ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.primary,
-              contentColor = MaterialTheme.colorScheme.onPrimary,
-          ),
-  ) {
-    Icon(imageVector = Icons.Default.Add, contentDescription = null)
-    Spacer(modifier = Modifier.width(8.dp))
-    Text(
-        text = stringResource(R.string.trips_new_trip),
-        style = MaterialTheme.typography.titleSmall,
-    )
   }
 }
