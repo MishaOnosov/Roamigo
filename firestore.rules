@@ -56,19 +56,21 @@ service cloud.firestore {
 
     // Rules have no loops, so each index up to MAX_DESTINATIONS (model/trip/Trip.kt) is checked.
     function hasValidDestinations(destinations) {
+      // Counted once: each call costs expressions, and nine destinations are close to the limit.
+      let count = destinations.size();
       return destinations is list
-          && destinations.size() >= 1
-          && destinations.size() <= 10
+          && count >= 1
+          && count <= 10
           && isValidDestination(destinations[0])
-          && (destinations.size() <= 1 || isValidDestination(destinations[1]))
-          && (destinations.size() <= 2 || isValidDestination(destinations[2]))
-          && (destinations.size() <= 3 || isValidDestination(destinations[3]))
-          && (destinations.size() <= 4 || isValidDestination(destinations[4]))
-          && (destinations.size() <= 5 || isValidDestination(destinations[5]))
-          && (destinations.size() <= 6 || isValidDestination(destinations[6]))
-          && (destinations.size() <= 7 || isValidDestination(destinations[7]))
-          && (destinations.size() <= 8 || isValidDestination(destinations[8]))
-          && (destinations.size() <= 9 || isValidDestination(destinations[9]));
+          && (count <= 1 || isValidDestination(destinations[1]))
+          && (count <= 2 || isValidDestination(destinations[2]))
+          && (count <= 3 || isValidDestination(destinations[3]))
+          && (count <= 4 || isValidDestination(destinations[4]))
+          && (count <= 5 || isValidDestination(destinations[5]))
+          && (count <= 6 || isValidDestination(destinations[6]))
+          && (count <= 7 || isValidDestination(destinations[7]))
+          && (count <= 8 || isValidDestination(destinations[8]))
+          && (count <= 9 || isValidDestination(destinations[9]));
     }
 
     // Optional: the id of each destination's city, one per destination (MAX_DESTINATION_ID_LENGTH in
@@ -100,8 +102,12 @@ service cloud.firestore {
 
     function isValidNewTrip(trip) {
       return hasNewTripFields(trip)
+          // The app names a trip after its cities, at most ten names of 256 characters. Without
+          // a limit a modified client could store text that every member then downloads.
           && trip.name is string
-          && (trip.description == null || trip.description is string)
+          && trip.name.size() <= 2600
+          && (trip.description == null
+              || (trip.description is string && trip.description.size() <= 2000))
           && hasValidDestinations(trip.destinations)
           && trip.startDate is timestamp
           && trip.endDate is timestamp
@@ -177,8 +183,11 @@ service cloud.firestore {
           && hasExactly(option, ['uid', 'name'])
           && option.uid is string
           && option.uid.trim().size() > 0
+          && option.uid.size() <= 128
           && option.name is string
-          && option.name.trim().size() > 0;
+          && option.name.trim().size() > 0
+          // Mirrors MAX_NEW_VOTE_OPTION_LENGTH in ui/trip/voting/CreateVoteViewModel.kt.
+          && option.name.size() <= 256;
     }
 
     // Mirrors MIN_VOTE_OPTIONS / MAX_VOTE_OPTIONS in model/trip/voting/VoteOption.kt.
@@ -215,6 +224,8 @@ service cloud.firestore {
           && vote.createdByUserId == request.auth.uid
           && vote.question is string
           && vote.question.trim().size() > 0
+          // Mirrors MAX_NEW_VOTE_QUESTION_LENGTH in ui/trip/voting/CreateVoteViewModel.kt.
+          && vote.question.size() <= 500
           && hasValidVoteOptions(vote.options)
           && vote.status == 'OPEN'
           && vote.creationTime is timestamp
