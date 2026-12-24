@@ -123,7 +123,7 @@ class VoteScreenTest {
     composeRule.runOnIdle { state = closed("a", "a", "b", "c") }
     composeRule.onNodeWithText("2/4 most votes").assertIsDisplayed()
     composeRule.runOnIdle { state = closed("a", "b") }
-    composeRule.onNodeWithText("Vote closed · tied").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, tied").assertIsDisplayed()
     composeRule.onNodeWithText("most votes", substring = true).assertDoesNotExist()
     composeRule.runOnIdle { state = closed() }
     composeRule.onNodeWithText("majority", substring = true).assertDoesNotExist()
@@ -159,7 +159,7 @@ class VoteScreenTest {
           )
     }
     composeRule.onNodeWithText("Decided after revote").assertIsDisplayed()
-    composeRule.onNodeWithText("Revote · Round 2").assertIsDisplayed()
+    composeRule.onNodeWithText("Revote, Round 2").assertIsDisplayed()
   }
 
   @Test
@@ -431,7 +431,7 @@ class VoteScreenTest {
   @Test
   fun closedVoteShowsOnlyTerminalContentAndBack() {
     content(closedState(emptyList()))
-    composeRule.onNodeWithText("No votes cast · no winner").assertIsDisplayed()
+    composeRule.onNodeWithText("No votes cast, no winner").assertIsDisplayed()
     composeRule.onNodeWithText("Dinner?").assertIsDisplayed()
     assertCount("Market", "0 votes")
     assertCount("Restaurant", "0 votes")
@@ -573,7 +573,7 @@ class VoteScreenTest {
             )
         )
     )
-    composeRule.onNodeWithText("Vote closed · tied").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, tied").assertIsDisplayed()
     composeRule
         .onNode(hasText("Market") and hasText("Tied for first") and hasText("1 vote"))
         .assertIsDisplayed()
@@ -610,8 +610,8 @@ class VoteScreenTest {
             ),
         )
     )
-    composeRule.onNodeWithText("Market · your vote").assertIsDisplayed()
-    composeRule.onNodeWithText("Restaurant · your vote").assertDoesNotExist()
+    composeRule.onNodeWithText("Market, your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Restaurant, your vote").assertDoesNotExist()
     composeRule.onNodeWithText("Restaurant").assertIsDisplayed()
   }
 
@@ -649,7 +649,7 @@ class VoteScreenTest {
     }
     composeRule.onNodeWithText("Submit vote").assertIsDisplayed()
     composeRule.runOnIdle { repository.vote = repository.vote!!.copy(status = VoteStatus.CLOSED) }
-    composeRule.onNodeWithText("No votes cast · no winner").assertIsDisplayed()
+    composeRule.onNodeWithText("No votes cast, no winner").assertIsDisplayed()
     composeRule.onNodeWithText("Submit vote").assertDoesNotExist()
     composeRule.runOnIdle {
       repository.ballots.value = listOf(VoteBallot("other", "b", Timestamp(1, 0)))
@@ -661,7 +661,7 @@ class VoteScreenTest {
     composeRule.runOnIdle { repository.finalSource.value = VoteSnapshotSource.CACHED }
     composeRule.onNodeWithText("Final results need a server connection.").assertIsDisplayed()
     composeRule.onNodeWithText("Winner").assertDoesNotExist()
-    composeRule.onNodeWithText("No votes cast · no winner").assertDoesNotExist()
+    composeRule.onNodeWithText("No votes cast, no winner").assertDoesNotExist()
     composeRule.runOnIdle { repository.finalSource.value = VoteSnapshotSource.PENDING_WRITES }
     composeRule
         .onNodeWithText("Final results are awaiting server confirmation.")

@@ -84,7 +84,7 @@ class PhotoLocationPillTest {
     status.value = PhotoLocationStatus.GalleryPhoto
     setPill()
 
-    pill().assertTextEquals("No location · it won’t appear on the trip map")
+    pill().assertTextEquals("No location, it won’t appear on the trip map")
     pill().assertHasNoClickAction()
   }
 
@@ -93,7 +93,7 @@ class PhotoLocationPillTest {
     status.value = PhotoLocationStatus.Off
     setPill()
 
-    pill().assertTextEquals("Location off · Turn on in Map")
+    pill().assertTextEquals("Location off, Turn on in Map")
     pill().assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
     pill().assertHasClickAction()
     pill().assertHeightIsAtLeast(48.dp)
@@ -107,7 +107,7 @@ class PhotoLocationPillTest {
     status.value = PhotoLocationStatus.NextPhotoOnly
     setPill()
 
-    pill().assertTextEquals("Location is on for your next photo · Retake to add it")
+    pill().assertTextEquals("Location is on for your next photo, Retake to add it")
     pill().assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
     pill().assertHasClickAction()
     pill().assertHeightIsAtLeast(48.dp)
@@ -122,9 +122,9 @@ class PhotoLocationPillTest {
     setPill(enabled = false)
 
     listOf(
-            PhotoLocationStatus.Off to "Location off · Turn on in Map",
+            PhotoLocationStatus.Off to "Location off, Turn on in Map",
             PhotoLocationStatus.NextPhotoOnly to
-                "Location is on for your next photo · Retake to add it",
+                "Location is on for your next photo, Retake to add it",
         )
         .forEach { (value, text) ->
           status.value = value

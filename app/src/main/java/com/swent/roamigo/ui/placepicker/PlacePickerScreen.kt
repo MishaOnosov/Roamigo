@@ -17,7 +17,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -60,6 +59,7 @@ import com.swent.roamigo.model.place.MIN_PLACE_QUERY_LENGTH
 import com.swent.roamigo.model.place.PlaceCandidate
 import com.swent.roamigo.model.place.PlacePhoto
 import com.swent.roamigo.model.place.PopularPlace
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.theme.Spacing
 import java.text.NumberFormat
 
@@ -350,7 +350,7 @@ private fun PickerActions(
   ) {
     Text(stringResource(R.string.place_picker_attribution))
   }
-  Button(
+  PrimaryButton(
       onClick = onConfirm,
       enabled = state.canConfirm,
       modifier = Modifier.fillMaxWidth().testTag(PlacePickerTestTags.CONFIRM),

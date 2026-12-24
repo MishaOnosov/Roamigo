@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.AppBottomBar
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
 import com.swent.roamigo.ui.theme.Spacing
@@ -237,7 +238,7 @@ fun FriendsScreen(
         }
       }
 
-      Button(
+      PrimaryButton(
           onClick = onAddFriendClick,
           modifier =
               Modifier.fillMaxWidth()

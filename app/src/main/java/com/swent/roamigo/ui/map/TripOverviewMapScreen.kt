@@ -450,7 +450,7 @@ private val CREDIT_BUTTON_SIZE = 36.dp
 private val CREDIT_ICON_SIZE = 18.dp
 
 /**
- * The line under a trip's name: its dates and where it stands ("Sat 12 Oct – Sat 19 Oct · in 3
+ * The line under a trip's name: its dates and where it stands ("Sat 12 Oct – Sat 19 Oct, in 3
  * days"), or its destinations when the markers carry no dates.
  */
 @Composable
@@ -463,7 +463,7 @@ private fun tripRowSubtitle(
   val end = first.endDate
   if (start == null || end == null) return tripMarkers.joinToString(" → ") { it.locationName }
   val formatter = DateTimeFormatter.ofPattern("EEE d MMM", LocalConfiguration.current.locales[0])
-  return "${formatter.format(start)} – ${formatter.format(end)} · ${scheduleStatus(start, end, today)}"
+  return "${formatter.format(start)} – ${formatter.format(end)}, ${scheduleStatus(start, end, today)}"
 }
 
 /** Where a trip stands today: past, in progress, starting in N days, or still being planned. */

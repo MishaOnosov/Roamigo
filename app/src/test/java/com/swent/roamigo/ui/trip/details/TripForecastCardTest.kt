@@ -89,7 +89,7 @@ class TripForecastCardTest {
     show(ready())
 
     composeRule.onNodeWithText("Rain likely on Monday and Tuesday.").assertIsDisplayed()
-    composeRule.onNodeWithText("Open-Meteo · updated 2 hours ago").assertIsDisplayed()
+    composeRule.onNodeWithText("Open-Meteo, updated 2 hours ago").assertIsDisplayed()
   }
 
   @Test
@@ -125,7 +125,7 @@ class TripForecastCardTest {
     composeRule
         .onNodeWithText("Couldn't refresh the forecast. Showing the one saved 2 hours ago.")
         .assertIsDisplayed()
-    composeRule.onNodeWithText("Open-Meteo · saved 2 hours ago").assertIsDisplayed()
+    composeRule.onNodeWithText("Open-Meteo, saved 2 hours ago").assertIsDisplayed()
   }
 
   @Test
@@ -143,7 +143,7 @@ class TripForecastCardTest {
       }
     }
 
-    composeRule.onNodeWithText("Open-Meteo · updated just now").assertIsDisplayed()
+    composeRule.onNodeWithText("Open-Meteo, updated just now").assertIsDisplayed()
   }
 
   @Test

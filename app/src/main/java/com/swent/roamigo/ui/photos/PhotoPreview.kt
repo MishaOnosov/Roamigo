@@ -53,6 +53,8 @@ import java.io.File
  * @param saveFailed whether the last attempt to save failed.
  * @param location the photo's location status, or null to show none.
  * @param fromGallery whether [file] was picked from the gallery rather than taken now.
+ * @param dateUnknown whether the gallery photo has no readable capture date, which saving replaces
+ *   with today's.
  * @param onRetake opens the camera again, or the photo picker for a gallery photo.
  * @param onOpenMap opens the trip's Map tab, where location can be turned on.
  */
@@ -69,6 +71,7 @@ fun PhotoPreview(
     onOpenMap: () -> Unit,
     modifier: Modifier = Modifier,
     fromGallery: Boolean = false,
+    dateUnknown: Boolean = false,
 ) {
   BoxWithConstraints(modifier.fillMaxSize().background(Color.Black).testTag(C.Tag.photo_preview)) {
     AsyncImage(
@@ -88,6 +91,7 @@ fun PhotoPreview(
           saveFailed = saveFailed,
           location = location,
           fromGallery = fromGallery,
+          dateUnknown = dateUnknown,
           onSave = onSave,
           onRetake = onRetake,
           onClose = onClose,
@@ -117,7 +121,16 @@ fun PhotoPreview(
               horizontalAlignment = Alignment.CenterHorizontally,
               verticalArrangement = Arrangement.spacedBy(Spacing.medium),
           ) {
-            StatusPills(isOnline, saving, saveFailed, location, fromGallery, onOpenMap, onRetake)
+            StatusPills(
+                isOnline,
+                saving,
+                saveFailed,
+                location,
+                fromGallery,
+                dateUnknown,
+                onOpenMap,
+                onRetake,
+            )
           }
         }
         SaveButton(
@@ -150,6 +163,7 @@ private fun CompactOverlay(
     saveFailed: Boolean,
     location: PhotoLocationStatus?,
     fromGallery: Boolean,
+    dateUnknown: Boolean,
     onSave: () -> Unit,
     onRetake: () -> Unit,
     onClose: () -> Unit,
@@ -166,7 +180,16 @@ private fun CompactOverlay(
           verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
       ) {
         if (!isOnline) OfflinePill() else if (fromGallery) GalleryPill()
-        StatusPills(isOnline, saving, saveFailed, location, fromGallery, onOpenMap, onRetake)
+        StatusPills(
+            isOnline,
+            saving,
+            saveFailed,
+            location,
+            fromGallery,
+            dateUnknown,
+            onOpenMap,
+            onRetake,
+        )
       }
       CloseButton(saving, onClose)
     }
@@ -201,9 +224,13 @@ private fun StatusPills(
     saveFailed: Boolean,
     location: PhotoLocationStatus?,
     fromGallery: Boolean,
+    dateUnknown: Boolean,
     onOpenMap: () -> Unit,
     onRetake: () -> Unit,
 ) {
+  if (dateUnknown) {
+    Pill(stringResource(R.string.photo_preview_date_unknown), C.Tag.photo_preview_date_unknown)
+  }
   location?.let { PhotoLocationPill(it, onOpenMap, onRetake, enabled = !saving) }
   // The button that shares a gallery photo already says what the online note would.
   if (!fromGallery || !isOnline) {

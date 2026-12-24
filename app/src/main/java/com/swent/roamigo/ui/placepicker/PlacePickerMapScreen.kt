@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +35,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.theme.Spacing
 
 /** Map and editable name share a scroll area; confirmation stays reachable above the keyboard. */
@@ -102,7 +102,7 @@ fun PlacePickerMapScreen(
               modifier = Modifier.fillMaxWidth().testTag(PlacePickerTestTags.MAP_NAME),
           )
         }
-        Button(
+        PrimaryButton(
             onClick = onConfirm,
             enabled = state.canConfirm,
             modifier = Modifier.fillMaxWidth().testTag(PlacePickerTestTags.CONFIRM),

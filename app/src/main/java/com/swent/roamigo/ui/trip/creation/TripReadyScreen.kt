@@ -39,18 +39,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.trip.TripRepository
+import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.ui.components.PhotoCreditsDialogTestTags
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.trip.creation.components.TripReadyCard
 import com.swent.roamigo.ui.trip.creation.components.TripReadyHeader
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import com.swent.roamigo.ui.trip.creation.components.TripmateInvitationsCard
 
 /** Test tags of the trip-ready screen. */
 internal object TripReadyTestTags {
@@ -83,6 +85,8 @@ internal object TripReadyTestTags {
  *   is eligible to invite.
  * @param onSuggestClick Opens place suggestions; the card is hidden while it is null.
  * @param onShareTripClick Shares the trip; the button is hidden while it is null.
+ * @param invitationService Invites the friends chosen while planning, whom the caller saved in
+ *   [savedStateHandle] with [saveTripmates]. Nobody is invited while either is null.
  * @param onBackToTripsClick Returns to Trips home, where the new trip is listed.
  */
 @Composable
@@ -98,6 +102,8 @@ fun TripReadyRoute(
     onShareTripClick: (() -> Unit)? = null,
     currentUserId: String,
     destinationRepository: DestinationRepository? = null,
+    invitationService: TripInvitationService? = null,
+    savedStateHandle: SavedStateHandle? = null,
 ) {
   val viewModel =
       viewModel<TripReadyViewModel>(
@@ -107,8 +113,17 @@ fun TripReadyRoute(
       }
   val state by key(viewModel) { viewModel.state.collectAsStateWithLifecycle() }
   val foundPhoto by key(viewModel) { viewModel.photo.collectAsStateWithLifecycle() }
+  val invitationsViewModel =
+      if (invitationService == null || savedStateHandle == null) null
+      else
+          viewModel(key = "trip_ready_invitations_$tripId") {
+            TripmateInvitationsViewModel(tripId, invitationService, savedStateHandle)
+          }
+  val invitations = invitationsViewModel?.uiState?.collectAsStateWithLifecycle()?.value
   TripReadyScreen(
       state = state,
+      invitations = invitations ?: TripmateInvitationsUiState(),
+      onRetryInvitations = { invitationsViewModel?.send() },
       photo = photo ?: remember(foundPhoto) { foundPhoto?.toBundle() },
       onRetry = viewModel::retry,
       onInviteClick = onInviteClick,
@@ -138,6 +153,8 @@ internal fun TripReadyScreen(
     onBackToTripsClick: () -> Unit,
     onSuggestClick: (() -> Unit)? = null,
     onShareTripClick: (() -> Unit)? = null,
+    invitations: TripmateInvitationsUiState = TripmateInvitationsUiState(),
+    onRetryInvitations: () -> Unit = {},
 ) {
   when (state) {
     TripReadyState.Loading ->
@@ -171,6 +188,8 @@ internal fun TripReadyScreen(
             onOpenItineraryClick = onOpenItineraryClick,
             onBackToTripsClick = onBackToTripsClick,
             onShareTripClick = onShareTripClick,
+            invitations = invitations,
+            onRetryInvitations = onRetryInvitations,
         )
   }
 }
@@ -185,9 +204,10 @@ private fun TripReadySuccessContent(
     onBackToTripsClick: () -> Unit,
     onSuggestClick: (() -> Unit)?,
     onShareTripClick: (() -> Unit)?,
+    invitations: TripmateInvitationsUiState,
+    onRetryInvitations: () -> Unit,
 ) {
   val trip = state.trip
-  val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
   val stopsText =
       pluralStringResource(
           R.plurals.trips_stop_count,
@@ -200,8 +220,7 @@ private fun TripReadySuccessContent(
       stringResource(
           R.string.trip_ready_dates,
           trip.name,
-          formatter.format(state.startDate),
-          formatter.format(state.endDate),
+          tripDateRange(state.startDate, state.endDate, withWeekday = false),
       )
 
   Column(
@@ -211,6 +230,11 @@ private fun TripReadySuccessContent(
   ) {
     TripReadyHeader(dateSummary = dateSummary, photo = photo)
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      TripmateInvitationsCard(
+          state = invitations,
+          onRetry = onRetryInvitations,
+          onInviteClick = onInviteClick.takeIf { state.canInvite },
+      )
       TripReadyCard(
           title = stringResource(R.string.trip_ready_summary, stopsText, durationText),
           detail = trip.destinations.joinToString(" → ") { it.name },
@@ -243,7 +267,7 @@ private fun TripReadySuccessContent(
           icon = Icons.Outlined.Place,
           onClick = onShareLocationClick,
       )
-      Button(
+      PrimaryButton(
           onClick = onOpenItineraryClick,
           shape = MaterialTheme.shapes.extraSmall,
           contentPadding = PaddingValues(horizontal = 20.dp, vertical = 15.dp),

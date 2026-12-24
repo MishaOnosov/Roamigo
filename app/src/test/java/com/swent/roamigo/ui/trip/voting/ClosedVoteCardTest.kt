@@ -152,7 +152,7 @@ class ClosedVoteCardTest {
       }
       composeRule.onNodeWithText("Revote").assertDoesNotExist()
       composeRule.onNodeWithText("Owner decides").assertDoesNotExist()
-      composeRule.onNodeWithText("Vote closed · tied").assertDoesNotExist()
+      composeRule.onNodeWithText("Vote closed, tied").assertDoesNotExist()
       composeRule.onNodeWithTag(C.Tag.decidedVote(vote.uid)).performClick()
     }
     composeRule.onNodeWithText("Restaurant").assertIsDisplayed()
@@ -183,7 +183,7 @@ class ClosedVoteCardTest {
     content(result("a", "a", "b"), opened::add)
     composeRule.onNodeWithText("Decided").assertIsDisplayed()
     composeRule.onNodeWithText(vote.question).assertIsDisplayed()
-    composeRule.onNodeWithText("Market · your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Market, your vote").assertIsDisplayed()
     composeRule
         .onNodeWithTag(C.Tag.decidedCheck(vote.uid), useUnmergedTree = true)
         .assertIsDisplayed()
@@ -221,16 +221,16 @@ class ClosedVoteCardTest {
         )
       }
     }
-    composeRule.onNodeWithText("Market · your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Market, your vote").assertIsDisplayed()
     composeRule.onNodeWithText("Decided ·", substring = true).assertDoesNotExist()
     composeRule.runOnIdle { memberIds = setOf("member-0", "member-1", "member-2") }
-    composeRule.onNodeWithText("Decided · 2 of 3 voted").assertIsDisplayed()
+    composeRule.onNodeWithText("Decided, 2 of 3 voted").assertIsDisplayed()
   }
 
   @Test
   fun tieHighlightsAllThreeLeadersAndHasUsefulCalloutWithoutUnsupportedActions() {
     content(result("a", "b", "c"))
-    composeRule.onNodeWithText("Vote closed · tied").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, tied").assertIsDisplayed()
     composeRule.onNodeWithText("Decided").assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.decidedVote(vote.uid)).assertDoesNotExist()
     composeRule.onAllNodesWithText("Tied for first", useUnmergedTree = true).assertCountEquals(3)
@@ -252,7 +252,7 @@ class ClosedVoteCardTest {
   @Test
   fun noVotesShowsZerosWithoutWinnerTieOrYourVote() {
     content(result())
-    composeRule.onNodeWithText("Vote closed · no votes").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, no votes").assertIsDisplayed()
     composeRule.onNodeWithText("Decided").assertDoesNotExist()
     listOf("a", "b", "c").forEach { count(it, "0 votes") }
     composeRule.onNodeWithText("your vote", substring = true).assertDoesNotExist()
@@ -275,11 +275,11 @@ class ClosedVoteCardTest {
   @Test
   fun pendingResultDoesNotInventZeroCountsOrWinner() {
     content(null)
-    composeRule.onNodeWithText("Vote closed · loading results…").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, loading results…").assertIsDisplayed()
     composeRule.onNodeWithText("Decided").assertDoesNotExist()
     listOf("a", "b", "c").forEach { count(it, "—") }
     composeRule.onNodeWithText("Winner", useUnmergedTree = true).assertDoesNotExist()
-    composeRule.onNodeWithText("Vote closed · no votes").assertDoesNotExist()
+    composeRule.onNodeWithText("Vote closed, no votes").assertDoesNotExist()
     noControls()
   }
 
@@ -313,7 +313,7 @@ class ClosedVoteCardTest {
     composeRule.onNodeWithText("Change my vote").assertIsDisplayed()
     composeRule.runOnIdle { backend.snapshots.value = Result.success(listOf(vote)) }
     composeRule.onNodeWithText("Decided").assertDoesNotExist()
-    composeRule.onNodeWithText("Vote closed · loading results…").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, loading results…").assertIsDisplayed()
     composeRule.onNodeWithText("Winner", useUnmergedTree = true).assertDoesNotExist()
     noControls()
     composeRule.runOnIdle {
@@ -321,7 +321,7 @@ class ClosedVoteCardTest {
       finalSnapshot.complete(Unit)
     }
     composeRule.onNodeWithText("Decided").assertIsDisplayed()
-    composeRule.onNodeWithText("Restaurant · your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Restaurant, your vote").assertIsDisplayed()
     composeRule
         .onNodeWithTag(C.Tag.decidedVoteCount(vote.uid), useUnmergedTree = true)
         .assertTextEquals("2/2 agreed")
@@ -333,7 +333,7 @@ class ClosedVoteCardTest {
     // A delayed snapshot that changes the outcome must also update its presentation group.
     composeRule.runOnIdle { backend.emitBallots("trip", vote.uid, ballots("b", "b", "a", "a")) }
     composeRule.onNodeWithText("Decided").assertDoesNotExist()
-    composeRule.onNodeWithText("Vote closed · tied").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, tied").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.decidedVote(vote.uid)).assertDoesNotExist()
     count("a", "2 votes")
     count("b", "2 votes")
@@ -363,7 +363,7 @@ class ClosedVoteCardTest {
     }
     composeRule.onNodeWithText("Change my vote").assertIsDisplayed()
     composeRule.runOnIdle { backend.snapshots.value = Result.success(listOf(vote)) }
-    composeRule.onNodeWithText("Vote closed · tied").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, tied").assertIsDisplayed()
     composeRule.onNodeWithText("Decided").assertDoesNotExist()
     composeRule.onNodeWithText("Live vote").assertDoesNotExist()
     count("a", "1 vote")

@@ -46,7 +46,6 @@ import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.IconTile
 import com.swent.roamigo.ui.components.TripActionButton
-import com.swent.roamigo.ui.theme.Paper
 import com.swent.roamigo.ui.theme.Spacing
 
 /** Checks the invitation [token] and joins the trip when the user accepts. */
@@ -78,7 +77,13 @@ fun JoinTripScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  Box(modifier.fillMaxSize().background(Paper).safeDrawingPadding().testTag(C.Tag.join_screen)) {
+  Box(
+      modifier
+          .fillMaxSize()
+          .background(MaterialTheme.colorScheme.background)
+          .safeDrawingPadding()
+          .testTag(C.Tag.join_screen)
+  ) {
     val preview =
         when (state) {
           is JoinTripUiState.Ready -> state.preview

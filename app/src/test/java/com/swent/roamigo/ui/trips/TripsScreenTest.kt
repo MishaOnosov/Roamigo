@@ -353,8 +353,8 @@ class TripsScreenTest {
       }
     }
 
-    composeTestRule.onNodeWithText("8 Oct · 1 day · 1 stop").assertIsDisplayed()
-    composeTestRule.onNodeWithText("10 Oct · 1 traveler").assertIsDisplayed()
+    composeTestRule.onNodeWithText("8 Oct, 1 day, 1 stop").assertIsDisplayed()
+    composeTestRule.onNodeWithText("10 Oct, 1 traveler").assertIsDisplayed()
   }
 
   @Test
@@ -442,8 +442,8 @@ class TripsScreenTest {
     composeTestRule.onAllNodesWithText("In progress").assertCountEquals(1)
     composeTestRule.onNodeWithText("In progress").assertIsDisplayed()
     composeTestRule.onNodeWithText("Shared").assertIsDisplayed()
-    composeTestRule.onNodeWithText("4–7 Nov · 2 travelers").assertIsDisplayed()
-    composeTestRule.onNodeWithText("20–22 Nov · 1 traveler").assertIsDisplayed()
+    composeTestRule.onNodeWithText("4–7 Nov, 2 travelers").assertIsDisplayed()
+    composeTestRule.onNodeWithText("20–22 Nov, 1 traveler").assertIsDisplayed()
     composeTestRule.onNodeWithText("Ongoing trip").performClick()
     composeTestRule.onNodeWithText("Upcoming trip").performClick()
     assertEquals(listOf("ongoing", "upcoming"), clicked)

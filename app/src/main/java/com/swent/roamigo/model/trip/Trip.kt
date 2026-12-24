@@ -4,7 +4,13 @@ package com.swent.roamigo.model.trip
 import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
 
-/** A trip a group plans together. */
+/**
+ * A trip a group plans together.
+ *
+ * @property detailsVersion how many times the organiser edited the trip, which tells an edit that
+ *   the trip changed since it was opened. A trip stored before editing existed has none, so it
+ *   is 0.
+ */
 data class Trip(
     val uid: String,
     val name: String,
@@ -19,6 +25,7 @@ data class Trip(
     val memberIds: List<String>,
     val status: TripStatus,
     val createdAt: Timestamp,
+    val detailsVersion: Long = 0,
 )
 
 /** Whether the given user is the trip owner and still belongs to the trip. */

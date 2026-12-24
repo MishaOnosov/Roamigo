@@ -110,3 +110,23 @@ retry, or a lost answer, therefore succeeds and leaves nothing behind.
 The Android side is `TripDeletionService`, used by the Members screen. The emulator test is
 `tests/firestore/trip-deletion-backend.test.mjs`. Deploy with
 `firebase deploy --only functions:deleteTrip`.
+
+# Editing and leaving a trip
+
+`updateTrip` and `leaveTrip` (`functions/src/tripChanges.ts`) are authenticated callables in
+`europe-west1`, used through `TripRepository`. What they check and change is in
+[`docs/architecture.md`](../docs/architecture.md#cloud-functions).
+
+- `updateTrip({tripId, expectedVersion, name, destinations, startDate, endDate})` takes the dates in
+  epoch milliseconds and each destination as `{name, latitude, longitude, countryCode?,
+  destinationId?}`, and returns `{detailsVersion}`. It fails with `aborted` when the trip was edited
+  since `expectedVersion`, and with `failed-precondition` when it has ended or is gone. The server
+  does not know the caller's time zone, so it only calls a day over 25 hours after it started; the
+  app applies the exact local day.
+- `leaveTrip({tripId})` returns `{left}`, which is `false` when the caller was not a member.
+
+Trips stored before these functions need no migration. The emulator test is
+`tests/firestore/trip-changes-backend.test.mjs`. Until both are deployed with
+`firebase deploy --only functions:updateTrip,functions:leaveTrip`, the app reports a retryable
+failure and changes nothing. `removeTripMember` now shares its code with `leaveTrip` but behaves as
+before.

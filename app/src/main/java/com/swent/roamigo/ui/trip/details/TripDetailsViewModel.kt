@@ -11,7 +11,10 @@ import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import java.time.Clock
+import java.time.Duration
 import java.time.LocalDate
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +22,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 
 /** The counts of the Details tab. A count is null while unknown or when it cannot be read. */
 data class TripDetailsUiState(
@@ -36,11 +40,30 @@ class TripDetailsViewModel(
     voteRepository: VoteRepository,
     private val clock: Clock,
 ) : ViewModel() {
+  @OptIn(ExperimentalCoroutinesApi::class)
   private val votes: Flow<Result<List<Vote>>> =
       voteRepository
           .observeVotes(tripId)
           .map { Result.success(it) }
           .catch { emit(Result.failure(it)) }
+          .transformLatest { result ->
+            emit(result)
+            // A closing time passing changes the counts without any change to the stored votes.
+            while (true) {
+              val now = clock.instant()
+              val next =
+                  result
+                      .getOrNull()
+                      .orEmpty()
+                      .filter { it.status == VoteStatus.OPEN }
+                      .mapNotNull { it.closingTime?.toDate()?.toInstant() }
+                      .filter { it.isAfter(now) }
+                      .minOrNull() ?: break
+              // Rounded up, so that the closing time has passed when the delay ends.
+              delay(Duration.between(now, next).toMillis() + 1)
+              emit(result)
+            }
+          }
 
   val uiState: StateFlow<TripDetailsUiState> =
       combine(activityObservation.activityState, votes) { activity, result ->

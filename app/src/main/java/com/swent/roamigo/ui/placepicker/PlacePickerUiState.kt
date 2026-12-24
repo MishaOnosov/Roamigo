@@ -39,6 +39,8 @@ data class PlacePickerUiState(
      * True while the places of [popularCity] are being looked up, which can take several seconds.
      */
     val popularPlacesLoading: Boolean = false,
+    /** What is shown about the place just chosen, or `null` while the user is still choosing. */
+    val preview: PlacePreview? = null,
 ) {
   /** Nothing was searched or chosen yet, so suggestions are what the picker shows. */
   private val suggestsPlaces: Boolean
@@ -61,6 +63,13 @@ data class PlacePickerUiState(
                     searchStatus != PlaceSearchStatus.LOADING &&
                     resolvingCandidateId == null
 }
+
+/** What the sources say about a chosen place; a `null` field is one they do not say. */
+data class PlacePreview(
+    val photo: PlacePhoto? = null,
+    val description: String? = null,
+    val address: String? = null,
+)
 
 /** What the search of the place picker is doing. */
 enum class PlaceSearchStatus {

@@ -40,7 +40,7 @@ private val SuccessOnDark = Color(0xFF7CC4A0)
 
 /**
  * How far the trip's offline work has been sent, and when its plan was last confirmed, as one line
- * such as "Synced 2:50 PM · available offline". It only wraps when the line does not fit.
+ * such as "Synced 2:50 PM, available offline". It only wraps when the line does not fit.
  *
  * The state and the time stay separate nodes: screen readers announce a new state, but not each new
  * time.

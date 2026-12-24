@@ -13,7 +13,7 @@ import okhttp3.Request
 internal const val WIKIPEDIA_API_URL = "https://en.wikipedia.org/w/api.php"
 
 /** The width of the thumbnails asked for with a page's image. */
-internal const val WIKIPEDIA_THUMBNAIL_PIXELS = 300
+internal const val WIKIPEDIA_THUMBNAIL_PIXELS = 500
 
 private const val WIKIPEDIA_TIMEOUT_SECONDS = 12L
 

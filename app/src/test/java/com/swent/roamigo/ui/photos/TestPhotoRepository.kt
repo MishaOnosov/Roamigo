@@ -80,6 +80,8 @@ class TestPhotoRepository(directory: File) : PhotoRepository {
     emitAll(uploaded)
   }
 
+  override fun isPhotoFile(file: File): Boolean = files.isPhotoFile(file)
+
   override fun newPhotoFile(): File = files.newFile().also { created += it }
 
   override fun fileOf(photo: PendingPhoto): File = files.fileOf(photo)

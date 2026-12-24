@@ -31,8 +31,10 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormMode
 import com.swent.roamigo.ui.trip.activity.ActivityFormRoute
 import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
 import com.swent.roamigo.ui.trip.activity.EditActivityRoute
+import com.swent.roamigo.ui.trip.addplaces.AddPlacesRoute
 import com.swent.roamigo.ui.trip.itinerary.PendingActivityRemoval
 import com.swent.roamigo.ui.trip.itinerary.activityRemovalUndoWindowMillis
+import com.swent.roamigo.ui.trip.sortday.SortDayRoute
 import com.swent.roamigo.ui.trip.suggestion.SuggestionFormRoute
 import com.swent.roamigo.ui.trip.suggestion.SuggestionFormSession
 
@@ -58,6 +60,48 @@ internal fun NavGraphBuilder.activityFormsGraph(env: NavGraphEnvironment) {
           placePhotos = env.placePhotoRepository,
           popularPlaces = env.popularPlaceRepository,
           connectivityRepository = env.connectivityRepository,
+      )
+    }
+  }
+  composable(Route.ADD_PLACES) { entry ->
+    val tripId = entry.tripId()
+    val trip = remember(entry) { entry.activityFormTrip() }
+    val day = remember(entry) { entry.activityFormDay() ?: trip.startDate }
+    val places = rememberPlaceRepository(env.placeRepository)
+    env.SignedIn {
+      val leave = dropUnlessResumed { navController.popBackStack() }
+      AddPlacesRoute(
+          tripId = tripId,
+          trip = trip,
+          day = day,
+          activityRepository = env.activityRepository,
+          tripRepository = env.tripRepository,
+          placeRepository = places,
+          onClose = leave,
+          onAdded = { leave() },
+          onAddOne = { shown ->
+            // The single form takes the grid's place, so Back returns to the trip.
+            navController.navigate(Route.newActivity(tripId, trip, shown)) {
+              popUpTo(Route.ADD_PLACES) { inclusive = true }
+            }
+          },
+          popularPlaces = env.popularPlaceRepository,
+          placePhotos = env.placePhotoRepository,
+          connectivityRepository = env.connectivityRepository,
+      )
+    }
+  }
+  composable(Route.SORT_DAY) { entry ->
+    val tripId = entry.tripId()
+    val day = remember(entry) { requireNotNull(entry.activityFormDay()) }
+    env.SignedIn {
+      val leave = dropUnlessResumed { navController.popBackStack() }
+      SortDayRoute(
+          tripId = tripId,
+          day = day,
+          activityRepository = env.activityRepository,
+          onClose = leave,
+          placePhotos = env.placePhotoRepository,
       )
     }
   }

@@ -43,6 +43,7 @@ class PopularPlaceRepositoryTest {
       views: Int?,
       photo: Boolean = true,
       latitude: Double? = 41.4,
+      description: String? = null,
   ): String {
     val pageViews = views?.let {
       ""","pageviews":{"2026-11-01":$it,"2026-11-02":null,"2026-11-03":1}"""
@@ -52,7 +53,8 @@ class PopularPlaceRepositoryTest {
           ""","thumbnail":{"source":"https://upload.wikimedia.org/$title.jpg"},"pageimage":"$title.jpg""""
         } else ""
     val point = latitude?.let { ""","coordinates":[{"lat":$it,"lon":2.17}]""" }
-    return """"$title":{"title":"$title"${pageViews.orEmpty()}$image${point.orEmpty()}}"""
+    val about = description?.let { ""","description":"$it"""" }.orEmpty()
+    return """"$title":{"title":"$title"${pageViews.orEmpty()}$image${point.orEmpty()}$about}"""
   }
 
   private fun pages(vararg pages: String) = """{"query":{"pages":{${pages.joinToString(",")}}}}"""
@@ -106,6 +108,41 @@ class PopularPlaceRepositoryTest {
   }
 
   @Test
+  fun aSiteOfMourningComesAfterTheOutingsHoweverMuchItIsRead() = runTest {
+    val repository = repository {
+      200 to
+          pages(
+              page("Dachau concentration camp", 90000),
+              page("Allianz Arena", 500),
+              page("Old site", 800, description = "Former Gestapo headquarters"),
+              page("Nymphenburg Palace", 300),
+          )
+    }
+
+    assertEquals(
+        listOf("Allianz Arena", "Nymphenburg Palace", "Dachau concentration camp", "Old site"),
+        repository.popularPlaces("Munich", null).map { it.place.name },
+    )
+  }
+
+  @Test
+  fun whatIsNotAnOutingIsLeftOut() = runTest {
+    val repository = repository {
+      200 to
+          pages(
+              page("Munich Airport", 9000, description = "International airport in Germany"),
+              page("Siemens", 8000, description = "German industrial company"),
+              page("Viktualienmarkt", 10, description = "Daily food market"),
+          )
+    }
+
+    assertEquals(
+        listOf("Viktualienmarkt"),
+        repository.popularPlaces("Munich", null).map { it.place.name },
+    )
+  }
+
+  @Test
   fun onlyTheTenMostViewedAreKept() = runTest {
     val all = (1..15).map { page("Place $it", it) }.toTypedArray()
     val repository = repository { 200 to pages(*all) }
@@ -124,7 +161,7 @@ class PopularPlaceRepositoryTest {
     val request = requests.single()
     assertEquals("Category:Tourist attractions in Paris", request.url.queryParameter("gcmtitle"))
     assertEquals("categorymembers", request.url.queryParameter("generator"))
-    assertEquals("pageviews|pageimages|coordinates", request.url.queryParameter("prop"))
+    assertEquals("pageviews|pageimages|coordinates|description", request.url.queryParameter("prop"))
     assertEquals(ROAMIGO_USER_AGENT, request.header("User-Agent"))
   }
 
@@ -456,5 +493,41 @@ class PopularPlaceRepositoryTest {
 
     assertEquals("Westminster Abbey", places.first())
     assertEquals(9, requests.size)
+  }
+
+  @Test
+  fun mapsPlansAndDiagramsAreNotTakenAsPhotos() = runTest {
+    val repository = repository {
+      200 to
+          pages(
+              page("Park Güell", 100),
+              page("Dachau_floor_plan", 9000),
+              page("Old_city_map", 8000),
+              page("Lageplan", 7000),
+          )
+    }
+
+    val names = repository.popularPlaces("Barcelona", "ES").map { it.place.name }
+
+    assertEquals(listOf("Park Güell"), names)
+  }
+
+  @Test
+  fun drawingsAreToldFromPhotosByTheirFileName() {
+    listOf("Metro.svg", "KZ_Dachau_Plan.jpg", "Site-map-1945.png", "Diagram_of_the_dome.jpg")
+        .forEach { assertTrue(it, isDrawing(it)) }
+    listOf("Allianz_Arena.jpg", "Marienplatz_Panorama.jpg", "Esplanade.jpg", "Maple_tree.jpg")
+        .forEach { assertTrue(it, !isDrawing(it)) }
+  }
+
+  @Test
+  fun aPlaceKeepsItsShortDescription() = runTest {
+    val repository = repository {
+      200 to pages(page("Park Güell", 100, description = "Park in Barcelona"), page("Camp Nou", 1))
+    }
+
+    val places = repository.popularPlaces("Barcelona", "ES")
+
+    assertEquals(listOf("Park in Barcelona", null), places.map { it.description })
   }
 }

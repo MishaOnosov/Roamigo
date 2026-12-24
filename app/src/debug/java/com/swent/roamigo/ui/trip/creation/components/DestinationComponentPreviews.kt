@@ -44,6 +44,7 @@ private fun SelectedDestinationsPreview() {
                 previewDestination("geonames:2", "Porto", 2),
             ),
         onRemove = {},
+        onAddStop = {},
     )
   }
 }

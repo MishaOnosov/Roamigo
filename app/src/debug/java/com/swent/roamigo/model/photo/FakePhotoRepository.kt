@@ -38,6 +38,8 @@ class FakePhotoRepository(
 
   override fun tripPhotos(tripId: String): Flow<List<TripPhoto>> = _uploaded
 
+  override fun isPhotoFile(file: File): Boolean = files.isPhotoFile(file)
+
   override fun newPhotoFile(): File = files.newFile()
 
   override fun fileOf(photo: PendingPhoto): File = files.fileOf(photo)

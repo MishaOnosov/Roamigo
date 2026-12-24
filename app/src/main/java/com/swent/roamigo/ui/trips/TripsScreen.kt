@@ -15,10 +15,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,6 +50,8 @@ import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.model.weather.WeatherRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.AppBottomBar
+import com.swent.roamigo.ui.components.PrimaryButton
+import com.swent.roamigo.ui.components.entrance
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
 import com.swent.roamigo.ui.trips.components.ExploredWorldCard
@@ -280,29 +281,33 @@ fun TripsScreen(
             }
             uiState.mainTrip?.let { trip ->
               item {
-                MainTripCard(
-                    trip = trip,
-                    imageRes = mainTripImageRes,
-                    photo = uiState.mainTripPhoto,
-                    photoAttempt = uiState.mainTripPhotoAttempt,
-                    onPhotoLoadError = onPhotoLoadError,
-                    onInviteClick = onInviteClick,
-                    onOpenTrip = { onOpenTrip(trip.id) },
-                    weather = uiState.mainTripWeather,
-                )
+                Box(Modifier.entrance(0)) {
+                  MainTripCard(
+                      trip = trip,
+                      imageRes = mainTripImageRes,
+                      photo = uiState.mainTripPhoto,
+                      photoAttempt = uiState.mainTripPhotoAttempt,
+                      onPhotoLoadError = onPhotoLoadError,
+                      onInviteClick = onInviteClick,
+                      onOpenTrip = { onOpenTrip(trip.id) },
+                      weather = uiState.mainTripWeather,
+                  )
+                }
               }
             }
 
             uiState.nextActivity?.let { activity ->
               item {
-                SectionTitle(stringResource(R.string.trips_next_up))
+                Column(Modifier.entrance(1)) {
+                  SectionTitle(stringResource(R.string.trips_next_up))
 
-                Spacer(modifier = Modifier.height(12.dp))
+                  Spacer(modifier = Modifier.height(12.dp))
 
-                NextActivityCard(
-                    activity = activity,
-                    imageRes = nextActivityImageRes,
-                )
+                  NextActivityCard(
+                      activity = activity,
+                      imageRes = nextActivityImageRes,
+                  )
+                }
               }
             }
           }
@@ -323,21 +328,27 @@ fun TripsScreen(
                 )
               }
             }
-            items(
+            itemsIndexed(
                 items = uiState.otherTrips,
-                key = { trip -> trip.id },
-            ) { trip ->
-              OtherTripCard(
-                  trip,
-                  onClick = { onOpenTrip(trip.id) },
-              )
+                key = { _, trip -> trip.id },
+            ) { index, trip ->
+              Box(Modifier.entrance(index + 2)) {
+                OtherTripCard(
+                    trip,
+                    onClick = { onOpenTrip(trip.id) },
+                )
+              }
             }
             // Someone without any trip has nothing explored yet either: one empty state is enough.
             uiState.exploredWorld
                 ?.takeIf { hasTrips || it.completedTripCount > 0 }
                 ?.let { explored ->
                   if (onExploredWorldClick != null) {
-                    item { ExploredWorldCard(explored, onClick = onExploredWorldClick) }
+                    item {
+                      Box(Modifier.entrance(uiState.otherTrips.size + 2)) {
+                        ExploredWorldCard(explored, onClick = onExploredWorldClick)
+                      }
+                    }
                   }
                 }
           }
@@ -416,7 +427,7 @@ private fun TripsLoadError(message: String, onRetryClick: () -> Unit) {
 
 @Composable
 private fun NewTripButton(onClick: () -> Unit) {
-  Button(
+  PrimaryButton(
       onClick = onClick,
       modifier =
           Modifier.fillMaxWidth()

@@ -74,7 +74,14 @@ fun PlacePickerRoute(
   val state by picker.uiState.collectAsStateWithLifecycle()
   val currentOnPlacePicked by rememberUpdatedState(onPlacePicked)
   LaunchedEffect(state.finished) { picker.consumeResult()?.let { currentOnPlacePicked(it) } }
-  val cancel = { if (state.isMapMode) picker.backToSearch() else if (picker.cancel()) onCancel() }
+  val preview = state.preview.takeUnless { state.finished }
+  val cancel = {
+    when {
+      state.isMapMode -> picker.backToSearch()
+      preview != null -> picker.closePreview()
+      picker.cancel() -> onCancel()
+    }
+  }
   BackHandler(onBack = cancel)
   if (state.isMapMode) {
     PlacePickerMapScreen(
@@ -93,6 +100,8 @@ fun PlacePickerRoute(
           mapModifier,
       )
     }
+  } else if (preview != null && state.selectedLocation != null) {
+    PlacePreviewScreen(state, preview, picker::confirm, cancel, picker::enterMap, modifier)
   } else
       PlacePickerScreen(
           state,
@@ -104,6 +113,6 @@ fun PlacePickerRoute(
           modifier,
           onChooseOnMap = picker::enterMap,
           onSearchEverywhere = picker::searchEverywhere,
-          onPopularPlaceClick = { picker.selectPopularPlace(it.place) },
+          onPopularPlaceClick = { picker.selectPopularPlace(it.place, it.photo, it.description) },
       )
 }

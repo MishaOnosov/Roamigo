@@ -147,6 +147,9 @@ class LocationSharingRestoreViewModelTest {
 
     override fun getCurrentUser(): AuthenticatedUser? = signedInUser
 
+    override suspend fun reauthenticateWithGoogle(credential: Credential): Result<Unit> =
+        throw UnsupportedOperationException()
+
     override suspend fun signInWithGoogle(credential: Credential): Result<AuthenticatedUser> =
         throw UnsupportedOperationException()
 

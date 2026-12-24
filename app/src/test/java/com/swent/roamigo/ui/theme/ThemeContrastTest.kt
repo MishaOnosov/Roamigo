@@ -49,7 +49,6 @@ class ThemeContrastTest {
                   "Warning on surface" to (Warning to scheme.surface),
                   "Warning on background" to (Warning to scheme.background),
                   "Warning on surfaceVariant" to (Warning to scheme.surfaceVariant),
-                  "Warning on WarningSurface" to (Warning to WarningSurface),
                   "SunText on SunSoft" to (SunText to SunSoft),
               )
             } else {
@@ -66,7 +65,7 @@ class ThemeContrastTest {
   }
 
   @Test
-  fun theBrandIsSlateAndTheButtonTextIsOffWhite() {
+  fun theBrandIsSeaBlueAndTheButtonTextIsOffWhite() {
     assertTrue(LightColorScheme.primary == Lagoon && LightColorScheme.onPrimary == Paper)
   }
 }

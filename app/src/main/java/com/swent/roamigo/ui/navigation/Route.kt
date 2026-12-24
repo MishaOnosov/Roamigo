@@ -17,6 +17,7 @@ object Route {
   const val AUTHENTICATION = "authentication"
   const val TRIPS = "trips"
   const val PROFILE = "profile"
+  const val DELETE_ACCOUNT = "profile/delete_account"
   const val NOTIFICATIONS = "notifications"
   const val INCOMING_INVITATIONS = "incoming_invitations"
   const val FRIENDS = "friends"
@@ -34,9 +35,12 @@ object Route {
   const val VOTE = "trip/{tripId}/vote/{voteId}?readOnly={readOnly}"
   const val NEW_VOTE = "trip/{tripId}/new_vote"
   const val NEW_ACTIVITY = "trip/{tripId}/new_activity?$ACTIVITY_FORM_TRIP&day={day}"
+  const val ADD_PLACES = "trip/{tripId}/add_places?$ACTIVITY_FORM_TRIP&day={day}"
+  const val SORT_DAY = "trip/{tripId}/sort_day?day={day}"
   const val NEW_SUGGESTION = "trip/{tripId}/new_suggestion?$ACTIVITY_FORM_TRIP"
   const val EDIT_ACTIVITY = "trip/{tripId}/activity/{activityId}/edit?$ACTIVITY_FORM_TRIP"
   const val MEMBERS = "trip/{tripId}/members"
+  const val EDIT_TRIP = "trip/{tripId}/edit"
   const val TRIP_OVERVIEW_MAP = "trip_overview_map"
   const val JOIN = "join/{token}"
 
@@ -65,6 +69,9 @@ object Route {
   /** The members of trip [tripId]. */
   fun members(tripId: String): String = "trip/${Uri.encode(tripId)}/members"
 
+  /** The form that changes the name, cities and dates of trip [tripId]. */
+  fun editTrip(tripId: String): String = "trip/${Uri.encode(tripId)}/edit"
+
   /** The form for a new vote in trip [tripId]. */
   fun newVote(tripId: String): String = "trip/${Uri.encode(tripId)}/new_vote"
 
@@ -75,6 +82,14 @@ object Route {
   fun newActivity(tripId: String, trip: ActivityFormTrip, day: LocalDate? = null): String =
       "trip/${Uri.encode(tripId)}/new_activity?${trip.toQuery()}" +
           day?.let { "&day=$it" }.orEmpty()
+
+  /** Opens the grid that adds several places to [trip], starting on [day]. */
+  fun addPlaces(tripId: String, trip: ActivityFormTrip, day: LocalDate): String =
+      "trip/${Uri.encode(tripId)}/add_places?${trip.toQuery()}&day=$day"
+
+  /** Opens the proposed order of the activities of [day]. */
+  fun sortDay(tripId: String, day: LocalDate): String =
+      "trip/${Uri.encode(tripId)}/sort_day?day=$day"
 
   /** Opens a suggestion form with the trip name and dates used to render its draft. */
   fun newSuggestion(tripId: String, trip: ActivityFormTrip): String =

@@ -22,8 +22,15 @@ import okhttp3.OkHttpClient
 import org.json.JSONException
 import org.json.JSONObject
 
-/** A well-known place of a destination, with the photo that goes with it. */
-data class PopularPlace(val place: Place, val photo: PlacePhoto)
+/**
+ * A well-known place of a destination, with the photo that goes with it and, when the source has
+ * one, a line saying what it is.
+ */
+data class PopularPlace(
+    val place: Place,
+    val photo: PlacePhoto,
+    val description: String? = null,
+)
 
 /** The best-known places of a city, to suggest before the user has typed anything. */
 interface PopularPlaceRepository {
@@ -52,6 +59,10 @@ const val MAX_POPULAR_PLACES = 10
  * rest, again by page views. A city shares its name with others (Paris, France and Paris, Texas),
  * so when the position is known the places of the category that lie far from it are not taken.
  *
+ * Page views alone would put what people read about above where they spend a day, so sites of
+ * mourning such as a concentration camp come after everything else, and articles that are not an
+ * outing, such as an airport or a company, are left out.
+ *
  * An answer is remembered for a while; a failed or incomplete lookup is not, so that the next
  * opening of the picker tries again. After a refusal Wikipedia is left alone for as long as it
  * asked.
@@ -73,6 +84,8 @@ class WikipediaPopularPlaceRepository(
 
   /** What was found, and whether it is all that Wikipedia has: a partial one is not remembered. */
   private class Lookup(val places: List<PopularPlace>, val complete: Boolean)
+
+  private class Candidate(val place: PopularPlace, val views: Long, val solemn: Boolean)
 
   override suspend fun popularPlaces(
       city: String,
@@ -121,9 +134,9 @@ class WikipediaPopularPlaceRepository(
                 ),
             )
             // The category of another city of the same name is not the places of this one.
-            .filter { near == null || it.place.isWithin(CITY_RADIUS_KILOMETERS, near) }
+            .filter { near == null || it.place.place.isWithin(CITY_RADIUS_KILOMETERS, near) }
     if (category.size >= MAX_POPULAR_PLACES || near == null) {
-      return Lookup(category.take(MAX_POPULAR_PLACES), complete = true)
+      return Lookup(suggested(category), complete = true)
     }
     val nearby =
         try {
@@ -144,26 +157,30 @@ class WikipediaPopularPlaceRepository(
         } catch (throttled: WikipediaThrottled) {
           // What the category gave is still worth showing, but not worth remembering as the list.
           blockedUntil = now() + throttled.pauseMillis
-          return Lookup(category, complete = false)
+          return Lookup(suggested(category), complete = false)
         } catch (_: IOException) {
-          return Lookup(category, complete = false)
+          return Lookup(suggested(category), complete = false)
         } catch (_: JSONException) {
-          return Lookup(category, complete = false)
+          return Lookup(suggested(category), complete = false)
         }
     // The article of the city itself is nearby too, but it is not a place to go to.
     val skipped =
-        category.map { it.place.name.lowercase() }.toSet() +
+        category.map { it.place.place.name.lowercase() }.toSet() +
             setOf(city.lowercase(), "${city.lowercase()} city")
-    val extra = nearby.filter { it.place.name.lowercase() !in skipped }
-    return Lookup((category + extra).take(MAX_POPULAR_PLACES), complete = true)
+    val extra = nearby.filter { it.place.place.name.lowercase() !in skipped }
+    return Lookup(suggested(category + extra), complete = true)
   }
+
+  /** The places to show, keeping the order of [candidates] but for the solemn ones, put last. */
+  private fun suggested(candidates: List<Candidate>): List<PopularPlace> =
+      candidates.sortedBy { it.solemn }.take(MAX_POPULAR_PLACES).map { it.place }
 
   /** The request that every lookup shares: the views, the photo and the coordinates of pages. */
   private fun query(): HttpUrl.Builder =
       WIKIPEDIA_API_URL.toHttpUrl()
           .newBuilder()
           .addQueryParameter("action", "query")
-          .addQueryParameter("prop", "pageviews|pageimages|coordinates")
+          .addQueryParameter("prop", "pageviews|pageimages|coordinates|description")
           .addQueryParameter("pvipdays", PAGE_VIEW_DAYS.toString())
           .addQueryParameter("piprop", "thumbnail|name")
           .addQueryParameter("pithumbsize", WIKIPEDIA_THUMBNAIL_PIXELS.toString())
@@ -199,21 +216,24 @@ class WikipediaPopularPlaceRepository(
     return pages
   }
 
-  private fun rank(pages: Map<String, JSONObject>): List<PopularPlace> =
-      pages.values
-          .mapNotNull { popularPlaceOf(it) }
-          .sortedByDescending { it.first }
-          .map { it.second }
+  private fun rank(pages: Map<String, JSONObject>): List<Candidate> =
+      pages.values.mapNotNull { candidateOf(it) }.sortedByDescending { it.views }
 
-  /** The views and the place of [page], or `null` when it lacks a photo or valid coordinates. */
-  private fun popularPlaceOf(page: JSONObject): Pair<Long, PopularPlace>? {
+  /**
+   * The place of [page] with its views, or `null` when it lacks a photo or valid coordinates, or is
+   * not an outing.
+   */
+  private fun candidateOf(page: JSONObject): Candidate? {
     val title = page.optString("title").takeIf(String::isNotBlank) ?: return null
     val photo = page.optJSONObject("thumbnail")?.optString("source")?.takeIf(String::isNotBlank)
     val file = page.optString("pageimage").takeIf(String::isNotBlank)
     val point = page.optJSONArray("coordinates")?.optJSONObject(0)
     val latitude = point?.optDouble("lat", Double.NaN) ?: Double.NaN
     val longitude = point?.optDouble("lon", Double.NaN) ?: Double.NaN
-    if (photo == null || file == null) return null
+    // A map or a floor plan says nothing about what there is to see, so it counts as no photo.
+    if (photo == null || file == null || isDrawing(file)) return null
+    val description = page.optString("description")
+    if (NOT_AN_OUTING.containsMatchIn(description)) return null
     if (latitude !in MIN_LATITUDE..MAX_LATITUDE || longitude !in MIN_LONGITUDE..MAX_LONGITUDE) {
       return null
     }
@@ -230,7 +250,15 @@ class WikipediaPopularPlaceRepository(
             countryCode = null,
             attribution = WIKIPEDIA_ATTRIBUTION,
         )
-    return total to PopularPlace(place, PlacePhoto(photo, wikipediaFileUrl(file)))
+    return Candidate(
+        PopularPlace(
+            place,
+            PlacePhoto(photo, wikipediaFileUrl(file)),
+            description.takeIf(String::isNotBlank),
+        ),
+        total,
+        solemn = SOLEMN.containsMatchIn("$title $description"),
+    )
   }
 
   private companion object {
@@ -249,10 +277,38 @@ class WikipediaPopularPlaceRepository(
     const val NEARBY_KILOMETERS = 10
     const val NEARBY_LIMIT = 50
     const val WIKIPEDIA_ATTRIBUTION = "Wikipedia"
+    // Matched against Wikipedia's one-line description of the article, and the title.
+    val SOLEMN =
+        Regex(
+            "\\b(concentration camp|extermination camp|death camp|holocaust|genocide|massacre|" +
+                "gestapo|memorial to the victims)\\b",
+            RegexOption.IGNORE_CASE,
+        )
+    val NOT_AN_OUTING =
+        Regex(
+            "\\b(airport|hospital|school|company|government agency|attack|bombing|shooting|" +
+                "disaster)\\b",
+            RegexOption.IGNORE_CASE,
+        )
   }
 }
 
 private const val EARTH_RADIUS_KILOMETERS = 6371.0
+
+// Wikimedia draws its maps, plans, diagrams and emblems as SVG; the words catch scanned ones.
+private val DRAWING_WORDS =
+    Regex(
+        "\\b(map|maps|karte|lageplan|grundriss|stadtplan|plan|floorplan|siteplan|diagram|" +
+            "schematic|locator|logo)\\b",
+        RegexOption.IGNORE_CASE,
+    )
+
+private val FILE_SEPARATORS = Regex("[_\\-.()]+")
+
+/** Whether the image file called [file] is a drawing of a place rather than a photo of it. */
+internal fun isDrawing(file: String): Boolean =
+    file.endsWith(".svg", ignoreCase = true) ||
+        DRAWING_WORDS.containsMatchIn(file.replace(FILE_SEPARATORS, " "))
 
 /** Whether this place is at most [kilometers] from [point], by the great-circle distance. */
 private fun Place.isWithin(kilometers: Double, point: PlaceProximity): Boolean {

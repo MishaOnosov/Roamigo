@@ -37,7 +37,7 @@ class TripMarkerIconTest {
   fun theStatusIsPartOfTheNameOfThePin() {
     show(label = "Lisbon", status = "in 3 days")
 
-    composeRule.onNodeWithTag("pin").assertContentDescriptionEquals("Lisbon · in 3 days")
+    composeRule.onNodeWithTag("pin").assertContentDescriptionEquals("Lisbon, in 3 days")
   }
 
   @Test
@@ -46,7 +46,7 @@ class TripMarkerIconTest {
     show(label = "A very long journey through many cities and countries", status = status)
 
     // The status sits in its own text, so shortening the name cannot cut it.
-    composeRule.onNodeWithText(" · $status", useUnmergedTree = true).assertIsDisplayed()
+    composeRule.onNodeWithText(", $status", useUnmergedTree = true).assertIsDisplayed()
   }
 
   @Test

@@ -677,13 +677,13 @@ class VotesScreenTest {
         )
       }
     }
-    composeRule.onNodeWithText("Approved · Yes").assertIsDisplayed()
+    composeRule.onNodeWithText("Approved, Yes").assertIsDisplayed()
     composeRule.runOnIdle {
       outcome = SuggestionOutcome.REJECTED
       result = VoteResult(mapOf("b" to 1), setOf("b"))
     }
-    composeRule.onNodeWithText("Rejected · No").assertIsDisplayed()
-    composeRule.onNodeWithText("Approved · Yes").assertDoesNotExist()
+    composeRule.onNodeWithText("Rejected, No").assertIsDisplayed()
+    composeRule.onNodeWithText("Approved, Yes").assertDoesNotExist()
     composeRule.runOnIdle {
       outcome = SuggestionOutcome.UNRESOLVED_TIE
       result = tie
@@ -695,7 +695,7 @@ class VotesScreenTest {
       outcome = SuggestionOutcome.NO_BALLOTS
       result = noBallots
     }
-    composeRule.onAllNodesWithText("Vote closed · no votes")[0].assertIsDisplayed()
+    composeRule.onAllNodesWithText("Vote closed, no votes")[0].assertIsDisplayed()
     composeRule.onNodeWithText("Owner decides").assertDoesNotExist()
     composeRule.runOnIdle {
       outcome = SuggestionOutcome.AWAITING_DATA
@@ -703,7 +703,7 @@ class VotesScreenTest {
       source = VoteSnapshotSource.CACHED
     }
     composeRule.onNodeWithText("Final results need a server connection.").assertIsDisplayed()
-    composeRule.onNodeWithText("Vote closed · no votes").assertDoesNotExist()
+    composeRule.onNodeWithText("Vote closed, no votes").assertDoesNotExist()
     composeRule.runOnIdle {
       outcome = SuggestionOutcome.INVALID_RESULT
       source = VoteSnapshotSource.SERVER_CONFIRMED
@@ -1033,9 +1033,7 @@ class VotesScreenTest {
     )
     composeRule.onNodeWithText("How the group decides").assertIsDisplayed()
     composeRule
-        .onNodeWithText(
-            "1 Someone suggests a place · 2 Everyone votes · 3 The winner joins the plan"
-        )
+        .onNodeWithText("1 Someone suggests a place. 2 Everyone votes. 3 The winner joins the plan")
         .assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.votes_hint_dismiss).performClick()
     composeRule.runOnIdle { assertEquals(1, dismissals) }
@@ -1157,7 +1155,7 @@ class VotesScreenTest {
     composeRule.onNodeWithText("Decided").assertDoesNotExist()
     composeRule.onNodeWithText(closed.question).performScrollTo().assertIsDisplayed()
     composeRule
-        .onNode(hasText(closed.question) and hasText("Vote closed · no votes"))
+        .onNode(hasText(closed.question) and hasText("Vote closed, no votes"))
         .assertIsDisplayed()
   }
 
@@ -1183,7 +1181,7 @@ class VotesScreenTest {
     content(VotesUiState.Ready(emptyList(), listOf(closed)))
     composeRule.onNodeWithText("Live").assertDoesNotExist()
     composeRule.onNodeWithText("Decided").assertDoesNotExist()
-    composeRule.onNodeWithText("Vote closed · loading results…").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, loading results…").assertIsDisplayed()
     composeRule.onNodeWithText(closed.question).assertIsDisplayed()
     composeRule.onNodeWithText("agreed", substring = true).assertDoesNotExist()
     composeRule.onNodeWithText("majority", substring = true).assertDoesNotExist()

@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -30,6 +31,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
@@ -152,7 +154,8 @@ private fun CalendarMonthButton(
 ) {
   Box(
       modifier =
-          Modifier.size(28.dp)
+          Modifier.minimumInteractiveComponentSize()
+              .size(28.dp)
               .clip(CircleShape)
               .clickable(enabled = enabled, onClick = onClick)
               .semantics {
@@ -175,15 +178,16 @@ private fun CalendarMonthButton(
 @Composable
 private fun CalendarDay(
     date: LocalDate,
-    startDate: LocalDate,
-    endDate: LocalDate,
+    startDate: LocalDate?,
+    endDate: LocalDate?,
     dateDescription: String,
     onClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
   val isPast = date.isBefore(LocalDate.now())
   val isEndpoint = !isPast && (date == startDate || date == endDate)
-  val inRange = !isPast && date > startDate && date < endDate
+  val inRange =
+      !isPast && startDate != null && endDate != null && date > startDate && date < endDate
   val colors = MaterialTheme.colorScheme
   Box(
       modifier =
@@ -201,6 +205,7 @@ private fun CalendarDay(
               .clickable(enabled = !isPast) { onClick(date) }
               .semantics {
                 contentDescription = dateDescription
+                selected = isEndpoint || inRange
                 testTag = TripCalendarTestTags.dayFor(date)
               },
       contentAlignment = Alignment.Center,
@@ -210,6 +215,7 @@ private fun CalendarDay(
         color =
             when {
               isEndpoint -> colors.onPrimary
+              inRange -> colors.onPrimaryContainer
               isPast -> colors.onSurfaceVariant.copy(alpha = 0.55f)
               else -> colors.onBackground
             },

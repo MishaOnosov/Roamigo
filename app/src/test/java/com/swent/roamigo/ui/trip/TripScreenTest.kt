@@ -4,11 +4,14 @@ package com.swent.roamigo.ui.trip
 import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -17,6 +20,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -27,6 +31,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.model.sync.TripSentWork
@@ -64,6 +70,7 @@ class TripScreenTest {
   private var addClicks = 0
   private var shareClicks = 0
   private var photosClicks = 0
+  private var moreClicks = 0
 
   private fun show(
       isSharing: Boolean = false,
@@ -71,7 +78,9 @@ class TripScreenTest {
       memberCount: Int = 2,
       withAddButton: Boolean = false,
       withoutTrip: Boolean = false,
+      scrollingContent: Boolean = false,
       withShareButton: Boolean = false,
+      withMoreButton: Boolean = false,
       sharingStopFailed: Boolean = false,
   ) {
     val date = LocalDate.of(2026, 11, 5)
@@ -97,6 +106,7 @@ class TripScreenTest {
             onFriendsClick = {},
             onAddClick = if (withAddButton) ({ addClicks++ }) else null,
             onShareClick = if (withShareButton) ({ shareClicks++ }) else null,
+            onMoreClick = if (withMoreButton) ({ moreClicks++ }) else null,
             showEndedBanner = sharingStopFailed,
             onRetryStopSharing = if (sharingStopFailed) ({}) else null,
             sentConfirmation = sentConfirmation,
@@ -105,7 +115,11 @@ class TripScreenTest {
               sentConfirmation = null
             },
         ) {
-          Button(onClick = { primaryClicks++ }) { Text("Primary action") }
+          if (scrollingContent) {
+            LazyColumn(Modifier.fillMaxSize()) { items(40) { Text("Row $it") } }
+          } else {
+            Button(onClick = { primaryClicks++ }) { Text("Primary action") }
+          }
         }
       }
     }
@@ -128,7 +142,7 @@ class TripScreenTest {
     this.today = today
     show()
 
-    composeRule.onNodeWithText("09:15 · available offline").assertIsDisplayed()
+    composeRule.onNodeWithText("09:15, available offline").assertIsDisplayed()
     composeRule
         .onNodeWithContentDescription("Trip plan last updated at 09:15, available offline")
         .assertIsDisplayed()
@@ -173,7 +187,7 @@ class TripScreenTest {
     TripSection.entries.forEach { section ->
       composeRule.runOnIdle { selectedTab = section }
       composeRule.onNodeWithText("Offline").assertIsDisplayed()
-      composeRule.onNodeWithText("· last synced $date, 17:05").assertIsDisplayed()
+      composeRule.onNodeWithText("last synced $date, 17:05").assertIsDisplayed()
       composeRule
           .onNodeWithContentDescription("Trip plan last updated at $date, 17:05")
           .assertIsDisplayed()
@@ -204,13 +218,13 @@ class TripScreenTest {
     show()
 
     composeRule.runOnIdle { sentConfirmation = TripSentWork(photos = 1) }
-    composeRule.onNodeWithText("Back online · sent 1 photo").assertIsDisplayed()
+    composeRule.onNodeWithText("Back online, sent 1 photo").assertIsDisplayed()
     composeRule.onNodeWithContentDescription("Dismiss").performClick()
 
-    composeRule.onNodeWithText("Back online · sent 1 photo").assertDoesNotExist()
+    composeRule.onNodeWithText("Back online, sent 1 photo").assertDoesNotExist()
     composeRule.runOnIdle { assertEquals(1, confirmationsShown) }
     composeRule.runOnIdle { sentConfirmation = sentEdits("edit") }
-    composeRule.onNodeWithText("Back online · sent 1 plan change").assertIsDisplayed()
+    composeRule.onNodeWithText("Back online, sent 1 plan change").assertIsDisplayed()
   }
 
   @Test
@@ -226,7 +240,7 @@ class TripScreenTest {
     syncState = TripSyncState.Offline(3)
     show()
 
-    composeRule.onNodeWithText("Offline · 3 waiting").assertIsDisplayed()
+    composeRule.onNodeWithText("Offline, 3 waiting").assertIsDisplayed()
     composeRule
         .onNodeWithContentDescription("Offline, 3 changes or photos waiting to be sent")
         .assertIsDisplayed()
@@ -255,13 +269,13 @@ class TripScreenTest {
 
     composeRule.runOnIdle { syncState = TripSyncState.Offline(1) }
     assertChip(
-        text = "Offline · 1 waiting",
+        text = "Offline, 1 waiting",
         description = "Offline, 1 change or photo waiting to be sent",
     )
 
     composeRule.runOnIdle { syncState = TripSyncState.Offline(2) }
     assertChip(
-        text = "Offline · 2 waiting",
+        text = "Offline, 2 waiting",
         description = "Offline, 2 changes or photos waiting to be sent",
     )
 
@@ -303,7 +317,7 @@ class TripScreenTest {
     syncState = TripSyncState.Offline(12)
     show(withAddButton = true)
 
-    composeRule.onNodeWithText("Offline · 12 waiting").assertIsDisplayed()
+    composeRule.onNodeWithText("Offline, 12 waiting").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.trip_add_button).assertIsDisplayed()
     composeRule.onNodeWithText("Primary action").assertIsDisplayed()
   }
@@ -321,11 +335,11 @@ class TripScreenTest {
     today = firstDay
     show()
 
-    composeRule.onNodeWithText("09:15 · available offline").assertIsDisplayed()
+    composeRule.onNodeWithText("09:15, available offline").assertIsDisplayed()
 
     val date = DateFormat.getMediumDateFormat(composeRule.activity).format(Date.from(refreshedAt))
     composeRule.runOnIdle { today = firstDay.plusDays(1) }
-    composeRule.onNodeWithText("$date, 09:15 · available offline").assertIsDisplayed()
+    composeRule.onNodeWithText("$date, 09:15, available offline").assertIsDisplayed()
   }
 
   @Test
@@ -366,6 +380,32 @@ class TripScreenTest {
       assertEquals(1, primaryClicks)
       assertEquals(TripSection.Itinerary, selectedTab)
     }
+  }
+
+  @Test
+  @Config(qualifiers = "w400dp-h800dp")
+  fun theTallHeaderCollapsesToItsActionsAsTheContentScrolls() {
+    show(withAddButton = true, scrollingContent = true)
+    val open = composeRule.onNodeWithText("Itinerary").getUnclippedBoundsInRoot().top
+
+    composeRule.onNodeWithText("Row 0").performTouchInput { swipeUp() }
+
+    assertTrue(composeRule.onNodeWithText("Itinerary").getUnclippedBoundsInRoot().top < open)
+    composeRule.onNodeWithTag(C.Tag.trip_add_button).assertIsDisplayed().performClick()
+    composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
+    composeRule.runOnIdle { assertEquals(1, addClicks) }
+  }
+
+  @Test
+  @Config(qualifiers = "w320dp-h480dp", fontScale = 2f)
+  fun headerActionsStayReachableAtTheLargestFontOnASmallDisplay() {
+    show(withAddButton = true, withMoreButton = true, isSharing = true)
+
+    composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.trip_add_button).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.trip_more_button).assertIsDisplayed()
+    composeRule.onNodeWithText("Pause sharing").assertIsDisplayed()
+    composeRule.onNodeWithText("Primary action").assertIsDisplayed()
   }
 
   @Test
@@ -561,5 +601,60 @@ class TripScreenTest {
     composeRule.onNodeWithTag(C.Tag.trips_navigation_photos).performClick()
 
     composeRule.runOnIdle { assertEquals(1, photosClicks) }
+  }
+
+  @Test
+  @Config(qualifiers = "w411dp-h891dp")
+  fun aRoomyHeaderShowsShareAddMoreAndTheMembers() {
+    show(withShareButton = true, withAddButton = true, withMoreButton = true)
+
+    composeRule.onNodeWithTag(C.Tag.trip_share_button).assertIsDisplayed()
+    composeRule.onNodeWithTag(C.Tag.trip_add_button).assertIsDisplayed()
+    composeRule.onNodeWithContentDescription("Members").assertIsDisplayed()
+    composeRule.onNodeWithContentDescription("Trip options").assertIsDisplayed().performClick()
+
+    composeRule.runOnIdle { assertEquals(1, moreClicks) }
+  }
+
+  @Test
+  @Config(qualifiers = "w320dp-h800dp")
+  fun aNarrowHeaderGivesTheRoomOfShareToTheName() {
+    show(withShareButton = true, withAddButton = true, withMoreButton = true)
+
+    composeRule.onNodeWithTag(C.Tag.trip_share_button).assertDoesNotExist()
+    composeRule.onNodeWithContentDescription("Members").assertIsDisplayed()
+    assertHeaderFits()
+  }
+
+  @Test
+  @Config(qualifiers = "w320dp-h480dp")
+  fun aSmallHeaderLeavesTheMembersToTheOptions() {
+    show(withShareButton = true, withAddButton = true, withMoreButton = true)
+
+    composeRule.onNodeWithContentDescription("Members").assertDoesNotExist()
+    assertHeaderFits()
+  }
+
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  @Config(qualifiers = "w320dp-h480dp", fontScale = 2f)
+  fun theLargestTextOnASmallScreenKeepsTheNameAndTheOptions() {
+    show(withShareButton = true, withAddButton = true, withMoreButton = true)
+
+    TripSection.entries.forEach { section ->
+      composeRule.runOnIdle { selectedTab = section }
+      assertHeaderFits()
+    }
+  }
+
+  /** The actions stay on screen at full size, and the name keeps a third of a 320dp screen. */
+  private fun assertHeaderFits() {
+    listOf(C.Tag.trip_add_button, C.Tag.trip_more_button).forEach { tag ->
+      composeRule.onNodeWithTag(tag).assertIsDisplayed().assertTouchWidthIsEqualTo(48.dp)
+      assertTrue(composeRule.onNodeWithTag(tag).getUnclippedBoundsInRoot().right <= 320.dp)
+    }
+    val back = composeRule.onNodeWithContentDescription("Back").getUnclippedBoundsInRoot()
+    val add = composeRule.onNodeWithTag(C.Tag.trip_add_button).getUnclippedBoundsInRoot()
+    assertTrue(add.left - back.right >= 106.dp)
   }
 }

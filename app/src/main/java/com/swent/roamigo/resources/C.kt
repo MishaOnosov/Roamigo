@@ -132,6 +132,32 @@ object C {
     const val trip_overview_photos = "trip_overview_photos"
     const val trip_overview_map = "trip_overview_map"
     const val trip_add_button = "trip_add_button"
+    const val trip_more_button = "trip_more_button"
+    const val trip_options_sheet = "trip_options_sheet"
+    const val trip_options_edit = "trip_options_edit"
+    const val trip_options_members = "trip_options_members"
+    const val trip_options_leave = "trip_options_leave"
+    const val trip_leave_sheet = "trip_leave_sheet"
+    const val trip_leave_error = "trip_leave_error"
+    const val trip_leave_confirm = "trip_leave_confirm"
+    const val trip_leave_stay = "trip_leave_stay"
+    const val trip_edit_screen = "trip_edit_screen"
+    const val trip_edit_cities_screen = "trip_edit_cities_screen"
+    const val trip_edit_dates_screen = "trip_edit_dates_screen"
+    const val trip_edit_status = "trip_edit_status"
+    const val trip_edit_leave = "trip_edit_leave"
+    const val trip_edit_name = "trip_edit_name"
+    const val trip_edit_cities = "trip_edit_cities"
+    const val trip_edit_dates = "trip_edit_dates"
+    const val trip_edit_outside = "trip_edit_outside"
+    const val trip_edit_error = "trip_edit_error"
+    const val trip_edit_load_latest = "trip_edit_load_latest"
+    const val trip_edit_save = "trip_edit_save"
+    const val trip_edit_delete = "trip_edit_delete"
+    const val trip_edit_done = "trip_edit_done"
+    const val trip_edit_retry = "trip_edit_retry"
+    const val trip_edit_back = "trip_edit_back"
+    const val trip_edit_discard_confirm = "trip_edit_discard_confirm"
     const val trip_member_avatars = "trip_member_avatars"
     const val trip_add_sheet = "trip_add_sheet"
     const val trip_members_screen = "trip_members_screen"
@@ -159,6 +185,14 @@ object C {
     const val friends_directory_send_error = "friends_directory_send_error"
     const val friends_directory_dismiss_error = "friends_directory_dismiss_error"
     const val profile_log_out_confirm = "profile_screen_log_out_confirm"
+    const val profile_delete_account = "profile_screen_delete_account"
+    const val delete_account_screen = "delete_account_screen"
+    const val delete_account_close = "delete_account_close"
+    const val delete_account_delete = "delete_account_delete"
+    const val delete_account_keep = "delete_account_keep"
+    const val delete_account_confirm = "delete_account_confirm"
+    const val delete_account_progress = "delete_account_progress"
+    const val delete_account_error = "delete_account_error"
     const val friends_avatar_prefix = "friends_avatar_"
     const val friends_view_map_prefix = "friends_view_map_"
     const val friends_shared_trip_prefix = "friends_shared_trip_"
@@ -185,16 +219,20 @@ object C {
     const val itinerary_list = "itinerary_list"
     const val itinerary_offline_banner = "itinerary_offline_banner"
     const val itinerary_unplaced_failures = "itinerary_unplaced_failures"
-    const val itinerary_place_icon = "itinerary_place_icon"
     const val itinerary_retry = "itinerary_retry"
-    const val itinerary_add_activity = "itinerary_add_activity"
+    const val itinerary_photo_credits = "itinerary_photo_credits"
+
+    /** The button that sorts [day]. */
+    fun itinerarySort(day: LocalDate) = "itinerary_sort_" + day
+
+    /** The square that adds to [day]. */
+    fun itineraryAdd(day: LocalDate) = "itinerary_add_" + day
+
     const val itinerary_waiting_suggestions = "itinerary_waiting_suggestions"
     const val itinerary_removal_snackbar = "itinerary_removal_snackbar"
 
     const val itinerary_suggest_place = "itinerary_suggest_place"
     const val itinerary_open_map = "itinerary_open_map"
-
-    fun itineraryDistance(activityId: String) = "itinerary_distance_" + activityId
 
     fun itineraryDay(day: LocalDate) = "itinerary_day_" + day
 
@@ -340,6 +378,7 @@ object C {
     const val photo_preview_save = "photo_preview_save"
     const val photo_preview_retake = "photo_preview_retake"
     const val photo_preview_error = "photo_preview_error"
+    const val photo_preview_date_unknown = "photo_preview_date_unknown"
     const val photo_preview_location = "photo_preview_location"
   }
 }

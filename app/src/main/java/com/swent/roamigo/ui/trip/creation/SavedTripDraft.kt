@@ -65,14 +65,21 @@ internal object CreateTripSavedStateKeys {
           DESTINATION_LATITUDES,
           DESTINATION_LONGITUDES,
           DESTINATION_GEONAME_IDS,
+          TRIPMATE_IDS_KEY,
+          TRIPMATE_NAMES_KEY,
       )
 }
 
 /** Saves the user's selections from [state] so they survive process death. */
 internal fun SavedStateHandle.saveTripDraft(state: CreateTripUiState) {
   val destinations = state.selectedDestinations
-  this[START_DATE] = state.startDate.toString()
-  this[END_DATE] = state.endDate.toString()
+  if (state.startDate == null || state.endDate == null) {
+    remove<String>(START_DATE)
+    remove<String>(END_DATE)
+  } else {
+    this[START_DATE] = state.startDate.toString()
+    this[END_DATE] = state.endDate.toString()
+  }
   this[SELECTING_END_DATE] = state.isSelectingEndDate
   this[DESTINATION_IDS] = ArrayList(destinations.map { it.stableId })
   this[DESTINATION_KINDS] = ArrayList(destinations.map { it.kind.name })
@@ -82,12 +89,13 @@ internal fun SavedStateHandle.saveTripDraft(state: CreateTripUiState) {
   this[DESTINATION_LATITUDES] = destinations.map { it.latitude }.toDoubleArray()
   this[DESTINATION_LONGITUDES] = destinations.map { it.longitude }.toDoubleArray()
   this[DESTINATION_GEONAME_IDS] = destinations.map { it.geonameId }.toIntArray()
+  saveTripmates(state.selectedTripmates)
 }
 
 /**
  * Reads back the selections saved by [saveTripDraft], rejecting any that fail validation.
  *
- * @param today The first day the user can still pick; earlier saved dates are replaced.
+ * @param today The first day the user can still pick; earlier saved dates are dropped.
  */
 internal fun SavedStateHandle.restoreTripDraft(today: LocalDate): SavedTripDraft {
   if (CreateTripSavedStateKeys.DRAFT.none { contains(it) }) return SavedTripDraft.None
@@ -110,9 +118,12 @@ internal fun SavedStateHandle.clearTripDraft() {
 }
 
 private fun SavedStateHandle.readTripDraft(today: LocalDate): CreateTripUiState {
-  val startDate = LocalDate.parse(value<String>(START_DATE))
-  val endDate = LocalDate.parse(value<String>(END_DATE))
-  require(!endDate.isBefore(startDate))
+  // A draft without dates saves neither of them; one alone means the draft is damaged.
+  val dates =
+      if (contains(START_DATE) || contains(END_DATE)) {
+        LocalDate.parse(value<String>(START_DATE))..LocalDate.parse(value<String>(END_DATE))
+      } else null
+  require(dates == null || !dates.isEmpty())
 
   val ids = strings(DESTINATION_IDS)
   val kinds = strings(DESTINATION_KINDS)
@@ -152,25 +163,16 @@ private fun SavedStateHandle.readTripDraft(today: LocalDate): CreateTripUiState 
       }
   require(destinations.distinctBy { it.stableId }.size == destinations.size)
 
-  val restored =
-      CreateTripUiState(
-          selectedDestinations = destinations,
-          visibleMonth = YearMonth.from(startDate),
-          startDate = startDate,
-          endDate = endDate,
-          isSelectingEndDate = value(SELECTING_END_DATE),
-      )
-  // Dates that have passed can no longer be picked, so the user starts from today again.
-  return if (startDate.isBefore(today)) {
-    restored.copy(
-        visibleMonth = YearMonth.from(today),
-        startDate = today,
-        endDate = today.plusDays(DEFAULT_TRIP_DURATION_DAYS - 1),
-        isSelectingEndDate = false,
-    )
-  } else {
-    restored
-  }
+  // Dates that have passed can no longer be picked, so the user chooses again.
+  val kept = dates?.takeUnless { it.start.isBefore(today) }
+  return CreateTripUiState(
+      selectedDestinations = destinations,
+      visibleMonth = YearMonth.from(kept?.start ?: today),
+      startDate = kept?.start,
+      endDate = kept?.endInclusive,
+      isSelectingEndDate = kept != null && value(SELECTING_END_DATE),
+      selectedTripmates = readTripmates(),
+  )
 }
 
 private inline fun <reified T : Any> SavedStateHandle.value(key: String): T =
