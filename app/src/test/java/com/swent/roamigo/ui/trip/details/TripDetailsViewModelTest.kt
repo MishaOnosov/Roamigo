@@ -123,8 +123,30 @@ class TripDetailsViewModelTest {
           it.loadFailed
         }
 
-    assertEquals(TripDetailsUiState(suggestedPlaces = 1, loadFailed = true), state)
+    assertEquals(
+        TripDetailsUiState(suggestedPlaces = 1, loadFailed = true, nothingAhead = true),
+        state,
+    )
   }
+
+  @Test
+  fun theNextStopIsTheEarliestPlannedPlaceStillToCome() = runTest {
+    val past = timed("past", now.minusSeconds(60))
+    val later = timed("later", now.plusSeconds(7200))
+    val next = timed("next", now.plusSeconds(3600))
+    val untimed = place("untimed", ActivityType.ACCEPTED, null)
+
+    val state =
+        viewModel(current(past, later, next, untimed), InMemoryVoteRepository()).uiState.first {
+          it.openVotes != null
+        }
+
+    assertEquals("next", state.nextStop?.id)
+    assertEquals(false, state.nothingAhead)
+  }
+
+  private fun timed(id: String, start: java.time.Instant) =
+      place(id, ActivityType.ACCEPTED, null).copy(startTime = Timestamp(start.epochSecond, 0))
 
   @Test
   fun aVoteStopsCountingOnceItsClosingTimePasses() = runTest {

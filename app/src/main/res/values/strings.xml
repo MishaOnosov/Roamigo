@@ -129,6 +129,10 @@
     <!-- Trips Home -->
     <string name="trips_title">Your trips</string>
     <string name="trips_next_up">Next up</string>
+    <string name="trip_overview_next_stop">Next up, %1$s</string>
+    <string name="trip_overview_nothing_ahead">Nothing planned next</string>
+    <string name="trip_overview_nothing_ahead_detail">Open the plan to add a place.</string>
+    <string name="trip_overview_vote_action">Vote (%1$d)</string>
     <string name="trips_open_today">Open today</string>
     <string name="trips_open_trip">Open trip</string>
     <string name="trips_loading">Loading your trips…</string>

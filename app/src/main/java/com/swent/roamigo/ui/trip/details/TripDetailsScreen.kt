@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,6 +32,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -41,11 +44,17 @@ import com.swent.roamigo.R
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButton
+import com.swent.roamigo.ui.map.TripMarkerUiState
+import com.swent.roamigo.ui.map.UriNavigator
+import com.swent.roamigo.ui.map.openDirectionsOrTellUser
+import com.swent.roamigo.ui.map.rememberUriNavigator
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.TripActivityObservation
+import com.swent.roamigo.ui.trip.creation.components.TripButton
 import com.swent.roamigo.ui.trip.itinerary.TripLoadError
 import com.swent.roamigo.ui.trip.voting.components.VoteErrorContent
 import java.time.Clock
+import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun TripDetailsRoute(
@@ -103,6 +112,7 @@ internal fun TripDetailsScreen(
     onPhotosClick: () -> Unit,
     onMapClick: () -> Unit,
     modifier: Modifier = Modifier,
+    uriNavigator: UriNavigator = rememberUriNavigator(),
 ) {
   val unavailable =
       if (state.loadFailed) stringResource(R.string.trip_overview_unavailable) else null
@@ -133,6 +143,8 @@ internal fun TripDetailsScreen(
         val travelers = memberCount?.let {
           pluralStringResource(R.plurals.trip_overview_travelers, it, it)
         }
+        state.nextStop?.let { NextStopCard(it, uriNavigator) }
+        if (state.nothingAhead && tripError == null) NothingAheadCard(onPlacesClick)
         SummaryCard(
             icon = Icons.Outlined.Group,
             title = R.string.trip_overview_members,
@@ -181,7 +193,8 @@ internal fun TripDetailsScreen(
             tag = C.Tag.trip_overview_votes,
             onClick = onVotesClick,
         ) {
-          Count(state.openVotes)
+          // An open vote asks to be acted on, not only counted.
+          state.openVotes?.let { if (it > 0) VotePill(it) else Count(it) }
         }
         SummaryCard(
             icon = Icons.Outlined.PhotoCamera,
@@ -202,9 +215,100 @@ internal fun TripDetailsScreen(
   }
 }
 
+/** The next stop of the trip, with the way to get there in a maps app. */
+@Composable
+private fun NextStopCard(stop: NextStop, uriNavigator: UriNavigator) {
+  val context = LocalContext.current
+  val locale = LocalConfiguration.current.locales[0]
+  Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag(C.Tag.trip_overview_next_stop),
+        color = MaterialTheme.colorScheme.inverseSurface,
+        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+      Column(Modifier.padding(20.dp)) {
+        Text(
+            stringResource(
+                R.string.trip_overview_next_stop,
+                DateTimeFormatter.ofPattern("EEE d MMM", locale).format(stop.start),
+            ),
+            style = MaterialTheme.typography.labelMedium,
+        )
+        Text(
+            DateTimeFormatter.ofPattern("HH:mm", locale).format(stop.start),
+            style = MaterialTheme.typography.displayMedium,
+        )
+        Text(stop.name, style = MaterialTheme.typography.headlineSmall)
+        if (stop.placeName != stop.name) {
+          Text(stop.placeName, style = MaterialTheme.typography.bodyMedium)
+        }
+      }
+    }
+    TripButton(
+        text = stringResource(R.string.trip_map_activity_directions),
+        onClick = {
+          openDirectionsOrTellUser(
+              context,
+              uriNavigator,
+              TripMarkerUiState(
+                  id = stop.id,
+                  tripId = stop.tripId,
+                  title = stop.name,
+                  locationName = stop.placeName,
+                  latitude = stop.latitude,
+                  longitude = stop.longitude,
+              ),
+          )
+        },
+        container = MaterialTheme.colorScheme.secondary,
+        content = MaterialTheme.colorScheme.onSecondary,
+        modifier = Modifier.testTag(C.Tag.trip_overview_directions),
+    )
+  }
+}
+
+/** Says that the plan has nothing left, and leads to it. */
+@Composable
+private fun NothingAheadCard(onPlacesClick: () -> Unit) {
+  Surface(
+      onClick = onPlacesClick,
+      modifier = Modifier.fillMaxWidth().testTag(C.Tag.trip_overview_nothing_ahead),
+      color = MaterialTheme.colorScheme.secondaryContainer,
+      contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+      shape = MaterialTheme.shapes.medium,
+  ) {
+    Column(Modifier.padding(20.dp)) {
+      Text(
+          stringResource(R.string.trip_overview_nothing_ahead),
+          style = MaterialTheme.typography.headlineSmall,
+      )
+      Text(
+          stringResource(R.string.trip_overview_nothing_ahead_detail),
+          style = MaterialTheme.typography.bodyMedium,
+      )
+    }
+  }
+}
+
 @Composable
 private fun Count(count: Int?) {
   if (count != null) Pill(count.toString())
+}
+
+@Composable
+private fun VotePill(open: Int) {
+  Surface(
+      color = MaterialTheme.colorScheme.secondary,
+      contentColor = MaterialTheme.colorScheme.onSecondary,
+      shape = CircleShape,
+  ) {
+    Text(
+        stringResource(R.string.trip_overview_vote_action, open),
+        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+        style = MaterialTheme.typography.labelLarge,
+    )
+  }
 }
 
 @Composable
@@ -236,7 +340,7 @@ private fun SummaryCard(
       modifier = Modifier.fillMaxWidth().testTag(tag),
       color = MaterialTheme.colorScheme.surfaceVariant,
       contentColor = MaterialTheme.colorScheme.onSurface,
-      shape = RoundedCornerShape(14.dp),
+      shape = MaterialTheme.shapes.medium,
   ) {
     Row(
         Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
