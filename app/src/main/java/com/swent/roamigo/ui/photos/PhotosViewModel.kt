@@ -101,7 +101,7 @@ class PhotosViewModel(
   // The file the camera is writing into, until it reports back. It is kept in the saved state
   // because Android may kill the app while the camera is open.
   private var captureFile: File?
-    get() = savedStateHandle.get<String>(CAPTURE_FILE_KEY)?.let(::File)
+    get() = savedPhotoFile(CAPTURE_FILE_KEY)
     set(value) = savedStateHandle.set(CAPTURE_FILE_KEY, value?.path)
 
   // The photo being copied from the gallery and the file it is copied into. They are kept in the
@@ -445,10 +445,22 @@ class PhotosViewModel(
   }
 
   /** Copies again the photo that was being copied when the process was killed. */
+  /**
+   * The photo file saved under [key], or null. Saved state can be seeded by an intent, so a path is
+   * only used when it is one of the app's own photos.
+   */
+  private fun savedPhotoFile(key: String): File? =
+      savedStateHandle.get<String>(key)?.let(::File)?.takeIf(repository::isPhotoFile)
+
   private fun restoreImport() {
     val source = savedStateHandle.get<String>(IMPORT_SOURCE_KEY) ?: return
-    val target = savedStateHandle.get<String>(IMPORT_FILE_KEY)?.let(::File)
-    startImport(source, target ?: repository.newPhotoFile())
+    val target = savedPhotoFile(IMPORT_FILE_KEY)
+    // The photo picker only returns content addresses, and the target is always a new photo.
+    if (!source.startsWith("content://") || target == null) {
+      IMPORT_KEYS.forEach { savedStateHandle.remove<Any>(it) }
+      return
+    }
+    startImport(source, target)
   }
 
   private fun startLocationFetch(budget: Duration) {
@@ -551,7 +563,7 @@ class PhotosViewModel(
 
   /** Brings back the preview that was open when the process was killed, and its position. */
   private fun restorePreview() {
-    val file = savedStateHandle.get<String>(PREVIEW_FILE_KEY)?.let(::File)
+    val file = savedPhotoFile(PREVIEW_FILE_KEY)
     if (file == null || !file.exists()) {
       // Without its photo the position belongs to nothing.
       PREVIEW_KEYS.forEach { savedStateHandle.remove<Any>(it) }

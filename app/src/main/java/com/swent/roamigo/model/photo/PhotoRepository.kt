@@ -26,6 +26,9 @@ interface PhotoRepository {
   /** An empty file in the app's photo folder, to write a new photo into. */
   fun newPhotoFile(): File
 
+  /** Whether [file] is in the folder that [newPhotoFile] creates files in. */
+  fun isPhotoFile(file: File): Boolean
+
   /** The file of a waiting photo, e.g. to show it. */
   fun fileOf(photo: PendingPhoto): File
 

@@ -19,6 +19,18 @@ class PhotoFileStoreTest {
   }
 
   @Test
+  fun onlyFilesDirectlyInItsFolderArePhotoFiles() {
+    val (store, directory) = store()
+
+    assertTrue(store.isPhotoFile(store.newFile()))
+    assertFalse(store.isPhotoFile(directory))
+    assertFalse(store.isPhotoFile(File(folder.root, "other.jpg")))
+    assertFalse(store.isPhotoFile(File(directory, "../other.jpg")))
+    assertFalse(store.isPhotoFile(File(directory, "nested/other.jpg")))
+    assertFalse(store.isPhotoFile(File(folder.root, "photos-copy/other.jpg")))
+  }
+
+  @Test
   fun createsItsFolderOnFirstUse() {
     val (store, directory) = store()
     assertFalse(directory.exists())
