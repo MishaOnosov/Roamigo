@@ -227,6 +227,35 @@ class DatesScreenTest {
     composeRule.onNodeWithTag(DateSummaryTestTags.DURATION_SUMMARY).assertIsDisplayed()
   }
 
+  @Test
+  fun quickChoicesSetAWholeRangeAndClearForgetsIt() {
+    val ranges = mutableListOf<Pair<LocalDate, LocalDate>>()
+    var cleared = 0
+    composeRule.setContent {
+      RoamigoTheme {
+        DatesScreen(
+            uiState = validDraft(),
+            onBack = {},
+            onClose = {},
+            onSetDates = {},
+            onPreviousMonth = {},
+            onNextMonth = {},
+            onSelectDate = {},
+            onSelectRange = { start, end -> ranges += start to end },
+            onClear = { cleared++ },
+        )
+      }
+    }
+
+    composeRule.onNodeWithTag(DatesScreenTestTags.quick(QuickDates.ONE_WEEK)).performClick()
+    composeRule.onNodeWithTag(DatesScreenTestTags.CLEAR).performClick()
+
+    composeRule.runOnIdle {
+      assertEquals(listOf(futureMonth.atDay(5) to futureMonth.atDay(11)), ranges)
+      assertEquals(1, cleared)
+    }
+  }
+
   private fun showScreen(
       state: () -> CreateTripUiState = { validDraft() },
       modifier: Modifier = Modifier,

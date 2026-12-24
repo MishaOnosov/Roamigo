@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -201,6 +202,15 @@ private fun CalendarDay(
                     isPast -> colors.surfaceVariant
                     else -> colors.surface
                   }
+              )
+              // Today keeps a ring so that the past days are easy to tell from it.
+              .border(
+                  BorderStroke(
+                      1.5.dp,
+                      if (date == LocalDate.now() && !isEndpoint) colors.primary
+                      else Color.Transparent,
+                  ),
+                  RoundedCornerShape(10.dp),
               )
               .clickable(enabled = !isPast) { onClick(date) }
               .semantics {

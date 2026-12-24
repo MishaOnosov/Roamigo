@@ -429,6 +429,24 @@ class CreateTripViewModel(
       }
     }
   }
+
+  /** Chooses both ends at once and shows the month of the first day; past ranges are ignored. */
+  fun selectRange(start: LocalDate, end: LocalDate) {
+    if (start.isBefore(LocalDate.now()) || end.isBefore(start)) return
+    edit {
+      it.copy(
+          startDate = start,
+          endDate = end,
+          isSelectingEndDate = false,
+          visibleMonth = YearMonth.from(start),
+      )
+    }
+  }
+
+  /** Forgets the chosen dates. */
+  fun clearDates() {
+    edit { it.copy(startDate = null, endDate = null, isSelectingEndDate = false) }
+  }
 }
 
 private const val DESTINATION_SEARCH_DEBOUNCE_MS = 300L

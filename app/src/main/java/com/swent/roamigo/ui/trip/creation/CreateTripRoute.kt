@@ -118,6 +118,13 @@ fun CreateTripRoute(
             onPreviousMonth = creationViewModel::showPreviousMonth,
             onNextMonth = creationViewModel::showNextMonth,
             onSelectDate = creationViewModel::selectDate,
+            onSelectRange = creationViewModel::selectRange,
+            onClear = creationViewModel::clearDates,
+            onRequestPhoto = {
+              state.selectedDestinations
+                  .firstOrNull()
+                  ?.let(creationViewModel::requestDestinationPhoto)
+            },
         )
     PlanTripStep.TRIPMATES -> {
       val tripmatesViewModel =
