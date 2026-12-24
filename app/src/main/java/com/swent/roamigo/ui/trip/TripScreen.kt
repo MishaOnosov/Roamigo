@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
@@ -70,11 +72,13 @@ import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.components.EndedTripBanner
 import com.swent.roamigo.ui.trip.components.TripMemberAvatars
 import com.swent.roamigo.ui.trip.components.TripSyncLine
+import com.swent.roamigo.ui.trip.creation.components.LightStatusBarContent
 import com.swent.roamigo.ui.trips.components.PhotoTextColor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 
 /** What the header of a trip shows. */
 internal data class TripHeaderUiState(
@@ -159,74 +163,97 @@ internal fun TripScreen(
   val short = textHeight < SHORT_HEIGHT_DP
   // Each tab starts with the header open.
   val collapse = remember(selectedTab, landscape, short) { HeaderCollapse() }
-  Column(modifier.fillMaxSize().safeDrawingPadding().nestedScroll(collapse.connection)) {
-    if (compact || cramped) {
-      TripCompactRow(
-          trip = trip,
-          landscape = landscape,
-          onBack = onBack,
-          onMembersClick = onMembersClick,
-          onAddClick = onAddClick,
-          onMoreClick = onMoreClick,
-          // The options list the members too, so the name gets the room of their pictures first.
-          showMembers = onMoreClick == null || textWidth >= NARROW_WIDTH_DP,
-          onPauseSharing = pauseSharing,
-          syncLine = syncLine.takeIf { syncInHeader },
-      )
-    } else {
-      TripHeader(
-          tripId = tripId,
-          trip = trip,
-          photo = photo,
-          collapse = collapse,
-          landscape = landscape,
-          short = short,
-          narrow = textWidth < NARROW_WIDTH_DP,
-          onBack = onBack,
-          onMembersClick = onMembersClick,
-          onAddClick = onAddClick,
-          // The share button only repeats Invite on Details, so the name gets its room first.
-          onShareClick =
-              onShareClick.takeIf {
-                landscape || (textHeight >= SHORT_HEIGHT_DP && textWidth >= NARROW_WIDTH_DP)
-              },
-          onMoreClick = onMoreClick,
-          onPauseSharing = pauseSharing,
-          syncLine = syncLine.takeIf { syncInHeader },
+  // The details of a trip are drawn over its photo, where the screen leaves room for one.
+  val immersive = selectedTab == TripSection.Detail && !cramped
+  var backdropLoaded by remember(photo?.imageUrl) { mutableStateOf(false) }
+  if (immersive) LightStatusBarContent()
+  Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    if (immersive) TripPhotoBackdrop(photo) { backdropLoaded = it }
+    Column(Modifier.fillMaxSize().safeDrawingPadding().nestedScroll(collapse.connection)) {
+      if (compact || cramped) {
+        TripCompactRow(
+            trip = trip,
+            landscape = landscape,
+            onBack = onBack,
+            onMembersClick = onMembersClick,
+            onAddClick = onAddClick,
+            onMoreClick = onMoreClick,
+            // The options list the members too, so the name gets the room of their pictures first.
+            showMembers = onMoreClick == null || textWidth >= NARROW_WIDTH_DP,
+            onPauseSharing = pauseSharing,
+            syncLine = syncLine.takeIf { syncInHeader },
+        )
+      } else {
+        TripHeader(
+            tripId = tripId,
+            trip = trip,
+            photo = photo,
+            collapse = collapse,
+            landscape = landscape,
+            short = short,
+            narrow = textWidth < NARROW_WIDTH_DP,
+            onBack = onBack,
+            onMembersClick = onMembersClick,
+            onAddClick = onAddClick,
+            // The share button only repeats Invite on Details, so the name gets its room first.
+            onShareClick =
+                onShareClick.takeIf {
+                  landscape || (textHeight >= SHORT_HEIGHT_DP && textWidth >= NARROW_WIDTH_DP)
+                },
+            onMoreClick = onMoreClick,
+            onPauseSharing = pauseSharing,
+            syncLine = syncLine.takeIf { syncInHeader },
+            overBackdrop = immersive,
+            backdropLoaded = backdropLoaded,
+            today = today,
+        )
+      }
+      if (showEndedBanner) {
+        EndedTripBanner(
+            Modifier.padding(horizontal = Spacing.screenPadding, vertical = Spacing.small)
+        )
+      }
+      if (onRetryStopSharing != null) {
+        // Its error colour needs a plain background.
+        Surface(color = MaterialTheme.colorScheme.background) {
+          SharingStopError(onRetryStopSharing)
+        }
+      }
+      if (!compact)
+          TripTabRow(selectedTab, scrollable = cramped, onTabSelected, onPhoto = immersive)
+      if (!syncInHeader) {
+        syncLine(
+            if (immersive) {
+              Modifier.padding(horizontal = Spacing.screenPadding)
+                  .padding(top = Spacing.small)
+                  .background(MaterialTheme.colorScheme.background, CircleShape)
+                  .padding(horizontal = Spacing.medium, vertical = Spacing.extraSmall)
+            } else {
+              Modifier.fillMaxWidth()
+                  .padding(horizontal = Spacing.screenPadding)
+                  .padding(top = Spacing.medium, bottom = Spacing.extraSmall)
+            }
+        )
+      }
+      Box(Modifier.weight(1f)) {
+        CompositionLocalProvider(LocalTripOnPhoto provides immersive) { content() }
+        SnackbarHost(
+            snackbars,
+            Modifier.align(Alignment.BottomCenter).testTag(C.Tag.trip_sync_confirmation),
+        )
+      }
+      // Trips, Map and Friends leave the trip; Photos opens this trip's own. A trip belongs to the
+      // Trips destination, so that one stays highlighted on its tabs.
+      AppBottomBar(
+          onTripsClick = onTripsClick,
+          onMapClick = onMapClick,
+          onFriendsClick = onFriendsClick,
+          tripsSelected = selectedTab.isTab,
+          mapSelected = selectedTab == TripSection.Map,
+          onPhotosClick = onPhotosClick,
+          photosSelected = selectedTab == TripSection.Photos,
       )
     }
-    if (showEndedBanner) {
-      EndedTripBanner(
-          Modifier.padding(horizontal = Spacing.screenPadding, vertical = Spacing.small)
-      )
-    }
-    if (onRetryStopSharing != null) SharingStopError(onRetryStopSharing)
-    if (!compact) TripTabRow(selectedTab, scrollable = cramped, onTabSelected)
-    if (!syncInHeader) {
-      syncLine(
-          Modifier.fillMaxWidth()
-              .padding(horizontal = Spacing.screenPadding)
-              .padding(top = Spacing.medium, bottom = Spacing.extraSmall)
-      )
-    }
-    Box(Modifier.weight(1f)) {
-      content()
-      SnackbarHost(
-          snackbars,
-          Modifier.align(Alignment.BottomCenter).testTag(C.Tag.trip_sync_confirmation),
-      )
-    }
-    // Trips, Map and Friends leave the trip; Photos opens this trip's own. A trip belongs to the
-    // Trips destination, so that one stays highlighted on its tabs.
-    AppBottomBar(
-        onTripsClick = onTripsClick,
-        onMapClick = onMapClick,
-        onFriendsClick = onFriendsClick,
-        tripsSelected = selectedTab.isTab,
-        mapSelected = selectedTab == TripSection.Map,
-        onPhotosClick = onPhotosClick,
-        photosSelected = selectedTab == TripSection.Photos,
-    )
   }
 }
 
@@ -257,6 +284,9 @@ private fun TripHeader(
     onMoreClick: (() -> Unit)?,
     onPauseSharing: (() -> Unit)?,
     syncLine: (@Composable (Modifier) -> Unit)?,
+    overBackdrop: Boolean,
+    backdropLoaded: Boolean,
+    today: LocalDate,
 ) {
   val membersBeside = landscape || short
   var photoLoaded by remember(photo?.imageUrl) { mutableStateOf(false) }
@@ -276,14 +306,15 @@ private fun TripHeader(
     }
   }
   val credit: @Composable () -> Unit = {
-    if (photo != null && photoLoaded) PhotoCreditButton { showCredits = true }
+    val shown = if (overBackdrop) backdropLoaded else photoLoaded
+    if (photo != null && shown) PhotoCreditButton { showCredits = true }
   }
   val actions: @Composable RowScope.() -> Unit = {
     if (onShareClick != null) ShareButton(onShareClick)
     if (onAddClick != null) AddButton(onAddClick)
     if (onMoreClick != null) MoreButton(onMoreClick)
   }
-  TripPhotoHeader(tripId, photo, onPhotoLoaded = { photoLoaded = it }) {
+  TripPhotoHeader(tripId, photo, { photoLoaded = it }, overBackdrop = overBackdrop) {
     // The end padding keeps the members visible when no button follows them.
     Column(Modifier.fillMaxWidth().padding(end = Spacing.small)) {
       if (membersBeside) {
@@ -343,9 +374,21 @@ private fun TripHeader(
                 Modifier.padding(start = Spacing.screenPadding, bottom = Spacing.medium)
                     .graphicsLayer { alpha = 1f - collapse.fraction }
             ) {
+              if (overBackdrop && today >= trip.startDate && today <= trip.endDate) {
+                Text(
+                    stringResource(
+                        R.string.trip_day_of,
+                        ChronoUnit.DAYS.between(trip.startDate, today).toInt() + 1,
+                        ChronoUnit.DAYS.between(trip.startDate, trip.endDate).toInt() + 1,
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+              }
               Text(
                   trip.name,
-                  style = MaterialTheme.typography.displayMedium,
+                  style =
+                      if (overBackdrop) MaterialTheme.typography.displayLarge
+                      else MaterialTheme.typography.displayMedium,
                   maxLines = 2,
                   overflow = TextOverflow.Ellipsis,
               )
@@ -527,8 +570,10 @@ private fun TripTabRow(
     selectedTab: TripSection,
     scrollable: Boolean,
     onTabSelected: (TripSection) -> Unit,
+    onPhoto: Boolean,
 ) {
-  val background = MaterialTheme.colorScheme.background
+  val background = if (onPhoto) Color.Transparent else MaterialTheme.colorScheme.background
+  val content = if (onPhoto) PhotoTextColor else MaterialTheme.colorScheme.onSurface
   val tabs: @Composable () -> Unit = {
     TripSection.entries
         .filter { it.isTab }
@@ -544,6 +589,7 @@ private fun TripTabRow(
     SecondaryScrollableTabRow(
         selectedTabIndex = selectedTab.ordinal,
         containerColor = background,
+        contentColor = content,
         edgePadding = 0.dp,
         tabs = tabs,
     )
@@ -551,6 +597,7 @@ private fun TripTabRow(
     SecondaryTabRow(
         selectedTabIndex = selectedTab.ordinal,
         containerColor = background,
+        contentColor = content,
         tabs = tabs,
     )
   }

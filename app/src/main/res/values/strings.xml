@@ -129,6 +129,8 @@
     <!-- Trips Home -->
     <string name="trips_title">Your trips</string>
     <string name="trips_next_up">Next up</string>
+    <string name="trip_overview_add_place">Add a place</string>
+    <string name="trip_day_of">Day %1$d of %2$d in</string>
     <string name="trip_overview_next_stop">Next up, %1$s</string>
     <string name="trip_overview_nothing_ahead">Nothing planned next</string>
     <string name="trip_overview_nothing_ahead_detail">Open the plan to add a place.</string>

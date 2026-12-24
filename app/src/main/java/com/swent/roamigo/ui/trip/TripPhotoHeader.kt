@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
@@ -31,20 +32,31 @@ import coil.compose.AsyncImage
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.ui.components.PHOTO_FADE_IN_MILLIS
 import com.swent.roamigo.ui.components.sharedTripBounds
+import com.swent.roamigo.ui.trip.creation.components.photoShade
 import com.swent.roamigo.ui.trips.components.PHOTO_TEXT_SCRIM_ALPHA
 import com.swent.roamigo.ui.trips.components.PhotoTextColor
 
 /**
  * The background of the trip's header: the destination's [photo] with rounded bottom corners, on a
  * plain colour until it has loaded or when there is none. [content] is drawn over it in white.
+ *
+ * @param overBackdrop whether a full-screen photo is already behind, so none is drawn here.
  */
 @Composable
 internal fun TripPhotoHeader(
     tripId: String?,
     photo: DestinationPhoto?,
     onPhotoLoaded: (Boolean) -> Unit,
+    overBackdrop: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
+  if (overBackdrop) {
+    // The backdrop reports the photo itself; the header only has to leave it visible.
+    Box(Modifier.fillMaxWidth().sharedTripBounds(tripId)) {
+      CompositionLocalProvider(LocalContentColor provides PhotoTextColor) { content() }
+    }
+    return
+  }
   var loaded by remember(photo?.imageUrl) { mutableStateOf(false) }
   val photoAlpha by
       animateFloatAsState(
@@ -124,3 +136,24 @@ private val HeaderShape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28
 
 /** Dark in both colour schemes, so that the white text over it stays readable. */
 private val HeaderFallbackColor = Color(0xFF0B5E7A)
+
+/**
+ * The destination's photo behind a whole screen, darkened towards the bottom so that white text and
+ * glass cards on it stay readable.
+ */
+@Composable
+internal fun TripPhotoBackdrop(photo: DestinationPhoto?, onPhotoLoaded: (Boolean) -> Unit) {
+  Box(Modifier.fillMaxSize().background(HeaderFallbackColor)) {
+    if (photo != null) {
+      AsyncImage(
+          model = photo.imageUrl,
+          contentDescription = null,
+          modifier = Modifier.matchParentSize(),
+          contentScale = ContentScale.Crop,
+          onSuccess = { onPhotoLoaded(true) },
+          onError = { onPhotoLoaded(false) },
+      )
+    }
+    Box(Modifier.matchParentSize().background(photoShade))
+  }
+}

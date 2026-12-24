@@ -3,13 +3,16 @@ package com.swent.roamigo.ui.trip.details
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,8 +32,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -49,10 +52,12 @@ import com.swent.roamigo.ui.map.UriNavigator
 import com.swent.roamigo.ui.map.openDirectionsOrTellUser
 import com.swent.roamigo.ui.map.rememberUriNavigator
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.LocalTripOnPhoto
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.creation.components.TripButton
 import com.swent.roamigo.ui.trip.itinerary.TripLoadError
 import com.swent.roamigo.ui.trip.voting.components.VoteErrorContent
+import com.swent.roamigo.ui.trips.components.PhotoTextColor
 import java.time.Clock
 import java.time.format.DateTimeFormatter
 
@@ -131,85 +136,103 @@ internal fun TripDetailsScreen(
       ) {
         // The cards stay when the trip cannot be read: photos and the map still work offline.
         if (tripError != null) {
-          VoteErrorContent(
-              when (tripError) {
-                TripLoadError.NOT_FOUND -> R.string.itinerary_trip_not_found
-                TripLoadError.UNAVAILABLE_OFFLINE -> R.string.trip_unavailable_offline
-                TripLoadError.FAILED -> R.string.trip_map_trip_load_error
-              },
-              onRetryTrip,
-          )
+          Surface(shape = MaterialTheme.shapes.medium) {
+            VoteErrorContent(
+                when (tripError) {
+                  TripLoadError.NOT_FOUND -> R.string.itinerary_trip_not_found
+                  TripLoadError.UNAVAILABLE_OFFLINE -> R.string.trip_unavailable_offline
+                  TripLoadError.FAILED -> R.string.trip_map_trip_load_error
+                },
+                onRetryTrip,
+            )
+          }
         }
         val travelers = memberCount?.let {
           pluralStringResource(R.plurals.trip_overview_travelers, it, it)
         }
         state.nextStop?.let { NextStopCard(it, uriNavigator) }
         if (state.nothingAhead && tripError == null) NothingAheadCard(onPlacesClick)
-        SummaryCard(
-            icon = Icons.Outlined.Group,
-            title = R.string.trip_overview_members,
-            detail =
-                if (isSharing && travelers != null) {
-                  stringResource(R.string.trip_overview_you_share, travelers)
-                } else travelers,
-            tag = C.Tag.trip_overview_members,
-            onClick = onMembersClick,
-        ) {
-          if (onInviteClick != null) {
-            TextButton(
-                onClick = onInviteClick,
-                modifier = Modifier.testTag(C.Tag.trip_overview_invite),
-                contentPadding = PaddingValues(0.dp),
-            ) {
-              Pill(stringResource(R.string.trip_overview_invite))
+        TileRow {
+          SummaryCard(
+              icon = Icons.Outlined.Group,
+              title = R.string.trip_overview_members,
+              detail =
+                  if (isSharing && travelers != null) {
+                    stringResource(R.string.trip_overview_you_share, travelers)
+                  } else travelers,
+              tag = C.Tag.trip_overview_members,
+              onClick = onMembersClick,
+              modifier = Modifier.weight(1f).fillMaxHeight(),
+          ) {
+            if (onInviteClick != null) {
+              TextButton(
+                  onClick = onInviteClick,
+                  modifier = Modifier.testTag(C.Tag.trip_overview_invite),
+                  contentPadding = PaddingValues(0.dp),
+              ) {
+                Pill(stringResource(R.string.trip_overview_invite))
+              }
             }
           }
+          SummaryCard(
+              icon = Icons.Outlined.Check,
+              title = R.string.trip_overview_votes,
+              detail =
+                  state.openVotes?.let {
+                    stringResource(
+                        if (state.voteClosesToday) R.string.trip_overview_votes_closing
+                        else R.string.trip_overview_votes_open,
+                        it,
+                    )
+                  } ?: unavailable,
+              tag = C.Tag.trip_overview_votes,
+              onClick = onVotesClick,
+              modifier = Modifier.weight(1f).fillMaxHeight(),
+          ) {
+            // An open vote asks to be acted on, not only counted.
+            state.openVotes?.let { if (it > 0) VotePill(it) }
+          }
         }
-        SummaryCard(
-            icon = Icons.Outlined.LocationOn,
-            title = R.string.trip_overview_places,
-            detail =
-                state.suggestedPlaces?.let { suggested ->
-                  state.placesAwaitingVotes?.let {
-                    stringResource(R.string.trip_overview_places_detail, suggested, it)
-                  }
-                } ?: unavailable,
-            tag = C.Tag.trip_overview_places,
-            onClick = onPlacesClick,
-        ) {
-          Count(state.suggestedPlaces)
+        TileRow {
+          SummaryCard(
+              icon = Icons.Outlined.LocationOn,
+              title = R.string.trip_overview_places,
+              detail =
+                  state.suggestedPlaces?.let { suggested ->
+                    state.placesAwaitingVotes?.let {
+                      stringResource(R.string.trip_overview_places_detail, suggested, it)
+                    }
+                  } ?: unavailable,
+              tag = C.Tag.trip_overview_places,
+              onClick = onPlacesClick,
+              modifier = Modifier.weight(1f).fillMaxHeight(),
+          )
+          SummaryCard(
+              icon = Icons.Outlined.PhotoCamera,
+              title = R.string.trip_overview_photos,
+              detail = stringResource(R.string.trip_overview_photos_detail),
+              tag = C.Tag.trip_overview_photos,
+              onClick = onPhotosClick,
+              modifier = Modifier.weight(1f).fillMaxHeight(),
+          )
         }
-        SummaryCard(
-            icon = Icons.Outlined.Check,
-            title = R.string.trip_overview_votes,
-            detail =
-                state.openVotes?.let {
-                  stringResource(
-                      if (state.voteClosesToday) R.string.trip_overview_votes_closing
-                      else R.string.trip_overview_votes_open,
-                      it,
-                  )
-                } ?: unavailable,
-            tag = C.Tag.trip_overview_votes,
-            onClick = onVotesClick,
-        ) {
-          // An open vote asks to be acted on, not only counted.
-          state.openVotes?.let { if (it > 0) VotePill(it) else Count(it) }
-        }
-        SummaryCard(
-            icon = Icons.Outlined.PhotoCamera,
-            title = R.string.trip_overview_photos,
-            detail = stringResource(R.string.trip_overview_photos_detail),
-            tag = C.Tag.trip_overview_photos,
-            onClick = onPhotosClick,
-        )
       }
-      TripActionButton(
-          onClick = onMapClick,
-          modifier = Modifier.testTag(C.Tag.trip_overview_map),
-          outlined = true,
-      ) {
-        Text(stringResource(R.string.trip_overview_open_map))
+      if (LocalTripOnPhoto.current) {
+        TripButton(
+            text = stringResource(R.string.trip_overview_open_map),
+            onClick = onMapClick,
+            container = GlassColor,
+            content = PhotoTextColor,
+            modifier = Modifier.testTag(C.Tag.trip_overview_map),
+        )
+      } else {
+        TripActionButton(
+            onClick = onMapClick,
+            modifier = Modifier.testTag(C.Tag.trip_overview_map),
+            outlined = true,
+        ) {
+          Text(stringResource(R.string.trip_overview_open_map))
+        }
       }
     }
   }
@@ -223,8 +246,8 @@ private fun NextStopCard(stop: NextStop, uriNavigator: UriNavigator) {
   Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(C.Tag.trip_overview_next_stop),
-        color = MaterialTheme.colorScheme.inverseSurface,
-        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        color = cardColor(MaterialTheme.colorScheme.inverseSurface),
+        contentColor = cardContentColor(MaterialTheme.colorScheme.inverseOnSurface),
         shape = MaterialTheme.shapes.medium,
     ) {
       Column(Modifier.padding(20.dp)) {
@@ -271,29 +294,32 @@ private fun NextStopCard(stop: NextStop, uriNavigator: UriNavigator) {
 /** Says that the plan has nothing left, and leads to it. */
 @Composable
 private fun NothingAheadCard(onPlacesClick: () -> Unit) {
-  Surface(
-      onClick = onPlacesClick,
-      modifier = Modifier.fillMaxWidth().testTag(C.Tag.trip_overview_nothing_ahead),
-      color = MaterialTheme.colorScheme.secondaryContainer,
-      contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-      shape = MaterialTheme.shapes.medium,
-  ) {
-    Column(Modifier.padding(20.dp)) {
-      Text(
-          stringResource(R.string.trip_overview_nothing_ahead),
-          style = MaterialTheme.typography.headlineSmall,
-      )
-      Text(
-          stringResource(R.string.trip_overview_nothing_ahead_detail),
-          style = MaterialTheme.typography.bodyMedium,
-      )
+  Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+    Surface(
+        onClick = onPlacesClick,
+        modifier = Modifier.fillMaxWidth().testTag(C.Tag.trip_overview_nothing_ahead),
+        color = cardColor(MaterialTheme.colorScheme.secondaryContainer),
+        contentColor = cardContentColor(MaterialTheme.colorScheme.onSecondaryContainer),
+        shape = MaterialTheme.shapes.large,
+    ) {
+      Column(Modifier.padding(20.dp)) {
+        Text(
+            stringResource(R.string.trip_overview_nothing_ahead),
+            style = MaterialTheme.typography.headlineSmall,
+        )
+        Text(
+            stringResource(R.string.trip_overview_nothing_ahead_detail),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+      }
     }
+    TripButton(
+        text = stringResource(R.string.trip_overview_add_place),
+        onClick = onPlacesClick,
+        container = MaterialTheme.colorScheme.secondary,
+        content = MaterialTheme.colorScheme.onSecondary,
+    )
   }
-}
-
-@Composable
-private fun Count(count: Int?) {
-  if (count != null) Pill(count.toString())
 }
 
 @Composable
@@ -326,6 +352,26 @@ private fun Pill(text: String) {
   }
 }
 
+/** Two tiles of equal height side by side. */
+@Composable
+private fun TileRow(content: @Composable RowScope.() -> Unit) {
+  Row(
+      Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+      horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+      content = content,
+  )
+}
+
+/** The fill of a card: dark glass over the trip's photo, [plain] elsewhere. */
+@Composable
+private fun cardColor(plain: Color) = if (LocalTripOnPhoto.current) GlassColor else plain
+
+@Composable
+private fun cardContentColor(plain: Color) = if (LocalTripOnPhoto.current) PhotoTextColor else plain
+
+/** Dark enough for white text to stay readable over a white photo. */
+private val GlassColor = Color(0x99101C24)
+
 @Composable
 private fun SummaryCard(
     icon: ImageVector,
@@ -333,32 +379,25 @@ private fun SummaryCard(
     detail: String?,
     tag: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     trailing: @Composable () -> Unit = {},
 ) {
   Surface(
       onClick = onClick,
-      modifier = Modifier.fillMaxWidth().testTag(tag),
-      color = MaterialTheme.colorScheme.surfaceVariant,
-      contentColor = MaterialTheme.colorScheme.onSurface,
+      modifier = modifier.testTag(tag),
+      color = cardColor(MaterialTheme.colorScheme.surfaceVariant),
+      contentColor = cardContentColor(MaterialTheme.colorScheme.onSurface),
       shape = MaterialTheme.shapes.medium,
   ) {
-    Row(
-        Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-      Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
-      }
-      Column(Modifier.weight(1f)) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-        if (detail != null) {
-          Text(
-              detail,
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+      Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+      if (detail != null) {
+        Text(
+            detail,
+            style = MaterialTheme.typography.bodySmall,
+            color = cardContentColor(MaterialTheme.colorScheme.onSurfaceVariant),
+        )
       }
       trailing()
     }
