@@ -16,7 +16,7 @@ runs:
     # The same step runs again if the first attempt fails (see ci.yml), so it lives here once.
     # The Firestore backend tests run on the first shard only, because they do not depend on it.
     - name: Run the shard on the emulator
-      uses: reactivecircus/android-emulator-runner@v2
+      uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
       with:
         api-level: 34
         target: google_apis
