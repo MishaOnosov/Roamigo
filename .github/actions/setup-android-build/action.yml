@@ -23,7 +23,7 @@ runs:
         printf '%s' "$GOOGLE_SERVICES" | base64 --decode > app/google-services.json
 
     - name: Setup JDK
-      uses: actions/setup-java@v6
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
       with:
         distribution: "temurin"
         java-version: "21"
@@ -31,7 +31,7 @@ runs:
     # A workflow starts from a clean environment, so the Gradle folder is cached to avoid
     # downloading and processing the same files on every run.
     - name: Gradle cache
-      uses: gradle/actions/setup-gradle@v6
+      uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
     - name: Grant execute permission for gradlew
       shell: bash
