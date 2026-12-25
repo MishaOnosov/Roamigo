@@ -18,9 +18,9 @@ data class MemberLocation(
     val updatedAt: Long,
 ) {
   companion object {
-    internal const val LATITUDE = "latitude"
-    internal const val LONGITUDE = "longitude"
-    internal const val UPDATED_AT = "updatedAt"
+    const val LATITUDE = "latitude"
+    const val LONGITUDE = "longitude"
+    const val UPDATED_AT = "updatedAt"
 
     /**
      * Builds a [MemberLocation] from Realtime Database data.

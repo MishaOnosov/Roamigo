@@ -9,7 +9,7 @@ import kotlin.math.abs
  * id reads the photo kept for it; otherwise the city is searched by name, and only a result in the
  * same country and place counts, so that a namesake's photo is never shown.
  */
-internal suspend fun DestinationRepository.findPhotoOf(location: TripLocation): DestinationPhoto? {
+suspend fun DestinationRepository.findPhotoOf(location: TripLocation): DestinationPhoto? {
   location.destinationId
       ?.let { id -> findCachedPhoto(id) }
       ?.let {

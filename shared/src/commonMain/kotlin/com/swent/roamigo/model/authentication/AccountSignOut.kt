@@ -12,7 +12,7 @@ fun interface AccountSignOut {
   suspend fun end(signOut: suspend () -> Unit): Result<Unit>
 
   companion object {
-    internal val Direct = AccountSignOut { signOut ->
+    val Direct = AccountSignOut { signOut ->
       try {
         signOut()
         Result.success(Unit)

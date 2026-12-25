@@ -7,7 +7,7 @@ private val COUNTRY_CODE_REGEX = Regex("[A-Z]{2}")
  * Returns a valid two-letter uppercase country code, or null if absent or malformed. This checks
  * the format, not membership in the ISO 3166-1 code list.
  */
-internal fun String?.validCountryCodeOrNull(): String? =
+fun String?.validCountryCodeOrNull(): String? =
     this?.takeIf { COUNTRY_CODE_REGEX.matches(it) }
 
 /**

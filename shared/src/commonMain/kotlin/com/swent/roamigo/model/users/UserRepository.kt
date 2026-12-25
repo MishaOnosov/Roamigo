@@ -22,5 +22,5 @@ interface UserRepository {
   suspend fun publishCurrentUser()
 }
 
-internal const val MAX_USER_NAME_LENGTH = 120
-internal const val MAX_USER_EMAIL_LENGTH = 254
+const val MAX_USER_NAME_LENGTH = 120
+const val MAX_USER_EMAIL_LENGTH = 254
