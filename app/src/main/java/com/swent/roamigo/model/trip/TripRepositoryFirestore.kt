@@ -11,6 +11,8 @@ import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
+import com.google.firebase.functions.FirebaseFunctions
+import com.swent.roamigo.model.FUNCTIONS_REGION
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.toFirebaseTimestamp
 import com.swent.roamigo.model.validCountryCodeOrNull
@@ -30,6 +32,7 @@ private const val TAG = "TripRepository"
  * @param queryCache remembers server-confirmed empty results and the last plan refresh.
  * @param clock reports when the device completes a server-confirmed plan refresh.
  * @param decodingDispatcher keeps snapshot parsing off the UI thread.
+ * @param functions the callable functions that change a stored trip, which clients cannot do.
  * @param currentUserId returns the ID of the signed-in user, or `null` when signed out.
  */
 class TripRepositoryFirestore(
@@ -37,8 +40,11 @@ class TripRepositoryFirestore(
     private val queryCache: TripQueryCache? = null,
     private val clock: Clock = Clock.systemUTC(),
     private val decodingDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    functions: () -> FirebaseFunctions = { FirebaseFunctions.getInstance(FUNCTIONS_REGION) },
     private val currentUserId: () -> String?,
 ) : TripRepository {
+
+  private val changes = TripChangeFunctions(functions)
 
   // A signed-out user belongs to no trip.
   override suspend fun getTrip(tripId: String): Trip? = getTrip(tripId, Source.DEFAULT)
@@ -235,6 +241,10 @@ class TripRepositoryFirestore(
     return trip
   }
 
+  override suspend fun updateTrip(edit: TripEdit) = changes.updateTrip(edit)
+
+  override suspend fun leaveTrip(tripId: String) = changes.leaveTrip(tripId)
+
   private fun trips(): CollectionReference = db.collection("trips")
 
   private fun tripsForMember(userId: String): Query =
@@ -380,6 +390,8 @@ internal fun tripFromFirestore(id: String, data: Map<String, Any?>): Trip =
         memberIds = memberIdsFromFirestore(data),
         status = data.requiredEnum<TripStatus>("status"),
         createdAt = data.requiredTimestamp("createdAt"),
+        // Written by the updateTrip function only, so it is absent until the first edit.
+        detailsVersion = data["detailsVersion"] as? Long ?: 0,
     )
 
 internal fun memberIdsFromFirestore(data: Map<String, Any?>): List<String> =

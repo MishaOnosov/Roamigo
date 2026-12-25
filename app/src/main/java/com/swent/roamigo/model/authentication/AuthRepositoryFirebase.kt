@@ -7,6 +7,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Co
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseUser
@@ -37,18 +38,30 @@ class AuthRepositoryFirebase(
     private val canSignIn: () -> Boolean = { true },
 ) : AuthRepository {
 
-  override suspend fun signInWithGoogle(credential: Credential): Result<AuthenticatedUser> {
+  override suspend fun signInWithGoogle(credential: Credential): Result<AuthenticatedUser> =
+      withFirebaseCredential(credential) { firebaseCred ->
+        if (!canSignIn()) throw AuthException.Unknown()
+        val user =
+            auth.signInWithCredential(firebaseCred).await().user ?: throw AuthException.Unknown()
+        user.toAuthenticatedUser()
+      }
+
+  override suspend fun reauthenticateWithGoogle(credential: Credential): Result<Unit> =
+      withFirebaseCredential(credential) { firebaseCred ->
+        // Not signInWithCredential: that would switch to whichever account the user picks.
+        val user = auth.currentUser ?: throw AuthException.Unknown()
+        user.reauthenticate(firebaseCred).await()
+      }
+
+  /** Runs [authenticate] with the Firebase form of a Google [credential], classifying failures. */
+  private suspend fun <T> withFirebaseCredential(
+      credential: Credential,
+      authenticate: suspend (AuthCredential) -> T,
+  ): Result<T> {
     return try {
       if (credential is CustomCredential && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
         val idToken = helper.extractIdTokenCredential(credential.data).idToken
-        val firebaseCred = helper.toFirebaseCredential(idToken)
-
-        if (!canSignIn()) return Result.failure(AuthException.Unknown())
-        val user =
-            auth.signInWithCredential(firebaseCred).await().user
-                ?: return Result.failure(AuthException.Unknown())
-
-        Result.success(user.toAuthenticatedUser())
+        Result.success(authenticate(helper.toFirebaseCredential(idToken)))
       } else {
         Result.failure(AuthException.InvalidCredential())
       }
@@ -57,8 +70,11 @@ class AuthRepositoryFirebase(
     } catch (e: Exception) {
       val failure =
           when (e) {
+            is AuthException -> e
             is FirebaseNetworkException -> AuthException.Network(e)
-            is FirebaseAuthInvalidCredentialsException,
+            is FirebaseAuthInvalidCredentialsException ->
+                if (e.errorCode == USER_MISMATCH) AuthException.DifferentAccount(e)
+                else AuthException.InvalidCredential(e)
             is GoogleIdTokenParsingException -> AuthException.InvalidCredential(e)
             else -> AuthException.Unknown(e)
           }
@@ -93,5 +109,10 @@ class AuthRepositoryFirebase(
           IllegalStateException("Logout failed: ${e.localizedMessage ?: "Unexpected error."}", e)
       )
     }
+  }
+
+  private companion object {
+    /** Firebase's code for reauthenticating with the credential of another account. */
+    const val USER_MISMATCH = "ERROR_USER_MISMATCH"
   }
 }

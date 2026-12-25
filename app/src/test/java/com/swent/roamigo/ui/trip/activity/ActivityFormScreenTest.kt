@@ -114,7 +114,7 @@ class ActivityFormScreenTest {
   fun createModeShowsEveryFieldAndNoDeleteAction() {
     show(createState)
     compose.onNodeWithText("New activity").assertIsDisplayed()
-    compose.onNodeWithText("Lisbon → Porto · Tue, Oct 13").assertIsDisplayed()
+    compose.onNodeWithText("Lisbon → Porto, Tue, Oct 13").assertIsDisplayed()
     listOf(
             ActivityFormTestTags.NAME,
             ActivityFormTestTags.DATE,

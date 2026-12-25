@@ -46,7 +46,7 @@ class TripOverviewMapStatusTest {
       )
   private val loadedState = TripOverviewMapUiState(markers = listOf(marker))
   private val uiState = mutableStateOf(TripOverviewMapUiState())
-  private val markerTag = TripMarkerTestTags.markerFor(marker.id)
+  private val markerTag = TripMarkerTestTags.markerFor(marker.tripId)
 
   @Test
   fun loadingStateShowsProgressUntilMarkersAreProvided() {

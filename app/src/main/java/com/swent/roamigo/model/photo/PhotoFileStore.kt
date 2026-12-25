@@ -20,6 +20,17 @@ class PhotoFileStore(private val directory: File) {
     return File(directory, "${UUID.randomUUID()}$EXTENSION")
   }
 
+  /**
+   * Whether [file] is directly in this folder, once links and ".." are resolved. A path that comes
+   * from outside the app's own code is checked with this before anything reads or writes it.
+   */
+  fun isPhotoFile(file: File): Boolean =
+      try {
+        file.canonicalFile.parentFile == directory.canonicalFile
+      } catch (_: IOException) {
+        false
+      }
+
   /** The photo id that [file] was named after by [newFile]. */
   fun idOf(file: File): String = file.name.removeSuffix(EXTENSION)
 

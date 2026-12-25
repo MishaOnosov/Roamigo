@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.navigation.NavHostController
@@ -45,6 +46,7 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
 import com.swent.roamigo.ui.trip.activity.pickNoon
 import com.swent.roamigo.ui.trip.activity.pickPlace
 import com.swent.roamigo.ui.trip.activity.waitForTag
+import com.swent.roamigo.ui.trip.addplaces.AddPlacesTestTags
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
@@ -224,8 +226,14 @@ class ActivityFormNavigationTest {
   fun addingFromAnEmptyDayOfThePlanStartsTheFormOnThatDay() {
     val tomorrow = LocalDate.now().plusDays(1)
     openTrip()
-    composeRule.onNodeWithTag(C.Tag.itineraryDay(tomorrow)).performClick()
-    composeRule.onNodeWithTag(C.Tag.itinerary_add_activity).performClick()
+    // Just after midnight the trip began yesterday, which leaves tomorrow below the fold.
+    composeRule
+        .onNodeWithTag(C.Tag.itinerary_list)
+        .performScrollToNode(hasTestTag(C.Tag.itineraryAdd(tomorrow)))
+    composeRule.onNodeWithTag(C.Tag.itineraryAdd(tomorrow)).performClick()
+    // The day's button opens the grid of places, which still leads to the single form.
+    composeRule.waitForTag(AddPlacesTestTags.DETAILS)
+    composeRule.onNodeWithTag(AddPlacesTestTags.DETAILS).performClick()
     composeRule.waitForTag(ActivityFormTestTags.SCREEN)
 
     // The form reads its date to TalkBack as the field's state, here in the test's US locale.

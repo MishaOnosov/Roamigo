@@ -2,15 +2,16 @@
 package com.swent.roamigo.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -38,10 +39,12 @@ fun TripActionButton(
     content: @Composable RowScope.() -> Unit,
 ) {
   val sizedModifier = modifier.fillMaxWidth().heightIn(min = TripActionButtonMinHeight)
+  val source = remember { MutableInteractionSource() }
   if (outlined) {
     OutlinedButton(
         onClick = onClick,
-        modifier = sizedModifier,
+        modifier = sizedModifier.pressFeedback(source),
+        interactionSource = source,
         enabled = !loading,
         shape = MaterialTheme.shapes.small,
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -55,7 +58,7 @@ fun TripActionButton(
         content = content,
     )
   } else {
-    Button(
+    PrimaryButton(
         onClick = onClick,
         modifier = sizedModifier,
         enabled = !loading,

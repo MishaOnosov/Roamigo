@@ -52,7 +52,7 @@ class TripOverviewMapScreenTest {
             ),
             TripMarkerUiState(
                 id = "barcelona_marker",
-                tripId = "trip_1",
+                tripId = "trip_2",
                 title = "Eurotrip",
                 locationName = "Barcelona",
                 latitude = 41.3851,
@@ -65,7 +65,7 @@ class TripOverviewMapScreenTest {
       RoamigoTheme {
         TripOverviewMapScreen(
             uiState = uiState.value,
-            onMarkerClick = { tripId -> clickedTripId = tripId },
+            onSelectTrip = { tripId -> clickedTripId = tripId },
         )
       }
     }
@@ -73,16 +73,14 @@ class TripOverviewMapScreenTest {
     composeRule.loadLocalMapStyle()
     composeRule.runOnIdle { uiState.value = TripOverviewMapUiState(markers = markers) }
 
-    val firstMarkerId = markers.first().id
-
     composeRule.waitUntil(timeoutMillis = MAP_TEST_TIMEOUT_MILLIS) {
       composeRule
-          .onAllNodesWithTag(TripMarkerTestTags.markerFor(firstMarkerId))
+          .onAllNodesWithTag(TripMarkerTestTags.markerFor("trip_1"))
           .fetchSemanticsNodes()
           .isNotEmpty()
     }
 
-    composeRule.onNodeWithTag(TripMarkerTestTags.markerFor(firstMarkerId)).performClick()
+    composeRule.onNodeWithTag(TripMarkerTestTags.markerFor("trip_1")).performClick()
     assertEquals("trip_1", clickedTripId)
   }
 
@@ -103,7 +101,6 @@ class TripOverviewMapScreenTest {
       RoamigoTheme {
         TripOverviewMapScreen(
             uiState = TripOverviewMapUiState(markers = listOf(marker)),
-            onMarkerClick = {},
         )
       }
     }
@@ -111,14 +108,14 @@ class TripOverviewMapScreenTest {
     composeRule.loadLocalMapStyle()
     composeRule.waitUntil(timeoutMillis = MAP_TEST_TIMEOUT_MILLIS) {
       composeRule
-          .onAllNodesWithTag(TripMarkerTestTags.markerFor(marker.id))
+          .onAllNodesWithTag(TripMarkerTestTags.markerFor(marker.tripId))
           .fetchSemanticsNodes()
           .isNotEmpty()
     }
 
     composeRule
-        .onNodeWithTag(TripMarkerTestTags.markerFor(marker.id))
-        .assertContentDescriptionEquals("Eurotrip · in 3 days")
+        .onNodeWithTag(TripMarkerTestTags.markerFor(marker.tripId))
+        .assertContentDescriptionEquals("Eurotrip, Paris, Upcoming, in 3 days")
   }
 
   @Test
@@ -140,7 +137,6 @@ class TripOverviewMapScreenTest {
         Box(Modifier.size(width = 640.dp, height = 360.dp)) {
           TripOverviewMapScreen(
               uiState = TripOverviewMapUiState(markers = markers),
-              onMarkerClick = {},
           )
         }
       }

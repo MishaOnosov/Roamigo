@@ -9,6 +9,14 @@ authority on what clients may write.
 users/{userId}                // profiles; see architecture.md
 friendships/{friendshipId}    // friend requests and accepted friendships; see architecture.md
 
+accountDeletions/{userId}    // Cloud Functions only; exists while an account deletion is unfinished
+    leftTripIds?: array<string>     // trips the user was taken off, whose live entries are cleared
+    deletedTripIds?: array<string>  // trips without another member, deleted with their content
+
+// "deleted-user" stands for the author of what a deleted account leaves in a trip, in
+// createdByUserId and resolvedByUserId. A ballot it leaves in a closed vote has a random
+// "deleted-..." ID, equal to its userId.
+
 tripInvitations/{token}      // written and read only by Cloud Functions, never by clients
     uid: string                // same as the document ID and the token (22 random URL-safe chars)
     tripId: string
@@ -61,6 +69,9 @@ trips/{tripId}
     memberIds: array<string>   // contains ownerId at creation
     status: "PLANNED" | "ACTIVE" | "COMPLETED"
     createdAt: timestamp       // set by the server when the trip is created
+    detailsVersion?: int       // edits of name, destinations and dates so far; absent means 0.
+                               // written only by the updateTrip function, which refuses an edit
+                               // based on an older version; members joining or leaving keep it
     members/{userId}
         userId: string
         role: "OWNER" | "EDITOR" | "VIEWER"

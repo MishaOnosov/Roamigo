@@ -40,12 +40,12 @@ internal val closedDinnerTieResult =
         currentUserOptionId = "market",
     )
 
-@Preview(name = "Closed · Tie", showBackground = true, widthDp = 390)
+@Preview(name = "Closed, Tie", showBackground = true, widthDp = 390)
 @Composable
 private fun ClosedTieCardPreview() = ClosedResultCardPreview(closedDinnerTieResult)
 
 @Preview(
-    name = "Closed · Three-way tie · Narrow · Large font",
+    name = "Closed, Three-way tie, Narrow, Large font",
     showBackground = true,
     widthDp = 280,
     fontScale = 1.5f,
@@ -71,7 +71,7 @@ private fun ClosedResultCardPreview(result: VoteResult) {
 }
 
 @Preview(
-    name = "Votes tab · Tie above compact Decided row",
+    name = "Votes tab, Tie above compact Decided row",
     showBackground = true,
     widthDp = 390,
     heightDp = 844,

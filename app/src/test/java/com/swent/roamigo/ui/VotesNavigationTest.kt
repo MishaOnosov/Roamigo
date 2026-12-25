@@ -17,6 +17,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -102,6 +103,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class VotesNavigationTest {
@@ -225,6 +227,8 @@ class VotesNavigationTest {
           hasAnyAncestor(hasTestTag(C.Tag.trip_add_sheet))
 
   @Test
+  // Taller than the default, so the list under the photo header keeps both rows in view.
+  @Config(qualifiers = "w360dp-h800dp-xhdpi")
   fun notificationHighlightsTheExactOlderVoteAndMarksOnlyThatEntryRead() {
     val newer = vote.copy(uid = "newer", question = "Lunch?", creationTime = Timestamp(2, 0))
     runBlocking { repository.createVote(newer) }
@@ -607,12 +611,12 @@ class VotesNavigationTest {
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.vote_close_dialog).assertDoesNotExist()
     composeRule.onNodeWithText(vote.question).assertIsDisplayed()
-    composeRule.onNodeWithText("Vote closed · loading results…").assertIsDisplayed()
-    composeRule.onNodeWithText("Vote closed · no votes").assertDoesNotExist()
+    composeRule.onNodeWithText("Vote closed, loading results…").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, no votes").assertDoesNotExist()
     composeRule.runOnIdle {
       finalSource.value = Result.success(VoteSnapshotSource.SERVER_CONFIRMED)
     }
-    composeRule.onNodeWithText("Vote closed · no votes").assertIsDisplayed()
+    composeRule.onNodeWithText("Vote closed, no votes").assertIsDisplayed()
     composeRule.onNodeWithText("Vote").assertDoesNotExist()
     composeRule.runOnIdle {
       assertEquals(
@@ -842,7 +846,11 @@ class VotesNavigationTest {
   fun theExploredWorldOpensFromTripsHomeWithoutTheHistory() {
     openVotes()
     composeRule.onNodeWithTag(C.Tag.trips_navigation_trips).performClick()
-    composeRule.onNodeWithTag(C.Tag.trips_explored_world).performScrollTo().performClick()
+    // The card is below the fold of the list, which only composes what is near the screen.
+    composeRule
+        .onNode(hasScrollToNodeAction())
+        .performScrollToNode(hasTestTag(C.Tag.trips_explored_world))
+    composeRule.onNodeWithTag(C.Tag.trips_explored_world).performClick()
     composeRule.onNodeWithTag(C.Tag.heatmap_back).performClick()
 
     composeRule.onNodeWithTag(C.Tag.trips_screen).assertIsDisplayed()
@@ -1038,6 +1046,8 @@ class VotesNavigationTest {
   }
 
   @Test
+  // Taller than the default, so the list under the photo header keeps both rows in view.
+  @Config(qualifiers = "w360dp-h800dp-xhdpi")
   fun suggestionReusesVotingDialogAndClosesItWhenTheLinkedActivityBecomesConverted() {
     val pair = marketSuggestion()
     activityPayload.value = listOf(pair.activity)
@@ -1120,6 +1130,8 @@ class VotesNavigationTest {
   }
 
   @Test
+  // Taller than the default, so the list under the photo header keeps both rows in view.
+  @Config(qualifiers = "w360dp-h800dp-xhdpi")
   fun temporarilyUnavailableSuggestionCanBeReadAndThenVotedOn() {
     val pair = marketSuggestion()
     activityPayload.value = listOf(pair.activity)
@@ -1245,11 +1257,11 @@ class VotesNavigationTest {
         Result.success(VoteSnapshotSource.SERVER_CONFIRMED)
     openVotes()
     composeRule.onNodeWithText(vote.question).performClick()
-    composeRule.onNodeWithText("No votes cast · no winner").assertIsDisplayed()
+    composeRule.onNodeWithText("No votes cast, no winner").assertIsDisplayed()
 
     composeRule.runOnIdle { auth.signOut() }
 
-    composeRule.onNodeWithText("No votes cast · no winner").assertDoesNotExist()
+    composeRule.onNodeWithText("No votes cast, no winner").assertDoesNotExist()
     composeRule.onNodeWithText(vote.question).assertDoesNotExist()
   }
 
@@ -1264,12 +1276,12 @@ class VotesNavigationTest {
     composeRule.onNodeWithText("Decided").assertDoesNotExist()
     composeRule.onNodeWithText(vote.question).performClick()
     composeRule.onNodeWithText("Final results need a server connection.").assertIsDisplayed()
-    composeRule.onNodeWithText("No votes cast · no winner").assertDoesNotExist()
+    composeRule.onNodeWithText("No votes cast, no winner").assertDoesNotExist()
     composeRule.runOnIdle {
       repository.finalBallotSource(tripId, vote.uid).value =
           Result.success(VoteSnapshotSource.SERVER_CONFIRMED)
     }
-    composeRule.onNodeWithText("No votes cast · no winner").assertIsDisplayed()
+    composeRule.onNodeWithText("No votes cast, no winner").assertIsDisplayed()
     composeRule.onNodeWithText("Submit vote").assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
     composeRule.runOnIdle {
@@ -1280,7 +1292,7 @@ class VotesNavigationTest {
     composeRule.onNodeWithText("Back").performClick()
     composeRule.onNodeWithText("Decided").assertDoesNotExist()
     composeRule.onNodeWithText(vote.question).performClick()
-    composeRule.onNodeWithText("No votes cast · no winner").assertIsDisplayed()
+    composeRule.onNodeWithText("No votes cast, no winner").assertIsDisplayed()
   }
 
   @Test
@@ -1317,7 +1329,7 @@ class VotesNavigationTest {
     )
     openVotes()
     composeRule.onNodeWithText("Decided").assertIsDisplayed()
-    composeRule.onNodeWithText("Market · your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Market, your vote").assertIsDisplayed()
     composeRule
         .onNodeWithTag(C.Tag.decidedCheck(vote.uid), useUnmergedTree = true)
         .assertIsDisplayed()
@@ -1330,12 +1342,12 @@ class VotesNavigationTest {
     composeRule.onNodeWithText("2/2 agreed").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.voteResult("a")).assertIsDisplayed()
     composeRule
-        .onNode(hasText("Market · your vote") and hasText("Winner") and hasText("2 votes"))
+        .onNode(hasText("Market, your vote") and hasText("Winner") and hasText("2 votes"))
         .assertIsDisplayed()
     composeRule.onNode(hasText("Restaurant") and hasText("0 votes")).assertIsDisplayed()
     composeRule.onNodeWithText("Submit vote").assertDoesNotExist()
     composeRule.onNodeWithText("Back").performClick()
-    composeRule.onNodeWithText("Market · your vote").assertIsDisplayed()
+    composeRule.onNodeWithText("Market, your vote").assertIsDisplayed()
   }
 
   @Test

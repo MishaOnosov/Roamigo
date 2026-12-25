@@ -31,7 +31,7 @@ internal fun OtherTripCard(trip: OtherTripUiModel, onClick: () -> Unit) {
       pluralStringResource(R.plurals.trips_traveler_count, trip.memberCount, trip.memberCount)
   ListCard(
       title = trip.name,
-      subtitle = "${trip.dateRange} · $travelersText",
+      subtitle = "${trip.dateRange}, $travelersText",
       onClick = onClick,
       status = if (trip.isInProgress) stringResource(R.string.trips_in_progress) else null,
       tag = if (trip.memberCount > 1) stringResource(R.string.trips_shared) else null,
@@ -50,7 +50,7 @@ internal fun ExploredWorldCard(explored: ExploredWorldUiModel, onClick: () -> Un
         else -> {
           val countries = explored.countryCount
           pluralStringResource(R.plurals.heatmap_country_count, countries, countries) +
-              " · $tripsText"
+              ", $tripsText"
         }
       }
   ListCard(

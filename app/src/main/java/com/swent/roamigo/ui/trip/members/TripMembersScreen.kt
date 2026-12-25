@@ -53,7 +53,6 @@ import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.DestructiveConfirmationDialog
-import com.swent.roamigo.ui.theme.Paper
 import com.swent.roamigo.ui.theme.Spacing
 
 /**
@@ -250,42 +249,7 @@ fun TripMembersScreen(
       }
     }
   }
-  if (deletion != TripDeletionUiState.Idle && deletion != TripDeletionUiState.Deleted) {
-    TripDeletionDialog(deletion, onConfirmDelete, onDismissDelete)
-  }
-}
-
-@Composable
-private fun TripDeletionDialog(
-    deletion: TripDeletionUiState,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-  val deleting = deletion == TripDeletionUiState.Deleting
-  // The server refused this user, so trying again would only be refused again.
-  val refused = (deletion as? TripDeletionUiState.Failed)?.notAllowed == true
-  val failure =
-      (deletion as? TripDeletionUiState.Failed)?.let {
-        stringResource(
-            if (it.notAllowed) R.string.trip_delete_not_allowed else R.string.trip_delete_failed
-        )
-      }
-  DestructiveConfirmationDialog(
-      title = stringResource(R.string.trip_delete_title),
-      message =
-          listOfNotNull(stringResource(R.string.trip_delete_message), failure).joinToString("\n\n"),
-      confirmLabel =
-          stringResource(
-              if (deleting) R.string.trip_delete_in_progress else R.string.trip_delete_confirm
-          ),
-      dismissLabel = stringResource(R.string.trip_delete_cancel),
-      onConfirm = onConfirm.takeUnless { refused },
-      onDismiss = onDismiss,
-      confirmTestTag = C.Tag.trip_delete_confirm,
-      confirmEnabled = !deleting,
-      // A deletion already sent cannot be called back, so the dialog stays until it answers.
-      dismissEnabled = !deleting,
-  )
+  TripDeletionDialog(deletion, onConfirmDelete, onDismissDelete)
 }
 
 @Composable
@@ -309,7 +273,7 @@ private fun MemberRow(
           // A code point, not a UTF-16 char: an emoji at the start of a name must not be split.
           text = name.substring(0, name.offsetByCodePoints(0, 1)).uppercase(),
           style = MaterialTheme.typography.titleMedium,
-          color = Paper,
+          color = MaterialTheme.colorScheme.onPrimary,
       )
     }
     Spacer(Modifier.width(Spacing.medium))

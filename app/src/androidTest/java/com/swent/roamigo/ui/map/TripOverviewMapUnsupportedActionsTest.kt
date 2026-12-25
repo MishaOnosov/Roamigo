@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 
 private val isNotImplemented = SemanticsMatcher.expectValue(NotImplemented, true)
 
-/** Tests that unconnected marker actions in TripOverviewMapScreen show unsupported feedback. */
+/** Tests that unconnected trip actions in TripOverviewMapScreen show unsupported feedback. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class TripOverviewMapUnsupportedActionsTest {
@@ -42,13 +42,13 @@ class TripOverviewMapUnsupportedActionsTest {
   private val uiState = mutableStateOf(TripOverviewMapUiState(isLoading = true))
 
   @Test
-  fun connectedMarkerActionInvokesCallbackWithoutNotImplemented() {
+  fun connectedOpenTripActionInvokesCallbackWithoutNotImplemented() {
     var clickedTripId: String? = null
     composeRule.setContent {
       RoamigoTheme {
         TripOverviewMapScreen(
             uiState = uiState.value,
-            onMarkerClick = { tripId -> clickedTripId = tripId },
+            onOpenTrip = { tripId -> clickedTripId = tripId },
         )
       }
     }
@@ -56,13 +56,17 @@ class TripOverviewMapUnsupportedActionsTest {
     composeRule.loadLocalMapStyle()
     composeRule.runOnIdle { uiState.value = TripOverviewMapUiState(markers = listOf(marker)) }
 
-    val markerTag = TripMarkerTestTags.markerFor(marker.id)
+    val markerTag = TripMarkerTestTags.markerFor(marker.tripId)
+    composeRule.runOnIdle { uiState.value = uiState.value.copy(selectedTripId = marker.tripId) }
 
     composeRule.waitUntil(timeoutMillis = MAP_TEST_TIMEOUT_MILLIS) {
       composeRule.onAllNodesWithTag(markerTag).fetchSemanticsNodes().isNotEmpty()
     }
 
-    composeRule.onNodeWithTag(markerTag).assert(isNotImplemented.not()).performClick()
+    composeRule
+        .onNodeWithTag(WorldMapTestTags.OPEN_TRIP)
+        .assert(isNotImplemented.not())
+        .performClick()
 
     assertEquals("trip_1", clickedTripId)
   }

@@ -34,6 +34,11 @@ val Nunito =
             weight = FontWeight.Bold,
             variationSettings = FontVariation.Settings(FontVariation.weight(700)),
         ),
+        Font(
+            R.font.nunito,
+            weight = FontWeight.ExtraBold,
+            variationSettings = FontVariation.Settings(FontVariation.weight(800)),
+        ),
     )
 
 // Figma uses normal font metrics for headings and 1.35 line height for body copy.
@@ -43,50 +48,50 @@ val Typography =
         displayLarge =
             TextStyle(
                 fontFamily = Nunito,
-                fontWeight = FontWeight.Bold,
-                fontSize = 32.sp,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 40.sp,
                 letterSpacing = 0.sp,
             ),
         displayMedium =
             TextStyle(
                 fontFamily = Nunito,
-                fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 34.sp,
                 letterSpacing = 0.sp,
             ),
         displaySmall =
             TextStyle(
                 fontFamily = Nunito,
-                fontWeight = FontWeight.Bold,
-                fontSize = 26.sp,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 30.sp,
                 letterSpacing = 0.sp,
             ),
         headlineLarge =
             TextStyle(
                 fontFamily = Nunito,
-                fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 32.sp,
                 letterSpacing = 0.sp,
             ),
         headlineMedium =
             TextStyle(
                 fontFamily = Nunito,
-                fontWeight = FontWeight.Bold,
-                fontSize = 26.sp,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 30.sp,
                 letterSpacing = 0.sp,
             ),
         headlineSmall =
             TextStyle(
                 fontFamily = Nunito,
-                fontWeight = FontWeight.Bold,
-                fontSize = 22.sp,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 24.sp,
                 letterSpacing = 0.sp,
             ),
         titleLarge =
             TextStyle(
                 fontFamily = Nunito,
-                fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 30.sp,
                 letterSpacing = 0.sp,
             ),
         titleMedium =

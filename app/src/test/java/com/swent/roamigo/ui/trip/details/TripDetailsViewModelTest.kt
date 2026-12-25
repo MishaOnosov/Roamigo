@@ -17,6 +17,7 @@ import com.swent.roamigo.ui.trip.TripActivityState
 import java.io.IOException
 import java.time.Clock
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,7 +25,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -120,6 +123,69 @@ class TripDetailsViewModelTest {
           it.loadFailed
         }
 
-    assertEquals(TripDetailsUiState(suggestedPlaces = 1, loadFailed = true), state)
+    assertEquals(
+        TripDetailsUiState(suggestedPlaces = 1, loadFailed = true, nothingAhead = true),
+        state,
+    )
+  }
+
+  @Test
+  fun theNextStopIsTheEarliestPlannedPlaceStillToCome() = runTest {
+    val past = timed("past", now.minusSeconds(60))
+    val later = timed("later", now.plusSeconds(7200))
+    val next = timed("next", now.plusSeconds(3600))
+    val untimed = place("untimed", ActivityType.ACCEPTED, null)
+
+    val state =
+        viewModel(current(past, later, next, untimed), InMemoryVoteRepository()).uiState.first {
+          it.openVotes != null
+        }
+
+    assertEquals("next", state.nextStop?.id)
+    assertEquals(false, state.nothingAhead)
+  }
+
+  private fun timed(id: String, start: java.time.Instant) =
+      place(id, ActivityType.ACCEPTED, null).copy(startTime = Timestamp(start.epochSecond, 0))
+
+  @Test
+  fun aVoteStopsCountingOnceItsClosingTimePasses() = runTest {
+    val dispatcher = UnconfinedTestDispatcher(testScheduler)
+    Dispatchers.setMain(dispatcher)
+    // A clock that follows the virtual time of the test.
+    val ticking =
+        object : Clock() {
+          override fun getZone() = ZoneOffset.UTC
+
+          override fun withZone(zone: ZoneId) = this
+
+          override fun instant(): Instant = now.plusMillis(testScheduler.currentTime)
+        }
+    val votes =
+        InMemoryVoteRepository(
+            listOf(
+                vote("soon", closes = now.plusSeconds(60)),
+                vote("later", closes = now.plusSeconds(120)),
+                vote("untimed"),
+            )
+        )
+    val model =
+        TripDetailsViewModel(
+            "trip",
+            observation(current(place("a", ActivityType.SUGGESTION, "soon"))),
+            votes,
+            ticking,
+        )
+    backgroundScope.launch(dispatcher) { model.uiState.collect {} }
+    assertEquals(3, model.uiState.value.openVotes)
+    assertEquals(1, model.uiState.value.placesAwaitingVotes)
+
+    advanceTimeBy(60_002)
+    assertEquals(2, model.uiState.value.openVotes)
+    assertEquals(0, model.uiState.value.placesAwaitingVotes)
+
+    advanceTimeBy(60_000)
+    assertEquals(1, model.uiState.value.openVotes)
+    assertEquals(false, model.uiState.value.voteClosesToday)
   }
 }

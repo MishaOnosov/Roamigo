@@ -11,7 +11,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import com.swent.roamigo.ui.trip.creation.components.TripReadyHeader
+import com.swent.roamigo.ui.trip.creation.components.TripPhoto
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -21,13 +21,13 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class TripReadyHeaderTest {
+class TripPhotoTest {
   @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
 
   @Test
   fun aTripWithoutAPhotoShowsAPlainBackgroundAndNotAnotherCity() {
     composeRule.setContent {
-      RoamigoTheme { Box(Modifier.testTag("header")) { TripReadyHeader("12 – 19 Oct", null) } }
+      RoamigoTheme { Box(Modifier.testTag("header")) { TripPhoto(photo = null) {} } }
     }
 
     val image = composeRule.onNodeWithTag("header").captureToImage().asAndroidBitmap()

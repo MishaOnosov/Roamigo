@@ -47,7 +47,7 @@ class TripOverviewMapRouteTest {
   private val loadingMessage = targetContext.getString(R.string.trip_map_loading)
   private val errorMessage = targetContext.getString(R.string.trip_map_load_error)
   private val retryLabel = targetContext.getString(R.string.trip_map_retry)
-  private val markerTag = TripMarkerTestTags.markerFor("trip_1_Paris_48.8566_2.3522")
+  private val markerTag = TripMarkerTestTags.markerFor("trip_1")
 
   private val sampleTrip =
       Trip(
@@ -81,7 +81,7 @@ class TripOverviewMapRouteTest {
         TripOverviewMapRoute(
             tripRepository = repository,
             modifier = Modifier.testTag("trip_overview_route"),
-            onMarkerClick = { clickedTripId = it },
+            onOpenTrip = { clickedTripId = it },
             onTripsClick = { navigationActions += "trips" },
             onMapClick = { navigationActions += "map" },
             onFriendsClick = { navigationActions += "friends" },
@@ -107,6 +107,7 @@ class TripOverviewMapRouteTest {
     composeRule.onNodeWithText(loadingMessage).assertDoesNotExist()
     composeRule.onNodeWithText(errorMessage).assertDoesNotExist()
     composeRule.onNodeWithTag(markerTag).performClick()
+    composeRule.onNodeWithTag(WorldMapTestTags.OPEN_TRIP).performClick()
 
     composeRule.runOnIdle { assertEquals(sampleTrip.uid, clickedTripId) }
   }
@@ -184,7 +185,7 @@ class TripOverviewMapRouteTest {
                 FakeDestinationRepository(
                     cachedPhoto = { id -> photo.takeIf { id == "geonames:2988507" } }
                 ),
-            onMarkerClick = {},
+            onOpenTrip = {},
             onFriendsClick = {},
         )
       }
@@ -192,7 +193,7 @@ class TripOverviewMapRouteTest {
 
     composeRule.waitUntil(5_000) {
       composeRule
-          .onAllNodesWithTag(TripRowTestTags.photo("trip_1"), useUnmergedTree = true)
+          .onAllNodesWithTag(TripImageTestTags.photo("trip_1"), useUnmergedTree = true)
           .fetchSemanticsNodes()
           .isNotEmpty()
     }

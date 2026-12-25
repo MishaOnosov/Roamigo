@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +28,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -34,12 +36,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -52,6 +57,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -63,6 +69,8 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.PHOTO_FADE_IN_MILLIS
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
 import com.swent.roamigo.ui.components.markNotImplemented
+import com.swent.roamigo.ui.components.sharedTripBounds
+import com.swent.roamigo.ui.trip.creation.components.TripButton
 import com.swent.roamigo.ui.trips.MainTripBadge
 import com.swent.roamigo.ui.trips.MainTripUiModel
 import com.swent.roamigo.ui.trips.WeatherChipUiModel
@@ -78,139 +86,192 @@ internal fun MainTripCard(
     photoAttempt: Int = 0,
     onPhotoLoadError: (DestinationPhoto) -> Unit = {},
     weather: WeatherChipUiModel? = null,
+    header: (@Composable () -> Unit)? = null,
 ) {
+  // With a header the card is the top of the screen: edge to edge, under the status bar.
+  val hero = header != null
+  val shape =
+      if (hero) RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
+      else MaterialTheme.shapes.large
   var imageLoaded by remember(photo?.imageUrl, photoAttempt) { mutableStateOf(false) }
   var showCredits by remember(photo?.imageUrl) { mutableStateOf(false) }
-  Box(
-      modifier =
-          Modifier.fillMaxWidth()
-              .clip(MaterialTheme.shapes.large)
-              .clickable(onClick = onOpenTrip)
-              .semantics { testTag = C.Tag.trips_main_trip_card }
-  ) {
-    TripImage(imageRes = imageRes, modifier = Modifier.matchParentSize())
-    if (photo != null) {
-      key(photoAttempt) {
-        AsyncImage(
-            model =
-                ImageRequest.Builder(LocalContext.current)
-                    .data(photo.imageUrl)
-                    .crossfade(PHOTO_FADE_IN_MILLIS)
-                    .build(),
-            contentDescription = null,
-            modifier = Modifier.matchParentSize(),
-            contentScale = ContentScale.Crop,
-            onSuccess = { imageLoaded = true },
-            onError = {
-              imageLoaded = false
-              onPhotoLoadError(photo)
-            },
-        )
-      }
-    }
-
-    // The card grows with its text, so nothing is cut at large font sizes.
-    Column(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 192.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
+  // The header lies over the card, not inside it, so it is not read or tapped as part of the card.
+  var headerHeight by remember { mutableIntStateOf(0) }
+  Box(Modifier.fillMaxWidth()) {
+    Box(
+        modifier =
+            Modifier.fillMaxWidth()
+                .sharedTripBounds(trip.id)
+                .shadow(14.dp, shape)
+                .clip(shape)
+                .clickable(onClick = onOpenTrip)
+                .semantics { testTag = C.Tag.trips_main_trip_card }
     ) {
-      Row(
-          // Above the scrim, which starts higher than the text and would dim the badge.
-          modifier =
-              Modifier.zIndex(1f).fillMaxWidth().padding(start = 20.dp, top = 8.dp, end = 8.dp),
-          horizontalArrangement = Arrangement.SpaceBetween,
-      ) {
-        Box(modifier = Modifier.weight(1f).padding(top = 12.dp, end = 8.dp)) {
-          trip.badge?.let { TripBadge(it) }
+      TripImage(imageRes = imageRes, modifier = Modifier.matchParentSize())
+      if (photo != null) {
+        key(photoAttempt) {
+          AsyncImage(
+              model =
+                  ImageRequest.Builder(LocalContext.current)
+                      .data(photo.imageUrl)
+                      .crossfade(PHOTO_FADE_IN_MILLIS)
+                      .build(),
+              contentDescription = null,
+              modifier = Modifier.matchParentSize(),
+              contentScale = ContentScale.Crop,
+              onSuccess = { imageLoaded = true },
+              onError = {
+                imageLoaded = false
+                onPhotoLoadError(photo)
+              },
+          )
         }
-        if (imageLoaded && photo != null) PhotoCreditsButton(onClick = { showCredits = true })
       }
 
+      // The card grows with its text, so nothing is cut at large font sizes.
       Column(
-          modifier =
-              Modifier.fillMaxWidth()
-                  .photoTextScrim()
-                  .padding(start = 20.dp, top = SCRIM_PADDING, end = 20.dp, bottom = 14.dp)
+          modifier = Modifier.fillMaxWidth().heightIn(min = heroHeight(hero)),
+          verticalArrangement = Arrangement.SpaceBetween,
       ) {
-        Text(
-            text = trip.name,
-            modifier = Modifier.testTag(C.Tag.trips_main_trip_name),
-            style = MaterialTheme.typography.headlineMedium,
-            color = PhotoTextColor,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // Above the scrim, which starts higher than the text and would dim the badge.
+        Column(Modifier.zIndex(1f).fillMaxWidth()) {
+          if (header != null) {
+            Spacer(Modifier.height(with(LocalDensity.current) { headerHeight.toDp() }))
+          }
+          Row(
+              modifier = Modifier.fillMaxWidth().padding(start = 20.dp, top = 8.dp, end = 8.dp),
+              horizontalArrangement = Arrangement.SpaceBetween,
+          ) {
+            Box(modifier = Modifier.weight(1f).padding(top = 12.dp, end = 8.dp)) {
+              trip.badge?.let { TripBadge(it) }
+            }
+            if (imageLoaded && photo != null) PhotoCreditsButton(onClick = { showCredits = true })
+          }
+        }
 
-        Spacer(modifier = Modifier.height(4.dp))
-
-        val durationText =
-            pluralStringResource(
-                R.plurals.trips_duration_days,
-                trip.durationDays,
-                trip.durationDays,
-            )
-
-        val stopsText =
-            pluralStringResource(
-                R.plurals.trips_stop_count,
-                trip.stopCount,
-                trip.stopCount,
-            )
-
-        Text(
-            text = "${trip.dateRange} · $durationText · $stopsText",
-            modifier = Modifier.testTag(C.Tag.trips_main_trip_dates),
-            style = MaterialTheme.typography.bodyMedium,
-            color = PhotoTextColor,
-        )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        CardFooter(
-            weather = weather?.let { chip -> { WeatherChip(chip) } },
+        Column(
+            modifier =
+                Modifier.fillMaxWidth()
+                    .photoTextScrim()
+                    .padding(start = 20.dp, top = SCRIM_PADDING, end = 20.dp, bottom = 14.dp)
         ) {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            MemberAvatars(trip.memberInitials, trip.memberCount)
+          Text(
+              text = trip.name,
+              modifier = Modifier.testTag(C.Tag.trips_main_trip_name),
+              style =
+                  if (hero) MaterialTheme.typography.displayLarge
+                  else MaterialTheme.typography.displayMedium,
+              color = PhotoTextColor,
+              maxLines = 2,
+              overflow = TextOverflow.Ellipsis,
+          )
 
-            if (trip.canInvite) {
-              Spacer(modifier = Modifier.width(12.dp))
+          Spacer(modifier = Modifier.height(4.dp))
 
-              Surface(
-                  onClick = onInviteClick,
-                  modifier =
-                      Modifier.markNotImplemented(onInviteClick).semantics {
-                        testTag = C.Tag.trips_invite_button
-                      },
-                  shape = CircleShape,
-                  color = MaterialTheme.colorScheme.surface,
-              ) {
-                Row(
+          val durationText =
+              pluralStringResource(
+                  R.plurals.trips_duration_days,
+                  trip.durationDays,
+                  trip.durationDays,
+              )
+
+          val stopsText =
+              pluralStringResource(
+                  R.plurals.trips_stop_count,
+                  trip.stopCount,
+                  trip.stopCount,
+              )
+
+          Text(
+              text = "${trip.dateRange}, $durationText, $stopsText",
+              modifier = Modifier.testTag(C.Tag.trips_main_trip_dates),
+              style = MaterialTheme.typography.bodyMedium,
+              color = PhotoTextColor,
+          )
+
+          Spacer(modifier = Modifier.height(4.dp))
+
+          CardFooter(
+              weather = weather?.let { chip -> { WeatherChip(chip) } },
+          ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              MemberAvatars(trip.memberInitials, trip.memberCount)
+
+              if (trip.canInvite) {
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Surface(
+                    onClick = onInviteClick,
                     modifier =
-                        Modifier.padding(
-                            horizontal = 12.dp,
-                            vertical = 6.dp,
-                        ),
-                    verticalAlignment = Alignment.CenterVertically,
+                        Modifier.markNotImplemented(onInviteClick).semantics {
+                          testTag = C.Tag.trips_invite_button
+                        },
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surface,
                 ) {
-                  Icon(
-                      imageVector = Icons.Default.Add,
-                      contentDescription = null,
-                      modifier = Modifier.size(14.dp),
-                      tint = MaterialTheme.colorScheme.primary,
-                  )
+                  Row(
+                      modifier =
+                          Modifier.padding(
+                              horizontal = 12.dp,
+                              vertical = 6.dp,
+                          ),
+                      verticalAlignment = Alignment.CenterVertically,
+                  ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
 
-                  Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
 
-                  Text(
-                      text = stringResource(R.string.trips_invite),
-                      style = MaterialTheme.typography.labelMedium,
-                      color = MaterialTheme.colorScheme.primary,
-                  )
+                    Text(
+                        text = stringResource(R.string.trips_invite),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                  }
                 }
               }
             }
           }
+
+          if (hero) {
+            Spacer(modifier = Modifier.height(14.dp))
+            TripButton(
+                text =
+                    stringResource(
+                        if (
+                            trip.badge == MainTripBadge.InProgress ||
+                                trip.badge == MainTripBadge.StartsToday
+                        )
+                            R.string.trips_open_today
+                        else R.string.trips_open_trip
+                    ),
+                onClick = onOpenTrip,
+                container = MaterialTheme.colorScheme.secondary,
+                content = MaterialTheme.colorScheme.onSecondary,
+                modifier = Modifier.testTag(C.Tag.trips_open_button),
+            )
+          }
         }
+      }
+    }
+    if (header != null) {
+      val scrim = MaterialTheme.colorScheme.scrim
+      Box(
+          Modifier.fillMaxWidth()
+              .background(
+                  Brush.verticalGradient(
+                      listOf(scrim.copy(alpha = PHOTO_TEXT_SCRIM_ALPHA), scrim.copy(alpha = 0f))
+                  )
+              )
+              .onSizeChanged { headerHeight = it.height }
+              .statusBarsPadding()
+              .padding(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 24.dp)
+      ) {
+        header()
       }
     }
   }
@@ -225,6 +286,14 @@ internal fun MainTripCard(
         onDismiss = { showCredits = false },
     )
   }
+}
+
+/** Most of a tall screen, and less on a short one so the next activity stays in view. */
+@Composable
+private fun heroHeight(edgeToEdge: Boolean): Dp {
+  val screen = LocalConfiguration.current.screenHeightDp
+  return if (edgeToEdge) (screen * 0.68f).dp.coerceIn(320.dp, 620.dp)
+  else (screen * 0.45f).dp.coerceIn(192.dp, 400.dp)
 }
 
 /** How soon the trip starts, or that it is under way. */

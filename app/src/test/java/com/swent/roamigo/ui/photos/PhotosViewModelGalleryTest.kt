@@ -104,12 +104,69 @@ class PhotosViewModelGalleryTest {
     assertFalse(state.previewFromGallery)
   }
 
+  // Another app can seed the saved state through an intent, so nothing in it is trusted.
+
+  @Test
+  fun aSavedImportNeverWritesOutsideThePhotoFolder() {
+    val outside = folder.newFile("preferences.xml").apply { writeText("keep") }
+    handle = SavedStateHandle(mapOf("import_source" to SOURCE, "import_file" to outside.path))
+
+    viewModel = newModel()
+
+    assertTrue(importer.targets.isEmpty())
+    assertEquals("keep", outside.readText())
+    assertFalse(state.importing)
+    assertNull(handle.get<String>("import_file"))
+  }
+
+  @Test
+  fun aSavedImportOnlyReadsContentAddresses() {
+    val target = repository.newPhotoFile()
+    handle =
+        SavedStateHandle(
+            mapOf("import_source" to "file:///data/secret", "import_file" to target.path)
+        )
+
+    viewModel = newModel()
+
+    assertTrue(importer.targets.isEmpty())
+    assertFalse(state.importing)
+  }
+
+  @Test
+  fun aSavedPreviewOrCaptureOutsideThePhotoFolderIsForgotten() {
+    val outside = folder.newFile("preferences.xml").apply { writeText("keep") }
+    handle = SavedStateHandle(mapOf("preview_file" to outside.path, "capture_file" to outside.path))
+
+    viewModel = newModel()
+    viewModel.onRetake()
+
+    assertNull(state.preview)
+    assertEquals("keep", outside.readText())
+  }
+
   @Test
   fun aPickedPhotoWithoutADateGetsTheCurrentOne() {
     viewModel.onPhotoPicked(SOURCE)
     viewModel.onSave()
 
     assertEquals(NOW, repository.savedPhotos.single().takenAtMillis)
+  }
+
+  @Test
+  fun aPreviewWithoutADateSaysSoUntilItCloses() {
+    viewModel.onPhotoPicked(SOURCE)
+    assertTrue(state.previewDateUnknown)
+
+    restartProcess()
+    assertTrue(state.previewDateUnknown)
+
+    viewModel.onPreviewClosed()
+    assertFalse(state.previewDateUnknown)
+
+    importer.takenAtMillis = 5_000L
+    viewModel.onPhotoPicked(SOURCE)
+    assertFalse(state.previewDateUnknown)
   }
 
   @Test

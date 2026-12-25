@@ -73,14 +73,15 @@ class TripReadyScreenTest {
     rule
         .onNodeWithTag(TripReadyTestTags.TITLE)
         .assertIsDisplayed()
-        .assertTextEquals("Your trip is ready!")
+        .assertTextEquals("Lisbon,\nhere we come!")
     rule.onNodeWithTag(TripReadyTestTags.ROUTE).assertTextEquals("Lisbon → Porto")
-    rule.onNodeWithTag(TripReadyTestTags.SUMMARY).assertTextEquals("2 stops · 8 days")
+    rule.onNodeWithTag(TripReadyTestTags.SUMMARY).assertTextEquals("2 stops, 8 days")
     rule
         .onNodeWithTag(TripReadyTestTags.LOCATION, useUnmergedTree = true)
         .assertTextEquals("See the trip map")
     rule
         .onNodeWithText("Turn location sharing on from the Map tab", useUnmergedTree = true)
+        .performScrollTo()
         .assertIsDisplayed()
     rule.onNodeWithTag(TripReadyTestTags.INVITE_CARD).performScrollTo().assertHasClickAction()
     rule.onNodeWithTag(TripReadyTestTags.SUGGEST_CARD).performScrollTo().assertHasClickAction()
@@ -89,8 +90,48 @@ class TripReadyScreenTest {
     rule
         .onNodeWithTag(TripReadyTestTags.ITINERARY)
         .performScrollTo()
-        .assertTextEquals("Open trip detail")
+        .assertTextEquals("Add the first places")
         .assertHasClickAction()
+  }
+
+  @Test
+  fun countdownCountsDaysAndSaysWhenTheTripStartsOrIsUnderWay() {
+    val today = LocalDate.now()
+    fun starting(date: LocalDate): TripReadyState.Ready =
+        ready(trip()).copy(startDate = date, endDate = date.plusDays(1))
+    val state = mutableStateOf(starting(today.plusDays(5)))
+    rule.setContent { RoamigoTheme { TestTripReadyScreen(state.value, null) } }
+    val countdown = rule.onNodeWithTag(TripReadyTestTags.COUNTDOWN)
+
+    countdown.assertTextContains("5 days to go")
+    rule.runOnIdle { state.value = starting(today.plusDays(1)) }
+    countdown.assertTextContains("1 day to go")
+    rule.runOnIdle { state.value = starting(today) }
+    countdown.assertTextContains("It starts today")
+    rule.runOnIdle { state.value = starting(today.minusDays(1)) }
+    countdown.assertTextContains("Your trip is on")
+  }
+
+  @Test
+  fun closeReturnsToTripsHome() {
+    var returned = 0
+    rule.setContent {
+      RoamigoTheme {
+        TripReadyScreen(
+            state = ready(trip()),
+            photo = null,
+            onRetry = {},
+            onInviteClick = null,
+            onShareLocationClick = {},
+            onOpenItineraryClick = {},
+            onBackToTripsClick = { returned++ },
+        )
+      }
+    }
+
+    rule.onNodeWithTag(TripReadyTestTags.CLOSE).performClick()
+
+    assertEquals(1, returned)
   }
 
   @Test
@@ -104,7 +145,7 @@ class TripReadyScreenTest {
         }
     rule.setContent { RoamigoTheme { TestTripReadyScreen(ready(oneDayTrip), null) } }
 
-    rule.onNodeWithTag(TripReadyTestTags.SUMMARY).assertTextEquals("1 stop · 1 day")
+    rule.onNodeWithTag(TripReadyTestTags.SUMMARY).assertTextEquals("1 stop, 1 day")
   }
 
   @Test
@@ -316,7 +357,7 @@ class TripReadyScreenTest {
     val photo = Bundle().apply { putString("url", "android.resource://com.swent.roamigo/0") }
     rule.setContent { RoamigoTheme { TestTripReadyScreen(ready(trip()), photo) } }
     rule.waitForIdle()
-    rule.onNodeWithTag(TripReadyTestTags.TITLE).assertTextEquals("Your trip is ready!")
+    rule.onNodeWithTag(TripReadyTestTags.TITLE).assertTextEquals("Lisbon,\nhere we come!")
     rule.onNodeWithTag(TripReadyTestTags.PHOTO_CREDITS).assertDoesNotExist()
   }
 

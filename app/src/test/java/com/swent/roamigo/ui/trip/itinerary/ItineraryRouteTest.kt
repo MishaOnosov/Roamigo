@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -31,8 +30,6 @@ import com.swent.roamigo.model.trip.activity.FakeActivityRepository
 import com.swent.roamigo.model.trip.activity.sampleActivity
 import com.swent.roamigo.model.trip.voting.InMemoryVoteRepository
 import com.swent.roamigo.resources.C
-import com.swent.roamigo.ui.map.MemberDisplayInfo
-import com.swent.roamigo.ui.map.TripMemberProfiles
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.TripActivityState
@@ -78,7 +75,7 @@ class ItineraryRouteTest {
 
     dates = start to end
 
-    composeRule.onNodeWithTag(C.Tag.itineraryDay(start)).assertIsSelected()
+    composeRule.onNodeWithTag(C.Tag.itineraryDay(start)).assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.itineraryDay(start.plusDays(1))).assertExists()
     composeRule.onNodeWithTag(C.Tag.itineraryDay(end)).assertExists()
     composeRule.onNodeWithText(EMPTY_TRIP).assertIsDisplayed()
@@ -183,7 +180,7 @@ class ItineraryRouteTest {
   }
 
   @Test
-  fun theRouteTellsWhoAddedAnActivityAndThatItsChangeWaits() {
+  fun theRouteTellsThatAChangeWaits() {
     val dinner =
         sampleActivity(
             id = "dinner",
@@ -210,8 +207,6 @@ class ItineraryRouteTest {
             tripEndDate = LocalDate.of(2030, 7, 12),
             onAddActivity = {},
             onOpenVotes = {},
-            members = TripMemberProfiles(mapOf("sam" to MemberDisplayInfo("Sam", "S", null))),
-            currentUserId = "alex",
             activityRepository = waiting,
             onSuggestPlace = { suggested++ },
             onOpenMap = { maps++ },
@@ -219,10 +214,7 @@ class ItineraryRouteTest {
       }
     }
 
-    composeRule.onNodeWithText("Added by Sam").assertIsDisplayed()
-    // The place keeps its own text: the connected journey looks it up exactly.
-    composeRule.onNodeWithText(dinner.location.name).assertIsDisplayed()
-    composeRule.onNodeWithText("Waiting to sync").assertIsDisplayed()
+    composeRule.onNodeWithText("Waiting to sync", substring = true).assertExists()
     composeRule.onNodeWithTag(C.Tag.itinerary_suggest_place).performClick()
     composeRule.onNodeWithTag(C.Tag.itinerary_open_map).performClick()
     composeRule.runOnIdle { assertEquals(1 to 1, suggested to maps) }

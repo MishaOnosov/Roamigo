@@ -416,7 +416,7 @@ class PlacePickerScreenTest {
     compose
         .onNodeWithTag(PlacePickerTestTags.SELECTED)
         .assertIsDisplayed()
-        .assertTextEquals("Selected place: Chosen café")
+        .assertTextEquals("Chosen café")
     compose.onNodeWithText("Search for a place and select a result.").assertDoesNotExist()
     compose.onNodeWithTag(PlacePickerTestTags.VIEW_ON_MAP).assertIsDisplayed().performClick()
     compose
@@ -614,7 +614,7 @@ class PlacePickerScreenTest {
     compose.onNodeWithTag(PlacePickerTestTags.candidate(candidate.id)).performClick()
     awaitTag(PlacePickerTestTags.SELECTED)
     compose.waitUntil {
-      compose.onAllNodesWithText("Selected place: Café Romand").fetchSemanticsNodes().isNotEmpty()
+      compose.onAllNodesWithText("Café Romand").fetchSemanticsNodes().isNotEmpty()
     }
     compose.onNodeWithTag(PlacePickerTestTags.CONFIRM).performClick()
     compose.waitUntil { !showing }
@@ -642,9 +642,7 @@ class PlacePickerScreenTest {
     awaitTag(PlacePickerTestTags.SELECTED)
     compose.activityRule.scenario.recreate()
     compose.activityRule.scenario.onActivity { it.setContent(content = content) }
-    compose
-        .onNodeWithTag(PlacePickerTestTags.SELECTED)
-        .assertTextEquals("Selected place: Café Romand")
+    compose.onNodeWithTag(PlacePickerTestTags.SELECTED).assertTextEquals("Café Romand")
     compose.onNodeWithTag(PlacePickerTestTags.CONFIRM).performClick()
     compose.waitUntil { deliveries.size == 1 }
     compose.activityRule.scenario.recreate()
@@ -722,6 +720,9 @@ class PlacePickerScreenTest {
     compose.onNodeWithTag(PlacePickerTestTags.candidate(lausanne.id)).performClick()
     awaitTag(PlacePickerTestTags.SELECTED)
     compose.onNodeWithTag(PlacePickerTestTags.CONFIRM).assertTextEquals("Confirm Lausanne")
+    // Back from the preview keeps the place while the user searches for another.
+    compose.onNodeWithTag(PlacePickerTestTags.CANCEL).performClick()
+    awaitTag(PlacePickerTestTags.candidate(lausanne.id))
     compose.runOnIdle { repo.search = { _, _ -> search.await() } }
     compose.onNodeWithTag(PlacePickerTestTags.QUERY).performTextReplacement("Geneva")
     compose.onNodeWithTag(PlacePickerTestTags.CONFIRM).assertIsNotEnabled().performClick()
@@ -1066,5 +1067,34 @@ class PlacePickerScreenTest {
     // The name is only offered, not searched, so the suggestions are what the picker shows.
     awaitTag(PlacePickerTestTags.popular("Sagrada Família"))
     assertEquals(listOf("Barcelona|ES"), popular.asked)
+  }
+
+  @Test
+  fun theChosenPlaceShowsWhatIsKnownAboutItAndNothingElse() {
+    val repo =
+        FakePlaceRepository(
+            search = { _, _ -> listOf(candidate) },
+            resolve = { Place("Café Romand", "Place Saint-François", 46.52, 6.63) },
+        )
+    val deliveries = mutableListOf<TripLocation>()
+    compose.setContent { RoamigoTheme { PlacePickerRoute(repo, { deliveries += it }, {}) } }
+    compose.onNodeWithTag(PlacePickerTestTags.QUERY).performTextInput("café")
+    awaitTag(PlacePickerTestTags.candidate(candidate.id))
+    compose.onNodeWithTag(PlacePickerTestTags.candidate(candidate.id)).performClick()
+    awaitTag(PlacePickerTestTags.SELECTED)
+
+    compose
+        .onNodeWithTag(PlacePickerTestTags.PREVIEW_ADDRESS)
+        .assertTextEquals("Place Saint-François")
+    compose.onNodeWithTag(PlacePickerTestTags.PREVIEW_DESCRIPTION).assertDoesNotExist()
+    compose.onNodeWithTag(PlacePickerTestTags.PREVIEW_PHOTO).assertDoesNotExist()
+    compose.onNodeWithTag(PlacePickerTestTags.QUERY).assertDoesNotExist()
+    compose
+        .onNodeWithText("Opening hours and prices are not shown.")
+        .performScrollTo()
+        .assertIsDisplayed()
+    compose.onNodeWithTag(PlacePickerTestTags.CONFIRM).assertIsDisplayed().performClick()
+
+    compose.waitUntil { deliveries.size == 1 }
   }
 }

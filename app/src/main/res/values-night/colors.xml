@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Matches the dark scheme's background, so launch and the status bar are not light. -->
-    <color name="roamigo_canvas">#191D21</color>
+    <color name="roamigo_canvas">#0F1A21</color>
     <bool name="roamigo_light_status_bar">false</bool>
 </resources>

@@ -9,7 +9,6 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.navigation.isReadOnly
 import com.swent.roamigo.ui.navigation.tripId
@@ -21,7 +20,7 @@ import com.swent.roamigo.ui.trip.voting.VoteRoute
 /** A single vote and the form that creates one. */
 internal fun NavGraphBuilder.voteGraph(env: NavGraphEnvironment) {
   val navController = env.navController
-  composable(Route.VOTE) { entry ->
+  screen(Route.VOTE) { entry ->
     val tripId = entry.tripId()
     val voteId = entry.voteId()
     env.SignedIn { userId ->
@@ -43,7 +42,7 @@ internal fun NavGraphBuilder.voteGraph(env: NavGraphEnvironment) {
       }
     }
   }
-  composable(Route.NEW_VOTE) { entry ->
+  screen(Route.NEW_VOTE) { entry ->
     val tripId = entry.tripId()
     env.SignedIn { userId ->
       // Ignores a second back or save during the exit animation, which would also pop the trip.

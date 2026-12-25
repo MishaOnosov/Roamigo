@@ -7,6 +7,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -50,7 +51,10 @@ import kotlinx.coroutines.flow.map
  */
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
+    // Before super, which already hands the extras to view models as saved state.
+    intent?.dropExtras()
     super.onCreate(savedInstanceState)
+    enableEdgeToEdge()
     val app = application as RoamigoApplication
     setContent {
       RoamigoTheme {
@@ -78,6 +82,19 @@ class MainActivity : ComponentActivity() {
         }
       }
     }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    intent.dropExtras()
+    super.onNewIntent(intent)
+  }
+
+  /**
+   * This activity is open to other apps and reads only an intent's link. Extras would reach
+   * navigation, which can take them as screen arguments, so they are dropped unread.
+   */
+  private fun Intent.dropExtras() {
+    replaceExtras(null as Bundle?)
   }
 
   private fun restartAfterFirestoreReset(error: Throwable?) {

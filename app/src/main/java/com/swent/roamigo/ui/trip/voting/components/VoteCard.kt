@@ -47,6 +47,7 @@ import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteResult
 import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.voting.LiveVoteSummary
 
@@ -211,7 +212,7 @@ internal fun VoteCardPrimaryButton(
     contentColor: Color = MaterialTheme.colorScheme.primary,
     content: @Composable RowScope.() -> Unit,
 ) {
-  Button(
+  PrimaryButton(
       onClick = onClick,
       modifier = modifier.heightIn(min = 48.dp),
       shape = CircleShape,

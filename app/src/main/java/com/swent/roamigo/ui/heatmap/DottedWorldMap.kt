@@ -30,7 +30,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
-import com.swent.roamigo.ui.theme.PaperSubtle
 import com.swent.roamigo.ui.theme.Spacing
 import kotlin.math.min
 import kotlinx.coroutines.CancellationException
@@ -152,7 +151,7 @@ internal fun DottedWorldMap(
               .fillMaxWidth()
               .aspectRatio(1.75f)
               .clip(MaterialTheme.shapes.large)
-              .background(PaperSubtle)
+              .background(MaterialTheme.colorScheme.surfaceVariant)
               .padding(Spacing.medium),
       verticalArrangement = Arrangement.spacedBy(Spacing.small),
   ) {

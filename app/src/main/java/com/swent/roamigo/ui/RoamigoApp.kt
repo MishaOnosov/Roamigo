@@ -9,6 +9,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -60,10 +68,12 @@ import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.model.weather.WeatherRepository
 import com.swent.roamigo.ui.components.LocalHasPendingFriendRequests
 import com.swent.roamigo.ui.components.LocalOpenHomeTripPhotos
+import com.swent.roamigo.ui.components.LocalSharedTripScope
 import com.swent.roamigo.ui.friends.PendingFriendRequestsViewModel
 import com.swent.roamigo.ui.heatmap.VisitedCountryCounts
 import com.swent.roamigo.ui.map.LocationSharingRestoreViewModel
 import com.swent.roamigo.ui.navigation.Route
+import com.swent.roamigo.ui.navigation.opensPhotos
 import com.swent.roamigo.ui.navigation.token
 import com.swent.roamigo.ui.navigation.tripId
 import com.swent.roamigo.ui.profile.isProfileSigningOut
@@ -155,6 +165,7 @@ fun RoamigoApp(
   }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun RoamigoNavigation(
     voteRepository: VoteRepository,
@@ -255,7 +266,20 @@ private fun RoamigoNavigation(
   // Bottom-bar destinations are defined once so every screen switches tabs the same way.
   val onMapClick: () -> Unit = { navigateRoot(navController, Route.TRIP_OVERVIEW_MAP) }
   val onFriendsClick: () -> Unit = { navigateRoot(navController, Route.FRIENDS) }
-  val onTripsClick: () -> Unit = { navController.popBackStack(Route.TRIPS, inclusive = false) }
+  val onTripsClick: () -> Unit = {
+    navController.popBackStack(Route.TRIPS, inclusive = false, saveState = true)
+  }
+  // Kept screens belong to the account that opened them, so signing out drops them.
+  DisposableEffect(navController) {
+    val listener = NavController.OnDestinationChangedListener { controller, destination, _ ->
+      if (destination.route == Route.AUTHENTICATION) {
+        controller.clearBackStack(Route.FRIENDS)
+        controller.clearBackStack(Route.TRIP_OVERVIEW_MAP)
+      }
+    }
+    navController.addOnDestinationChangedListener(listener)
+    onDispose { navController.removeOnDestinationChangedListener(listener) }
+  }
   val startDestination =
       remember(authRepository) {
         if (authRepository.getCurrentUser() == null) Route.AUTHENTICATION else Route.TRIPS
@@ -309,15 +333,42 @@ private fun RoamigoNavigation(
     if (!signingOut) openHomeTripPhotos(env)
   }
   CompositionLocalProvider(LocalOpenHomeTripPhotos provides openPhotos) {
-    NavHost(navController = navController, startDestination = startDestination) {
-      authGraph(env)
-      tripsGraph(env)
-      tripDetailsGraph(env)
-      voteGraph(env)
-      activityFormsGraph(env)
-      friendsGraph(env)
-      profileGraph(env)
-      invitationsGraph(env)
+    // Lets the trip card grow into the header of the trip it opens.
+    SharedTransitionLayout {
+      CompositionLocalProvider(LocalSharedTripScope provides this) {
+        NavHost(
+            navController = navController,
+            startDestination = startDestination,
+            // Between the screens of the bottom bar nothing slides, so the bar stays where it is:
+            // the new screen fades in over the old one, which stays opaque underneath.
+            enterTransition = {
+              if (switchesTabs()) fadeIn(tween(TAB_FADE_MILLIS))
+              else fadeIn(tween(280)) + slideInHorizontally(tween(320)) { it / 6 }
+            },
+            exitTransition = {
+              if (switchesTabs()) fadeOut(tween(1, delayMillis = TAB_FADE_MILLIS))
+              else fadeOut(tween(200))
+            },
+            popEnterTransition = {
+              // The leaving screen is on top while going back, so it is the one that fades.
+              if (switchesTabs()) fadeIn(tween(1))
+              else fadeIn(tween(280)) + slideInHorizontally(tween(320)) { -it / 6 }
+            },
+            popExitTransition = {
+              if (switchesTabs()) fadeOut(tween(TAB_FADE_MILLIS))
+              else fadeOut(tween(200)) + slideOutHorizontally(tween(260)) { it / 6 }
+            },
+        ) {
+          authGraph(env)
+          tripsGraph(env)
+          tripDetailsGraph(env)
+          voteGraph(env)
+          activityFormsGraph(env)
+          friendsGraph(env)
+          profileGraph(env)
+          invitationsGraph(env)
+        }
+      }
     }
   }
   // After the NavHost, so that it is asked first (the last handler added is).
@@ -448,3 +499,19 @@ private suspend fun publishProfileSafely(userRepository: UserRepository) {
     Log.w("RoamigoApp", "Could not publish user directory profile", error)
   }
 }
+
+private const val TAB_FADE_MILLIS = 220
+
+/** Whether this goes from one destination of the bottom bar to another. */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.switchesTabs(): Boolean =
+    initialState.isBarDestination() && targetState.isBarDestination()
+
+private fun NavBackStackEntry.isBarDestination(): Boolean =
+    when (destination.route) {
+      Route.TRIPS,
+      Route.TRIP_OVERVIEW_MAP,
+      Route.FRIENDS -> true
+      // The Photos item opens the current trip on its photos.
+      Route.TRIP_DETAILS -> opensPhotos()
+      else -> false
+    }

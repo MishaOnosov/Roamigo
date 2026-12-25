@@ -78,12 +78,12 @@ class TripHistoryScreenTest {
 
     show(TripHistoryUiState.Success(listOf(rome, paris)))
 
-    composeRule.onNodeWithText("Completed trips · 2").assertIsDisplayed()
+    composeRule.onNodeWithText("Completed trips: 2").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.trip_history_card_prefix + "rome").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.trip_history_card_prefix + "paris").assertIsDisplayed()
     composeRule.onNodeWithText("Summer in Italy").assertIsDisplayed()
-    composeRule.onNodeWithText("Rome · Florence").assertIsDisplayed()
-    composeRule.onNodeWithText("5 Jun 2016 – 12 Jun 2016 · 3 travelers").assertIsDisplayed()
+    composeRule.onNodeWithText("Rome, Florence").assertIsDisplayed()
+    composeRule.onNodeWithText("5 Jun 2016 – 12 Jun 2016, 3 travelers").assertIsDisplayed()
     // Every trip here is completed, so a badge on each row would carry no information.
     composeRule.onAllNodesWithText("Completed").assertCountEquals(0)
   }
@@ -189,7 +189,7 @@ class TripHistoryScreenTest {
   fun displaysEmptyHistoryAndHeatmap() {
     show(TripHistoryUiState.Success(emptyList()))
 
-    composeRule.onNodeWithText("Completed trips · 0").assertIsDisplayed()
+    composeRule.onNodeWithText("Completed trips: 0").assertIsDisplayed()
 
     composeRule.onNodeWithTag(C.Tag.trip_history_empty).assertIsDisplayed()
 

@@ -1,10 +1,14 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.map
 
+import android.animation.ValueAnimator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.EdgeInsets
@@ -19,15 +23,81 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
-/** Remembers the map viewport and fits it when the destination markers change. */
+/** Space, in pixels, that what covers the top and the bottom of the world map takes. */
+internal data class WorldInsets(val top: Double, val bottom: Double, val side: Double)
+
+/**
+ * Remembers the camera of the world map and moves it when [camera] or [insets] change, or when
+ * [refit] is increased. The first placement is immediate; later moves are animated unless the
+ * system has animations turned off.
+ */
 @Composable
-internal fun rememberTripDestinationsMapViewport(
-    markers: List<TripMarkerUiState>
+internal fun rememberWorldMapViewport(
+    camera: WorldCamera,
+    insets: WorldInsets,
+    refit: Int,
 ): MapViewportState {
-  return rememberTripMapViewportState(
-      tripMapViewportOf(markers.map { MapCoordinate(it.latitude, it.longitude) })
-  )
+  val mapViewportState = rememberMapViewportState()
+  var placed by remember { mutableStateOf(false) }
+
+  LaunchedEffect(camera, insets, refit, mapViewportState) {
+    val target = mapViewportState.worldCameraOptions(camera, insets) ?: return@LaunchedEffect
+    currentCoroutineContext().ensureActive()
+    if (placed && ValueAnimator.areAnimatorsEnabled()) mapViewportState.flyTo(target)
+    else mapViewportState.setCameraOptions(target)
+    placed = true
+  }
+
+  return mapViewportState
 }
+
+private suspend fun MapViewportState.worldCameraOptions(
+    camera: WorldCamera,
+    insets: WorldInsets,
+): CameraOptions? {
+  val padding = EdgeInsets(insets.top, 0.0, insets.bottom, 0.0)
+  fun centred(latitude: Double, longitude: Double, zoom: Double) =
+      CameraOptions.Builder()
+          .center(Point.fromLngLat(longitude, latitude))
+          .zoom(zoom)
+          .padding(padding)
+          .build()
+  return when (camera) {
+    is WorldCamera.Trip ->
+        centred(camera.coordinate.latitude, camera.coordinate.longitude, SELECTED_TRIP_ZOOM)
+    is WorldCamera.Fit ->
+        when (val viewport = camera.viewport) {
+          TripMapViewport.None -> null
+          is TripMapViewport.Centered ->
+              centred(viewport.latitude, viewport.longitude, camera.maxZoom)
+          is TripMapViewport.FitAll -> {
+            val none = EdgeInsets(0.0, 0.0, 0.0, 0.0)
+            val fitted =
+                cameraForCoordinates(
+                    coordinates =
+                        viewport.coordinates.map { Point.fromLngLat(it.longitude, it.latitude) },
+                    camera = CameraOptions.Builder().padding(none).build(),
+                    coordinatesPadding =
+                        EdgeInsets(
+                            insets.top + insets.side,
+                            insets.side,
+                            insets.bottom + insets.side,
+                            insets.side,
+                        ),
+                )
+            val zoom = fitted.zoom
+            // Without a centre the map had no room for the points; keep the camera where it is.
+            if (fitted.center == null || zoom == null) null
+            else fitted.toBuilder().padding(none).zoom(minOf(zoom, camera.maxZoom)).build()
+          }
+        }
+  }
+}
+
+/** The closest the overview goes, so that even one trip is shown on a map of the world. */
+internal const val WORLD_MAX_ZOOM = 3.0
+
+private const val SELECTED_TRIP_ZOOM = 4.5
 
 /**
  * Applies changing bounds only while [autoFrame] allows automatic camera movement.

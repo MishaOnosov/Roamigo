@@ -146,11 +146,18 @@ class ItineraryViewModel(
               else -> ItineraryUiState.Loading
             }
           }
-          .onEach { state -> if (state is ItineraryUiState.Ready) state.activities.requestPhotos() }
+          .onEach { state ->
+            if (state is ItineraryUiState.Ready) {
+              state.activitiesByDay.values.flatten().requestPhotos()
+            }
+          }
           .combine(photos) { state, found ->
             if (state is ItineraryUiState.Ready) {
               state.copy(
-                  activities = state.activities.map { it.copy(photo = found[it.photoQuery]) }
+                  activitiesByDay =
+                      state.activitiesByDay.mapValues { (_, day) ->
+                        day.map { it.copy(photo = found[it.photoQuery]) }
+                      }
               )
             } else {
               state
@@ -259,26 +266,7 @@ class ItineraryViewModel(
             ?: days.firstOrNull()
     // Until the trip dates arrive, today can't count as a trip day, so the choice can't hold yet.
     if (tripDays.isNotEmpty()) shownDay = selected
-    val rows =
-        byDay[selected]
-            .orEmpty()
-            .sortedWith(
-                compareBy<PlanEntry> { it.start.toInstant() }
-                    // Activities at the same time stay in the order they were added.
-                    .thenBy { it.activity.creationTime }
-                    .thenBy { it.activity.uid }
-            )
-            .map {
-              ItineraryActivity(
-                  id = it.activity.uid,
-                  name = it.activity.name,
-                  location = it.activity.location,
-                  startTime = it.start.toLocalTime(),
-                  syncFailure = work.rejections[it.activity.uid]?.failure,
-                  createdByUserId = it.activity.createdByUserId,
-                  status = work.statusOf(it.activity.uid),
-              )
-            }
+    val rows = byDay.mapValues { (_, day) -> day.toRows(work) }
     val planIds = entries.map { it.activity.uid }.toSet()
     return ItineraryUiState.Ready(
         days,
@@ -290,6 +278,24 @@ class ItineraryViewModel(
         work.rejections.filterKeys { it !in planIds }.values.flatMap { it.operationIds }.toSet(),
     )
   }
+
+  private fun List<PlanEntry>.toRows(work: LocalWork): List<ItineraryActivity> =
+      sortedWith(
+              compareBy<PlanEntry> { it.start.toInstant() }
+                  // Activities at the same time stay in the order they were added.
+                  .thenBy { it.activity.creationTime }
+                  .thenBy { it.activity.uid }
+          )
+          .map {
+            ItineraryActivity(
+                id = it.activity.uid,
+                name = it.activity.name,
+                location = it.activity.location,
+                startTime = it.start.toLocalTime(),
+                syncFailure = work.rejections[it.activity.uid]?.failure,
+                status = work.statusOf(it.activity.uid),
+            )
+          }
 
   /** What a photo lookup depends on, so that an edited activity is looked up again. */
   private data class PhotoQuery(

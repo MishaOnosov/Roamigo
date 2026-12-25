@@ -4,7 +4,6 @@ package com.swent.roamigo.ui.map
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -157,30 +156,24 @@ fun List<Activity>.toTripMarkerUiStates(
 }
 
 /**
- * A map pin with its [label] (a place or trip name) and optionally its [status] on a small pill
- * above it, so a marker can be read without opening it. A long [label] is shortened and the
- * [status] stays whole. The pill sits above the pin because the annotation is anchored at the pin's
- * tip.
+ * A map pin with its [label] (a place name) on a small pill above it, so a marker can be read
+ * without opening it. The pill sits above the pin because the annotation is anchored at the pin's
+ * tip. The pin of a suggestion is outlined rather than filled.
  *
- * @param isOutlined whether the pin is outlined rather than filled, by default for suggestions.
  * @param isSelected whether the marker is the one whose card is open, which highlights its label.
  */
 @Composable
 fun TripMarkerIcon(
     label: String,
     kind: TripMarkerKind,
-    status: String? = null,
-    isOutlined: Boolean = kind == TripMarkerKind.SUGGESTION,
     isSelected: Boolean = false,
 ) {
-  val name =
-      if (status == null) label else stringResource(R.string.trip_overview_pin_label, label, status)
   // The outline of a suggestion's pin cannot be heard, so its name says it too.
   val description =
       when (kind) {
         TripMarkerKind.SUGGESTION ->
-            stringResource(R.string.trip_map_suggestion_marker_description, name)
-        else -> name
+            stringResource(R.string.trip_map_suggestion_marker_description, label)
+        else -> label
       }
   Column(
       // One name for the whole marker. It is not a merging node itself, so it still reaches the
@@ -196,34 +189,21 @@ fun TripMarkerIcon(
             else MaterialTheme.colorScheme.surface,
         shadowElevation = Spacing.extraSmall,
     ) {
-      Row(
+      Text(
+          text = label,
           modifier =
               Modifier.clearAndSetSemantics {}
                   .widthIn(max = MARKER_LABEL_MAX_WIDTH)
-                  .padding(horizontal = Spacing.small, vertical = MARKER_LABEL_VERTICAL_PADDING)
-      ) {
-        Text(
-            text = label,
-            modifier = Modifier.weight(1f, fill = false),
-            style = MaterialTheme.typography.labelSmall,
-            color =
-                if (isSelected) MaterialTheme.colorScheme.onPrimary
-                else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (status != null) {
-          Text(
-              text = " · $status",
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              maxLines = 1,
-              softWrap = false,
-          )
-        }
-      }
+                  .padding(horizontal = Spacing.small, vertical = MARKER_LABEL_VERTICAL_PADDING),
+          style = MaterialTheme.typography.labelSmall,
+          color =
+              if (isSelected) MaterialTheme.colorScheme.onPrimary
+              else MaterialTheme.colorScheme.onSurface,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+      )
     }
-    TripPin(isOutlined)
+    TripPin(isOutlined = kind == TripMarkerKind.SUGGESTION)
   }
 }
 

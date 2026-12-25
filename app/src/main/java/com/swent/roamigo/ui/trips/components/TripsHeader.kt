@@ -34,6 +34,7 @@ import com.swent.roamigo.ui.components.markNotImplemented
  * Displays the Trips Home title and profile shortcut.
  *
  * @param todayLabel today's date, or blank when the main trip card already says how soon it is.
+ * @param onPhoto whether the header is drawn over a photo, which needs light text.
  */
 @Composable
 internal fun TripsHeader(
@@ -43,7 +44,10 @@ internal fun TripsHeader(
     userInitial: String,
     photoUrl: String? = null,
     onProfileClick: () -> Unit,
+    onPhoto: Boolean = false,
 ) {
+  val strong = if (onPhoto) PhotoTextColor else MaterialTheme.colorScheme.onBackground
+  val muted = if (onPhoto) PhotoTextColor else MaterialTheme.colorScheme.onSurfaceVariant
   Row(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.SpaceBetween,
@@ -59,7 +63,7 @@ internal fun TripsHeader(
                     userName,
                 ),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = muted,
         )
 
         Spacer(modifier = Modifier.height(2.dp))
@@ -69,7 +73,7 @@ internal fun TripsHeader(
           text = stringResource(R.string.trips_title),
           style = MaterialTheme.typography.headlineLarge,
           fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.onBackground,
+          color = strong,
       )
 
       if (todayLabel.isNotBlank()) {
@@ -77,7 +81,7 @@ internal fun TripsHeader(
         Text(
             text = todayLabel,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = muted,
             modifier = Modifier.testTag(C.Tag.trips_today),
         )
       }

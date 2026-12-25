@@ -22,14 +22,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.withResumed
+import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
+import com.swent.roamigo.model.destination.DestinationPhoto
+import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.location.LocationRepository
 import com.swent.roamigo.model.photo.PhotoRepository
 import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.sync.TripSyncRepository
+import com.swent.roamigo.model.toLocalDate
+import com.swent.roamigo.model.trip.ActivityType
+import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.activity.ActivityRepository
+import com.swent.roamigo.model.trip.defaultActivityDay
 import com.swent.roamigo.model.trip.isOrganizer
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.model.users.UserRepository
@@ -42,11 +49,15 @@ import com.swent.roamigo.ui.trip.components.AddToTripSheet
 import com.swent.roamigo.ui.trip.components.PrivateTripScreen
 import com.swent.roamigo.ui.trip.details.TripDetailsRoute
 import com.swent.roamigo.ui.trip.itinerary.ActivityRemovalViewModel
+import com.swent.roamigo.ui.trip.options.LeaveTripHost
+import com.swent.roamigo.ui.trip.options.LeaveTripViewModel
+import com.swent.roamigo.ui.trip.options.TripOptionsSheet
 import java.io.File
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.delay
 
 /**
@@ -57,6 +68,10 @@ import kotlinx.coroutines.delay
  * @param tripSyncRepository tells the header whether the trip's offline work is waiting, being sent
  *   or sent; without it the header only follows the connection.
  * @param openPhotos opens the trip on its photos.
+ * @param onEditTrip opens the form that edits the trip; `null` hides it.
+ * @param reloadRequested whether the trip was edited and must be read again, after which
+ *   [onReloadStarted] is called.
+ * @param onTripLeft called once the user left the trip; `null` hides leaving it.
  * @param clock tells today's date, which decides when the trip has ended and becomes read-only.
  */
 @Composable
@@ -75,17 +90,24 @@ internal fun TripRoute(
     tripSyncRepository: TripSyncRepository? = null,
     weatherRepository: WeatherRepository? = null,
     placePhotoRepository: PlacePhotoRepository? = null,
+    destinationRepository: DestinationRepository? = null,
     onBack: () -> Unit,
     onAuthenticationRequired: () -> Unit,
     onOpenVote: (String, Boolean) -> Unit,
     onCreateVote: () -> Unit,
     onCreateActivity: (ActivityFormTrip, LocalDate?) -> Unit,
+    onAddPlaces: ((ActivityFormTrip, LocalDate) -> Unit)? = null,
+    onSortDay: ((LocalDate) -> Unit)? = null,
     consumeSuggestionResult: (() -> Boolean)? = null,
     onCreateSuggestion: ((ActivityFormTrip, String) -> Unit)? = null,
     onEditActivity: ((ActivityFormTrip, String) -> Unit)? = null,
     activityRemovals: ActivityRemovalViewModel? = null,
     onMembersClick: () -> Unit,
     onInviteClick: (() -> Unit)? = null,
+    onEditTrip: (() -> Unit)? = null,
+    reloadRequested: Boolean = false,
+    onReloadStarted: () -> Unit = {},
+    onTripLeft: (() -> Unit)? = null,
     onTripsClick: () -> Unit,
     onMapClick: () -> Unit,
     onFriendsClick: () -> Unit,
@@ -153,6 +175,18 @@ internal fun TripRoute(
           connectivity = shared.connectivity,
       )
 
+  LaunchedEffect(reloadRequested, shared.model) {
+    if (reloadRequested) {
+      shared.model.retryTrip()
+      onReloadStarted()
+    }
+  }
+
+  // Leaving is shown before the private trip screen, because a user whose answer was lost sees
+  // the trip as private and must still be able to retry.
+  val leaving = rememberLeaveTrip(tripId, tripDataOwner, tripRepository, locationRepository, shared)
+  if (onTripLeft != null) LeaveTripHost(leaving, beforeLeaving = sharing.pause, onTripLeft)
+
   if (shared.isPrivate) {
     BackHandler(onBack = onBack)
     PrivateTripScreen(onBackToTrips = onTripsClick)
@@ -172,7 +206,11 @@ internal fun TripRoute(
   val writableTrip =
       header?.takeUnless { readOnly }?.let { ActivityFormTrip(it.name, it.startDate, it.endDate) }
   val openActivityForm = onCreateActivity.forWritableTrip(writableTrip, ::canUseTrip)
-  val (planDay, onPlanDayChange) = key(tripDataOwner.saveKey) { rememberPlanDay() }
+  // The plan adds through the grid of places; the "+" menu keeps the single-activity form.
+  val addPlaces = onAddPlaces?.forWritableTrip(writableTrip, ::canUseTrip)
+  val addFromPlan: ((LocalDate?) -> Unit)? =
+      if (addPlaces == null || writableTrip == null) openActivityForm
+      else { day -> addPlaces(day ?: writableTrip.startDate) }
   val createVote = onCreateVote.forTripAccount(::canUseTrip)
   val editActivity = onEditActivity?.forWritableTrip(writableTrip, ::canUseTrip)
   var showAdd by key(tripDataOwner.saveKey) { rememberSaveable { mutableStateOf(false) } }
@@ -197,8 +235,35 @@ internal fun TripRoute(
           ?.takeIf { loaded?.trip?.isOrganizer(currentUserId) == true }
           ?.forTripAccount(::canUseTrip)
 
+  // The options sheet offers what this user may do with the trip as a whole.
+  var showOptions by key(tripDataOwner.saveKey) { rememberSaveable { mutableStateOf(false) } }
+  val isOrganizer = loaded?.trip?.isOrganizer(currentUserId) == true
+  if (showOptions && header != null) {
+    TripOptionsSheet(
+        tripName = header.name,
+        memberCount = header.memberCount,
+        onDismiss = { showOptions = false },
+        onEdit = onEditTrip?.takeIf { isOrganizer && !readOnly }?.forTripAccount(::canUseTrip),
+        onMembers = onMembersClick.forTripAccount(::canUseTrip),
+        onLeave =
+            onTripLeft
+                ?.takeIf { loaded?.trip?.canBeLeftBy(currentUserId) == true }
+                ?.let { { leaving.request(header.name) } },
+    )
+  }
+
+  val photo =
+      rememberTripPhoto(
+          tripId,
+          tripDataOwner,
+          loaded?.trip?.destinations?.firstOrNull(),
+          destinationRepository,
+      )
+
   // Header, tabs and the selected section.
   TripScreen(
+      tripId = tripId,
+      photo = photo,
       trip = header,
       selectedTab = tab,
       isSharing = sharing.isSharing,
@@ -217,6 +282,7 @@ internal fun TripRoute(
       onMembersClick = onMembersClick.forTripAccount(::canUseTrip),
       onAddClick = openAdd,
       onShareClick = invite?.takeUnless { readOnly },
+      onMoreClick = if (header == null) null else ({ showOptions = true }),
       showEndedBanner = readOnly && loaded?.trip != null,
       onRetryStopSharing = sharing.onRetryStop,
       sentConfirmation = shared.sentConfirmation.takeUnless { planTellsRemoval },
@@ -250,6 +316,7 @@ internal fun TripRoute(
                 onPhotosClick = { openTab(TripSection.Photos) },
                 onMapClick = { openTab(TripSection.Map) },
                 clock = clock,
+                canPlan = !readOnly && header?.let { !shared.today.isAfter(it.endDate) } == true,
             )
         TripSection.Itinerary ->
             TripItinerarySection(
@@ -258,13 +325,15 @@ internal fun TripRoute(
                 voteRepository = voteRepository,
                 weatherRepository = weatherRepository,
                 placePhotoRepository = placePhotoRepository,
-                onAddActivity = openActivityForm,
-                onSelectedDayChange = onPlanDayChange,
+                onAddActivity = addFromPlan,
+                onSortDay =
+                    onSortDay
+                        ?.takeIf { writableTrip != null }
+                        ?.let { sort -> { day -> if (canUseTrip()) sort(day) } },
                 onOpenActivity = editActivity,
                 activityRemovals = scopedRemovals,
                 onOpenVotes = { openTab(TripSection.Votes) },
                 activityRepository = activityRepository,
-                currentUserId = currentUserId,
                 onSuggestPlace = suggestPlace,
                 onOpenMap = { openTab(TripSection.Map) },
             )
@@ -329,7 +398,17 @@ internal fun TripRoute(
     val suggest = onCreateSuggestion?.takeIf { canSuggest }
     AddToTripSheet(
         onDismiss = dismissAdd,
-        onActivity = { openActivityForm?.invoke(planDay) },
+        onActivity = {
+          // Today, or the next day with nothing planned.
+          openActivityForm?.invoke(
+              defaultActivityDay(
+                  trip.startDate,
+                  trip.endDate,
+                  LocalDate.now(clock),
+                  plannedDays(shared.model.activityState.value, shared.zone),
+              )
+          )
+        },
         onSuggestion =
             suggest?.let { create ->
               {
@@ -344,6 +423,18 @@ internal fun TripRoute(
   }
 }
 
+/** The days that already have an accepted activity; empty while the activities are unknown. */
+private fun plannedDays(state: TripActivityState, zone: ZoneId): Set<LocalDate> =
+    state.snapshot
+        ?.activities
+        .orEmpty()
+        .filter { it.activityType == ActivityType.ACCEPTED }
+        .mapNotNull { it.startTime?.toLocalDate(zone) }
+        .toSet()
+
+/** The organiser cannot leave the trip, only delete it. */
+private fun Trip.canBeLeftBy(userId: String): Boolean = userId in memberIds && ownerId != userId
+
 private fun (() -> Unit).forTripAccount(canUseTrip: () -> Boolean): () -> Unit = {
   if (canUseTrip()) this()
 }
@@ -354,6 +445,45 @@ private fun <T> ((ActivityFormTrip, T) -> Unit).forWritableTrip(
 ): ((T) -> Unit)? {
   if (trip == null) return null
   return { input -> if (canUseTrip()) this(trip, input) }
+}
+
+/** The photo of where the trip goes, or `null` while unknown or without a source of photos. */
+@Composable
+private fun rememberTripPhoto(
+    tripId: String,
+    owner: TripScopeOwner,
+    destination: TripLocation?,
+    repository: DestinationRepository?,
+): DestinationPhoto? {
+  if (repository == null) return null
+  val model: TripPhotoViewModel =
+      viewModel(
+          owner,
+          key = "trip_photo_$tripId",
+          factory = TripPhotoViewModel.factory(repository),
+      )
+  LaunchedEffect(model, destination) { destination?.let(model::load) }
+  val photo by model.photo.collectAsStateWithLifecycle()
+  return photo
+}
+
+@Composable
+private fun rememberLeaveTrip(
+    tripId: String,
+    owner: TripScopeOwner,
+    tripRepository: TripRepository,
+    locationRepository: LocationRepository?,
+    shared: TripSharedState,
+): LeaveTripViewModel {
+  val context = LocalContext.current
+  return viewModel(
+      owner,
+      key = "trip_leave_$tripId",
+      factory =
+          LeaveTripViewModel.factory(tripId, tripRepository, shared.connectivity) {
+            resolveLocationRepository(locationRepository, context)
+          },
+  )
 }
 
 @Composable
@@ -394,13 +524,3 @@ internal fun rememberLocalDate(clock: Clock) =
         value = LocalDate.now(clock)
       }
     }
-
-/**
- * The day the plan shows, and how to change it. A plan that shows no day yet keeps the last chosen
- * one. It is saved as text, since a day is not a type the saved state can hold.
- */
-@Composable
-private fun rememberPlanDay(): Pair<LocalDate?, (LocalDate?) -> Unit> {
-  var text by rememberSaveable { mutableStateOf<String?>(null) }
-  return text?.let(LocalDate::parse) to { day -> day?.let { text = it.toString() } }
-}

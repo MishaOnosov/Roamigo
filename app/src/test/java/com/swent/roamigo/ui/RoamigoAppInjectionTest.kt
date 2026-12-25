@@ -41,6 +41,7 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.creation.TripReadyTestTags
+import com.swent.roamigo.ui.trip.creation.chooseSampleDates
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationCardTestTags
 import com.swent.roamigo.ui.trip.creation.searchSampleDestinations
@@ -208,9 +209,9 @@ class RoamigoAppInjectionTest {
         .onNodeWithTag(DestinationCardTestTags.forDestination(sampleDestination("Lisbon").stableId))
         .performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.chooseSampleDates()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
-    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.BACK).assertIsNotEnabled()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.CLOSE).assertIsNotEnabled()
     composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
@@ -276,7 +277,7 @@ class RoamigoAppInjectionTest {
         )
       }
     }
-    enterDatesStepWithPhoto(destination)
+    chooseDestinationWithPhoto(destination)
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     composeRule.waitUntil(5_000) {
       composeRule.onAllNodesWithTag("trip_ready").fetchSemanticsNodes().isNotEmpty()
@@ -291,7 +292,7 @@ class RoamigoAppInjectionTest {
     composeRule.onNodeWithTag(TripReadyTestTags.PHOTO_TITLE).assertTextContains("Lisbon photo")
   }
 
-  private fun enterDatesStepWithPhoto(
+  private fun chooseDestinationWithPhoto(
       destination: com.swent.roamigo.model.destination.Destination
   ) {
     composeRule.waitUntil {
@@ -309,6 +310,7 @@ class RoamigoAppInjectionTest {
         .onNodeWithTag(DestinationCardTestTags.forDestination(destination.stableId))
         .performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.chooseSampleDates()
   }
 
   @Test
@@ -332,7 +334,7 @@ class RoamigoAppInjectionTest {
         )
       }
     }
-    enterDatesStep()
+    chooseDestination()
     auth.signOut()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
     composeRule
@@ -361,10 +363,10 @@ class RoamigoAppInjectionTest {
         )
       }
     }
-    enterDatesStep()
+    chooseDestination()
   }
 
-  private fun enterDatesStep() {
+  private fun chooseDestination() {
     composeRule.waitUntil {
       composeRule.onAllNodesWithTag(C.Tag.trips_new_trip_button).fetchSemanticsNodes().isNotEmpty()
     }
@@ -374,5 +376,6 @@ class RoamigoAppInjectionTest {
         .onNodeWithTag(DestinationCardTestTags.forDestination(sampleDestination("Lisbon").stableId))
         .performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.chooseSampleDates()
   }
 }

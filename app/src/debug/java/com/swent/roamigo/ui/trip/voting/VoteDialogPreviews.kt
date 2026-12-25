@@ -11,7 +11,7 @@ import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.ui.theme.RoamigoTheme
 
 @Preview(
-    name = "Vote dialog · OPEN · Non-creator",
+    name = "Vote dialog, OPEN, Non-creator",
     showBackground = true,
     widthDp = 390,
     heightDp = 844,
@@ -20,7 +20,7 @@ import com.swent.roamigo.ui.theme.RoamigoTheme
 private fun VoteDialogNoSelectionPreview() = VoteDialogPreview(previewDinnerState())
 
 @Preview(
-    name = "Vote dialog · OPEN · Creator",
+    name = "Vote dialog, OPEN, Creator",
     showBackground = true,
     widthDp = 390,
     heightDp = 844,
@@ -30,7 +30,7 @@ private fun VoteDialogCreatorPreview() =
     VoteDialogPreview(previewDinnerState().copy(isCreator = true))
 
 @Preview(
-    name = "Close confirmation · Above Votes list",
+    name = "Close confirmation, Above Votes list",
     showBackground = true,
     widthDp = 390,
     heightDp = 844,
@@ -42,7 +42,7 @@ private fun VoteDialogCloseConfirmationPreview() =
         confirmCloseOnOpen = true,
     )
 
-@Preview(name = "Vote dialog · Closing", showBackground = true, widthDp = 390, heightDp = 844)
+@Preview(name = "Vote dialog, Closing", showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun VoteDialogClosingPreview() =
     VoteDialogPreview(
@@ -56,7 +56,7 @@ private fun VoteDialogClosingPreview() =
         confirmCloseOnOpen = true,
     )
 
-@Preview(name = "Vote dialog · Close failed", showBackground = true, widthDp = 390, heightDp = 844)
+@Preview(name = "Vote dialog, Close failed", showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun VoteDialogCloseFailedPreview() =
     VoteDialogPreview(
@@ -71,7 +71,7 @@ private fun VoteDialogCloseFailedPreview() =
     )
 
 @Preview(
-    name = "Votes · CLOSED after closing",
+    name = "Votes, CLOSED after closing",
     showBackground = true,
     widthDp = 390,
     heightDp = 844,
@@ -95,7 +95,7 @@ private fun VoteDialogClosedPreview() =
     )
 
 @Preview(
-    name = "Vote dialog · Restored ballot",
+    name = "Vote dialog, Restored ballot",
     showBackground = true,
     widthDp = 390,
     heightDp = 844,
@@ -106,14 +106,14 @@ private fun VoteDialogRestoredPreview() =
         previewDinnerState().copy(persistedOptionId = "market", selectedOptionId = "market")
     )
 
-@Preview(name = "Vote dialog · Changed draft", showBackground = true, widthDp = 390, heightDp = 844)
+@Preview(name = "Vote dialog, Changed draft", showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun VoteDialogDraftPreview() =
     VoteDialogPreview(
         previewDinnerState().copy(persistedOptionId = "market", selectedOptionId = "taberna")
     )
 
-@Preview(name = "Vote dialog · Submitting", showBackground = true, widthDp = 390, heightDp = 844)
+@Preview(name = "Vote dialog, Submitting", showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun VoteDialogSubmittingPreview() =
     VoteDialogPreview(
@@ -125,7 +125,7 @@ private fun VoteDialogSubmittingPreview() =
     )
 
 @Preview(
-    name = "Vote dialog · Submission error",
+    name = "Vote dialog, Submission error",
     showBackground = true,
     widthDp = 390,
     heightDp = 844,
@@ -140,7 +140,7 @@ private fun VoteDialogErrorPreview() =
             )
     )
 
-@Preview(name = "Vote dialog · Loading", showBackground = true, widthDp = 390, heightDp = 844)
+@Preview(name = "Vote dialog, Loading", showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun VoteDialogLoadingPreview() = VoteDialogPreview(VoteUiState.Loading)
 

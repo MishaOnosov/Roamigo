@@ -18,7 +18,7 @@ private fun DatesScreenPreview() {
             ),
         onBack = {},
         onClose = {},
-        onCreateTrip = {},
+        onSetDates = {},
         onPreviousMonth = {},
         onNextMonth = {},
         onSelectDate = {},

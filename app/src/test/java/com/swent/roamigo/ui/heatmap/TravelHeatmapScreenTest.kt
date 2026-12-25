@@ -125,7 +125,7 @@ class TravelHeatmapScreenTest {
     }
 
     composeRule.onNodeWithText("Explored world").assertIsDisplayed()
-    composeRule.onNodeWithText("2 countries · 4 trips").assertIsDisplayed()
+    composeRule.onNodeWithText("2 countries, 4 trips").assertIsDisplayed()
 
     composeRule.onNodeWithTag(C.Tag.heatmap_country_prefix + "PT").assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.heatmap_country_prefix + "ES").assertIsDisplayed()
@@ -147,7 +147,7 @@ class TravelHeatmapScreenTest {
     }
 
     composeRule.onNodeWithTag(C.Tag.heatmap_empty).assertIsDisplayed()
-    composeRule.onNodeWithText("0 countries · 0 trips").assertIsDisplayed()
+    composeRule.onNodeWithText("0 countries, 0 trips").assertIsDisplayed()
   }
 
   @Test
@@ -221,7 +221,7 @@ class TravelHeatmapScreenTest {
       }
     }
 
-    composeRule.onNodeWithText("1 country · 0 trips").assertDoesNotExist()
+    composeRule.onNodeWithText("1 country, 0 trips").assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.heatmap_country_prefix + "PT").assertIsDisplayed()
   }
 

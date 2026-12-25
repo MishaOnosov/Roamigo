@@ -3,6 +3,7 @@ package com.swent.roamigo.model.trip
 
 import com.google.firebase.Timestamp
 import com.swent.roamigo.model.toFirebaseTimestamp
+import kotlinx.coroutines.CompletableDeferred
 
 /**
  * Configurable in-memory implementation of [TripRepository].
@@ -94,6 +95,49 @@ class FakeTripRepository(
     trips += trip
     membersByTripId[tripId] = listOf(TripMember(ownerId, TripMemberRole.OWNER, now))
     return trip
+  }
+
+  /** The edits received by [updateTrip], including the refused ones. */
+  val edits = mutableListOf<TripEdit>()
+
+  /** The trips [leaveTrip] was asked to leave, including the refused calls. */
+  val leaveCalls = mutableListOf<String>()
+
+  /** Thrown by [updateTrip] and [leaveTrip] instead of changing anything, when set. */
+  var changeFailure: Exception? = null
+
+  /** Awaited by [updateTrip] and [leaveTrip], when set, to observe the state while they run. */
+  var changeGate: CompletableDeferred<Unit>? = null
+
+  /** Applies the edit like the server, with its owner and version checks. */
+  override suspend fun updateTrip(edit: TripEdit) {
+    edits += edit
+    changeGate?.await()
+    changeFailure?.let { throw it }
+    val index = trips.indexOfFirst { it.uid == edit.tripId }
+    if (index < 0) throw TripChangeException.Closed()
+    val trip = trips[index]
+    if (!trip.isOrganizer(currentUserId)) throw TripChangeException.NotAllowed()
+    if (trip.detailsVersion != edit.expectedVersion) throw TripChangeException.Conflict()
+    trips[index] =
+        trip.copy(
+            name = edit.name,
+            destinations = edit.destinations,
+            startDate = edit.startDate.toFirebaseTimestamp(),
+            endDate = edit.endDate.toFirebaseTimestamp(),
+            detailsVersion = trip.detailsVersion + 1,
+        )
+  }
+
+  /** Forgets the trip, which the user can no longer read, unless they are its organiser. */
+  override suspend fun leaveTrip(tripId: String) {
+    leaveCalls += tripId
+    changeGate?.await()
+    changeFailure?.let { throw it }
+    if (trips.any { it.uid == tripId && it.ownerId == currentUserId }) {
+      throw TripChangeException.NotAllowed()
+    }
+    removeTrip(tripId)
   }
 
   /** Forgets [tripId] and its members, as a deletion on the server would. */

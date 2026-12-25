@@ -21,6 +21,7 @@ import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.MAX_ACTIVITY_NAME_LENGTH
 import com.swent.roamigo.model.trip.activity.toActivity
 import com.swent.roamigo.model.trip.activity.toDraft
+import com.swent.roamigo.model.trip.defaultActivityDay
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -68,7 +69,17 @@ class ActivityFormViewModel(
 
   private val initialFields =
       when (mode) {
-        is ActivityFormMode.Create -> ActivityFormFields(date = mode.defaultDate ?: trip.startDate)
+        is ActivityFormMode.Create ->
+            ActivityFormFields(
+                date =
+                    defaultActivityDay(
+                        trip.startDate,
+                        trip.endDate,
+                        LocalDate.now(zone),
+                        plannedDays = emptySet(),
+                        tapped = mode.defaultDate,
+                    )
+            )
         is ActivityFormMode.Edit -> mode.activity.toFields(zone, trip.startDate)
       }
 

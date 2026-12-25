@@ -89,7 +89,7 @@ fun ExploredWorldScreen(
                           countries.size,
                           countries.size,
                       ) +
-                          " · " +
+                          ", " +
                           pluralStringResource(
                               R.plurals.heatmap_trip_count,
                               completedTripCount,

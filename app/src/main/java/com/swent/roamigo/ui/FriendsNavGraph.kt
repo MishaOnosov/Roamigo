@@ -3,7 +3,6 @@ package com.swent.roamigo.ui
 
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import com.swent.roamigo.ui.friends.FriendsRoute
 import com.swent.roamigo.ui.friends.FriendsSearchRoute
 import com.swent.roamigo.ui.navigation.Route
@@ -11,7 +10,7 @@ import com.swent.roamigo.ui.navigation.Route
 /** The friends list and the search for new friends. */
 internal fun NavGraphBuilder.friendsGraph(env: NavGraphEnvironment) {
   val navController = env.navController
-  composable(Route.FRIENDS) {
+  screen(Route.FRIENDS) {
     env.SignedIn { userId ->
       FriendsRoute(
           friendRepository = env.friendRepository,
@@ -27,7 +26,7 @@ internal fun NavGraphBuilder.friendsGraph(env: NavGraphEnvironment) {
     }
   }
 
-  composable(Route.FRIENDS_SEARCH) {
+  screen(Route.FRIENDS_SEARCH) {
     env.SignedIn { userId ->
       FriendsSearchRoute(
           userRepository = env.userRepository,

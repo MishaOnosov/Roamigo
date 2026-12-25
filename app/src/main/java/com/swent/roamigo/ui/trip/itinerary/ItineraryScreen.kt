@@ -2,6 +2,7 @@
 package com.swent.roamigo.ui.trip.itinerary
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,22 +18,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -48,43 +48,38 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
 import com.swent.roamigo.R
-import com.swent.roamigo.model.TripLocation
-import com.swent.roamigo.model.place.PlacePhoto
 import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.ActivitySyncFailure
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.ui.components.PlaceSquare
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.components.TripActionButtonPadding
+import com.swent.roamigo.ui.components.entrance
 import com.swent.roamigo.ui.components.rememberTimeFormatter
-import com.swent.roamigo.ui.map.TripMemberProfiles
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.details.ForecastUiState
@@ -116,8 +111,6 @@ import kotlinx.coroutines.flow.flowOf
  *   device.
  * @param activityRepository tells which changes saved offline the server refused, shown in the plan
  *   until dismissed, or `null` when the plan does not show them.
- * @param members the trip's member names, to say who added each activity, or `null` while unknown.
- * @param currentUserId the signed-in user, whose own activities say so, or `null` when unknown.
  * @param onSuggestPlace opens the suggestion form, or `null` when the user cannot suggest.
  * @param onOpenMap opens the trip's map, or `null` when there is none to open.
  */
@@ -139,11 +132,9 @@ fun ItineraryRoute(
     placePhotos: PlacePhotoRepository? = null,
     isOffline: Boolean = false,
     activityRepository: ActivityRepository? = null,
-    onSelectedDayChange: (LocalDate?) -> Unit = {},
-    members: TripMemberProfiles? = null,
-    currentUserId: String? = null,
     onSuggestPlace: (() -> Unit)? = null,
     onOpenMap: (() -> Unit)? = null,
+    onSortDay: ((LocalDate) -> Unit)? = null,
 ) {
   val model: ItineraryViewModel =
       viewModel(
@@ -166,9 +157,6 @@ fun ItineraryRoute(
     }
   }
   val state by model.uiState.collectAsStateWithLifecycle()
-  // The "+" menu is outside the plan and must open the form on the day shown here.
-  val selectedDay = (state as? ItineraryUiState.Ready)?.selectedDay
-  LaunchedEffect(selectedDay) { onSelectedDayChange(selectedDay) }
   val removals = activityRemovals?.uiState?.collectAsStateWithLifecycle()?.value
   val removalMessage = removals?.messageFor(tripId)
   ItineraryScreen(
@@ -197,10 +185,9 @@ fun ItineraryRoute(
       onDismissSyncFailure = model::dismissSyncFailure,
       onDismissUnplacedFailures = model::dismissUnplacedSyncFailures,
       onDismissFailureShown = model::onDismissFailureShown,
-      members = members,
-      currentUserId = currentUserId,
       onSuggestPlace = onSuggestPlace,
       onOpenMap = onOpenMap,
+      onSortDay = onSortDay,
   )
 }
 
@@ -217,8 +204,8 @@ enum class TripLoadError {
 }
 
 /**
- * Renders the day chips and the selected day's activities, as in Figma 4, above the trip's
- * [forecast] when there is one, so the plan is what the user sees first.
+ * Renders every day of the trip with its activities as photo squares and a square that adds to it,
+ * above the trip's [forecast] when there is one, so the plan is what the user sees first.
  *
  * @param removalMessage what to tell about a removed activity, as a snackbar, or `null`.
  * @param onUndoRemoval restores the removal the user undid from the snackbar.
@@ -229,10 +216,9 @@ enum class TripLoadError {
  * @param onDismissUnplacedFailures forgets the refused changes of activities not in the plan.
  * @param onDismissFailureShown called once the user was told that a dismissal failed, so it is not
  *   told again.
- * @param members the trip's member names; a name not resolved yet is not shown.
- * @param currentUserId the signed-in user, whose own activities say "you".
  * @param onSuggestPlace opens the suggestion form, or `null` to hide its button.
  * @param onOpenMap opens the trip's map, or `null` to hide its button.
+ * @param onSortDay proposes a new order for a day with enough activities, or `null` to offer none.
  */
 @Composable
 fun ItineraryScreen(
@@ -251,10 +237,9 @@ fun ItineraryScreen(
     onDismissSyncFailure: (String) -> Unit = {},
     onDismissUnplacedFailures: () -> Unit = {},
     onDismissFailureShown: () -> Unit = {},
-    members: TripMemberProfiles? = null,
-    currentUserId: String? = null,
     onSuggestPlace: (() -> Unit)? = null,
     onOpenMap: (() -> Unit)? = null,
+    onSortDay: ((LocalDate) -> Unit)? = null,
 ) {
   val snackbars = remember { SnackbarHostState() }
   val removalText = removalMessage?.let { message ->
@@ -349,11 +334,10 @@ fun ItineraryScreen(
                   isOffline,
                   onDismissSyncFailure,
                   onDismissUnplacedFailures,
-                  authorNames = members?.resolved.orEmpty().mapValues { it.value.displayName },
-                  currentUserId = currentUserId,
                   onSuggestPlace = onSuggestPlace.takeUnless { actionsFixed },
                   onOpenMap = onOpenMap.takeUnless { actionsFixed },
                   bottomInset = overlayHeight,
+                  onSortDay = onSortDay,
               )
         }
         // Stacked, so a message lifts the Map button instead of covering it. The list ends above
@@ -422,109 +406,309 @@ private fun ItineraryContent(
     isOffline: Boolean,
     onDismissSyncFailure: (String) -> Unit,
     onDismissUnplacedFailures: () -> Unit,
-    authorNames: Map<String, String>,
-    currentUserId: String?,
     onSuggestPlace: (() -> Unit)?,
     onOpenMap: (() -> Unit)?,
     bottomInset: Dp,
+    onSortDay: ((LocalDate) -> Unit)?,
 ) {
-  val timeFormatter = rememberTimeFormatter()
-  val startTimes =
-      remember(state.activities, timeFormatter) {
-        state.activities.map { timeFormatter.format(it.startTime) }
+  val listState = rememberLazyListState()
+  // The plan opens on its day once; afterwards the list stays where the user left it. Anything said
+  // above the days keeps it at the top instead.
+  var opened by rememberSaveable { mutableStateOf(false) }
+  val notice =
+      isOffline ||
+          state.refreshFailed ||
+          state.unplacedFailures.isNotEmpty() ||
+          state.waitingSuggestions > 0
+  val preamble = if (state.hasActivities) 0 else 1
+  LaunchedEffect(notice) { if (notice) listState.scrollToItem(0) }
+  LaunchedEffect(state.selectedDay) {
+    val index = state.days.indexOf(state.selectedDay)
+    if (!opened && index >= 0) {
+      opened = true
+      if (index > 0 && !notice) {
+        listState.scrollToItem(preamble + index)
       }
-  val timeColumnWidth = widestTextWidth(startTimes, MaterialTheme.typography.labelLarge)
-  // Beside the card there is no room left for the text on a narrow screen or with large text, so
-  // the time goes above the card and the status under the name.
-  val stacked =
-      LocalWindowInfo.current.containerDpSize.width / LocalDensity.current.fontScale <
-          MIN_WIDTH_SIDE_BY_SIDE
-  // Chips and rows share one scrolling list so rows stay reachable in landscape.
-  LazyColumn(
-      Modifier.fillMaxSize().testTag(C.Tag.itinerary_list),
-      contentPadding = PaddingValues(top = Spacing.medium, bottom = Spacing.medium + bottomInset),
-      verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-  ) {
-    // Offline, the plan cannot refresh anyway, so one banner says why and that edits are kept.
-    if (isOffline) {
-      item { OfflinePlanBanner() }
-    } else if (state.refreshFailed) {
-      item { RefreshFailedBanner(onRetry) }
     }
-    if (state.unplacedFailures.isNotEmpty()) {
-      item {
-        val count = state.unplacedFailures.size
-        SyncFailureNotice(
-            pluralStringResource(R.plurals.itinerary_sync_failures_unplaced, count, count),
-            stringResource(R.string.itinerary_sync_failure_dismiss_unplaced),
-            onDismissUnplacedFailures,
-            Modifier.testTag(C.Tag.itinerary_unplaced_failures),
+  }
+  val photos =
+      state.activitiesByDay.values.flatten().filter { it.photo != null }.distinctBy { it.photo }
+  var showingCredits by rememberSaveable { mutableStateOf(false) }
+  if (showingCredits) PlanPhotoCredits(photos) { showingCredits = false }
+  BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Three squares a row as designed; two where their text would not fit.
+    val available = maxWidth - Spacing.screenPadding * 2
+    val columns = if (available / LocalDensity.current.fontScale < MIN_WIDTH_THREE_SQUARES) 2 else 3
+    val square = (available - SQUARE_GAP * (columns - 1)) / columns
+    // Days share one scrolling list so they stay reachable in landscape.
+    LazyColumn(
+        Modifier.fillMaxSize().testTag(C.Tag.itinerary_list),
+        state = listState,
+        contentPadding = PaddingValues(top = Spacing.medium, bottom = Spacing.medium + bottomInset),
+        verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+    ) {
+      // Offline, the plan cannot refresh anyway, so one banner says why and that edits are kept.
+      if (isOffline) {
+        item { OfflinePlanBanner() }
+      } else if (state.refreshFailed) {
+        item { RefreshFailedBanner(onRetry) }
+      }
+      if (state.unplacedFailures.isNotEmpty()) {
+        item {
+          val count = state.unplacedFailures.size
+          SyncFailureNotice(
+              pluralStringResource(R.plurals.itinerary_sync_failures_unplaced, count, count),
+              stringResource(R.string.itinerary_sync_failure_dismiss_unplaced),
+              onDismissUnplacedFailures,
+              Modifier.testTag(C.Tag.itinerary_unplaced_failures),
+          )
+        }
+      }
+      if (state.waitingSuggestions > 0) {
+        item { WaitingSuggestionsRow(state.waitingSuggestions, onOpenVotes) }
+      }
+      if (!state.hasActivities) {
+        item {
+          Text(
+              stringResource(
+                  if (onAddActivity == null) R.string.itinerary_empty_read_only
+                  else R.string.itinerary_empty_trip
+              ),
+              Modifier.fillMaxWidth().padding(horizontal = Spacing.screenPadding),
+          )
+        }
+      }
+      itemsIndexed(state.days, key = { _, day -> day.toEpochDay() }) { index, day ->
+        DaySection(
+            day = day,
+            activities = state.activitiesByDay[day].orEmpty(),
+            columns = columns,
+            square = square,
+            onAdd =
+                onAddActivity?.let { add ->
+                  {
+                    onSelectDay(day)
+                    add(day)
+                  }
+                },
+            onOpenActivity = onOpenActivity,
+            onDismissSyncFailure = onDismissSyncFailure,
+            onSort = onSortDay?.let { sort -> { sort(day) } },
+            modifier = Modifier.entrance(index),
         )
       }
-    }
-    if (state.days.isNotEmpty()) {
-      item { DayChips(state.days, state.selectedDay, onSelectDay) }
-    }
-    // Adding from an empty day starts on the day the user is looking at.
-    val addOnSelectedDay = onAddActivity?.let { add -> { add(state.selectedDay) } }
-    when {
-      !state.hasActivities ->
-          item { EmptyPlan(stringResource(R.string.itinerary_empty_trip), addOnSelectedDay) }
-      state.activities.isEmpty() ->
-          item { EmptyPlan(stringResource(R.string.itinerary_empty_day), addOnSelectedDay) }
-      else ->
-          itemsIndexed(state.activities, key = { _, activity -> activity.id }) { index, activity ->
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
-              state.activities.getOrNull(index - 1)?.let { previous ->
-                DistanceRow(
-                    previous.location,
-                    activity,
-                    if (stacked) 0.dp else timeColumnWidth + Spacing.medium,
-                )
-              }
-              ActivityRow(
-                  activity,
-                  startTimes[index],
-                  timeColumnWidth,
-                  stacked,
-                  subtitle = activity.subtitle(authorNames, currentUserId),
-                  onClick = onOpenActivity?.let { open -> { open(activity.id) } },
-              )
-              activity.syncFailure?.let { failure ->
-                SyncFailureNotice(
-                    stringResource(failure.message()),
-                    stringResource(R.string.itinerary_sync_failure_dismiss, activity.name),
-                    { onDismissSyncFailure(activity.id) },
-                    Modifier.testTag(C.Tag.itinerarySyncFailure(activity.id)),
-                )
-              }
-            }
+      if (photos.isNotEmpty()) {
+        item {
+          TextButton(
+              onClick = { showingCredits = true },
+              modifier =
+                  Modifier.padding(horizontal = Spacing.small)
+                      .testTag(C.Tag.itinerary_photo_credits),
+          ) {
+            Text(stringResource(R.string.itinerary_photo_credits))
           }
-    }
-    if (state.waitingSuggestions > 0) {
-      item { WaitingSuggestionsRow(state.waitingSuggestions, onOpenVotes) }
-    }
-    if (onSuggestPlace != null) {
-      item {
-        SuggestPlaceButton(onSuggestPlace, Modifier.padding(horizontal = Spacing.screenPadding))
+        }
+      }
+      if (onSuggestPlace != null) {
+        item {
+          SuggestPlaceButton(
+              onSuggestPlace,
+              Modifier.padding(horizontal = Spacing.screenPadding),
+          )
+        }
+      }
+      if (onOpenMap != null) {
+        item {
+          Box(Modifier.fillMaxWidth().padding(horizontal = Spacing.screenPadding)) {
+            MapButton(onOpenMap, Modifier.align(Alignment.CenterEnd))
+          }
+        }
+      }
+      // The list already spaces items by Spacing.medium, so the card needs no top padding here. A
+      // hidden forecast has no card to show, so it takes no item either, which would still add a
+      // gap.
+      if (forecast != null && forecast.state != ForecastUiState.Hidden) {
+        item {
+          TripForecastCard(
+              forecast.state,
+              forecast.city,
+              forecast.onRetry,
+              Modifier.padding(horizontal = Spacing.screenPadding),
+          )
+        }
       }
     }
-    if (onOpenMap != null) {
-      item { MapButton(onOpenMap, Modifier.padding(horizontal = Spacing.screenPadding)) }
+  }
+}
+
+/** A day: its name, its activities as squares, then a square that adds to it. */
+@Composable
+private fun DaySection(
+    day: LocalDate,
+    activities: List<ItineraryActivity>,
+    columns: Int,
+    square: Dp,
+    onAdd: (() -> Unit)?,
+    onOpenActivity: ((String) -> Unit)?,
+    onDismissSyncFailure: (String) -> Unit,
+    onSort: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+  val locale = LocalConfiguration.current.locales[0]
+  val shortDay = remember(locale) { DateTimeFormatter.ofPattern("EEE d", locale) }.format(day)
+  val fullDay =
+      remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
+          .format(day)
+  val timeFormatter = rememberTimeFormatter()
+  Column(
+      modifier.fillMaxWidth().padding(horizontal = Spacing.screenPadding),
+      verticalArrangement = Arrangement.spacedBy(Spacing.small),
+  ) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+          shortDay,
+          Modifier.weight(1f).testTag(C.Tag.itineraryDay(day)).semantics {
+            heading()
+            contentDescription = fullDay
+          },
+          style = MaterialTheme.typography.titleMedium,
+      )
+      // The first stays first, so fewer activities leave nothing to reorder.
+      if (onSort != null && activities.size >= MIN_SORTABLE) {
+        val description = stringResource(R.string.sort_day_button) + ", " + fullDay
+        FilledTonalButton(
+            onClick = onSort,
+            modifier =
+                Modifier.testTag(C.Tag.itinerarySort(day)).semantics {
+                  contentDescription = description
+                },
+        ) {
+          Text(stringResource(R.string.sort_day_button))
+        }
+      }
     }
-    // Last, so the plan is visible first. A hidden card draws nothing, but an empty item would
-    // still add a gap.
-    if (forecast != null && forecast.state != ForecastUiState.Hidden) {
-      item {
-        TripForecastCard(
-            forecast.state,
-            forecast.city,
-            forecast.onRetry,
-            Modifier.padding(horizontal = Spacing.screenPadding),
+    if (activities.isEmpty()) {
+      Text(
+          stringResource(R.string.itinerary_empty_day),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    // `null` stands for the add square, which follows the last activity.
+    val cells: List<ItineraryActivity?> = activities + listOfNotNull(onAdd).map { null }
+    cells.chunked(columns).forEach { row ->
+      Row(horizontalArrangement = Arrangement.spacedBy(SQUARE_GAP)) {
+        row.forEach { activity ->
+          if (activity == null) {
+            AddSquare(square, day, fullDay, requireNotNull(onAdd))
+          } else {
+            ActivitySquare(
+                activity,
+                timeFormatter.format(activity.startTime),
+                square,
+                onOpenActivity?.let { open -> { open(activity.id) } },
+            )
+          }
+        }
+      }
+    }
+    activities.forEach { activity ->
+      activity.syncFailure?.let { failure ->
+        SyncFailureNotice(
+            stringResource(
+                R.string.itinerary_sync_failure_named,
+                activity.name,
+                stringResource(failure.message()),
+            ),
+            stringResource(R.string.itinerary_sync_failure_dismiss, activity.name),
+            { onDismissSyncFailure(activity.id) },
+            Modifier.testTag(C.Tag.itinerarySyncFailure(activity.id)),
         )
       }
     }
   }
+}
+
+@Composable
+private fun ActivitySquare(
+    activity: ItineraryActivity,
+    startTime: String,
+    size: Dp,
+    onClick: (() -> Unit)?,
+) {
+  val editLabel = stringResource(R.string.activity_edit)
+  // A confirmed activity is the normal case, so only the other states are written on the square.
+  val status =
+      when (activity.status) {
+        ItineraryActivityStatus.WAITING -> stringResource(R.string.itinerary_status_waiting)
+        ItineraryActivityStatus.REFUSED -> stringResource(R.string.itinerary_status_refused)
+        ItineraryActivityStatus.CONFIRMED,
+        null -> null
+      }
+  PlaceSquare(
+      size = size,
+      name = activity.name,
+      detail = if (status == null) startTime else "$startTime\n$status",
+      photoUrl = activity.photo?.imageUrl,
+      modifier =
+          Modifier.testTag(C.Tag.itineraryActivity(activity.id))
+              .then(
+                  if (onClick == null) Modifier.semantics(mergeDescendants = true) {}
+                  else
+                      Modifier.clickable(
+                          onClickLabel = editLabel,
+                          role = Role.Button,
+                          onClick = onClick,
+                      )
+              ),
+  )
+}
+
+@Composable
+private fun AddSquare(size: Dp, day: LocalDate, fullDay: String, onClick: () -> Unit) {
+  val description = stringResource(R.string.itinerary_add_to_day, fullDay)
+  Box(
+      Modifier.width(size)
+          .heightIn(min = size)
+          .clip(RoundedCornerShape(22.dp))
+          .background(MaterialTheme.colorScheme.surfaceVariant)
+          .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(22.dp))
+          .clickable(role = Role.Button, onClick = onClick)
+          .testTag(C.Tag.itineraryAdd(day))
+          .semantics { contentDescription = description },
+      contentAlignment = Alignment.Center,
+  ) {
+    Text(
+        stringResource(R.string.itinerary_add_square),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+    )
+  }
+}
+
+/** Who took the photos of the plan, as their licences require: each opens its page. */
+@Composable
+private fun PlanPhotoCredits(activities: List<ItineraryActivity>, onDismiss: () -> Unit) {
+  val uriHandler = LocalUriHandler.current
+  AlertDialog(
+      onDismissRequest = onDismiss,
+      title = { Text(stringResource(R.string.destination_photo_credits_title)) },
+      text = {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+          activities.forEach { activity ->
+            val photo = activity.photo ?: return@forEach
+            TextButton(onClick = { uriHandler.openUri(photo.sourceUrl) }) {
+              Text(stringResource(R.string.itinerary_photo_credit, activity.locationName))
+            }
+          }
+        }
+      },
+      confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+  )
 }
 
 /** Explains why the plan can't be shown, with Retry when [onRetry] can help. */
@@ -644,277 +828,12 @@ private fun RefreshFailedBanner(onRetry: () -> Unit) {
   }
 }
 
-@Composable
-private fun DayChips(
-    days: List<LocalDate>,
-    selected: LocalDate?,
-    onSelectDay: (LocalDate) -> Unit,
-) {
-  val locale = LocalConfiguration.current.locales[0]
-  val shortFormatter = remember(locale) { DateTimeFormatter.ofPattern("EEE d", locale) }
-  val fullFormatter =
-      remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
-  val listState = rememberLazyListState()
-  val selectedIndex = days.indexOf(selected)
-  LaunchedEffect(selectedIndex) {
-    // Keep the previous day in view so the row shows where the selection sits in the trip.
-    if (selectedIndex >= 0) listState.animateScrollToItem((selectedIndex - 1).coerceAtLeast(0))
-  }
-  LazyRow(
-      state = listState,
-      contentPadding = PaddingValues(horizontal = Spacing.screenPadding),
-      horizontalArrangement = Arrangement.spacedBy(Spacing.small),
-  ) {
-    items(days, key = { it.toEpochDay() }) { day ->
-      val fullDate = fullFormatter.format(day)
-      FilterChip(
-          selected = day == selected,
-          onClick = { onSelectDay(day) },
-          label = {
-            Text(shortFormatter.format(day), style = MaterialTheme.typography.labelMedium)
-          },
-          shape = RoundedCornerShape(100.dp),
-          border = null,
-          colors =
-              FilterChipDefaults.filterChipColors(
-                  containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                  labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                  selectedContainerColor = MaterialTheme.colorScheme.primary,
-                  selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-              ),
-          modifier =
-              Modifier.testTag(C.Tag.itineraryDay(day)).semantics { contentDescription = fullDate },
-      )
-    }
-  }
-}
+private val SQUARE_GAP = 8.dp
 
-/** The activity's place, and on a second line who added it once the member's name is known. */
-@Composable
-private fun ItineraryActivity.subtitle(
-    authorNames: Map<String, String>,
-    currentUserId: String?,
-): String {
-  val author = createdByUserId ?: return locationName
-  val addedBy =
-      if (author == currentUserId) stringResource(R.string.itinerary_added_by_you)
-      else
-          authorNames[author]?.let { stringResource(R.string.itinerary_added_by, it) }
-              ?: return locationName
-  return "$locationName\n$addedBy"
-}
+private const val MIN_SORTABLE = 3
 
-/**
- * How far [activity] is from [previous] in a straight line, level with the cards. The app has no
- * routes, so no travel time is given; nothing is shown when the distance is unknown or zero.
- */
-@Composable
-private fun DistanceRow(previous: TripLocation, activity: ItineraryActivity, indent: Dp) {
-  val locale = LocalConfiguration.current.locales[0]
-  val distance =
-      remember(previous, activity.location, locale) {
-        approximateDistance(previous, activity.location, locale)
-      } ?: return
-  val text =
-      when (distance) {
-        is ApproximateDistance.Meters ->
-            stringResource(R.string.itinerary_distance_m, distance.value)
-        is ApproximateDistance.Kilometers ->
-            stringResource(R.string.itinerary_distance_km, distance.value)
-      }
-  Row(
-      Modifier.fillMaxWidth()
-          .padding(horizontal = Spacing.screenPadding)
-          .padding(start = indent, bottom = Spacing.medium)
-          .testTag(C.Tag.itineraryDistance(activity.id)),
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-      verticalAlignment = Alignment.CenterVertically,
-  ) {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-    Box(Modifier.size(4.dp).clip(CircleShape).background(color))
-    Text(text, style = MaterialTheme.typography.labelMedium, color = color)
-  }
-}
-
-@Composable
-private fun StatusTag(status: ItineraryActivityStatus) {
-  val scheme = MaterialTheme.colorScheme
-  val (label, container, content) =
-      when (status) {
-        ItineraryActivityStatus.CONFIRMED ->
-            Triple(
-                R.string.itinerary_status_confirmed,
-                scheme.primaryContainer,
-                scheme.onPrimaryContainer,
-            )
-        ItineraryActivityStatus.WAITING ->
-            Triple(
-                R.string.itinerary_status_waiting,
-                scheme.secondaryContainer,
-                scheme.onSecondaryContainer,
-            )
-        ItineraryActivityStatus.REFUSED ->
-            Triple(
-                R.string.itinerary_status_refused,
-                scheme.errorContainer,
-                scheme.onErrorContainer,
-            )
-      }
-  Surface(shape = RoundedCornerShape(6.dp), color = container, contentColor = content) {
-    Text(
-        stringResource(label),
-        Modifier.padding(horizontal = Spacing.small, vertical = 3.dp),
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.SemiBold,
-    )
-  }
-}
-
-@Composable
-private fun ActivityRow(
-    activity: ItineraryActivity,
-    startTime: String,
-    timeWidth: Dp,
-    stacked: Boolean,
-    subtitle: String,
-    onClick: (() -> Unit)?,
-) {
-  val editLabel = stringResource(R.string.activity_edit)
-  val rowModifier =
-      Modifier.fillMaxWidth()
-          .padding(horizontal = Spacing.screenPadding)
-          .testTag(C.Tag.itineraryActivity(activity.id))
-          .semantics(mergeDescendants = true) {}
-  val time: @Composable (Modifier) -> Unit = { modifier ->
-    Text(
-        startTime,
-        modifier,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-  }
-  val card: @Composable (Modifier) -> Unit = { modifier ->
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(Spacing.cardPadding),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-    ) {
-      Row(
-          Modifier.fillMaxWidth()
-              .then(
-                  if (onClick == null) Modifier
-                  else
-                      Modifier.clickable(
-                          onClickLabel = editLabel,
-                          role = Role.Button,
-                          onClick = onClick,
-                      )
-              )
-              .padding(horizontal = Spacing.cardPadding, vertical = Spacing.medium),
-          horizontalArrangement = Arrangement.spacedBy(10.dp),
-          verticalAlignment = Alignment.CenterVertically,
-      ) {
-        PlaceThumbnail(activity.photo, activity.locationName)
-        Column(
-            Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-          Text(
-              activity.name,
-              style = MaterialTheme.typography.titleSmall,
-              color = MaterialTheme.colorScheme.onSurface,
-          )
-          // Separate texts, so that the place can be read and found on its own.
-          subtitle.split('\n').forEach {
-            Text(
-                it,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-          if (stacked) activity.status?.let { StatusTag(it) }
-        }
-        if (!stacked) activity.status?.let { StatusTag(it) }
-      }
-    }
-  }
-  if (stacked) {
-    Column(rowModifier, verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-      time(Modifier)
-      card(Modifier)
-    }
-  } else {
-    // Figma 4: the time sits to the left of the card, level with the card's first line.
-    Row(rowModifier, horizontalArrangement = Arrangement.spacedBy(Spacing.medium)) {
-      time(Modifier.width(timeWidth).padding(top = Spacing.cardPadding))
-      card(Modifier.weight(1f))
-    }
-  }
-}
-
-/**
- * The photo of the activity's place, which opens the page with its author and license, or a place
- * icon while it loads and when there is none.
- */
-@Composable
-private fun PlaceThumbnail(photo: PlacePhoto?, placeName: String) {
-  val uriHandler = LocalUriHandler.current
-  Box(
-      Modifier.size(PLACE_THUMBNAIL_SIZE)
-          .clip(RoundedCornerShape(12.dp))
-          .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-      contentAlignment = Alignment.Center,
-  ) {
-    // Always drawn: the photo covers it once loaded, and it stays when the photo is still loading
-    // or cannot be loaded, so the box is never blank.
-    Icon(
-        Icons.Filled.Place,
-        contentDescription = null,
-        modifier = Modifier.testTag(C.Tag.itinerary_place_icon),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    photo?.let { found ->
-      AsyncImage(
-          model = found.imageUrl,
-          contentDescription = stringResource(R.string.itinerary_photo_credit, placeName),
-          contentScale = ContentScale.Crop,
-          modifier =
-              Modifier.fillMaxSize().clickable(role = Role.Button) {
-                uriHandler.openUri(found.sourceUrl)
-              },
-      )
-    }
-  }
-}
-
-/** Width of the widest of [texts] in [style], so a column of them lines up what follows. */
-@Composable
-private fun widestTextWidth(texts: List<String>, style: TextStyle): Dp {
-  val measurer = rememberTextMeasurer()
-  val density = LocalDensity.current
-  return remember(texts, style, density) {
-    with(density) { (texts.maxOfOrNull { measurer.measure(it, style).size.width } ?: 0).toDp() }
-  }
-}
-
-@Composable
-private fun EmptyPlan(message: String, onAddActivity: (() -> Unit)?) {
-  Column(
-      Modifier.fillMaxWidth().padding(Spacing.screenPadding),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-  ) {
-    Text(message, textAlign = TextAlign.Center)
-    if (onAddActivity != null) {
-      Button(onClick = onAddActivity, modifier = Modifier.testTag(C.Tag.itinerary_add_activity)) {
-        Text(stringResource(R.string.trip_add_activity))
-      }
-    }
-  }
-}
-
-private val PLACE_THUMBNAIL_SIZE = 56.dp
+/** Below this width, divided by the text size, a third of the row is too narrow for a name. */
+private val MIN_WIDTH_THREE_SQUARES = 320.dp
 
 /** The least height, at the default text size, that fits fixed buttons and two activities. */
 private val MIN_FIXED_HEIGHT = 360.dp
-private val MIN_WIDTH_SIDE_BY_SIDE = 360.dp

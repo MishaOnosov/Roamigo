@@ -45,7 +45,7 @@ class TripStopCardTest {
     composeRule.onNodeWithText("Suggested").assertIsDisplayed()
     composeRule.onNodeWithText("Pastry tasting").assertIsDisplayed()
     composeRule.onNodeWithText("Belém").assertIsDisplayed()
-    composeRule.onNodeWithText("Proposed for Sat, 12 Dec · 17:30").assertIsDisplayed()
+    composeRule.onNodeWithText("Proposed for Sat, 12 Dec, 17:30").assertIsDisplayed()
     composeRule.onNodeWithText("Best pastries in town").assertIsDisplayed()
   }
 
@@ -61,7 +61,7 @@ class TripStopCardTest {
   fun anAcceptedActivityShowsItsTimeAsPlanned() {
     show(marker(TripMarkerKind.ACTIVITY))
 
-    composeRule.onNodeWithText("Sat, 12 Dec · 17:30").assertIsDisplayed()
+    composeRule.onNodeWithText("Sat, 12 Dec, 17:30").assertIsDisplayed()
     composeRule.onAllNodesWithText("Suggested").assertCountEquals(0)
     composeRule.onAllNodesWithText("Proposed", substring = true).assertCountEquals(0)
   }
@@ -70,21 +70,21 @@ class TripStopCardTest {
   fun anActivityEndingTheSameDayShowsItsEndTime() {
     show(marker(TripMarkerKind.ACTIVITY, end = LocalDateTime.of(2026, 12, 12, 19, 0)))
 
-    composeRule.onNodeWithText("Sat, 12 Dec · 17:30–19:00").assertIsDisplayed()
+    composeRule.onNodeWithText("Sat, 12 Dec, 17:30–19:00").assertIsDisplayed()
   }
 
   @Test
   fun anActivityEndingAnotherDayShowsItsEndDay() {
     show(marker(TripMarkerKind.ACTIVITY, end = LocalDateTime.of(2026, 12, 13, 10, 0)))
 
-    composeRule.onNodeWithText("Sat, 12 Dec · 17:30 – Sun, 13 Dec · 10:00").assertIsDisplayed()
+    composeRule.onNodeWithText("Sat, 12 Dec, 17:30 – Sun, 13 Dec, 10:00").assertIsDisplayed()
   }
 
   @Test
   fun aSuggestionProposesItsWholeTimeSpan() {
     show(marker(TripMarkerKind.SUGGESTION, end = LocalDateTime.of(2026, 12, 12, 19, 0)))
 
-    composeRule.onNodeWithText("Proposed for Sat, 12 Dec · 17:30–19:00").assertIsDisplayed()
+    composeRule.onNodeWithText("Proposed for Sat, 12 Dec, 17:30–19:00").assertIsDisplayed()
   }
 
   @Test
@@ -127,7 +127,7 @@ class TripStopCardTest {
             "Suggested",
             "Pastry tasting",
             "Belém",
-            "Proposed for Sat, 12 Dec · 17:30",
+            "Proposed for Sat, 12 Dec, 17:30",
         )
   }
 

@@ -8,25 +8,65 @@ import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CreateTripC2ViewModelTest {
   @Test
-  fun initialDateRangeStartsTodayAndCoversThreeDays() {
+  fun aWholeRangeIsSetAtOnceAndShownAndCanBeCleared() {
+    val viewModel = model()
+    val start = YearMonth.now().plusMonths(2).atDay(3)
+    viewModel.selectDate(start.minusDays(1))
+
+    viewModel.selectRange(start, start.plusDays(6))
+
+    val chosen = viewModel.uiState.value
+    assertEquals(start, chosen.startDate)
+    assertEquals(start.plusDays(6), chosen.endDate)
+    assertFalse(chosen.isSelectingEndDate)
+    assertEquals(YearMonth.from(start), chosen.visibleMonth)
+
+    viewModel.clearDates()
+
+    assertNull(viewModel.uiState.value.startDate)
+    assertNull(viewModel.uiState.value.endDate)
+  }
+
+  @Test
+  fun aPastOrReversedRangeIsIgnored() {
+    val viewModel = model()
     val today = LocalDate.now()
+
+    viewModel.selectRange(today.minusDays(1), today.plusDays(1))
+    viewModel.selectRange(today.plusDays(3), today.plusDays(2))
+
+    assertNull(viewModel.uiState.value.startDate)
+  }
+
+  private fun model() =
+      createTestCreateTripViewModel(
+          repository = com.swent.roamigo.model.trip.FakeTripRepository(),
+          destinationRepository = FakeDestinationRepository(),
+      )
+
+  @Test
+  fun noDatesAreChosenForTheUser() {
     val viewModel =
         createTestCreateTripViewModel(
             repository = com.swent.roamigo.model.trip.FakeTripRepository(),
             destinationRepository = FakeDestinationRepository(),
         )
+    viewModel.toggleDestination(sampleDestination("Lisbon"))
 
-    assertEquals(today, viewModel.uiState.value.startDate)
-    assertEquals(today.plusDays(2), viewModel.uiState.value.endDate)
-    assertEquals(3L, viewModel.uiState.value.tripDays)
-    assertEquals(2L, viewModel.uiState.value.tripNights)
-    assertFalse(viewModel.uiState.value.isSelectingEndDate)
+    assertNull(viewModel.uiState.value.startDate)
+    assertNull(viewModel.uiState.value.endDate)
+    assertEquals(0L, viewModel.uiState.value.tripDays)
+    assertEquals(0L, viewModel.uiState.value.tripNights)
     assertFalse(viewModel.uiState.value.canCreateTrip)
+
+    viewModel.selectSampleDates()
+    assertTrue(viewModel.uiState.value.canCreateTrip)
   }
 
   @Test

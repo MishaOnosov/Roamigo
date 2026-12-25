@@ -2,7 +2,6 @@
 package com.swent.roamigo.ui
 
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import com.swent.roamigo.ui.authentication.AuthenticationRoute
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.permissions.PermissionsScreen
@@ -10,7 +9,7 @@ import com.swent.roamigo.ui.permissions.PermissionsScreen
 /** Sign-in and the permissions explainer that follows it. */
 internal fun NavGraphBuilder.authGraph(env: NavGraphEnvironment) {
   val navController = env.navController
-  composable(Route.PERMISSIONS) {
+  screen(Route.PERMISSIONS) {
     PermissionsScreen(
         onContinue = {
           navController.navigate(Route.TRIPS) {
@@ -24,7 +23,7 @@ internal fun NavGraphBuilder.authGraph(env: NavGraphEnvironment) {
         }
     )
   }
-  composable(Route.AUTHENTICATION) {
+  screen(Route.AUTHENTICATION) {
     AuthenticationRoute(
         authRepository = env.authRepository,
         credentialManager = env.credentialManager,

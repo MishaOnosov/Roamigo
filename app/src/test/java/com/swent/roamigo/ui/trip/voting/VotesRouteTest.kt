@@ -216,13 +216,13 @@ class VotesRouteTest {
     val source = confirmedBallotSource(MutableStateFlow(setOf(viewer, "member")), viewer)
     repository.snapshots.value = Result.success(listOf(live))
     show(source = source)
-    composeRule.onNodeWithText("Market · your vote").performScrollTo().assertIsDisplayed()
+    composeRule.onNodeWithText("Market, your vote").performScrollTo().assertIsDisplayed()
 
     composeRule.runOnIdle {
       repository.snapshots.value = Result.success(listOf(live.copy(status = VoteStatus.CLOSED)))
     }
 
-    composeRule.onNodeWithText("Decided · 1 of 2 voted").performScrollTo().assertIsDisplayed()
+    composeRule.onNodeWithText("Decided, 1 of 2 voted").performScrollTo().assertIsDisplayed()
   }
 
   @Test

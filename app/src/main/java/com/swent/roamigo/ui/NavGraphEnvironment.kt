@@ -104,9 +104,14 @@ internal fun redirectToAuthentication(navController: NavHostController) {
 
 internal fun navigateRoot(navController: NavHostController, route: String) {
   navController.navigate(route) {
-    popUpTo(Route.TRIPS)
+    // The screen left behind is kept, so going back to it does not load everything again.
+    popUpTo(Route.TRIPS) { saveState = true }
     launchSingleTop = true
+    // Only for the fixed destinations of the bar: a saved trip screen may be of another trip.
+    restoreState = route == Route.TRIP_OVERVIEW_MAP || route == Route.FRIENDS
   }
+  // What was opened on top of a destination is restored with it; the bar leads to the destination.
+  navController.popBackStack(route, inclusive = false)
 }
 
 internal fun leaveForTrips(navController: NavHostController) {

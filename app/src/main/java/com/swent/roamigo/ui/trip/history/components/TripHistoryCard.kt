@@ -59,7 +59,7 @@ internal fun TripHistoryCard(
             overflow = TextOverflow.Ellipsis,
         )
         // A trip named after its only destination would otherwise show the same word twice.
-        val destinations = trip.destinations.joinToString(" · ")
+        val destinations = trip.destinations.joinToString(", ")
         if (destinations.isBlank() || !destinations.equals(trip.name, ignoreCase = true)) {
           Text(
               text =
@@ -74,7 +74,7 @@ internal fun TripHistoryCard(
         }
         Text(
             text =
-                "${formatTripHistoryDateRange(trip.startDate, trip.endDate)} · " +
+                "${formatTripHistoryDateRange(trip.startDate, trip.endDate)}, " +
                     pluralStringResource(
                         R.plurals.trips_traveler_count,
                         trip.travelerCount,

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.InfoRow
+import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.theme.Spacing
 
 // Informational only: Roamigo requests each permission in context, never up front.
@@ -78,7 +78,7 @@ fun PermissionsScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
         )
       }
     }
-    Button(
+    PrimaryButton(
         onClick = onContinue,
         modifier = Modifier.fillMaxWidth().testTag(C.Tag.permissions_continue),
     ) {

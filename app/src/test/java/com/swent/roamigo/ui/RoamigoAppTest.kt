@@ -9,9 +9,9 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -41,6 +41,8 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.authentication.AuthenticationScreenTestTags
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.creation.DatesScreenTestTags
+import com.swent.roamigo.ui.trip.creation.PlanTripTestTags
+import com.swent.roamigo.ui.trip.creation.chooseSampleDates
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.DateSummaryTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationCardTestTags
@@ -233,31 +235,23 @@ class RoamigoAppTest {
   }
 
   @Test
-  fun newTripOpensDestinationStepAndBackReturnsToTrips() {
+  fun newTripOpensTheFormAndBackReturnsToTrips() {
     waitForTrips()
 
     composeRule.onNodeWithTag(C.Tag.trips_new_trip_button).performClick()
     composeRule.searchSampleDestinations()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsDisplayed()
 
+    // Back first leaves the search results, then the form.
+    pressBack()
+    composeRule.onNodeWithTag(PlanTripTestTags.IDEAS).assertIsDisplayed()
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertDoesNotExist()
     pressBack()
     composeRule.onNodeWithTag(C.Tag.trips_screen).assertIsDisplayed()
   }
 
   @Test
-  fun backButtonOnTheDestinationStepReturnsToTrips() {
-    waitForTrips()
-    composeRule.onNodeWithTag(C.Tag.trips_new_trip_button).performClick()
-    composeRule.searchSampleDestinations()
-
-    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.BACK).performClick()
-
-    composeRule.onNodeWithTag(C.Tag.trips_screen).assertIsDisplayed()
-    composeRule.onAllNodesWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertCountEquals(0)
-  }
-
-  @Test
-  fun closeButtonOnTheDestinationStepReturnsToTrips() {
+  fun closeButtonOnTheFormReturnsToTrips() {
     waitForTrips()
     composeRule.onNodeWithTag(C.Tag.trips_new_trip_button).performClick()
     composeRule.searchSampleDestinations()
@@ -283,6 +277,8 @@ class RoamigoAppTest {
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsDisplayed()
 
     pressBack()
+    composeRule.waitForIdle()
+    pressBack()
     composeRule.onNodeWithTag(C.Tag.create_trip_discard_confirm).performClick()
     waitForTrips()
     composeRule.onAllNodesWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertCountEquals(0)
@@ -292,7 +288,7 @@ class RoamigoAppTest {
   fun leavingTheNewTripFormWithoutADestinationClosesWithoutAsking() {
     waitForTrips()
     composeRule.onNodeWithTag(C.Tag.trips_new_trip_button).performClick()
-    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertDoesNotExist()
 
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.CLOSE).performClick()
 
@@ -306,33 +302,36 @@ class RoamigoAppTest {
   fun datesBackPreservesDestinationsAndDatesAndCloseDiscardsDraft() {
     waitForTrips()
     composeRule.onNodeWithTag(C.Tag.trips_new_trip_button).performClick()
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertDoesNotExist()
     composeRule.searchSampleDestinations()
-    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
     composeRule
         .onNodeWithTag(DestinationCardTestTags.forDestination(sampleDestination("Lisbon").stableId))
         .performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).performClick()
     composeRule.onNodeWithTag(DatesScreenTestTags.SCREEN).assertIsDisplayed()
     // Picking a start date leaves the range waiting for its end date.
     composeRule
         .onNodeWithTag(TripCalendarTestTags.dayFor(LocalDate.now()))
         .performScrollTo()
         .performClick()
-    composeRule.onAllNodesWithTag(DateSummaryTestTags.DATE_RANGE).assertCountEquals(0)
+    composeRule
+        .onNodeWithTag(DateSummaryTestTags.DURATION_SUMMARY)
+        .assertTextEquals("Select your end date")
 
     pressBack()
+    composeRule.onNodeWithTag(PlanTripTestTags.CITY).assertTextEquals("Lisbon")
+    composeRule.onNodeWithTag(PlanTripTestTags.DATES_FIELD).performClick()
     composeRule
-        .onNodeWithTag(DestinationCardTestTags.forDestination(sampleDestination("Lisbon").stableId))
-        .assertIsSelected()
-    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
-    composeRule.onAllNodesWithTag(DateSummaryTestTags.DATE_RANGE).assertCountEquals(0)
+        .onNodeWithTag(DateSummaryTestTags.DURATION_SUMMARY)
+        .assertTextEquals("Select your end date")
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.CLOSE).performClick()
     composeRule.onNodeWithTag(C.Tag.create_trip_discard_confirm).performClick()
     waitForTrips()
 
     composeRule.onNodeWithTag(C.Tag.trips_new_trip_button).performClick()
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertDoesNotExist()
     composeRule.searchSampleDestinations()
-    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
   }
 
   @Test
@@ -344,12 +343,13 @@ class RoamigoAppTest {
         .onNodeWithTag(DestinationCardTestTags.forDestination(sampleDestination("Lisbon").stableId))
         .performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.chooseSampleDates()
     composeRule
         .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
         .assertIsEnabled()
         .performClick()
     waitForTag("trip_ready")
-    composeRule.onNodeWithText("Open trip detail").performScrollTo().performClick()
+    composeRule.onNodeWithText("Add the first places").performScrollTo().performClick()
     waitForTag(C.Tag.trip_overview_map)
     composeRule.onAllNodesWithTag(DatesScreenTestTags.SCREEN).assertCountEquals(0)
     pressBack()
@@ -362,8 +362,8 @@ class RoamigoAppTest {
     composeRule.waitUntil { composeRule.onNodeWithTag(C.Tag.trips_main_trip_card).isDisplayed() }
     composeRule.onNodeWithTag(C.Tag.trips_main_trip_card).assertIsDisplayed()
     composeRule.onNodeWithTag(C.Tag.trips_new_trip_button).performClick()
+    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertDoesNotExist()
     composeRule.searchSampleDestinations()
-    composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.CLOSE).performClick()
     composeRule.waitUntil {
       composeRule.onNodeWithTag(C.Tag.trips_screen).isDisplayed() &&
@@ -387,6 +387,7 @@ class RoamigoAppTest {
         .onNodeWithTag(DestinationCardTestTags.forDestination(sampleDestination("Lisbon").stableId))
         .performClick()
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
+    composeRule.chooseSampleDates()
     composeRule
         .onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION)
         .assertIsEnabled()

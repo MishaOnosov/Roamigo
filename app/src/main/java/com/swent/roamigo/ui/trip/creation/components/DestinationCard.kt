@@ -74,6 +74,7 @@ fun DestinationCard(
     photoUnavailable: Boolean,
     onRequestPhoto: () -> Unit,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(CARD_ASPECT_RATIO),
 ) {
   var photoLoaded by remember(photo?.imageUrl) { mutableStateOf(false) }
   var showPhotoCredits by remember(photo?.imageUrl) { mutableStateOf(false) }
@@ -94,8 +95,7 @@ fun DestinationCard(
       stringResource(R.string.destination_photo_info_description, destination.name)
   Box(
       modifier =
-          Modifier.fillMaxWidth()
-              .aspectRatio(CARD_ASPECT_RATIO)
+          modifier
               .clip(MaterialTheme.shapes.medium)
               .then(
                   if (selected) Modifier.border(3.dp, colors.primary, MaterialTheme.shapes.medium)
@@ -146,14 +146,16 @@ fun DestinationCard(
     Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(10.dp)) {
       Text(
           destination.name,
-          color = colors.onPrimary,
+          // Drawn on the darkened photo, so it is white in both themes.
+          color = Color.White,
           style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
       )
       Text(
           destination.countryName,
-          color = colors.onPrimary,
+          // Drawn on the darkened photo, so it is white in both themes.
+          color = Color.White,
           style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,

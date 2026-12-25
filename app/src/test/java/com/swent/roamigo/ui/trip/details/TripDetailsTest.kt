@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.itinerary.TripLoadError
+import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -56,6 +57,81 @@ class TripDetailsTest {
     }
   }
 
+  @Test
+  fun theNextStopOpensDirectionsToItInAnotherApp() {
+    val opened = mutableListOf<String>()
+    composeRule.setContent {
+      RoamigoTheme {
+        TripDetailsScreen(
+            state = TripDetailsUiState(nextStop = stop),
+            memberCount = 3,
+            tripError = null,
+            onRetryTrip = {},
+            isSharing = false,
+            onMembersClick = {},
+            onInviteClick = null,
+            onPlacesClick = {},
+            onVotesClick = {},
+            onPhotosClick = {},
+            onMapClick = {},
+            uriNavigator = { opened += it.toString() },
+        )
+      }
+    }
+
+    composeRule.onNodeWithText("11:30").assertIsDisplayed()
+    composeRule.onNodeWithText("Sacré-Cœur").assertIsDisplayed()
+    tap(C.Tag.trip_overview_directions)
+
+    assertEquals(1, opened.size)
+    assertTrue(opened.single(), opened.single().startsWith("geo:0,0?q=48.8867,2.3431"))
+  }
+
+  @Test
+  fun withNothingAheadItSaysSoAndLeadsToThePlan() {
+    show(TripDetailsUiState(nothingAhead = true))
+
+    composeRule.onNodeWithTag(C.Tag.trip_overview_directions).assertDoesNotExist()
+    tap(C.Tag.trip_overview_nothing_ahead)
+
+    assertEquals(listOf("places"), clicks)
+  }
+
+  @Test
+  fun aTripThatCannotBePlannedDoesNotOfferToAddPlaces() {
+    composeRule.setContent {
+      RoamigoTheme {
+        TripDetailsScreen(
+            state = TripDetailsUiState(nothingAhead = true),
+            memberCount = 3,
+            tripError = null,
+            onRetryTrip = {},
+            isSharing = false,
+            onMembersClick = {},
+            onInviteClick = null,
+            onPlacesClick = {},
+            onVotesClick = {},
+            onPhotosClick = {},
+            onMapClick = {},
+            canPlan = false,
+        )
+      }
+    }
+
+    composeRule.onNodeWithTag(C.Tag.trip_overview_nothing_ahead).assertDoesNotExist()
+  }
+
+  private val stop =
+      NextStop(
+          "stop",
+          "trip",
+          "Sacré-Cœur",
+          "Montmartre",
+          48.8867,
+          2.3431,
+          LocalDateTime.of(2026, 12, 24, 11, 30),
+      )
+
   private fun tap(tag: String) = composeRule.onNodeWithTag(tag).performScrollTo().performClick()
 
   @Test
@@ -70,9 +146,9 @@ class TripDetailsTest {
         isSharing = true,
     )
 
-    composeRule.onNodeWithText("3 travelers · you’re sharing location").assertIsDisplayed()
-    composeRule.onNodeWithText("14 suggested · 6 waiting for votes").assertIsDisplayed()
-    composeRule.onNodeWithText("2 open · closes today").assertIsDisplayed()
+    composeRule.onNodeWithText("3 travelers, you’re sharing location").assertIsDisplayed()
+    composeRule.onNodeWithText("14 suggested, 6 waiting for votes").assertIsDisplayed()
+    composeRule.onNodeWithText("2 open, closes today").assertIsDisplayed()
 
     listOf(
             C.Tag.trip_overview_members,

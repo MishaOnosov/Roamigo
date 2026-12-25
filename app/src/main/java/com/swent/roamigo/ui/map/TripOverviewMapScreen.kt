@@ -1,9 +1,7 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.map
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,84 +13,106 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.painter.ColorPainter
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
 import com.mapbox.geojson.Point
+import com.mapbox.maps.Style
 import com.mapbox.maps.ViewAnnotationAnchor
 import com.mapbox.maps.extension.compose.MapboxMap
+import com.mapbox.maps.extension.compose.MapboxMapComposable
 import com.mapbox.maps.extension.compose.annotation.ViewAnnotation
+import com.mapbox.maps.extension.compose.style.MapStyle
+import com.mapbox.maps.extension.compose.style.projection.generated.Projection
+import com.mapbox.maps.extension.compose.style.rememberStyleState
 import com.mapbox.maps.viewannotation.annotationAnchor
 import com.mapbox.maps.viewannotation.geometry
 import com.mapbox.maps.viewannotation.viewAnnotationOptions
 import com.swent.roamigo.R
+import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.trip.TripRepository
-import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.AppBottomBar
-import com.swent.roamigo.ui.components.PhotoCreditsDialog
-import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.rememberLocalDate
 import java.time.Clock
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import kotlin.math.roundToInt
 
 /** Connects [tripRepository] to [TripOverviewMapScreen] through its ViewModel. */
 @Composable
 fun TripOverviewMapRoute(
     tripRepository: TripRepository,
     modifier: Modifier = Modifier,
-    onMarkerClick: (String) -> Unit = rememberNotImplementedAction(),
+    onOpenTrip: (String) -> Unit = rememberNotImplementedAction(),
     onTripsClick: () -> Unit = {},
     onMapClick: () -> Unit = {},
     onFriendsClick: () -> Unit = rememberNotImplementedAction(),
     destinationRepository: DestinationRepository? = null,
+    connectivityRepository: ConnectivityRepository? = null,
 ) {
-  val viewModel = viewModel { TripOverviewMapViewModel(tripRepository, destinationRepository) }
+  val viewModel = viewModel {
+    TripOverviewMapViewModel(tripRepository, destinationRepository, connectivityRepository)
+  }
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  // The screen is kept while another tab is open, so what changed meanwhile is read on return.
+  LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
 
   TripOverviewMapScreen(
       uiState = uiState,
       modifier = modifier,
-      onMarkerClick = onMarkerClick,
+      onOpenTrip = onOpenTrip,
+      onSelectTrip = viewModel::selectTrip,
+      onCloseTrip = viewModel::closeTrip,
+      onOpenGroup = viewModel::openGroup,
+      onShowAll = viewModel::showAll,
       onRetry = viewModel::loadTrips,
       onTripsClick = onTripsClick,
       onMapClick = onMapClick,
@@ -100,20 +120,35 @@ fun TripOverviewMapRoute(
   )
 }
 
-/** Renders [uiState] and forwards marker clicks and retry actions to the caller. */
+/**
+ * The world map of all trips. In portrait the trips are in a panel that can be dragged up over the
+ * map; in landscape they are beside it. The card of the selected trip takes the list's place.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripOverviewMapScreen(
     uiState: TripOverviewMapUiState,
     modifier: Modifier = Modifier,
-    onMarkerClick: (String) -> Unit = rememberNotImplementedAction(),
+    onOpenTrip: (String) -> Unit = rememberNotImplementedAction(),
+    onSelectTrip: (String) -> Unit = {},
+    onCloseTrip: () -> Unit = {},
+    onOpenGroup: (List<String>) -> Unit = {},
+    onShowAll: () -> Unit = {},
     onRetry: () -> Unit = {},
     onTripsClick: () -> Unit = {},
     onMapClick: () -> Unit = {},
     onFriendsClick: () -> Unit = rememberNotImplementedAction(),
     clock: Clock = Clock.systemDefaultZone(),
 ) {
-  // One date for the pins and the rows, refreshed at midnight, so they never disagree.
+  // One date for the pins and the cards, refreshed at midnight, so they never disagree.
   val today by rememberLocalDate(clock)
+  val selected = uiState.markers.firstOrNull { it.tripId == uiState.selectedTripId }
+  // Trips that no zoom level parts are chosen from the list instead of the map.
+  val together =
+      uiState.markers
+          .filter { it.tripId in uiState.groupTripIds }
+          .takeIf { it.size > 1 && !canSeparate(it) }
+  BackHandler(enabled = selected != null || uiState.groupTripIds.isNotEmpty(), onBack = onCloseTrip)
   Scaffold(
       modifier = modifier,
       bottomBar = {
@@ -127,371 +162,379 @@ fun TripOverviewMapScreen(
       },
   ) { padding ->
     BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
-      val isLandscape = maxWidth > maxHeight
-      Column(
-          modifier = Modifier.fillMaxSize(),
-      ) {
-        // In landscape the list goes beside the map: stacked below it, the list would take the
-        // whole height and the map would disappear.
-        if (isLandscape) {
-          Row(
-              modifier = Modifier.weight(1f).fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(Spacing.large),
-          ) {
-            OverviewMapCard(
-                uiState,
-                onMarkerClick,
-                onRetry,
-                today,
-                Modifier.weight(1f).fillMaxHeight(),
-            )
-            TripRows(
-                uiState.markers,
-                onMarkerClick,
-                photos = uiState.photos,
-                today = today,
-                modifier =
-                    Modifier.width(LANDSCAPE_ROWS_WIDTH)
-                        .fillMaxHeight()
-                        .padding(bottom = Spacing.medium),
-            )
-          }
-        } else {
-          OverviewMapCard(
-              uiState,
-              onMarkerClick,
-              onRetry,
-              today,
-              Modifier.weight(1f).fillMaxWidth(),
+      val card: @Composable (Modifier) -> Unit = { cardModifier ->
+        selected?.let {
+          SelectedTripCard(
+              marker = it,
+              photo = uiState.photos[it.tripId],
+              today = today,
+              onOpenTrip = onOpenTrip,
+              onClose = onCloseTrip,
+              modifier = cardModifier,
           )
-          TripRows(
-              uiState.markers,
-              onMarkerClick,
+        }
+      }
+      val list: @Composable (Modifier) -> Unit = { listModifier ->
+        if (together == null) {
+          TripCards(uiState.markers, uiState.photos, today, onSelectTrip, listModifier)
+        } else {
+          TripCards(
+              markers = together,
               photos = uiState.photos,
               today = today,
-              modifier = Modifier.heightIn(max = TRIP_ROWS_MAX_HEIGHT),
+              onTripClick = onSelectTrip,
+              modifier = listModifier,
+              title =
+                  pluralStringResource(
+                      R.plurals.world_map_trips_near,
+                      together.size,
+                      together.size,
+                      together.first().locationName,
+                  ),
+              onShowAll = onShowAll,
           )
+        }
+      }
+      val panelWidth = min(LANDSCAPE_PANEL_WIDTH, maxWidth / 2)
+      if (maxWidth > maxHeight) {
+        Row(Modifier.fillMaxSize()) {
+          WorldMapArea(
+              uiState = uiState,
+              today = today,
+              bottomCover = 0.dp,
+              onSelectTrip = onSelectTrip,
+              onOpenGroup = onOpenGroup,
+              onShowAll = onShowAll,
+              onRetry = onRetry,
+              modifier = Modifier.weight(1f).fillMaxHeight(),
+          )
+          if (uiState.markers.isNotEmpty()) {
+            Box(Modifier.width(panelWidth).fillMaxHeight().padding(top = Spacing.small)) {
+              if (selected != null) card(Modifier.padding(horizontal = Spacing.small))
+              else list(Modifier)
+            }
+          }
+        }
+      } else {
+        val height = maxHeight
+        val peek =
+            if (selected != null || uiState.markers.isEmpty()) 0.dp
+            else min(height * PANEL_PEEK_FRACTION, PANEL_PEEK_MAX)
+        val sheetState =
+            rememberStandardBottomSheetState(initialValue = SheetValue.PartiallyExpanded)
+        // A panel left dragged up would otherwise stay over the chosen trip.
+        LaunchedEffect(selected?.tripId) { if (selected != null) sheetState.partialExpand() }
+        var cardHeight by remember { mutableStateOf(0.dp) }
+        val density = LocalDensity.current
+        BottomSheetScaffold(
+            scaffoldState = rememberBottomSheetScaffoldState(sheetState),
+            sheetPeekHeight = peek,
+            sheetContainerColor = MaterialTheme.colorScheme.surface,
+            sheetDragHandle = if (peek > 0.dp) ({ BottomSheetDefaults.DragHandle() }) else null,
+            sheetContent = {
+              if (peek > 0.dp) list(Modifier.heightIn(max = height * PANEL_MAX_FRACTION))
+            },
+        ) {
+          Box(Modifier.fillMaxSize()) {
+            WorldMapArea(
+                uiState = uiState,
+                today = today,
+                bottomCover = if (selected != null) cardHeight else peek,
+                onSelectTrip = onSelectTrip,
+                onOpenGroup = onOpenGroup,
+                onShowAll = onShowAll,
+                onRetry = onRetry,
+                modifier = Modifier.fillMaxSize(),
+            )
+            card(
+                Modifier.align(Alignment.BottomCenter)
+                    .heightIn(max = height * CARD_MAX_FRACTION)
+                    .onSizeChanged { cardHeight = with(density) { it.height.toDp() } }
+                    .padding(horizontal = Spacing.large, vertical = Spacing.small)
+            )
+          }
         }
       }
     }
   }
 }
 
-/** The map card with one pin per trip, and the loading, error and empty states over it. */
+/** The map with one pin per trip, the title over it and the loading, error and empty states. */
 @Composable
-private fun OverviewMapCard(
+private fun WorldMapArea(
     uiState: TripOverviewMapUiState,
-    onMarkerClick: (String) -> Unit,
-    onRetry: () -> Unit,
     today: LocalDate,
+    bottomCover: Dp,
+    onSelectTrip: (String) -> Unit,
+    onOpenGroup: (List<String>) -> Unit,
+    onShowAll: () -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
   val density = LocalDensity.current
-  var bannerHeight by remember { mutableStateOf(0.dp) }
-  var logoHeight by remember { mutableStateOf(0.dp) }
-  val ornamentPadding = tripMapOrnamentPadding(bannerHeight)
-  val (past, upcoming) = uiState.markers.partition { it.isPast(today) }
-  Box(modifier = modifier) {
+  var headerHeight by remember { mutableStateOf(0.dp) }
+  var refit by rememberSaveable { mutableIntStateOf(0) }
+  val ornamentPadding = tripMapOrnamentPadding(headerHeight)
+  val viewport =
+      rememberWorldMapViewport(
+          camera = worldCameraOf(uiState.markers, uiState.selectedTripId, uiState.groupTripIds),
+          insets =
+              with(density) {
+                WorldInsets(
+                    top = (headerHeight + TripMapBannersPadding).toPx().toDouble(),
+                    bottom = bottomCover.toPx().toDouble(),
+                    side = PIN_ROOM.toPx().toDouble(),
+                )
+              },
+          refit = refit,
+      )
+  // In quarter steps, so pins are not laid out again on every frame of a zoom.
+  val zoom by
+      remember(viewport) {
+        derivedStateOf { ((viewport.cameraState?.zoom ?: WORLD_MAX_ZOOM) * 4).roundToInt() / 4.0 }
+      }
+  Box(modifier) {
     MapboxMap(
         modifier = Modifier.fillMaxSize(),
-        mapViewportState = rememberTripDestinationsMapViewport(uiState.markers),
-        // Below the banner, which would otherwise cover them.
+        mapViewportState = viewport,
         compass = { Compass(contentPadding = ornamentPadding, alignment = Alignment.TopEnd) },
-        scaleBar = { ScaleBar(contentPadding = ornamentPadding, alignment = Alignment.TopStart) },
+        // A scale means little on a map of the world, and it ran across the title.
+        scaleBar = {},
+        // The logo and the attribution stay above whatever covers the bottom of the map.
         logo = {
           Logo(
-              modifier = Modifier.onSizeChanged { logoHeight = with(density) { it.height.toDp() } },
-              contentPadding = PaddingValues(MapboxLogoPadding),
+              contentPadding =
+                  PaddingValues(
+                      start = MapboxLogoPadding,
+                      bottom = bottomCover + MapboxLogoPadding,
+                  )
           )
         },
-        attribution = {},
-    ) {
-      uiState.markers.forEach { marker ->
-        ViewAnnotation(
-            options =
-                viewAnnotationOptions {
-                  geometry(Point.fromLngLat(marker.longitude, marker.latitude))
-                  annotationAnchor { anchor(ViewAnnotationAnchor.BOTTOM) }
-                  // The name pills make pins wider, and Mapbox hides a pin that overlaps
-                  // another one. A hidden pin would hide a trip.
-                  allowOverlap(true)
-                },
-            modifier =
-                Modifier.testTag(TripMarkerTestTags.markerFor(marker.id))
-                    .markNotImplemented(onMarkerClick)
-                    .clickable { onMarkerClick(marker.tripId) },
-        ) {
-          TripMarkerIcon(
-              label = marker.title,
-              kind = marker.kind,
-              status = pinStatus(marker, today),
-              isOutlined = marker.isPast(today),
+        attribution = {
+          Attribution(
+              contentPadding =
+                  PaddingValues(
+                      start = ATTRIBUTION_START,
+                      bottom = bottomCover + MapboxLogoPadding,
+                  )
           )
-        }
+        },
+        style = {
+          // A calm built-in style, flat so that the whole world reads at once.
+          MapStyle(
+              style = Style.LIGHT,
+              styleState = rememberStyleState { projection = Projection.MERCATOR },
+          )
+        },
+    ) {
+      clusterPins(uiState.markers, zoom, uiState.selectedTripId).forEach { cluster ->
+        WorldMapAnnotation(
+            cluster = cluster,
+            photos = uiState.photos,
+            today = today,
+            selectedTripId = uiState.selectedTripId,
+            onSelectTrip = onSelectTrip,
+            onOpenGroup = {
+              // Moves the camera again when the same pin is tapped after panning away.
+              refit++
+              onOpenGroup(it)
+            },
+        )
       }
     }
 
-    Surface(
+    Row(
         modifier =
             Modifier.align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .padding(TripMapBannersPadding)
-                .onSizeChanged { bannerHeight = with(density) { it.height.toDp() } },
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = Spacing.extraSmall,
+                .onSizeChanged { headerHeight = with(density) { it.height.toDp() } },
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top,
     ) {
-      Column(
-          modifier = Modifier.padding(horizontal = Spacing.cardPadding, vertical = Spacing.medium),
-          verticalArrangement = Arrangement.spacedBy(2.dp),
-      ) {
+      WorldTitle(uiState, Modifier.weight(1f, fill = false))
+      if (uiState.markers.isNotEmpty()) {
+        Surface(
+            shape = CircleShape,
+            shadowElevation = Spacing.extraSmall,
+            modifier = Modifier.padding(start = Spacing.small),
+        ) {
+          IconButton(
+              onClick = {
+                onShowAll()
+                refit++
+              },
+              modifier = Modifier.testTag(WorldMapTestTags.SHOW_ALL),
+          ) {
+            Icon(Icons.Outlined.Public, stringResource(R.string.world_map_show_all))
+          }
+        }
+      }
+    }
+
+    if (uiState.isLoading || uiState.errorMessage != null || uiState.markers.isEmpty()) {
+      MapStatus(uiState, onRetry, Modifier.align(Alignment.Center))
+    }
+  }
+}
+
+/** The pin of one trip, or of several that would cover each other, at a real place. */
+@Composable
+@MapboxMapComposable
+private fun WorldMapAnnotation(
+    cluster: PinCluster,
+    photos: Map<String, DestinationPhoto>,
+    today: LocalDate,
+    selectedTripId: String?,
+    onSelectTrip: (String) -> Unit,
+    onOpenGroup: (List<String>) -> Unit,
+) {
+  val marker = cluster.markers.first()
+  val count = cluster.markers.size
+  val isSelected = marker.tripId == selectedTripId
+  key(marker.tripId) {
+    ViewAnnotation(
+        options =
+            viewAnnotationOptions {
+              geometry(Point.fromLngLat(marker.longitude, marker.latitude))
+              annotationAnchor { anchor(ViewAnnotationAnchor.BOTTOM) }
+              // Pins that would cover each other are one pin; Mapbox must not hide the rest.
+              allowOverlap(true)
+              selected(isSelected)
+            }
+    ) {
+      val stages = cluster.markers.map { tripStageOf(it.startDate, it.endDate, today) }
+      val status = tripStatusText(marker, today)
+      val name =
+          if (marker.title == marker.locationName) marker.title
+          else stringResource(R.string.world_map_pair, marker.title, marker.locationName)
+      WorldMapPin(
+          tripId = marker.tripId,
+          city = marker.locationName,
+          description =
+              when {
+                count > 1 ->
+                    pluralStringResource(
+                        R.plurals.world_map_trips_near,
+                        count,
+                        count,
+                        marker.locationName,
+                    )
+                status == null -> name
+                else -> stringResource(R.string.world_map_pair, name, status)
+              },
+          photo = photos[marker.tripId],
+          isUpcoming = stages.all { it == TripStage.UPCOMING },
+          isSelected = isSelected,
+          count = count,
+          clickLabel =
+              if (count == 1) null
+              else
+                  stringResource(
+                      if (canSeparate(cluster.markers)) R.string.world_map_zoom_in
+                      else R.string.world_map_list_trips
+                  ),
+          onClick = {
+            if (count == 1) onSelectTrip(marker.tripId)
+            else onOpenGroup(cluster.markers.map { it.tripId })
+          },
+      )
+    }
+  }
+}
+
+/** "Your world", with how many trips and countries it holds. */
+@Composable
+private fun WorldTitle(uiState: TripOverviewMapUiState, modifier: Modifier = Modifier) {
+  Surface(
+      modifier = modifier.widthIn(min = TITLE_MIN_WIDTH).testTag(WorldMapTestTags.TITLE),
+      shape = MaterialTheme.shapes.medium,
+      shadowElevation = Spacing.extraSmall,
+  ) {
+    Column(Modifier.padding(horizontal = Spacing.screenPadding, vertical = Spacing.small)) {
+      Text(
+          stringResource(R.string.world_map_title),
+          modifier = Modifier.semantics { heading() },
+          style = MaterialTheme.typography.titleMedium,
+      )
+      val count = uiState.markers.size
+      // No counts while they are unknown, rather than "0 trips" during loading or after an error.
+      if (count > 0) {
+        val trips = pluralStringResource(R.plurals.world_map_trips, count, count)
+        val countries =
+            uiState.countryCount?.let {
+              pluralStringResource(R.plurals.heatmap_country_count, it, it)
+            }
         Text(
-            stringResource(R.string.trip_overview_map_subtitle),
-            style = MaterialTheme.typography.titleSmall,
+            if (countries == null) trips
+            else stringResource(R.string.world_map_pair, trips, countries),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+      }
+      if (uiState.isOffline) {
         Text(
-            stringResource(R.string.trip_overview_map_hint),
+            stringResource(R.string.world_map_offline),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     }
-
-    if (past.isNotEmpty() && upcoming.isNotEmpty()) {
-      TripMapLegend(
-          filled = R.string.trip_overview_legend_upcoming,
-          outlined = R.string.trip_overview_legend_past,
-          modifier =
-              Modifier.align(Alignment.BottomStart)
-                  .padding(horizontal = TripMapBannersPadding)
-                  // Above the Mapbox logo and its padding.
-                  .padding(bottom = MapboxLogoPadding + logoHeight + MapboxLogoPadding),
-      )
-    }
-
-    if (uiState.isLoading || uiState.errorMessage != null || uiState.markers.isEmpty()) {
-      Surface(
-          modifier = Modifier.align(Alignment.Center).padding(Spacing.screenPadding),
-          shape = MaterialTheme.shapes.medium,
-          shadowElevation = Spacing.extraSmall,
-      ) {
-        Column(
-            modifier = Modifier.padding(Spacing.large),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-        ) {
-          when {
-            uiState.isLoading -> {
-              CircularProgressIndicator()
-              Text(stringResource(R.string.trip_map_loading), textAlign = TextAlign.Center)
-            }
-
-            uiState.errorMessage != null -> {
-              Text(
-                  text = stringResource(R.string.trip_map_load_error),
-                  color = MaterialTheme.colorScheme.error,
-                  textAlign = TextAlign.Center,
-              )
-              Button(onClick = onRetry) { Text(stringResource(R.string.trip_map_retry)) }
-            }
-
-            else -> Text(stringResource(R.string.trip_map_empty), textAlign = TextAlign.Center)
-          }
-        }
-      }
-    }
   }
 }
 
-/**
- * One row per trip on the map, a second way to open a trip for people who find a list easier than a
- * pin. Capped in height so the map keeps most of the screen, and scrollable past that.
- */
 @Composable
-internal fun TripRows(
-    markers: List<TripMarkerUiState>,
-    onTripClick: (String) -> Unit,
+private fun MapStatus(
+    uiState: TripOverviewMapUiState,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    photos: Map<String, DestinationPhoto> = emptyMap(),
-    today: LocalDate = LocalDate.now(),
 ) {
-  var creditsFor by remember { mutableStateOf<String?>(null) }
-  val trips = markers.groupBy { it.tripId }
-  if (trips.isEmpty()) return
-  // Lazy, so a thumbnail far outside the visible area does not start an image request.
-  LazyColumn(
-      modifier = modifier.padding(horizontal = Spacing.screenPadding),
-      verticalArrangement = Arrangement.spacedBy(Spacing.small),
+  Surface(
+      modifier = modifier.padding(Spacing.screenPadding),
+      shape = MaterialTheme.shapes.medium,
+      shadowElevation = Spacing.extraSmall,
   ) {
-    items(trips.entries.toList(), key = { it.key }) { (tripId, tripMarkers) ->
-      Surface(
-          onClick = { onTripClick(tripId) },
-          modifier = Modifier.fillMaxWidth().testTag(C.Tag.trip_overview_row_prefix + tripId),
-          shape = MaterialTheme.shapes.medium,
-          color = MaterialTheme.colorScheme.surface,
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-      ) {
-        Row(
-            modifier =
-                Modifier.padding(horizontal = Spacing.cardPadding, vertical = Spacing.medium),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
-        ) {
-          TripThumbnail(tripId, photos[tripId])
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-                tripMarkers.first().title,
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val first = tripMarkers.first()
-            val subtitle = tripRowSubtitle(first, tripMarkers, today)
-            // A trip named after its only destination would otherwise say the same thing twice.
-            if (subtitle != first.title) {
-              Text(
-                  subtitle,
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-              )
-            }
-          }
-          if (tripId in photos) {
-            IconButton(
-                onClick = { creditsFor = tripId },
-                modifier =
-                    Modifier.size(CREDIT_BUTTON_SIZE).testTag(TripRowTestTags.credit(tripId)),
-            ) {
-              Icon(
-                  Icons.Outlined.Info,
-                  stringResource(
-                      R.string.destination_photo_info_description,
-                      tripMarkers.first().locationName,
-                  ),
-                  Modifier.size(CREDIT_ICON_SIZE),
-              )
-            }
-          }
-          Icon(
-              painter = painterResource(R.drawable.ic_c2_chevron_right),
-              contentDescription = null,
-              modifier = Modifier.size(CHEVRON_SIZE),
-              tint = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
+    // Scrolls, so that Retry stays in reach on a short map with large text.
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()).padding(Spacing.large),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+    ) {
+      when {
+        uiState.isLoading -> {
+          CircularProgressIndicator()
+          Text(stringResource(R.string.trip_map_loading), textAlign = TextAlign.Center)
         }
+        uiState.errorMessage != null -> {
+          Text(
+              text = stringResource(R.string.trip_map_load_error),
+              color = MaterialTheme.colorScheme.error,
+              textAlign = TextAlign.Center,
+          )
+          Button(onClick = onRetry) { Text(stringResource(R.string.trip_map_retry)) }
+        }
+        else -> Text(stringResource(R.string.trip_map_empty), textAlign = TextAlign.Center)
       }
     }
   }
-  creditsFor?.let { tripId ->
-    photos[tripId]?.let { photo ->
-      PhotoCreditsDialog(
-          title = photo.title,
-          creator = photo.creator,
-          credit = photo.credit,
-          license = photo.license,
-          sourceUrl = photo.sourceUrl,
-          licenseUrl = photo.licenseUrl,
-          onDismiss = { creditsFor = null },
-      )
-    }
-  }
 }
 
-/**
- * The trip's photo, or a neutral placeholder while there is none. While a photo loads, and if it
- * cannot (for example offline once the image cache is gone), the stock destination picture shows
- * instead of an empty box.
- */
-@Composable
-private fun TripThumbnail(tripId: String, photo: DestinationPhoto?) {
-  val shape = MaterialTheme.shapes.small
-  Box(
-      modifier =
-          Modifier.size(THUMBNAIL_SIZE)
-              .clip(shape)
-              .background(MaterialTheme.colorScheme.surfaceVariant),
-      contentAlignment = Alignment.Center,
-  ) {
-    if (photo == null) {
-      Icon(
-          Icons.Outlined.Place,
-          contentDescription = null,
-          modifier = Modifier.testTag(TripRowTestTags.placeholder(tripId)),
-          tint = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    } else {
-      AsyncImage(
-          model = photo.imageUrl,
-          // Decorative: the row already names the trip.
-          contentDescription = null,
-          contentScale = ContentScale.Crop,
-          placeholder = ColorPainter(MaterialTheme.colorScheme.surfaceVariant),
-          error = ColorPainter(MaterialTheme.colorScheme.surfaceVariant),
-          // The tag is on the image itself, so it disappears if the image is ever removed.
-          modifier = Modifier.fillMaxSize().testTag(TripRowTestTags.photo(tripId)),
-      )
-    }
-  }
+/** Test tags of the world map. */
+internal object WorldMapTestTags {
+  const val TITLE = "world_map_title"
+  const val SHOW_ALL = "world_map_show_all"
+  const val TRIP_LIST = "world_map_trip_list"
+  const val ALL_TRIPS = "world_map_all_trips"
+  const val SELECTED_CARD = "world_map_selected_card"
+  const val CLOSE = "world_map_close_trip"
+  const val OPEN_TRIP = "world_map_open_trip"
 }
 
-/** Test tags of the thumbnail and photo credit of a trip row. */
-internal object TripRowTestTags {
-  fun photo(tripId: String) = "trip_overview_photo_$tripId"
-
-  fun placeholder(tripId: String) = "trip_overview_photo_placeholder_$tripId"
-
-  fun credit(tripId: String) = "trip_overview_photo_credit_$tripId"
-}
-
-private val THUMBNAIL_SIZE = 48.dp
-private val CREDIT_BUTTON_SIZE = 36.dp
-private val CREDIT_ICON_SIZE = 18.dp
-
-/**
- * The line under a trip's name: its dates and where it stands ("Sat 12 Oct – Sat 19 Oct · in 3
- * days"), or its destinations when the markers carry no dates.
- */
-@Composable
-private fun tripRowSubtitle(
-    first: TripMarkerUiState,
-    tripMarkers: List<TripMarkerUiState>,
-    today: LocalDate,
-): String {
-  val start = first.startDate
-  val end = first.endDate
-  if (start == null || end == null) return tripMarkers.joinToString(" → ") { it.locationName }
-  val formatter = DateTimeFormatter.ofPattern("EEE d MMM", LocalConfiguration.current.locales[0])
-  return "${formatter.format(start)} – ${formatter.format(end)} · ${scheduleStatus(start, end, today)}"
-}
-
-/** Where a trip stands today: past, in progress, starting in N days, or still being planned. */
-@Composable
-private fun scheduleStatus(start: LocalDate, end: LocalDate, today: LocalDate): String =
-    when (val schedule = tripScheduleOf(start, end, today)) {
-      TripSchedule.Past -> stringResource(R.string.trip_schedule_past)
-      TripSchedule.InProgress -> stringResource(R.string.trip_schedule_in_progress)
-      is TripSchedule.StartsIn ->
-          pluralStringResource(R.plurals.trip_schedule_starts_in, schedule.days, schedule.days)
-      TripSchedule.Planning -> stringResource(R.string.trip_schedule_planning)
-    }
-
-/**
- * Where the trip of a pin stands ("in 3 days"), or null when the marker carries no dates. It is
- * kept apart from the trip name so that a long name is shortened and the status stays whole.
- */
-@Composable
-internal fun pinStatus(marker: TripMarkerUiState, today: LocalDate): String? {
-  val start = marker.startDate
-  val end = marker.endDate
-  if (start == null || end == null) return null
-  return scheduleStatus(start, end, today)
-}
-
-/** Whether the trip of this marker has ended. A trip without dates is not past. */
-private fun TripMarkerUiState.isPast(today: LocalDate): Boolean = endDate?.isBefore(today) == true
-
-private val TRIP_ROWS_MAX_HEIGHT = 168.dp
-private val LANDSCAPE_ROWS_WIDTH = 320.dp
-private val CHEVRON_SIZE = 18.dp
+private val LANDSCAPE_PANEL_WIDTH = 320.dp
+private val PANEL_PEEK_MAX = 320.dp
+private const val PANEL_PEEK_FRACTION = 0.4f
+private const val PANEL_MAX_FRACTION = 0.85f
+private const val CARD_MAX_FRACTION = 0.75f
+private val PIN_ROOM = 48.dp
+private val TITLE_MIN_WIDTH = 200.dp
+private val ATTRIBUTION_START = 92.dp

@@ -216,10 +216,44 @@ export const revokeTripInvitations = onCall(callableOptions, async (request) => 
   return {revoked};
 });
 
-// Only the organiser takes someone off a trip. The member document and memberIds change together,
-// and the member trigger then clears the person's shared location. Their votes and photos stay,
-// because they are part of what the group decided and shared. Pending invite links and the
-// person's own friend invitation are revoked in the same transaction, or they could simply rejoin.
+/**
+ * Takes [memberId] off a trip using a transaction that has already read the trip, and returns whether
+ * they were on it. Callers must authorize the removal, and must not write in the transaction before.
+ *
+ * The member document and memberIds change together, and the member trigger then clears the person's
+ * shared location. Their votes and photos stay, because they are part of what the group decided and
+ * shared. Their own friend invitation is revoked, or they could simply rejoin.
+ */
+export async function removeMember(
+  transaction: FirebaseFirestore.Transaction,
+  tripRef: FirebaseFirestore.DocumentReference,
+  trip: FirebaseFirestore.DocumentData,
+  memberId: string,
+): Promise<boolean> {
+  const isListed = Array.isArray(trip.memberIds) && trip.memberIds.includes(memberId);
+  // A friend invitation stays PENDING when the person joined by link instead, and is hidden only
+  // while they are a member, so it must be revoked too or it would bring them back.
+  const directRef = tripRef.firestore.collection("directTripInvitations")
+    .doc(invitationId(tripRef.id, memberId));
+  const direct = await transaction.get(directRef);
+
+  if (isListed) {
+    // Removing someone never makes the travellers fewer than the members, so the planned
+    // travelMode and travelerCount stay valid for the rules (see addTripMember) and stay the
+    // organiser's.
+    transaction.update(tripRef, {memberIds: FieldValue.arrayRemove(memberId)});
+    if (direct.get("status") === "PENDING") {
+      transaction.update(directRef, {status: "REVOKED", respondedAt: Timestamp.now()});
+    }
+  }
+  // Deleted even when the ID is not listed: a leftover member document (see addTripMember) would
+  // keep the person in the live-location membership.
+  transaction.delete(tripRef.collection("members").doc(memberId));
+  return isListed;
+}
+
+// Only the organiser takes someone off a trip. Pending invite links are revoked in the same
+// transaction, or the person could simply rejoin with one.
 export const removeTripMember = onCall(callableOptions, async (request) => {
   const userId = userIdOf(request);
   const tripId = documentId(request.data?.tripId);
@@ -232,32 +266,14 @@ export const removeTripMember = onCall(callableOptions, async (request) => {
     if (memberId === trip!.ownerId) {
       throw new HttpsError("failed-precondition", "The organiser cannot be removed");
     }
-    const memberIds: string[] = trip!.memberIds;
-    const isListed = memberIds.includes(memberId);
     const pending = await transaction.get(db.collection("tripInvitations")
       .where("tripId", "==", tripId)
       .where("status", "==", "PENDING"));
-    // A friend invitation stays PENDING when the person joined by link instead, and is hidden only
-    // while they are a member, so it must be revoked too or it would bring them back.
-    const directRef = db.collection("directTripInvitations").doc(invitationId(tripId, memberId));
-    const direct = await transaction.get(directRef);
-
-    if (isListed) {
-      // Removing someone never makes the travellers fewer than the members, so the planned
-      // travelMode and travelerCount stay valid for the rules (see addTripMember) and stay the
-      // organiser's.
-      transaction.update(tripRef, {memberIds: FieldValue.arrayRemove(memberId)});
-    }
-    // Deleted even when the ID is not listed: a leftover member document (see addTripMember) would
-    // keep the person in the live-location membership.
-    transaction.delete(tripRef.collection("members").doc(memberId));
+    // A retry after a lost answer finds the person already gone, which is the outcome asked for.
+    const isListed = await removeMember(transaction, tripRef, trip!, memberId);
     if (isListed) {
       pending.docs.forEach((doc) => transaction.update(doc.ref, {status: "REVOKED"}));
-      if (direct.get("status") === "PENDING") {
-        transaction.update(directRef, {status: "REVOKED", respondedAt: Timestamp.now()});
-      }
     }
-    // A retry after a lost answer finds the person already gone, which is the outcome asked for.
     return isListed;
   });
   return {removed};

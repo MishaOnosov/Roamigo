@@ -162,7 +162,7 @@ class TripsHomeLayoutTest {
 
   @Test
   fun exploredWorldShowsCountriesAndTripsAndOpens() =
-      assertExploredWorldSays(ExploredWorldUiModel(3, 7), "7 countries · 3 trips")
+      assertExploredWorldSays(ExploredWorldUiModel(3, 7), "7 countries, 3 trips")
 
   @Test
   fun exploredWorldShowsOnlyTripsWhenACountryIsUnknown() =
@@ -206,7 +206,7 @@ class TripsHomeLayoutTest {
   fun someoneWithOnlyCompletedTripsStillGetsTheExploredWorld() {
     show(TripsUiState(isLoading = false, exploredWorld = ExploredWorldUiModel(2, 1)))
 
-    rule.onNodeWithText("1 country · 2 trips", useUnmergedTree = true).assertIsDisplayed()
+    rule.onNodeWithText("1 country, 2 trips", useUnmergedTree = true).assertIsDisplayed()
   }
 
   @Test
