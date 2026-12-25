@@ -22,7 +22,14 @@ kotlin {
         }
     }
 
+    // Timestamp is an expected class: Firebase's own on Android, a plain one on iOS.
+    compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
+
     sourceSets {
+        androidMain.dependencies {
+            implementation(project.dependencies.platform(libs.firebase.bom))
+            implementation(libs.firebase.common)
+        }
         commonMain.dependencies {
             implementation(compose.runtime)
             implementation(compose.foundation)

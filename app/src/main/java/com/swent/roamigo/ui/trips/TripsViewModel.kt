@@ -351,14 +351,10 @@ class TripsViewModel(
                     currentUserId = currentUserId,
                 ),
             nextActivity =
-                if (mainTrip != null && nextActivity?.startTime != null) {
-                  nextActivity.toUiModel(
-                      trip = mainTrip,
-                      start = nextActivity.startTime,
-                      zoneId = now.zone,
-                  )
-                } else {
-                  null
+                mainTrip?.let { trip ->
+                  nextActivity?.startTime?.let { start ->
+                    nextActivity.toUiModel(trip = trip, start = start, zoneId = now.zone)
+                  }
                 },
             otherTrips = otherTripUiModels,
             exploredWorld = trips.toExploredWorldUiModel(now),

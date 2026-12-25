@@ -1,7 +1,7 @@
 // Initial model and data backend structure designed with assistance from ChatGPT.
 package com.swent.roamigo.model.trip.voting
 
-import com.google.firebase.Timestamp
+import com.swent.roamigo.model.Timestamp
 
 /** A question the members of a trip vote on. */
 data class Vote(

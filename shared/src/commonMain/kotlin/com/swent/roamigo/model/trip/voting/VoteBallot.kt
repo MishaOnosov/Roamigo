@@ -1,7 +1,7 @@
 // Initial model and data backend structure designed with assistance from ChatGPT.
 package com.swent.roamigo.model.trip.voting
 
-import com.google.firebase.Timestamp
+import com.swent.roamigo.model.Timestamp
 
 // Each ballot is a separate Firestore document in a subcollection:
 // trips/{tripId}/votes/{voteId}

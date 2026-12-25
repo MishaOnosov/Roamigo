@@ -1,7 +1,7 @@
 // Initial model and data backend structure designed with assistance from ChatGPT.
 package com.swent.roamigo.model.trip
 
-import com.google.firebase.Timestamp
+import com.swent.roamigo.model.Timestamp
 import com.swent.roamigo.model.TripLocation
 
 /**

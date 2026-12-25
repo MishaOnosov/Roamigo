@@ -138,7 +138,7 @@ class TripDetailsViewModel(
 
   private fun Vote.isLive(): Boolean =
       status == VoteStatus.OPEN &&
-          (closingTime == null || closingTime.toDate().toInstant().isAfter(clock.instant()))
+          (closingTime?.toDate()?.toInstant()?.isAfter(clock.instant()) ?: true)
 
   private fun Vote.closesToday(): Boolean =
       closingTime?.toDate()?.toInstant()?.atZone(clock.zone)?.toLocalDate() == LocalDate.now(clock)
