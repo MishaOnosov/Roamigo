@@ -178,7 +178,13 @@ class RoamigoAppMapNavigationTest {
 
   @Test
   fun mapTabFromHistoryOpensMapAndBackReturnsToTrips() {
-    composeRule.onNodeWithTag(C.Tag.trips_history_button).performClick()
+    composeRule
+        .onNodeWithTag(C.Tag.trips_list)
+        .performScrollToNode(hasTestTag(C.Tag.trips_history_button))
+    // On a short screen the floating button can still lie over it, where a tap would miss.
+    composeRule
+        .onNodeWithTag(C.Tag.trips_history_button)
+        .performSemanticsAction(SemanticsActions.OnClick)
     waitForTag(C.Tag.trip_history_screen)
     assertMapOpensAndBackReturnsTo(Route.TRIPS)
   }
