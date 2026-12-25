@@ -1,0 +1,9 @@
+<resources>
+    <string name="create_trip_title">Where to\nnext?</string>
+    <string name="create_trip_destination_hint">Search a city</string>
+    <string name="destination_popular_title">Or swipe for ideas</string>
+    <string name="create_trip_continue">Continue</string>
+    <string name="close">Close</string>
+    <string name="search_go">Search</string>
+    <string name="search_empty">No sample city matches. The real search needs the Android app.</string>
+</resources>

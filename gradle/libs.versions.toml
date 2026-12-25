@@ -3,6 +3,7 @@
 [versions]
 agp = "9.3.0"
 kotlin = "2.3.0"
+composeMultiplatform = "1.11.1"
 coreKtx = "1.19.0"
 ktfmt = "0.27.0"
 junit = "4.13.2"
@@ -81,6 +82,8 @@ mapbox-maps = { group = "com.mapbox.maps", name = "android-ndk27", version.ref =
 mapbox-compose = { group = "com.mapbox.extension", name = "maps-compose-ndk27", version.ref = "mapbox" }
 
 [plugins]
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 jetbrainsKotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlinCompose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
