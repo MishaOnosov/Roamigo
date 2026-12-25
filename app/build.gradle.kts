@@ -183,6 +183,7 @@ configurations.configureEach {
 }
 
 dependencies {
+  implementation(project(":shared"))
   // ------------- Firebase and Google ------------------
   implementation(platform(libs.firebase.bom))
   implementation(libs.firebase.firestore)
