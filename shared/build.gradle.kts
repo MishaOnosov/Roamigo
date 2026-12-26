@@ -36,6 +36,7 @@ kotlin {
             implementation(compose.material3)
             implementation(compose.ui)
             implementation(compose.components.resources)
+            api(libs.kotlinx.datetime)
         }
         commonTest.dependencies { implementation(kotlin("test")) }
     }
