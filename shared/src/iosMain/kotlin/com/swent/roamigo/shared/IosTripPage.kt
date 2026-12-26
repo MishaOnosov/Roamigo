@@ -12,12 +12,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.swent.roamigo.device.openDirections
 import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripReadResult
 import com.swent.roamigo.model.trip.activity.ActivitySnapshot
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
+import com.swent.roamigo.ui.map.TripMapRoute
 import com.swent.roamigo.ui.map.TripMemberProfiles
 import com.swent.roamigo.ui.map.memberDisplayInfo
 import com.swent.roamigo.ui.trip.TripActivityObservation
@@ -95,7 +97,6 @@ internal fun IosTripPage(
     dependencies: IosDependencies,
     onBack: () -> Unit,
     onTripsClick: () -> Unit,
-    onMapClick: () -> Unit,
     onPhotosClick: () -> Unit,
     onFriendsClick: () -> Unit,
     onOpenVote: (String) -> Unit,
@@ -137,7 +138,7 @@ internal fun IosTripPage(
       onPauseSharing = {},
       onMembersClick = notImplemented,
       onTripsClick = onTripsClick,
-      onMapClick = onMapClick,
+      onMapClick = { tab = TripSection.Map },
       onPhotosClick = onPhotosClick,
       onFriendsClick = onFriendsClick,
       showEndedBanner = ended,
@@ -170,6 +171,18 @@ internal fun IosTripPage(
               activityObservation = model,
               members = data.members,
           )
+      TripSection.Map ->
+          TripMapRoute(
+              tripId = tripId,
+              currentUserId = userId,
+              tripRepository = dependencies.tripRepository,
+              activityRepository = dependencies.activityRepository,
+              userRepository = dependencies.userRepository,
+              photoRepository = dependencies.photoRepository,
+              locationRepository = dependencies.locationRepository,
+              connectivityRepository = dependencies.connectivityRepository,
+              readOnly = ended,
+          )
       else ->
           TripDetailsRoute(
               tripId = tripId,
@@ -184,10 +197,10 @@ internal fun IosTripPage(
               onPlacesClick = { tab = TripSection.Itinerary },
               onVotesClick = { tab = TripSection.Votes },
               onPhotosClick = onPhotosClick,
-              onMapClick = onMapClick,
+              onMapClick = { tab = TripSection.Map },
               clock = clock,
               canPlan = !ended,
-              onOpenDirections = { notImplemented() },
+              onOpenDirections = { openDirections(it.latitude, it.longitude) },
           )
     }
   }

@@ -24,8 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +35,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.savedstate.read
 import com.swent.roamigo.demo.DemoActivityRepository
 import com.swent.roamigo.demo.DemoAuthRepository
+import com.swent.roamigo.model.location.CoreLocationRepository
+import com.swent.roamigo.model.photo.LocalPhotoRepository
 import com.swent.roamigo.demo.DemoCredential
 import com.swent.roamigo.demo.DemoDestinationRepository
 import com.swent.roamigo.demo.DemoFriendRepository
@@ -49,13 +49,8 @@ import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.home_ios_back
 import com.swent.roamigo.shared.resources.home_ios_not_available
 import com.swent.roamigo.shared.resources.home_ios_sign_in_notice
-import com.swent.roamigo.shared.resources.trips_nav_friends
-import com.swent.roamigo.shared.resources.trips_nav_map
-import com.swent.roamigo.shared.resources.trips_nav_photos
 import com.swent.roamigo.demo.DemoAccountDeletionService
 import com.swent.roamigo.demo.DemoConnectivityRepository
-import com.swent.roamigo.demo.DemoLocationRepository
-import com.swent.roamigo.demo.DemoPhotoRepository
 import com.swent.roamigo.ui.friends.FriendsRoute
 import com.swent.roamigo.ui.friends.FriendsSearchRoute
 import com.swent.roamigo.ui.heatmap.ExploredWorldRoute
@@ -94,9 +89,9 @@ internal class IosDependencies {
   val notificationRepository = DemoNotificationRepository()
   val destinationRepository = DemoDestinationRepository()
   val weatherRepository = DemoWeatherRepository()
-  val locationRepository = DemoLocationRepository()
+  val locationRepository = CoreLocationRepository()
   val connectivityRepository = DemoConnectivityRepository()
-  val photoRepository = DemoPhotoRepository()
+  val photoRepository = LocalPhotoRepository { authRepository.getCurrentUser()?.uid }
   val accountDeletionService = DemoAccountDeletionService()
   val voteRepository = DemoVoteRepository()
 }
@@ -180,7 +175,13 @@ private fun IosNavHost(navController: NavHostController, dependencies: IosDepend
     tripScreens(navController, dependencies)
 
     // Tabs and screens that are not ported yet: replace a placeholder with the real screen here.
-    composable(IosRoute.MAP) { TabPlaceholder(navController, IosRoute.MAP) }
+    worldMapScreen(
+        route = IosRoute.MAP,
+        dependencies = dependencies,
+        onOpenTrip = { navController.navigate(IosRoute.trip(it)) { launchSingleTop = true } },
+        onTripsClick = { navController.popBackStack(IosRoute.TRIPS, inclusive = false) },
+        onFriendsClick = { navController.openTab(IosRoute.FRIENDS) },
+    )
     composable(IosRoute.PHOTOS) { PhotosTab(navController, dependencies) }
     socialScreens(navController, dependencies)
     listOf(
@@ -216,7 +217,6 @@ private fun NavGraphBuilder.tripScreens(
           dependencies = dependencies,
           onBack = back,
           onTripsClick = toTrips,
-          onMapClick = { navController.openTab(IosRoute.MAP) },
           onPhotosClick = { navController.openTab(IosRoute.PHOTOS) },
           onFriendsClick = { navController.openTab(IosRoute.FRIENDS) },
           onOpenVote = { navController.navigate("trip/$tripId/vote/$it") },
@@ -397,6 +397,7 @@ private fun PhotosTab(navController: NavHostController, dependencies: IosDepende
     PhotosRoute(
         photoRepository = dependencies.photoRepository,
         connectivityRepository = dependencies.connectivityRepository,
+        locationRepository = dependencies.locationRepository,
         tripId = id,
         currentUserId = dependencies.authRepository.getCurrentUser()?.uid,
         onOpenMap = { navController.openTab(IosRoute.MAP) },
@@ -441,36 +442,10 @@ private fun NavHostController.openTab(route: String) {
   }
 }
 
-@Composable
-private fun TabPlaceholder(navController: NavHostController, route: String) {
-  val title =
-      when (route) {
-        IosRoute.MAP -> Res.string.trips_nav_map
-        IosRoute.PHOTOS -> Res.string.trips_nav_photos
-        else -> Res.string.trips_nav_friends
-      }
-  Scaffold(
-      bottomBar = {
-        AppBottomBar(
-            onTripsClick = { navController.popBackStack(IosRoute.TRIPS, inclusive = false) },
-            onMapClick = { navController.openTab(IosRoute.MAP) },
-            tripsSelected = false,
-            onFriendsClick = { navController.openTab(IosRoute.FRIENDS) },
-            friendsSelected = route == IosRoute.FRIENDS,
-            mapSelected = route == IosRoute.MAP,
-            photosSelected = route == IosRoute.PHOTOS,
-        )
-      }
-  ) { padding ->
-    Placeholder(Modifier.padding(padding), title = stringResource(title))
-  }
-}
-
 /** Says plainly that a screen is not on iOS yet. */
 @Composable
 private fun Placeholder(
     modifier: Modifier = Modifier,
-    title: String? = null,
     onBack: (() -> Unit)? = null,
 ) {
   Column(
@@ -482,14 +457,6 @@ private fun Placeholder(
       verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
       horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    if (title != null) {
-      Text(
-          title,
-          style = MaterialTheme.typography.headlineMedium,
-          color = MaterialTheme.colorScheme.onBackground,
-          modifier = Modifier.semantics { heading() },
-      )
-    }
     Text(
         stringResource(Res.string.home_ios_not_available),
         textAlign = TextAlign.Center,
