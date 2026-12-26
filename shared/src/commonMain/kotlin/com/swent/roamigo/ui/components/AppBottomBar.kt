@@ -1,16 +1,23 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.components
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.friends_pending_requests_indicator
+import com.swent.roamigo.shared.resources.trips_nav_trips
+import com.swent.roamigo.shared.resources.trips_nav_map
+import com.swent.roamigo.shared.resources.trips_nav_photos
+import com.swent.roamigo.shared.resources.trips_nav_friends
+import com.swent.roamigo.shared.resources.ic_nav_trips
+import com.swent.roamigo.shared.resources.ic_nav_map
+import com.swent.roamigo.shared.resources.ic_nav_photos
+import com.swent.roamigo.shared.resources.ic_nav_friends
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -26,23 +33,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
-import com.swent.roamigo.resources.C
+
+/** Test tags of the bar; the same values as the `trips_navigation_*` tags of the Android app. */
+object AppBottomBarTestTags {
+  const val TRIPS = "trips_navigation_trips"
+  const val MAP = "trips_navigation_map"
+  const val PHOTOS = "trips_navigation_photos"
+  const val FRIENDS = "trips_navigation_friends"
+}
 
 /** Supplied by `RoamigoApp` so destination bottom bars share the same Friends indicator. */
-internal val LocalHasPendingFriendRequests = compositionLocalOf { false }
+val LocalHasPendingFriendRequests = compositionLocalOf { false }
 
 /**
  * Opens the photos of the trip shown on Trips home. Supplied by `RoamigoApp` for the screens that
  * are not about one trip; without it their bars have no Photos item.
  */
-internal val LocalOpenHomeTripPhotos = compositionLocalOf<(() -> Unit)?> { null }
+val LocalOpenHomeTripPhotos = compositionLocalOf<(() -> Unit)?> { null }
 
 /**
  * Displays the primary Trips, Map, Photos and Friends navigation destinations.
@@ -61,7 +73,7 @@ internal val LocalOpenHomeTripPhotos = compositionLocalOf<(() -> Unit)?> { null 
  * @param photosSelected whether the Photos destination is highlighted.
  */
 @Composable
-internal fun AppBottomBar(
+fun AppBottomBar(
     onTripsClick: () -> Unit,
     onMapClick: () -> Unit,
     tripsSelected: Boolean = true,
@@ -72,7 +84,7 @@ internal fun AppBottomBar(
     photosSelected: Boolean = false,
 ) {
   val hasPendingRequests = LocalHasPendingFriendRequests.current
-  val pendingDescription = stringResource(R.string.friends_pending_requests_indicator)
+  val pendingDescription = stringResource(Res.string.friends_pending_requests_indicator)
   // Four labels do not fit the bar at the largest text sizes. Each icon keeps its description.
   val density = LocalDensity.current
   val barDensity = Density(density.density, density.fontScale.coerceAtMost(MAX_LABEL_FONT_SCALE))
@@ -95,15 +107,15 @@ internal fun AppBottomBar(
             onClick = onTripsClick,
             modifier =
                 Modifier.markNotImplemented(onTripsClick).semantics {
-                  testTag = C.Tag.trips_navigation_trips
+                  testTag = AppBottomBarTestTags.TRIPS
                 },
             icon = {
               Icon(
-                  imageVector = Icons.Outlined.CalendarToday,
-                  contentDescription = stringResource(R.string.trips_nav_trips),
+                  imageVector = vectorResource(Res.drawable.ic_nav_trips),
+                  contentDescription = stringResource(Res.string.trips_nav_trips),
               )
             },
-            label = { Text(stringResource(R.string.trips_nav_trips)) },
+            label = { Text(stringResource(Res.string.trips_nav_trips)) },
             colors = navigationColors(),
         )
 
@@ -112,15 +124,15 @@ internal fun AppBottomBar(
             onClick = onMapClick,
             modifier =
                 Modifier.markNotImplemented(onMapClick).semantics {
-                  testTag = C.Tag.trips_navigation_map
+                  testTag = AppBottomBarTestTags.MAP
                 },
             icon = {
               Icon(
-                  imageVector = Icons.Outlined.Map,
-                  contentDescription = stringResource(R.string.trips_nav_map),
+                  imageVector = vectorResource(Res.drawable.ic_nav_map),
+                  contentDescription = stringResource(Res.string.trips_nav_map),
               )
             },
-            label = { Text(stringResource(R.string.trips_nav_map)) },
+            label = { Text(stringResource(Res.string.trips_nav_map)) },
             colors = navigationColors(),
         )
 
@@ -128,14 +140,14 @@ internal fun AppBottomBar(
           NavigationBarItem(
               selected = photosSelected,
               onClick = onPhotosClick,
-              modifier = Modifier.semantics { testTag = C.Tag.trips_navigation_photos },
+              modifier = Modifier.semantics { testTag = AppBottomBarTestTags.PHOTOS },
               icon = {
                 Icon(
-                    imageVector = Icons.Outlined.PhotoCamera,
-                    contentDescription = stringResource(R.string.trips_nav_photos),
+                    imageVector = vectorResource(Res.drawable.ic_nav_photos),
+                    contentDescription = stringResource(Res.string.trips_nav_photos),
                 )
               },
-              label = { Text(stringResource(R.string.trips_nav_photos)) },
+              label = { Text(stringResource(Res.string.trips_nav_photos)) },
               colors = navigationColors(),
           )
         }
@@ -145,18 +157,18 @@ internal fun AppBottomBar(
             onClick = onFriendsClick,
             modifier =
                 Modifier.markNotImplemented(onFriendsClick).semantics {
-                  testTag = C.Tag.trips_navigation_friends
+                  testTag = AppBottomBarTestTags.FRIENDS
                   if (hasPendingRequests) stateDescription = pendingDescription
                 },
             icon = {
               BadgedBox(badge = { if (hasPendingRequests) Badge() }) {
                 Icon(
-                    imageVector = Icons.Outlined.People,
-                    contentDescription = stringResource(R.string.trips_nav_friends),
+                    imageVector = vectorResource(Res.drawable.ic_nav_friends),
+                    contentDescription = stringResource(Res.string.trips_nav_friends),
                 )
               }
             },
-            label = { Text(stringResource(R.string.trips_nav_friends)) },
+            label = { Text(stringResource(Res.string.trips_nav_friends)) },
             colors = navigationColors(),
         )
       }

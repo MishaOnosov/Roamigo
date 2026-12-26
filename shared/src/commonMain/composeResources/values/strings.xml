@@ -14,4 +14,10 @@
     <string name="destination_photo_license_cropped">%1$s, Cropped for display</string>
     <string name="destination_photo_view_original">View original</string>
     <string name="destination_photo_view_license">View license</string>
+    <string name="feature_not_implemented">Not implemented yet</string>
+    <string name="friends_pending_requests_indicator">Pending friend requests</string>
+    <string name="trips_nav_trips">Trips</string>
+    <string name="trips_nav_map">Map</string>
+    <string name="trips_nav_photos">Photos</string>
+    <string name="trips_nav_friends">Friends</string>
 </resources>
