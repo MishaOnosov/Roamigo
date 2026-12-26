@@ -106,4 +106,7 @@
     <string name="home_weather_condition_cloudy">Cloudy</string>
     <string name="home_weather_condition_rain">Rain</string>
     <string name="home_weather_condition_snow">Snow</string>
+    <string name="home_ios_sign_in_notice">Google sign-in is not on iOS yet. This button opens the app with sample data.</string>
+    <string name="home_ios_not_available">This screen is not available on iOS yet.</string>
+    <string name="home_ios_back">Back</string>
 </resources>

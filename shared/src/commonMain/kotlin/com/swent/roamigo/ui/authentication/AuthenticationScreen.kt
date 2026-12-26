@@ -132,6 +132,7 @@ fun AuthenticationRoute(
     onSignedIn: () -> Unit,
     onSignInClick: (AuthenticationViewModel) -> Unit,
     modifier: Modifier = Modifier,
+    notice: String? = null,
 ) {
   val authViewModel = viewModel { AuthenticationViewModel(authRepository) }
   val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
@@ -143,15 +144,21 @@ fun AuthenticationRoute(
       uiState = uiState,
       onSignInClick = { onSignInClick(authViewModel) },
       modifier = modifier,
+      notice = notice,
   )
 }
 
-/** Renders authentication state and forwards the Google sign-in action to its owner. */
+/**
+ * Renders authentication state and forwards the Google sign-in action to its owner.
+ *
+ * @param notice says above the button what is different about signing in, when something is.
+ */
 @Composable
 fun AuthenticationScreen(
     uiState: AuthenticationUiState,
     onSignInClick: () -> Unit,
     modifier: Modifier = Modifier,
+    notice: String? = null,
 ) {
   BoxWithConstraints(
       modifier
@@ -202,6 +209,15 @@ fun AuthenticationScreen(
         Spacer(Modifier.height(Spacing.large))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
           uiState.error?.let { AuthenticationFeedback(it) }
+          notice?.let {
+            Text(
+                it,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+          }
           GoogleSignInButton(uiState, onSignInClick)
           Text(
               stringResource(Res.string.auth_terms),

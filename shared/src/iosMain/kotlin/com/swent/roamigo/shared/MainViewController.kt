@@ -5,4 +5,4 @@ import androidx.compose.ui.window.ComposeUIViewController
 import platform.UIKit.UIViewController
 
 /** The screen the iOS app shows, wrapped for UIKit. */
-fun MainViewController(): UIViewController = ComposeUIViewController { WhereToNextScreen() }
+fun MainViewController(): UIViewController = ComposeUIViewController { RoamigoIosApp() }
