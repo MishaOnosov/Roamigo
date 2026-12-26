@@ -25,7 +25,6 @@ import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripReadResult
 import com.swent.roamigo.model.trip.activity.ActivitySnapshot
-import com.swent.roamigo.ui.components.rememberNotImplementedAction
 import com.swent.roamigo.ui.map.TripMapRoute
 import com.swent.roamigo.ui.map.TripMemberProfiles
 import com.swent.roamigo.ui.map.memberDisplayInfo
@@ -120,7 +119,6 @@ internal fun IosTripPage(
       )
   val data by model.uiState.collectAsStateWithLifecycle()
   var tab by rememberSaveable { mutableStateOf(TripSection.Detail) }
-  val notImplemented = rememberNotImplementedAction()
   val clock = ZonedClock.systemDefaultZone()
   // Sharing stays visible on every tab of the trip, with a way to pause it.
   val isSharing by
@@ -202,7 +200,7 @@ internal fun IosTripPage(
               onSuggestPlace = suggest,
               onSortDay =
                   writable?.let { { day -> onOpenForm(IosActivityRoute.sortDay(tripId, day)) } },
-              onOpenMap = onMapClick,
+              onOpenMap = { tab = TripSection.Map },
               onOpenVotes = { tab = TripSection.Votes },
               tripError = error,
           )

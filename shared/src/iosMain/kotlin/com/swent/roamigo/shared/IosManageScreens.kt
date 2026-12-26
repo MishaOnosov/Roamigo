@@ -58,7 +58,7 @@ internal class IosManage(store: DemoTripStore) {
   var joinCodeOpen by mutableStateOf(false)
 }
 
-private object ManageRoute {
+internal object ManageRoute {
   const val HISTORY = "trip_history"
   const val EXPLORED_WORLD = "explored_world"
   const val INCOMING_INVITATIONS = "incoming_invitations"

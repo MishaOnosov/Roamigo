@@ -60,8 +60,8 @@ logging) or a parameter (opening directions). The Material icons the screens use
 Trip history, invitations and joining (`ui/trip/history`, `ui/trip/inviting`) are shared, with their
 text in `strings_manage.xml`; sharing and copying an invitation is behind `InvitationSharing`. The app
 keeps the same text in its `strings.xml` for its tests. On iOS, `IosManageScreens.kt` connects these
-screens, the members and the trip options to sample services. The iOS app does not register the
-`roamigo://` link scheme yet, so an invitation is joined by pasting its link or code.
+screens, the members and the trip options to sample services. The iOS app registers the
+`roamigo://` link scheme, and `IosLinks` holds an opened invitation until the user is signed in.
 
 The activity forms, suggestion form, add places grid, day sorting and add sheet are shared too, with
 their text in `strings_activity.xml`. The shared `ActivityFormHost` and `SuggestionFormHost` take

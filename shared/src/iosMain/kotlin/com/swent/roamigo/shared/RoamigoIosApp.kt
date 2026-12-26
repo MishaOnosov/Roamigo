@@ -19,6 +19,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -31,12 +32,13 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.savedstate.read
+import com.swent.roamigo.demo.DemoAccountDeletionService
 import com.swent.roamigo.demo.DemoActivityRepository
 import com.swent.roamigo.demo.DemoAuthRepository
-import com.swent.roamigo.model.location.CoreLocationRepository
-import com.swent.roamigo.model.photo.LocalPhotoRepository
+import com.swent.roamigo.demo.DemoConnectivityRepository
 import com.swent.roamigo.demo.DemoCredential
 import com.swent.roamigo.demo.DemoDestinationRepository
 import com.swent.roamigo.demo.DemoFriendRepository
@@ -44,33 +46,32 @@ import com.swent.roamigo.demo.DemoNotificationRepository
 import com.swent.roamigo.demo.DemoTripRepository
 import com.swent.roamigo.demo.DemoTripStore
 import com.swent.roamigo.demo.DemoUserRepository
+import com.swent.roamigo.demo.DemoVoteRepository
 import com.swent.roamigo.demo.DemoWeatherRepository
+import com.swent.roamigo.model.location.CoreLocationRepository
+import com.swent.roamigo.model.photo.LocalPhotoRepository
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.home_ios_back
 import com.swent.roamigo.shared.resources.home_ios_not_available
 import com.swent.roamigo.shared.resources.home_ios_sign_in_notice
-import com.swent.roamigo.demo.DemoAccountDeletionService
-import com.swent.roamigo.demo.DemoConnectivityRepository
+import com.swent.roamigo.ui.authentication.AuthenticationRoute
+import com.swent.roamigo.ui.components.AppBottomBar
+import com.swent.roamigo.ui.components.LocalHasPendingFriendRequests
+import com.swent.roamigo.ui.components.LocalOpenHomeTripPhotos
+import com.swent.roamigo.ui.components.rememberNotImplementedAction
 import com.swent.roamigo.ui.friends.FriendsRoute
 import com.swent.roamigo.ui.friends.FriendsSearchRoute
 import com.swent.roamigo.ui.notifications.NotificationsRoute
+import com.swent.roamigo.ui.permissions.PermissionsScreen
 import com.swent.roamigo.ui.photos.PhotographerNamesState
 import com.swent.roamigo.ui.photos.PhotosRoute
 import com.swent.roamigo.ui.profile.DeleteAccountRoute
 import com.swent.roamigo.ui.profile.ProfileRoute
-import androidx.compose.runtime.produceState
-import com.swent.roamigo.demo.DemoVoteRepository
 import com.swent.roamigo.ui.trip.creation.CreateTripRoute
 import com.swent.roamigo.ui.trip.creation.TripReadyRoute
 import com.swent.roamigo.ui.trip.creation.saveTripmates
 import com.swent.roamigo.ui.trip.voting.CreateVoteRoute
 import com.swent.roamigo.ui.trip.voting.VoteRoute
-import com.swent.roamigo.ui.authentication.AuthenticationRoute
-import com.swent.roamigo.ui.components.AppBottomBar
-import com.swent.roamigo.ui.components.rememberNotImplementedAction
-import com.swent.roamigo.ui.components.LocalHasPendingFriendRequests
-import com.swent.roamigo.ui.components.LocalOpenHomeTripPhotos
-import com.swent.roamigo.ui.permissions.PermissionsScreen
 import com.swent.roamigo.ui.trips.TripsRoute
 import org.jetbrains.compose.resources.stringResource
 
@@ -134,6 +135,18 @@ internal fun RoamigoIosApp() = RoamigoTheme {
   ) {
     IosNavHost(navController, dependencies)
     IosInvitationOverlays(navController, dependencies)
+
+    // An invitation link waits until the sign-in and permission screens are done.
+    val token by IosLinks.invitationToken.collectAsStateWithLifecycle()
+    val route = navController.currentBackStackEntryAsState().value?.destination?.route
+    LaunchedEffect(token, route) {
+      val invitation = token ?: return@LaunchedEffect
+      if (route == null || route == IosRoute.AUTHENTICATION || route == IosRoute.PERMISSIONS) {
+        return@LaunchedEffect
+      }
+      IosLinks.invitationToken.value = null
+      navController.navigate(ManageRoute.join(invitation)) { launchSingleTop = true }
+    }
   }
 }
 
