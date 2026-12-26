@@ -27,8 +27,7 @@ private fun showBriefly(message: String) {
   while (true) presenter = presenter.presentedViewController ?: break
   // A second tap while the message is up must not stack another alert on it.
   if (presenter is UIAlertController) return
-  val alert =
-      UIAlertController.alertControllerWithTitle(null, message, UIAlertControllerStyleAlert)
+  val alert = UIAlertController.alertControllerWithTitle(null, message, UIAlertControllerStyleAlert)
   presenter.presentViewController(alert, animated = true) {
     val delay = dispatch_time(DISPATCH_TIME_NOW, 2L * NSEC_PER_SEC.toLong())
     dispatch_after(delay, dispatch_get_main_queue()) {

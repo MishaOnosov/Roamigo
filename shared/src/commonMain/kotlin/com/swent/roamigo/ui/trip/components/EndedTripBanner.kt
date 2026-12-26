@@ -1,11 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.trip_ended_banner
-import com.swent.roamigo.shared.resources.ic_schedule
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_schedule
+import com.swent.roamigo.shared.resources.trip_ended_banner
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /** Test tag of the banner; the same value as `trip_ended_banner` in the Android app. */
 const val ENDED_TRIP_BANNER_TAG = "trip_ended_banner"
@@ -39,7 +39,10 @@ fun EndedTripBanner(modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
       Icon(vectorResource(Res.drawable.ic_schedule), contentDescription = null)
-      Text(stringResource(Res.string.trip_ended_banner), style = MaterialTheme.typography.bodyMedium)
+      Text(
+          stringResource(Res.string.trip_ended_banner),
+          style = MaterialTheme.typography.bodyMedium,
+      )
     }
   }
 }

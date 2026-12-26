@@ -1,18 +1,6 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.friends_pending_requests_indicator
-import com.swent.roamigo.shared.resources.trips_nav_trips
-import com.swent.roamigo.shared.resources.trips_nav_map
-import com.swent.roamigo.shared.resources.trips_nav_photos
-import com.swent.roamigo.shared.resources.trips_nav_friends
-import com.swent.roamigo.shared.resources.ic_nav_trips
-import com.swent.roamigo.shared.resources.ic_nav_map
-import com.swent.roamigo.shared.resources.ic_nav_photos
-import com.swent.roamigo.shared.resources.ic_nav_friends
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,6 +26,18 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.friends_pending_requests_indicator
+import com.swent.roamigo.shared.resources.ic_nav_friends
+import com.swent.roamigo.shared.resources.ic_nav_map
+import com.swent.roamigo.shared.resources.ic_nav_photos
+import com.swent.roamigo.shared.resources.ic_nav_trips
+import com.swent.roamigo.shared.resources.trips_nav_friends
+import com.swent.roamigo.shared.resources.trips_nav_map
+import com.swent.roamigo.shared.resources.trips_nav_photos
+import com.swent.roamigo.shared.resources.trips_nav_trips
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /** Test tags of the bar; the same values as the `trips_navigation_*` tags of the Android app. */
 object AppBottomBarTestTags {

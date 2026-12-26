@@ -1,12 +1,12 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.components
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.discard_changes_confirm
 import com.swent.roamigo.shared.resources.discard_changes_keep_editing
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 
 /**
  * Asks the user whether to leave a form and lose its unsaved draft, with the same Discard and Keep

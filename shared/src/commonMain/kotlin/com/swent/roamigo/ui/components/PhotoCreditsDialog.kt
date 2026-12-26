@@ -1,15 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.destination_photo_credits_title
-import com.swent.roamigo.shared.resources.destination_photo_creator
-import com.swent.roamigo.shared.resources.destination_photo_public_domain_creator
-import com.swent.roamigo.shared.resources.destination_photo_license_cropped
-import com.swent.roamigo.shared.resources.destination_photo_view_original
-import com.swent.roamigo.shared.resources.destination_photo_view_license
-import com.swent.roamigo.shared.resources.close
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -21,6 +12,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.close
+import com.swent.roamigo.shared.resources.destination_photo_creator
+import com.swent.roamigo.shared.resources.destination_photo_credits_title
+import com.swent.roamigo.shared.resources.destination_photo_license_cropped
+import com.swent.roamigo.shared.resources.destination_photo_public_domain_creator
+import com.swent.roamigo.shared.resources.destination_photo_view_license
+import com.swent.roamigo.shared.resources.destination_photo_view_original
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of the photo credits dialog. */
 object PhotoCreditsDialogTestTags {
