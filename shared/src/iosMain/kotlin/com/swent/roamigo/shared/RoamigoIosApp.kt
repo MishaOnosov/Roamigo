@@ -1,6 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.shared
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -150,7 +151,7 @@ private fun IosNavHost(navController: NavHostController, dependencies: IosDepend
       )
     }
     composable(IosRoute.PERMISSIONS) {
-      Box(Modifier.statusBarsPadding()) {
+      Box(Modifier.background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         PermissionsScreen(
             onContinue = {
               navController.navigate(IosRoute.TRIPS) {
@@ -197,7 +198,7 @@ private fun NavGraphBuilder.socialScreens(
   fun userId() = dependencies.authRepository.getCurrentUser()?.uid.orEmpty()
 
   composable(IosRoute.FRIENDS) {
-    Box(Modifier.statusBarsPadding()) {
+    Box(Modifier.background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
       FriendsRoute(
           friendRepository = dependencies.friendRepository,
           userRepository = dependencies.userRepository,
@@ -212,7 +213,7 @@ private fun NavGraphBuilder.socialScreens(
     }
   }
   composable(IosRoute.FRIENDS_SEARCH) {
-    Box(Modifier.statusBarsPadding()) {
+    Box(Modifier.background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
       FriendsSearchRoute(
           userRepository = dependencies.userRepository,
           friendRepository = dependencies.friendRepository,
@@ -224,7 +225,7 @@ private fun NavGraphBuilder.socialScreens(
     }
   }
   composable(IosRoute.PROFILE) {
-    Box(Modifier.statusBarsPadding()) {
+    Box(Modifier.background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
       ProfileRoute(
           authRepository = dependencies.authRepository,
           notificationRepository = dependencies.notificationRepository,
@@ -239,7 +240,7 @@ private fun NavGraphBuilder.socialScreens(
     }
   }
   composable(IosRoute.DELETE_ACCOUNT) {
-    Box(Modifier.statusBarsPadding()) {
+    Box(Modifier.background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
       DeleteAccountRoute(
           authRepository = dependencies.authRepository,
           deletionService = dependencies.accountDeletionService,
@@ -253,7 +254,7 @@ private fun NavGraphBuilder.socialScreens(
     }
   }
   composable(IosRoute.NOTIFICATIONS) {
-    Box(Modifier.statusBarsPadding()) {
+    Box(Modifier.background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
       NotificationsRoute(
           notificationRepository = dependencies.notificationRepository,
           authRepository = dependencies.authRepository,
@@ -266,7 +267,7 @@ private fun NavGraphBuilder.socialScreens(
     }
   }
   composable(IosRoute.EXPLORED_WORLD) {
-    Box(Modifier.statusBarsPadding()) {
+    Box(Modifier.background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
       ExploredWorldRoute(
           countryCounts = VisitedCountryCounts { mapOf("PT" to 2, "ES" to 1, "FR" to 1) },
           completedTripCount = 4,
