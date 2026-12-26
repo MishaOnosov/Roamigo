@@ -55,6 +55,7 @@ class DateTimeBehaviourTest {
     assertEquals("2026-01-05", LocalDate(2026, 1, 5).toString())
     assertEquals("09:00", LocalTime(9, 0).toString())
     assertEquals("09:00:05", LocalTime(9, 0, 5).toString())
+    assertEquals("2026-01-05T09:00", LocalDateTime(2026, 1, 5, 9, 0).toString())
     assertEquals("1970-01-01T00:00:05Z", Instant.fromEpochSeconds(5).toString())
     assertEquals("1970-01-01T00:00:05.120Z", Instant.fromEpochSeconds(5, 120_000_000).toString())
     assertEquals("1970-01-01T00:00:05.000001Z", Instant.fromEpochSeconds(5, 1_000).toString())
@@ -91,6 +92,13 @@ class DateTimeBehaviourTest {
         Instant.fromEpochSeconds(-1, 999_999_000),
         Instant.fromEpochSeconds(-1, 999_999_999).truncatedToMicros(),
     )
+  }
+
+  @Test
+  fun addingMinutesToATimeGoesRoundMidnight() {
+    assertEquals(LocalTime(0, 29), LocalTime(23, 59).plusMinutes(30))
+    assertEquals(LocalTime(23, 30), LocalTime(0, 0).minusMinutes(30))
+    assertEquals(LocalTime(9, 0, 5, 1), LocalTime(9, 0, 5, 1).plusMinutes(1_440))
   }
 
   @Test

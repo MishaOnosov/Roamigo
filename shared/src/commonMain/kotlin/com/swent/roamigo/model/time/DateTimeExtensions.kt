@@ -83,3 +83,18 @@ fun Instant.toLocalDate(zone: TimeZone): LocalDate = toLocalDateTime(zone).date
 
 /** The wall-clock time of this instant in [zone]. */
 fun Instant.toLocalTime(zone: TimeZone): LocalTime = toLocalDateTime(zone).time
+
+/** 1970-01-01T00:00:00Z. */
+val Instant.Companion.EPOCH: Instant
+  get() = fromEpochSeconds(0)
+
+private const val SECONDS_PER_DAY = 86_400L
+
+/** The time of day [minutes] later, going round midnight. */
+fun LocalTime.plusMinutes(minutes: Long): LocalTime =
+    LocalTime.fromNanosecondOfDay(
+        (toNanosecondOfDay() + (minutes * 60).mod(SECONDS_PER_DAY) * 1_000_000_000) %
+            (SECONDS_PER_DAY * 1_000_000_000)
+    )
+
+fun LocalTime.minusMinutes(minutes: Long): LocalTime = plusMinutes(-minutes)

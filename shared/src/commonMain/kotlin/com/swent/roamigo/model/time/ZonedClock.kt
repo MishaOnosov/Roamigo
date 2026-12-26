@@ -4,6 +4,8 @@ package com.swent.roamigo.model.time
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 
@@ -39,3 +41,15 @@ interface ZonedClock : Clock {
 
 /** The current day on the device. */
 fun currentDay(): LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault())
+
+/** One instant as read in one time zone, taken once so that a screen agrees with itself. */
+data class ZonedMoment(val instant: Instant, val zone: TimeZone) {
+  val dateTime: LocalDateTime
+    get() = instant.toLocalDateTime(zone)
+
+  val date: LocalDate
+    get() = dateTime.date
+}
+
+/** What this clock reads now, in its zone. */
+fun ZonedClock.moment(): ZonedMoment = ZonedMoment(now(), zone)
