@@ -59,14 +59,14 @@ import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.home_ic_add
 import com.swent.roamigo.shared.resources.home_trip_ready_photo_credit
 import com.swent.roamigo.shared.resources.home_trips_invite
-import com.swent.roamigo.shared.resources.trips_duration_days
+import com.swent.roamigo.shared.resources.home_trips_duration_days
 import com.swent.roamigo.shared.resources.trips_in_progress
 import com.swent.roamigo.shared.resources.trips_more_members
 import com.swent.roamigo.shared.resources.trips_open_today
 import com.swent.roamigo.shared.resources.trips_open_trip
 import com.swent.roamigo.shared.resources.trips_starts_in_days
 import com.swent.roamigo.shared.resources.trips_starts_today
-import com.swent.roamigo.shared.resources.trips_stop_count
+import com.swent.roamigo.shared.resources.home_trips_stop_count
 import com.swent.roamigo.shared.resources.trips_traveler_count
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
 import com.swent.roamigo.ui.components.markNotImplemented
@@ -170,14 +170,14 @@ fun MainTripCard(
 
           val durationText =
               pluralStringResource(
-                  Res.plurals.trips_duration_days,
+                  Res.plurals.home_trips_duration_days,
                   trip.durationDays,
                   trip.durationDays,
               )
 
           val stopsText =
               pluralStringResource(
-                  Res.plurals.trips_stop_count,
+                  Res.plurals.home_trips_stop_count,
                   trip.stopCount,
                   trip.stopCount,
               )

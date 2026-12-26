@@ -56,11 +56,11 @@
     <string name="trips_refresh_error">Unable to refresh trips.</string>
     <string name="trips_history">History</string>
     <string name="home_join_with_code">Join</string>
-    <plurals name="trips_duration_days">
+    <plurals name="home_trips_duration_days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
-    <plurals name="trips_stop_count">
+    <plurals name="home_trips_stop_count">
         <item quantity="one">%1$d stop</item>
         <item quantity="other">%1$d stops</item>
     </plurals>
