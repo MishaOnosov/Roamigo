@@ -24,7 +24,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -37,11 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.swent.roamigo.model.destination.DestinationPhoto
-import com.swent.roamigo.ui.theme.FriendAvatarBlue
-import com.swent.roamigo.ui.theme.FriendAvatarGreen
-import com.swent.roamigo.ui.theme.FriendAvatarRose
 import com.swent.roamigo.ui.theme.Ink
 import com.swent.roamigo.ui.theme.Lagoon
 import com.swent.roamigo.ui.theme.Spacing
@@ -133,46 +128,13 @@ internal fun WorldMapPin(
   }
 }
 
-/**
- * The photo of a trip, over a colour and the initial of [name], which stay visible while the photo
- * loads, when there is none and when it cannot be loaded.
- */
-@Composable
-internal fun TripImage(
-    tripId: String,
-    name: String,
-    photo: DestinationPhoto?,
-    modifier: Modifier = Modifier,
-) {
-  Box(
-      modifier.background(FALLBACK_COLORS[Math.floorMod(tripId.hashCode(), FALLBACK_COLORS.size)]),
-      contentAlignment = Alignment.Center,
-  ) {
-    // Decorative: what holds the image already names the trip.
-    Text(
-        name.trim().take(1).uppercase(),
-        modifier = Modifier.clearAndSetSemantics { testTag = TripImageTestTags.fallback(tripId) },
-        color = Color.White,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.ExtraBold,
-    )
-    if (photo != null) {
-      AsyncImage(
-          model = photo.imageUrl,
-          contentDescription = null,
-          contentScale = ContentScale.Crop,
-          modifier = Modifier.matchParentSize().testTag(TripImageTestTags.photo(tripId)),
-      )
-    }
-  }
-}
-
-/** Test tags of a trip's picture. */
-internal object TripImageTestTags {
-  fun photo(tripId: String) = "trip_overview_photo_$tripId"
-
-  fun fallback(tripId: String) = "trip_overview_photo_placeholder_$tripId"
-}
+private val PIN_SIZE = 52.dp
+private val SELECTED_PIN_SIZE = 76.dp
+private val PIN_CORNER = 18.dp
+private val PIN_FRAME = 3.dp
+private val LABEL_MAX_WIDTH = 110.dp
+private val LABEL_SIZE = 12.sp
+private const val MAX_PIN_FONT_SCALE = 1.3f
 
 private fun Modifier.dashedOutline(): Modifier = drawWithContent {
   drawContent()
@@ -190,12 +152,3 @@ private fun Modifier.dashedOutline(): Modifier = drawWithContent {
           ),
   )
 }
-
-private val FALLBACK_COLORS = listOf(Lagoon, FriendAvatarBlue, FriendAvatarRose, FriendAvatarGreen)
-private val PIN_SIZE = 52.dp
-private val SELECTED_PIN_SIZE = 76.dp
-private val PIN_CORNER = 18.dp
-private val PIN_FRAME = 3.dp
-private val LABEL_MAX_WIDTH = 110.dp
-private val LABEL_SIZE = 12.sp
-private const val MAX_PIN_FONT_SCALE = 1.3f

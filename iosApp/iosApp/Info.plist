@@ -4,5 +4,9 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Roamigo uses the camera to take photos for your trip.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Roamigo shows your position on the trip map while you share it, and tags the trip photos you take.</string>
 </dict>
 </plist>

@@ -1458,7 +1458,7 @@ class PlacePickerViewModelTest {
         assertNull(state.manualDraft.point)
         assertEquals("Unconfirmed name", state.manualDraft.name)
         assertEquals(0.0, state.mapInitialCenter!!.latitude, 0.0)
-        assertEquals(0.0, state.mapInitialCenter.longitude, 0.0)
+        assertEquals(0.0, state.mapInitialCenter!!.longitude, 0.0)
         assertFalse(state.canConfirm)
         vm.backToSearch()
         assertEquals(original, vm.uiState.value.selectedLocation)

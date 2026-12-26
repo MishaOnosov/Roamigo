@@ -56,6 +56,7 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormHost
 import com.swent.roamigo.ui.trip.activity.ActivityFormMode
 import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
 import com.swent.roamigo.ui.trip.activity.EditActivityHost
+import com.swent.roamigo.ui.placepicker.PlacePickerRoute
 import com.swent.roamigo.ui.trip.activity.FormPlacePicker
 import com.swent.roamigo.ui.trip.activity.PlacePickerRequest
 import com.swent.roamigo.ui.trip.addplaces.AddPlacesRoute
@@ -82,9 +83,17 @@ internal class IosActivityForms(dependencies: IosDependencies) {
   /** Set when a suggestion was saved, so that the trip page shows the votes. */
   var suggestionAdded by mutableStateOf(false)
 
-  // Replace with the map picker once iOS has one.
   val placePicker: FormPlacePicker = { request, onPlacePicked, onCancel ->
-    SamplePlacePicker(placeRepository, request, onPlacePicked, onCancel)
+    PlacePickerRoute(
+        onPlacePicked = onPlacePicked,
+        onCancel = onCancel,
+        initialLocation = request.initialLocation,
+        proximity = request.searchArea?.proximity,
+        countryCodes = request.searchArea?.countryCodes.orEmpty(),
+        initialQuery = request.initialQuery,
+        city = request.searchArea?.city,
+        countryCode = request.searchArea?.cityCountryCode,
+    )
   }
 }
 
@@ -243,78 +252,4 @@ private fun WithFormTrip(
             }
       }
   trip?.let { content(it) }
-}
-
-/** A search of the sample places, until iOS has the map picker. */
-@Composable
-private fun SamplePlacePicker(
-    places: DemoActivityPlaceRepository,
-    request: PlacePickerRequest,
-    onPlacePicked: (TripLocation) -> Unit,
-    onCancel: () -> Unit,
-) {
-  var query by rememberSaveable { mutableStateOf("") }
-  val results by
-      produceState(emptyList<PlaceCandidate>(), query) {
-        value =
-            places.searchPlaces(
-                query,
-                request.searchArea?.proximity,
-                request.searchArea?.countryCodes.orEmpty(),
-            )
-      }
-  var picking by rememberSaveable { mutableStateOf<String?>(null) }
-  LaunchedEffect(picking) {
-    val chosen = results.firstOrNull { it.id == picking } ?: return@LaunchedEffect
-    onPlacePicked(places.resolvePlace(chosen).toTripLocation())
-  }
-  Column(
-      Modifier.fillMaxSize()
-          .background(MaterialTheme.colorScheme.background)
-          .safeDrawingPadding()
-          .imePadding()
-          .padding(horizontal = Spacing.screenPadding, vertical = Spacing.medium),
-      verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-  ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      Text(
-          stringResource(Res.string.activity_place_picker_title),
-          Modifier.weight(1f).semantics { heading() },
-          style = MaterialTheme.typography.headlineSmall,
-      )
-      IconButton(onCancel) {
-        Icon(
-            TripIcons.FilledClose,
-            contentDescription = stringResource(Res.string.activity_place_picker_cancel),
-        )
-      }
-    }
-    OutlinedTextField(
-        value = query,
-        onValueChange = { query = it },
-        label = { Text(stringResource(Res.string.activity_place_search)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    if (results.isEmpty()) Text(stringResource(Res.string.activity_place_empty))
-    LazyColumn {
-      items(results, key = { it.id }) { candidate ->
-        Column(
-            Modifier.fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .clickable { picking = candidate.id }
-                .padding(vertical = Spacing.small)
-        ) {
-          Text(candidate.name, style = MaterialTheme.typography.titleMedium)
-          candidate.address?.let {
-            Text(
-                it,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-        }
-      }
-    }
-  }
 }

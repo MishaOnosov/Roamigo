@@ -11,36 +11,20 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -66,7 +50,6 @@ import com.mapbox.maps.viewannotation.viewAnnotationOptions
 import com.swent.roamigo.R
 import com.swent.roamigo.model.location.MemberLocation
 import com.swent.roamigo.resources.C
-import com.swent.roamigo.ui.photos.PhotoViewer
 
 /**
  * Connects the trip and location ViewModels to [TripMapScreen] using caller-provided factories.
@@ -224,15 +207,6 @@ private const val MY_LOCATION_PRIORITY = -1L
 private const val TRIP_CONTENT_PRIORITY = 0L
 
 /**
- * Below this map height, scaled with the font size, the banners take as little room as they can, as
- * in a short map such as in landscape, or with large text.
- */
-private val COMPACT_BANNERS_MAP_HEIGHT = 360.dp
-
-/** From this font scale on, the sharing and Route buttons no longer fit next to each other. */
-private const val LARGE_FONT_SCALE = 1.3f
-
-/**
  * Renders the trip map with its activity markers and the other members' locations for [uiState],
  * with a chip telling whether the user shares their location and a button, both of which turn
  * sharing on or pause it. The map fills the screen above that button, and stays interactive and
@@ -316,319 +290,192 @@ fun TripMapScreen(
   val mapState = rememberTripMapGesturesState { cameraState.onCameraGesture(viewport) }
   val activityMarkerClickLabel = stringResource(R.string.trip_map_activity_marker_open)
   val members = (uiState as? TripMapUiState.Loaded)?.members.orEmpty()
-  val snackbarHostState = remember { SnackbarHostState() }
-  val resources = LocalResources.current
-  // Saved so that an error already shown is not shown again after a configuration change.
-  var shownErrorMessage by rememberSaveable { mutableStateOf<Int?>(null) }
-  // The snackbar may outlive the recomposition that showed it.
-  val currentOnLocationErrorAction by rememberUpdatedState(onLocationErrorAction)
-  LaunchedEffect(locationErrorMessage) {
-    if (locationErrorMessage == null) {
-      shownErrorMessage = null
-      snackbarHostState.currentSnackbarData?.dismiss()
-    } else if (locationErrorMessage != shownErrorMessage) {
-      shownErrorMessage = locationErrorMessage
-      // With an action, the snackbar stays until the user answers it.
-      val result =
-          snackbarHostState.showSnackbar(
-              message = resources.getString(locationErrorMessage),
-              actionLabel = locationErrorActionLabel?.let(resources::getString),
-              withDismissAction = true,
-          )
-      if (result == SnackbarResult.ActionPerformed) currentOnLocationErrorAction()
-    }
-  }
-
-  val loaded = uiState as? TripMapUiState.Loaded
+  val selectedActivity = (uiState as? TripMapUiState.Loaded)?.selectedActivity
   val density = LocalDensity.current
-  var bannersHeight by remember { mutableStateOf(0.dp) }
-  val ornamentPadding = tripMapOrnamentPadding(bannersHeight)
-  var mapHeight by remember { mutableStateOf(0.dp) }
-  val mapViewportState =
-      rememberTripMapViewportState(
-          viewport,
-          autoFrame = !cameraState.hasUserMovedCamera,
-          topInset =
-              with(density) { tripMapCameraTopInset(bannersHeight, mapHeight).toPx() }.toDouble(),
-      )
-  var logoHeight by remember { mutableStateOf(0.dp) }
-  // Mapbox's padding on both sides of its logo.
-  val logoAreaHeight = MapboxLogoPadding + logoHeight + MapboxLogoPadding
-  var bottomActionsHeight by remember { mutableStateOf(0.dp) }
-  // An ornament left out of the map keeps the last height measured, so that it comes back once
-  // the map has room for that height.
-  var compassHeight by remember { mutableStateOf(0.dp) }
-  var scaleBarHeight by remember { mutableStateOf(0.dp) }
-  val ornamentFits = { ornamentHeight: Dp ->
-    tripMapOrnamentFits(
-        padding = ornamentPadding,
-        ornamentHeight = ornamentHeight,
-        mapHeight = mapHeight,
-        logoAreaHeight = logoAreaHeight,
-        bottomActionsHeight = bottomActionsHeight,
-    )
-  }
-  var legendHeight by remember { mutableStateOf(0.dp) }
-  val markerKinds = loaded?.activityMarkers.orEmpty().map { it.kind }.toSet()
-  val showLegend =
-      TripMarkerKind.ACTIVITY in markerKinds &&
-          TripMarkerKind.SUGGESTION in markerKinds &&
-          tripMapLegendFits(
-              padding = ornamentPadding,
-              ornamentsHeight = maxOf(compassHeight, scaleBarHeight),
-              legendHeight = legendHeight,
-              mapHeight = mapHeight,
-              logoAreaHeight = logoAreaHeight,
-              bottomActionsHeight = bottomActionsHeight,
-          )
-  val selectedPhotoGroup = loaded?.selectedPhotoGroup
-  val selectedActivity = loaded?.selectedActivity
-  val onRouteClick = selectedActivity?.let { activity -> { onDirectionsClick(activity) } }
-  // With large text the two buttons do not fit in one row, so Route scrolls with the card and the
-  // sharing button keeps the whole width.
-  val routeBesideSharing = readOnly || density.fontScale < LARGE_FONT_SCALE
 
-  // The viewer is drawn over the map instead of replacing it, so the camera is kept when it closes.
-  Box(modifier = modifier.fillMaxSize()) {
-    TripMapSheetLayout(
-        map = {
-          MapboxMap(
-              modifier =
-                  Modifier.fillMaxSize().testTag(C.Tag.trip_map_map).onSizeChanged {
-                    mapHeight = with(density) { it.height.toDp() }
-                  },
-              mapViewportState = mapViewportState,
-              mapState = mapState,
-              // The banners are drawn over the top of the map, so the compass and scale bar follow
-              // their measured height instead of Mapbox's fixed margins, which the banners would
-              // cover. They keep their usual sides so that they never collide with each other, and
-              // are left out when the map is too short to fit them above the logo and the bottom
-              // actions.
-              compass = {
-                if (ornamentFits(compassHeight)) {
-                  Compass(
-                      modifier =
-                          Modifier.testTag(C.Tag.trip_map_compass).onSizeChanged {
-                            compassHeight = with(density) { it.height.toDp() }
-                          },
-                      contentPadding = ornamentPadding,
-                      alignment = Alignment.TopEnd,
-                  )
-                }
-              },
-              scaleBar = {
-                if (ornamentFits(scaleBarHeight)) {
-                  ScaleBar(
-                      modifier =
-                          Modifier.testTag(C.Tag.trip_map_scale_bar).onSizeChanged {
-                            scaleBarHeight = with(density) { it.height.toDp() }
-                          },
-                      contentPadding = ornamentPadding,
-                      alignment = Alignment.TopStart,
-                  )
-                }
-              },
-              // Mapbox's terms require the logo, so it stays in its usual corner whatever the size
-              // of the map.
-              logo = {
-                Logo(
-                    modifier =
-                        Modifier.testTag(C.Tag.trip_map_logo).onSizeChanged {
-                          logoHeight = with(density) { it.height.toDp() }
-                        },
-                    contentPadding = PaddingValues(MapboxLogoPadding),
-                )
-              },
-              attribution = {},
-              // Taps on markers are handled by them and never reach the map.
-              onMapClickListener = {
-                onActivityPopupDismiss()
-                false
-              },
-          ) {
-            if (uiState is TripMapUiState.Loaded) {
-              uiState.activityMarkers.forEach { marker ->
-                key(marker.id) {
-                  ViewAnnotation(
-                      options =
-                          viewAnnotationOptions {
-                            geometry(Point.fromLngLat(marker.longitude, marker.latitude))
-                            annotationAnchor { anchor(ViewAnnotationAnchor.BOTTOM) }
-                            // Pins of nearby activities and suggestions often collide. Mapbox
-                            // would hide all but one of them by default.
-                            allowOverlap(true)
-                            priority(TRIP_CONTENT_PRIORITY)
-                          },
-                      modifier =
-                          Modifier.testTag(TripMarkerTestTags.markerFor(marker.id))
-                              .semantics { selected = marker.id == selectedActivity?.id }
-                              .clickable(
-                                  onClickLabel = activityMarkerClickLabel,
-                                  role = Role.Button,
-                              ) {
-                                onActivityMarkerClick(marker.id)
-                              },
-                  ) {
-                    TripMarkerIcon(
-                        label = marker.locationName,
-                        kind = marker.kind,
-                        isSelected = marker.id == selectedActivity?.id,
-                    )
-                  }
-                }
-              }
-              uiState.photoMarkers.forEach { marker ->
-                key(marker.coordinate) {
-                  PhotoMarkerAnnotation(marker = marker, onClick = onPhotoMarkerClick)
-                }
-              }
-            }
-            memberLocations.forEach { location ->
-              key(location.userId) {
-                ViewAnnotation(
-                    options =
-                        viewAnnotationOptions {
-                          geometry(Point.fromLngLat(location.longitude, location.latitude))
-                          annotationAnchor { anchor(ViewAnnotationAnchor.BOTTOM) }
-                          // Members travel together, so their markers often collide. Mapbox
-                          // would hide all but one of them by default.
-                          allowOverlap(true)
-                          priority(MEMBER_LOCATION_PRIORITY)
-                        }
-                ) {
-                  MemberLocationMarker(
-                      location = location,
-                      // Until the trip and profiles load, the member is shown with the fallback
-                      // name.
-                      member =
-                          members.getOrElse(location.userId) {
-                            memberDisplayInfo(location.userId, null)
-                          },
-                      // The clock is read inside the marker's content, so each tick redraws the
-                      // markers and not the whole screen.
-                      nowMillis = nowMillis ?: rememberCurrentTimeMillis(isTicking = true),
-                      isStale = location.userId in staleMemberIds,
-                  )
-                }
-              }
-            }
-            // Its priority draws the dot above the member markers but behind the trip content.
-            if (myLocation != null) {
-              ViewAnnotation(
-                  options =
-                      viewAnnotationOptions {
-                        geometry(Point.fromLngLat(myLocation.longitude, myLocation.latitude))
-                        annotationAnchor { anchor(ViewAnnotationAnchor.CENTER) }
-                        // Kept visible next to the members around the user.
-                        allowOverlap(true)
-                        priority(MY_LOCATION_PRIORITY)
-                      }
-              ) {
-                MyLocationDot()
-              }
-            }
-          }
-
-          // Stacked so that the status overlays never cover the sharing chip. The bottom of the map
-          // is left to the Mapbox logo: on a map too short for everything, the last banners are cut
-          // instead of covering it.
-          Column(
-              modifier = Modifier.fillMaxSize().padding(bottom = logoAreaHeight).clipToBounds()
-          ) {
-            TripMapStatusBanners(
-                compact =
-                    mapHeight > 0.dp && mapHeight < COMPACT_BANNERS_MAP_HEIGHT * density.fontScale,
-                readOnly = readOnly,
-                isSharing = isSharing,
-                isStartingSharing = isStartingSharing,
-                onTurnOnSharing = onTurnOnSharing,
-                onPauseSharing = onPauseSharing,
-                isOffline = isOffline,
-                loaded = loaded,
-                modifier =
-                    Modifier.onSizeChanged { bannersHeight = with(density) { it.height.toDp() } },
-            )
-            Box(
-                modifier =
-                    Modifier.weight(1f)
-                        .fillMaxWidth()
-                        .windowInsetsPadding(
-                            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
-                        ),
-                contentAlignment = Alignment.Center,
-            ) {
-              TripStatusOverlay(uiState = uiState, onRetry = onRetry)
-              Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-                TripMapBottomActions(
-                    snackbarHostState = snackbarHostState,
-                    showAllLocations =
-                        if (cameraState.shouldShowAllLocations(viewport)) {
-                          cameraState::showAllLocations
-                        } else {
-                          null
-                        },
-                    onRetryActivities =
-                        onRetryActivities.takeIf {
-                          when (loaded?.activitiesLoadState) {
-                            ActivitiesLoadState.ERROR,
-                            ActivitiesLoadState.UNAVAILABLE,
-                            ActivitiesLoadState.INVALIDATED -> true
-                            else -> false
-                          }
-                        },
-                    onRetryPhotos =
-                        onRetryPhotos.takeIf { loaded?.photosLoadState == PhotosLoadState.ERROR },
-                    modifier =
-                        Modifier.align(Alignment.CenterHorizontally).onSizeChanged {
-                          bottomActionsHeight = with(density) { it.height.toDp() }
-                        },
-                )
-                if (showLegend) {
-                  TripMapLegend(
-                      filled = R.string.trip_map_kind_planned,
-                      outlined = R.string.trip_map_kind_suggested,
-                      modifier =
-                          Modifier.align(Alignment.Start)
-                              .padding(horizontal = TripMapBannersPadding)
-                              .onSizeChanged { legendHeight = with(density) { it.height.toDp() } },
-                  )
-                }
-              }
-            }
-          }
-        },
-        stop =
-            selectedActivity?.let { activity ->
-              {
-                TripStopCard(
-                    marker = activity,
-                    onClose = onActivityPopupDismiss,
-                    onRouteClick = onRouteClick.takeUnless { routeBesideSharing },
-                )
-              }
-            },
-        actions = {
-          TripMapActionBar(
-              readOnly = readOnly,
-              isSharing = isSharing,
-              isStartingSharing = isStartingSharing,
-              onTurnOnSharing = onTurnOnSharing,
-              onPauseSharing = onPauseSharing,
-              onRouteClick = onRouteClick.takeIf { routeBesideSharing },
-          )
-        },
-        modifier = Modifier.fillMaxSize(),
-    )
-    if (selectedPhotoGroup != null) {
-      // Keyed so that another group opens on its newest photo.
-      key(selectedPhotoGroup.coordinate) {
-        PhotoViewer(
-            photos = selectedPhotoGroup.photos,
-            photographerNames = loaded.photographerNames,
-            onClose = onPhotoViewerClose,
-            currentUserId = currentUserId,
-            photographerNamesState = loaded.photographerNamesState,
+  TripMapFrame(
+      uiState = uiState,
+      viewport = viewport,
+      isSharing = isSharing,
+      onRetry = onRetry,
+      onRetryActivities = onRetryActivities,
+      onTurnOnSharing = onTurnOnSharing,
+      onPauseSharing = onPauseSharing,
+      cameraState = cameraState,
+      modifier = modifier,
+      onRetryPhotos = onRetryPhotos,
+      onPhotoViewerClose = onPhotoViewerClose,
+      onActivityPopupDismiss = onActivityPopupDismiss,
+      onDirectionsClick = onDirectionsClick,
+      currentUserId = currentUserId,
+      readOnly = readOnly,
+      locationErrorMessage = locationErrorMessage?.let { stringResource(it) },
+      locationErrorActionLabel = locationErrorActionLabel?.let { stringResource(it) },
+      onLocationErrorAction = onLocationErrorAction,
+      isOffline = isOffline,
+      isStartingSharing = isStartingSharing,
+  ) { layout, mapModifier ->
+    val ornamentPadding = tripMapOrnamentPadding(layout.bannersHeight)
+    val mapViewportState =
+        rememberTripMapViewportState(
+            viewport,
+            autoFrame = !cameraState.hasUserMovedCamera,
+            topInset =
+                with(density) {
+                      tripMapCameraTopInset(layout.bannersHeight, layout.mapHeight).toPx()
+                    }
+                    .toDouble(),
         )
+    var logoHeight by remember { mutableStateOf(0.dp) }
+    // Mapbox's padding on both sides of its logo.
+    val logoAreaHeight = MapboxLogoPadding + logoHeight + MapboxLogoPadding
+    // An ornament left out of the map keeps the last height measured, so that it comes back once
+    // the map has room for that height.
+    var compassHeight by remember { mutableStateOf(0.dp) }
+    var scaleBarHeight by remember { mutableStateOf(0.dp) }
+    SideEffect {
+      layout.logoAreaHeight = logoAreaHeight
+      layout.ornamentsHeight = maxOf(compassHeight, scaleBarHeight)
+    }
+    val ornamentFits = { ornamentHeight: Dp ->
+      tripMapOrnamentFits(
+          padding = ornamentPadding,
+          ornamentHeight = ornamentHeight,
+          mapHeight = layout.mapHeight,
+          logoAreaHeight = logoAreaHeight,
+          bottomActionsHeight = layout.bottomActionsHeight,
+      )
+    }
+
+    MapboxMap(
+        modifier = mapModifier,
+        mapViewportState = mapViewportState,
+        mapState = mapState,
+        // The banners are drawn over the top of the map, so the compass and scale bar follow
+        // their measured height instead of Mapbox's fixed margins, which the banners would
+        // cover. They keep their usual sides so that they never collide with each other, and
+        // are left out when the map is too short to fit them above the logo and the bottom
+        // actions.
+        compass = {
+          if (ornamentFits(compassHeight)) {
+            Compass(
+                modifier =
+                    Modifier.testTag(C.Tag.trip_map_compass).onSizeChanged {
+                      compassHeight = with(density) { it.height.toDp() }
+                    },
+                contentPadding = ornamentPadding,
+                alignment = Alignment.TopEnd,
+            )
+          }
+        },
+        scaleBar = {
+          if (ornamentFits(scaleBarHeight)) {
+            ScaleBar(
+                modifier =
+                    Modifier.testTag(C.Tag.trip_map_scale_bar).onSizeChanged {
+                      scaleBarHeight = with(density) { it.height.toDp() }
+                    },
+                contentPadding = ornamentPadding,
+                alignment = Alignment.TopStart,
+            )
+          }
+        },
+        // Mapbox's terms require the logo, so it stays in its usual corner whatever the size
+        // of the map.
+        logo = {
+          Logo(
+              modifier =
+                  Modifier.testTag(C.Tag.trip_map_logo).onSizeChanged {
+                    logoHeight = with(density) { it.height.toDp() }
+                  },
+              contentPadding = PaddingValues(MapboxLogoPadding),
+          )
+        },
+        attribution = {},
+        // Taps on markers are handled by them and never reach the map.
+        onMapClickListener = {
+          onActivityPopupDismiss()
+          false
+        },
+    ) {
+      if (uiState is TripMapUiState.Loaded) {
+        uiState.activityMarkers.forEach { marker ->
+          key(marker.id) {
+            ViewAnnotation(
+                options =
+                    viewAnnotationOptions {
+                      geometry(Point.fromLngLat(marker.longitude, marker.latitude))
+                      annotationAnchor { anchor(ViewAnnotationAnchor.BOTTOM) }
+                      // Pins of nearby activities and suggestions often collide. Mapbox
+                      // would hide all but one of them by default.
+                      allowOverlap(true)
+                      priority(TRIP_CONTENT_PRIORITY)
+                    },
+                modifier =
+                    Modifier.testTag(TripMarkerTestTags.markerFor(marker.id))
+                        .semantics { selected = marker.id == selectedActivity?.id }
+                        .clickable(
+                            onClickLabel = activityMarkerClickLabel,
+                            role = Role.Button,
+                        ) {
+                          onActivityMarkerClick(marker.id)
+                        },
+            ) {
+              TripMarkerIcon(
+                  label = marker.locationName,
+                  kind = marker.kind,
+                  isSelected = marker.id == selectedActivity?.id,
+              )
+            }
+          }
+        }
+        uiState.photoMarkers.forEach { marker ->
+          key(marker.coordinate) {
+            PhotoMarkerAnnotation(marker = marker, onClick = onPhotoMarkerClick)
+          }
+        }
+      }
+      memberLocations.forEach { location ->
+        key(location.userId) {
+          ViewAnnotation(
+              options =
+                  viewAnnotationOptions {
+                    geometry(Point.fromLngLat(location.longitude, location.latitude))
+                    annotationAnchor { anchor(ViewAnnotationAnchor.BOTTOM) }
+                    // Members travel together, so their markers often collide. Mapbox
+                    // would hide all but one of them by default.
+                    allowOverlap(true)
+                    priority(MEMBER_LOCATION_PRIORITY)
+                  }
+          ) {
+            MemberLocationMarker(
+                location = location,
+                // Until the trip and profiles load, the member is shown with the fallback
+                // name.
+                member =
+                    members.getOrElse(location.userId) { memberDisplayInfo(location.userId, null) },
+                // The clock is read inside the marker's content, so each tick redraws the
+                // markers and not the whole screen.
+                nowMillis = nowMillis ?: rememberCurrentTimeMillis(isTicking = true),
+                isStale = location.userId in staleMemberIds,
+            )
+          }
+        }
+      }
+      // Its priority draws the dot above the member markers but behind the trip content.
+      if (myLocation != null) {
+        ViewAnnotation(
+            options =
+                viewAnnotationOptions {
+                  geometry(Point.fromLngLat(myLocation.longitude, myLocation.latitude))
+                  annotationAnchor { anchor(ViewAnnotationAnchor.CENTER) }
+                  // Kept visible next to the members around the user.
+                  allowOverlap(true)
+                  priority(MY_LOCATION_PRIORITY)
+                }
+        ) {
+          MyLocationDot()
+        }
       }
     }
   }

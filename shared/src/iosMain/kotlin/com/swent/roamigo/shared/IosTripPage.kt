@@ -8,6 +8,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -17,12 +19,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
+import com.swent.roamigo.device.openDirections
 import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripReadResult
 import com.swent.roamigo.model.trip.activity.ActivitySnapshot
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
+import com.swent.roamigo.ui.map.TripMapRoute
 import com.swent.roamigo.ui.map.TripMemberProfiles
 import com.swent.roamigo.ui.map.memberDisplayInfo
 import com.swent.roamigo.ui.trip.TripActivityObservation
@@ -91,8 +95,8 @@ private class IosTripModel(tripId: String, private val dependencies: IosDependen
 }
 
 /**
- * The page of one trip on iOS, with its Details, Plan and Votes tabs. The Android page also shares
- * location and syncs offline changes, which iOS does not do yet.
+ * The page of one trip on iOS, with its Details, Plan and Votes tabs and its map. The Android page
+ * also syncs offline changes, which iOS does not do yet.
  */
 @Composable
 internal fun IosTripPage(
@@ -101,7 +105,6 @@ internal fun IosTripPage(
     navController: NavHostController,
     onBack: () -> Unit,
     onTripsClick: () -> Unit,
-    onMapClick: () -> Unit,
     onPhotosClick: () -> Unit,
     onFriendsClick: () -> Unit,
     onOpenVote: (String) -> Unit,
@@ -119,6 +122,11 @@ internal fun IosTripPage(
   var tab by rememberSaveable { mutableStateOf(TripSection.Detail) }
   val notImplemented = rememberNotImplementedAction()
   val clock = ZonedClock.systemDefaultZone()
+  // Sharing stays visible on every tab of the trip, with a way to pause it.
+  val isSharing by
+      remember(tripId) { dependencies.locationRepository.isSharing(tripId) }
+          .collectAsStateWithLifecycle(false)
+  val scope = rememberCoroutineScope()
   val today = clock.today()
   val trip = data.trip
   val header =
@@ -152,20 +160,20 @@ internal fun IosTripPage(
       tripId = tripId,
       trip = header,
       selectedTab = tab,
-      isSharing = false,
+      isSharing = isSharing,
       syncState = null,
       lastConfirmedAt = null,
       today = today,
       zone = clock.zone,
       onBack = onBack,
       onTabSelected = { tab = it },
-      onPauseSharing = {},
+      onPauseSharing = { scope.launch { dependencies.locationRepository.stopSharing(tripId) } },
       onAddClick = writable?.takeIf { tab.isTab }?.let { { showAdd = true } },
       onMembersClick = actions.onMembers,
       onShareClick = actions.onInvite,
       onMoreClick = actions.onMore,
       onTripsClick = onTripsClick,
-      onMapClick = onMapClick,
+      onMapClick = { tab = TripSection.Map },
       onPhotosClick = onPhotosClick,
       onFriendsClick = onFriendsClick,
       showEndedBanner = ended,
@@ -212,6 +220,18 @@ internal fun IosTripPage(
               activityObservation = model,
               members = data.members,
           )
+      TripSection.Map ->
+          TripMapRoute(
+              tripId = tripId,
+              currentUserId = userId,
+              tripRepository = dependencies.tripRepository,
+              activityRepository = dependencies.activityRepository,
+              userRepository = dependencies.userRepository,
+              photoRepository = dependencies.photoRepository,
+              locationRepository = dependencies.locationRepository,
+              connectivityRepository = dependencies.connectivityRepository,
+              readOnly = ended,
+          )
       else ->
           TripDetailsRoute(
               tripId = tripId,
@@ -220,16 +240,16 @@ internal fun IosTripPage(
               memberCount = header?.memberCount,
               tripError = error,
               onRetryTrip = {},
-              isSharing = false,
+              isSharing = isSharing,
               onMembersClick = actions.onMembers,
               onInviteClick = actions.onInvite,
               onPlacesClick = { tab = TripSection.Itinerary },
               onVotesClick = { tab = TripSection.Votes },
               onPhotosClick = onPhotosClick,
-              onMapClick = onMapClick,
+              onMapClick = { tab = TripSection.Map },
               clock = clock,
               canPlan = !ended,
-              onOpenDirections = { notImplemented() },
+              onOpenDirections = { openDirections(it.latitude, it.longitude) },
           )
     }
   }
