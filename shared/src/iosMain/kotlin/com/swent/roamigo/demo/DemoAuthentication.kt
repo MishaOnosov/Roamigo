@@ -48,6 +48,7 @@ class DemoAuthRepository(initialUser: AuthenticatedUser? = DemoUser) : AuthRepos
 }
 
 /** Pretends the account was deleted; like the real one, it leaves the device signed in. */
-class DemoAccountDeletionService : AccountDeletionService {
-  override suspend fun deleteAccount() = Unit
+class DemoAccountDeletionService(private val deleteDeviceData: () -> Unit = {}) :
+    AccountDeletionService {
+  override suspend fun deleteAccount() = deleteDeviceData()
 }

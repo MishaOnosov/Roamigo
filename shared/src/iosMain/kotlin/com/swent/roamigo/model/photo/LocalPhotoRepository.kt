@@ -17,6 +17,8 @@ import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSString
+import platform.Foundation.NSURL
+import platform.Foundation.NSURLIsExcludedFromBackupKey
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.NSUUID
 import platform.Foundation.NSUserDomainMask
@@ -46,7 +48,21 @@ class LocalPhotoRepository(private val currentUserId: () -> String?) : PhotoRepo
               as String) + "/photos"
 
   init {
+    createFolder()
+  }
+
+  private fun createFolder() {
     files.createDirectoryAtPath(folder, true, null, null)
+    // The photos and where they were taken stay out of device and iCloud backups, as on Android.
+    NSURL.fileURLWithPath(folder, isDirectory = true)
+        .setResourceValue(true, forKey = NSURLIsExcludedFromBackupKey, error = null)
+  }
+
+  /** Removes every photo kept on this iPhone, for when the account is deleted. */
+  fun deleteAll() {
+    files.removeItemAtPath(folder, null)
+    createFolder()
+    changes.update { it + 1 }
   }
 
   override fun pendingPhotos(tripId: String): Flow<List<PendingPhoto>> = flowOf(emptyList())
@@ -61,7 +77,8 @@ class LocalPhotoRepository(private val currentUserId: () -> String?) : PhotoRepo
           .filterIsInstance<String>()
           .filter { it.endsWith(DETAILS_SUFFIX) }
           .mapNotNull(::detailsOf)
-          .filter { it.tripId == tripId }
+          // The next person to sign in on this iPhone does not see them.
+          .filter { it.tripId == tripId && it.userId == currentUserId() }
           .sortedByDescending { it.takenAtMillis }
           .take(MAX_GALLERY_PHOTOS)
           .mapNotNull { details ->

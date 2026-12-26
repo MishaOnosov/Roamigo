@@ -268,8 +268,11 @@ internal fun rememberIosTripActions(
                 dependencies.locationRepository
               },
       )
-  // Location sharing is not on this page yet, so there is nothing to pause before leaving.
-  LeaveTripHost(leaving, beforeLeaving = {}) {
+  val scope = rememberCoroutineScope()
+  val stopSharing: () -> Unit = {
+    scope.launch { dependencies.locationRepository.stopSharing(tripId) }
+  }
+  LeaveTripHost(leaving, beforeLeaving = stopSharing) {
     navController.popBackStack("trips", inclusive = false)
   }
   var showOptions by rememberSaveable(tripId) { mutableStateOf(false) }

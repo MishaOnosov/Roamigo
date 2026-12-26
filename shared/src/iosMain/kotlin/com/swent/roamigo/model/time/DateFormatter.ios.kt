@@ -20,10 +20,17 @@ import platform.Foundation.NSDateFormatterStyle
 import platform.Foundation.NSLocale
 import platform.Foundation.NSTimeZone
 import platform.Foundation.currentLocale
+import platform.Foundation.localeIdentifier
 import platform.Foundation.timeZoneForSecondsFromGMT
 
 actual class DateLocale(val platform: NSLocale) {
   constructor(identifier: String) : this(NSLocale(localeIdentifier = identifier))
+
+  // By identifier, so that what is remembered per locale is not rebuilt on every recomposition.
+  override fun equals(other: Any?) =
+      other is DateLocale && other.platform.localeIdentifier == platform.localeIdentifier
+
+  override fun hashCode() = platform.localeIdentifier.hashCode()
 }
 
 // A date without a zone is written as if it were in UTC, so no daylight saving change can move it.

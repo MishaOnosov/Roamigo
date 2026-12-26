@@ -83,6 +83,8 @@ fun TripMapFrame(
     readOnly: Boolean = false,
     locationErrorMessage: String? = null,
     locationErrorActionLabel: String? = null,
+    // What tells one error from another. Unlike the message, it survives a change of language.
+    locationErrorKey: String? = locationErrorMessage,
     onLocationErrorAction: () -> Unit = {},
     isOffline: Boolean = false,
     isStartingSharing: Boolean = false,
@@ -93,12 +95,12 @@ fun TripMapFrame(
   var shownErrorMessage by rememberSaveable { mutableStateOf<String?>(null) }
   // The snackbar may outlive the recomposition that showed it.
   val currentOnLocationErrorAction by rememberUpdatedState(onLocationErrorAction)
-  LaunchedEffect(locationErrorMessage) {
+  LaunchedEffect(locationErrorKey, locationErrorMessage == null) {
     if (locationErrorMessage == null) {
       shownErrorMessage = null
       snackbarHostState.currentSnackbarData?.dismiss()
-    } else if (locationErrorMessage != shownErrorMessage) {
-      shownErrorMessage = locationErrorMessage
+    } else if (locationErrorKey != shownErrorMessage) {
+      shownErrorMessage = locationErrorKey
       // With an action, the snackbar stays until the user answers it.
       val result =
           snackbarHostState.showSnackbar(

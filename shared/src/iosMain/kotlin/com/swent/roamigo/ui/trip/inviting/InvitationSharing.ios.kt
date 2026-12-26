@@ -5,12 +5,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
+import platform.Foundation.NSDate
+import platform.Foundation.dateWithTimeIntervalSinceNow
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIPasteboard
+import platform.UIKit.UIPasteboardOptionExpirationDate
+import platform.UIKit.UIPasteboardOptionLocalOnly
 import platform.UIKit.UIViewController
 import platform.UIKit.UIWindow
 import platform.UIKit.popoverPresentationController
+
+private const val PLAIN_TEXT = "public.utf8-plain-text"
+private const val CODE_LIFETIME_SECONDS = 600.0
 
 @Composable
 actual fun rememberInvitationSharing(): InvitationSharing = remember { IosInvitationSharing }
@@ -39,6 +46,15 @@ private object IosInvitationSharing : InvitationSharing {
   }
 
   override fun copyCode(token: String, label: String, copied: String) {
-    UIPasteboard.generalPasteboard.string = token
+    // Once codes are real, one lets its holder join the trip: it stays on this iPhone, briefly.
+    UIPasteboard.generalPasteboard.setItems(
+        listOf(mapOf(PLAIN_TEXT to token)),
+        options =
+            mapOf(
+                UIPasteboardOptionLocalOnly to true,
+                UIPasteboardOptionExpirationDate to
+                    NSDate.dateWithTimeIntervalSinceNow(CODE_LIFETIME_SECONDS),
+            ),
+    )
   }
 }

@@ -70,4 +70,22 @@ class LocalPhotoRepositoryTest {
     val signedOut = LocalPhotoRepository { null }
     assertFailsWith<IllegalStateException> { signedOut.savePhoto(tripId, photo(), 1_000, null) }
   }
+
+  @Test
+  fun anotherUserDoesNotSeeThePhotos() = runTest {
+    repository.savePhoto("private-trip", photo(), 1L, null)
+
+    val other = LocalPhotoRepository { "someone-else" }
+
+    assertEquals(emptyList(), other.tripPhotos("private-trip").first())
+  }
+
+  @Test
+  fun deletingTheAccountRemovesThePhotos() = runTest {
+    repository.savePhoto("deleted-trip", photo(), 1L, null)
+
+    repository.deleteAll()
+
+    assertEquals(emptyList(), repository.tripPhotos("deleted-trip").first())
+  }
 }

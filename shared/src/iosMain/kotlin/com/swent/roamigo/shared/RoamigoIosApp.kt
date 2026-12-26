@@ -93,7 +93,7 @@ internal class IosDependencies {
   val locationRepository = CoreLocationRepository()
   val connectivityRepository = DemoConnectivityRepository()
   val photoRepository = LocalPhotoRepository { authRepository.getCurrentUser()?.uid }
-  val accountDeletionService = DemoAccountDeletionService()
+  val accountDeletionService = DemoAccountDeletionService { photoRepository.deleteAll() }
   val voteRepository = DemoVoteRepository()
   val activityForms by lazy { IosActivityForms(this) }
 }
@@ -133,6 +133,16 @@ internal fun RoamigoIosApp() = RoamigoTheme {
       LocalHasPendingFriendRequests provides pendingRequests.isNotEmpty(),
       LocalOpenHomeTripPhotos provides { navController.openTab(IosRoute.PHOTOS) },
   ) {
+    // A deleted trip is no longer shared with.
+    LaunchedEffect(dependencies) {
+      var known = emptySet<String>()
+      dependencies.tripStore.trips.collect { trips ->
+        val current = trips.map { it.uid }.toSet()
+        (known - current).forEach { dependencies.locationRepository.stopSharing(it) }
+        known = current
+      }
+    }
+
     IosNavHost(navController, dependencies)
     IosInvitationOverlays(navController, dependencies)
 

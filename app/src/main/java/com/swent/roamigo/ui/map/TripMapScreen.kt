@@ -310,6 +310,7 @@ fun TripMapScreen(
       currentUserId = currentUserId,
       readOnly = readOnly,
       locationErrorMessage = locationErrorMessage?.let { stringResource(it) },
+      locationErrorKey = locationErrorMessage?.toString(),
       locationErrorActionLabel = locationErrorActionLabel?.let { stringResource(it) },
       onLocationErrorAction = onLocationErrorAction,
       isOffline = isOffline,

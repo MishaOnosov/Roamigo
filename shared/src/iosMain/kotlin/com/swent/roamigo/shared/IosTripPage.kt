@@ -37,6 +37,9 @@ import com.swent.roamigo.ui.trip.details.TripDetailsRoute
 import com.swent.roamigo.ui.trip.itinerary.ItineraryRoute
 import com.swent.roamigo.ui.trip.itinerary.TripLoadError
 import com.swent.roamigo.ui.trip.voting.VotesRoute
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -63,17 +66,11 @@ private class IosTripModel(tripId: String, private val dependencies: IosDependen
 
   init {
     viewModelScope.launch {
-      val trip = dependencies.tripRepository.getTrip(id)
-      if (trip == null) {
-        data.value = IosTripData(missing = true)
-      } else {
-        val users = dependencies.userRepository.getUsers(trip.memberIds.toSet())
-        val profiles =
-            trip.memberIds.associateWith { userId ->
-              memberDisplayInfo(userId, users.firstOrNull { it.uid == userId })
-            }
-        data.value = IosTripData(trip, TripMemberProfiles(profiles))
-      }
+      // Read again after the trip was edited or its members changed.
+      dependencies.tripStore.trips
+          .map { trips -> trips.firstOrNull { it.uid == id } }
+          .distinctUntilChanged()
+          .collectLatest { load() }
     }
     viewModelScope.launch {
       dependencies.activityRepository.observeActivitySnapshots(id).collect { result ->
@@ -87,6 +84,20 @@ private class IosTripModel(tripId: String, private val dependencies: IosDependen
             snapshot?.let { TripActivityState.Current(it) } ?: TripActivityState.Unavailable(null)
       }
     }
+  }
+
+  private suspend fun load() {
+    val trip = dependencies.tripRepository.getTrip(id)
+    if (trip == null) {
+      data.value = IosTripData(missing = true)
+      return
+    }
+    val users = dependencies.userRepository.getUsers(trip.memberIds.toSet())
+    val profiles =
+        trip.memberIds.associateWith { userId ->
+          memberDisplayInfo(userId, users.firstOrNull { it.uid == userId })
+        }
+    data.value = IosTripData(trip, TripMemberProfiles(profiles))
   }
 
   // The sample activities never fail to load.
@@ -110,11 +121,9 @@ internal fun IosTripPage(
     onCreateVote: () -> Unit,
     onOpenForm: (String) -> Unit,
 ) {
-  // A new model reads the trip again after it was edited or its members changed.
-  val trips by dependencies.tripStore.trips.collectAsStateWithLifecycle()
   val model: IosTripModel =
       viewModel(
-          key = "trip_${tripId}_${trips.firstOrNull { it.uid == tripId }.hashCode()}",
+          key = "trip_$tripId",
           factory = viewModelFactory { initializer { IosTripModel(tripId, dependencies) } },
       )
   val data by model.uiState.collectAsStateWithLifecycle()

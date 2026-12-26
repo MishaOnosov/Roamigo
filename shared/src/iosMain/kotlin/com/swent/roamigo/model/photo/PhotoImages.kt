@@ -13,6 +13,7 @@ import platform.CoreGraphics.CGSizeMake
 import platform.Foundation.CFBridgingRelease
 import platform.Foundation.CFBridgingRetain
 import platform.Foundation.NSData
+import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSLocale
@@ -81,11 +82,31 @@ private fun takenAtMillis(data: NSData): Long? {
   val properties =
       CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, 0u, null)) as? Map<*, *>
   CFRelease(source)
-  val taken = (properties?.get("{Exif}") as? Map<*, *>)?.get("DateTimeOriginal") as? String
+  val exif = properties?.get("{Exif}") as? Map<*, *> ?: return null
+  return exifTakenAtMillis(
+      exif["DateTimeOriginal"] as? String,
+      exif["OffsetTimeOriginal"] as? String,
+      (NSDate().timeIntervalSince1970 * 1000).toLong(),
+  )
+}
+
+/** The first digital cameras with EXIF came later than this (1990-01-01). */
+private const val EARLIEST_TAKEN_MILLIS = 631_152_000_000L
+
+/**
+ * The instant an EXIF date names, read as on Android: in the offset the camera wrote, else in this
+ * phone's zone, and null for a date no camera with a set clock would write.
+ */
+internal fun exifTakenAtMillis(taken: String?, offset: String?, nowMillis: Long): Long? {
+  val date = taken?.trim() ?: return null
+  val zone = offset?.trim()?.takeIf { it.isNotEmpty() }
   val formatter =
       NSDateFormatter().apply {
         locale = NSLocale(localeIdentifier = "en_US_POSIX")
-        dateFormat = "yyyy:MM:dd HH:mm:ss"
+        dateFormat = if (zone == null) "yyyy:MM:dd HH:mm:ss" else "yyyy:MM:dd HH:mm:ssxxx"
       }
-  return taken?.let(formatter::dateFromString)?.let { (it.timeIntervalSince1970 * 1000).toLong() }
+  val parsed = formatter.dateFromString(date + zone.orEmpty()) ?: return null
+  return (parsed.timeIntervalSince1970 * 1000).toLong().takeIf {
+    it in EARLIEST_TAKEN_MILLIS..nowMillis
+  }
 }

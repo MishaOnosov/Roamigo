@@ -11,7 +11,9 @@ import kotlinx.datetime.atStartOfDayIn
 /** Today's date in [clock]'s time zone, updated when the day changes. */
 @Composable
 fun rememberLocalDate(clock: ZonedClock) =
-    produceState(initialValue = clock.today(), key1 = clock) {
+    // Keyed on what the clock says, not on the object: callers make a new one on recomposition.
+    produceState(initialValue = clock.today(), key1 = clock.zone, key2 = clock.today()) {
+      value = clock.today()
       while (true) {
         val nextDate = clock.today().plusDays(1).atStartOfDayIn(clock.zone)
         val remainingMillis = (nextDate - clock.now()).inWholeMilliseconds.coerceAtLeast(1)
