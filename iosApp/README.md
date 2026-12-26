@@ -1,8 +1,10 @@
 # iOS trial
 
-One screen, "Where to next?", written in Compose Multiplatform in `shared/` and shown by this app.
-It uses sample cities. Sign-in, maps and live data are not part of the trial, and the Android app
-still has its own copy of the screen.
+The screens shared with the Android app, written in Compose Multiplatform in `shared/` and shown by
+this app over sample data kept in memory. It starts at sign-in, which is a demo because Google sign-in
+is not on iOS yet, then explains the permissions and opens Trips home. The new-trip button opens a
+trial of "Where to next?" with sample cities. Screens that are not shared yet show a placeholder; maps
+and live data are not part of the trial.
 
 Open `iosApp.xcodeproj` in Xcode 27, pick an iPhone simulator and press Run. Xcode builds the Kotlin
 code first, which needs Java. To run the shared tests:
