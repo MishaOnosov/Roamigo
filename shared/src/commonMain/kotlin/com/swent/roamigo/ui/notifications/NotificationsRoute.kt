@@ -14,7 +14,7 @@ import com.swent.roamigo.model.notification.NotificationRepository
 
 /** Connects the inbox to the account that opened it and forwards navigation to the app. */
 @Composable
-internal fun NotificationsRoute(
+fun NotificationsRoute(
     notificationRepository: NotificationRepository,
     authRepository: AuthRepository,
     currentUserId: String,
@@ -39,7 +39,7 @@ internal fun NotificationsRoute(
 
 /** Reuses the inbox model when another destination needs to acknowledge an inbox entry. */
 @Composable
-internal fun inboxViewModel(
+fun inboxViewModel(
     notificationRepository: NotificationRepository,
     authRepository: AuthRepository,
     currentUserId: String,

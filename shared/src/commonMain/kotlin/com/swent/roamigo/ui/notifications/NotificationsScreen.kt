@@ -21,9 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CardTravel
-import androidx.compose.material.icons.outlined.HowToVote
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,12 +34,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -51,15 +44,40 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.model.notification.Notification
 import com.swent.roamigo.model.notification.NotificationEvent
 import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.model.time.DateStyle
-import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_social_card_travel
+import com.swent.roamigo.shared.resources.ic_social_chevron_left
+import com.swent.roamigo.shared.resources.ic_social_chevron_right
+import com.swent.roamigo.shared.resources.ic_social_how_to_vote
+import com.swent.roamigo.shared.resources.ic_social_mark_read
+import com.swent.roamigo.shared.resources.notifications_back
+import com.swent.roamigo.shared.resources.notifications_empty
+import com.swent.roamigo.shared.resources.notifications_load_failed
+import com.swent.roamigo.shared.resources.notifications_loading
+import com.swent.roamigo.shared.resources.notifications_mark_read
+import com.swent.roamigo.shared.resources.notifications_mark_read_failed
+import com.swent.roamigo.shared.resources.notifications_marking_read
+import com.swent.roamigo.shared.resources.notifications_open
+import com.swent.roamigo.shared.resources.notifications_read
+import com.swent.roamigo.shared.resources.notifications_retry
+import com.swent.roamigo.shared.resources.notifications_title
+import com.swent.roamigo.shared.resources.notifications_trip_invitation
+import com.swent.roamigo.shared.resources.notifications_trip_invitation_to
+import com.swent.roamigo.shared.resources.notifications_trip_invited_by
+import com.swent.roamigo.shared.resources.notifications_trip_inviter_unknown
+import com.swent.roamigo.shared.resources.notifications_trip_vote
+import com.swent.roamigo.shared.resources.notifications_unread
+import com.swent.roamigo.ui.social.currentScreenLocale
 import com.swent.roamigo.ui.theme.Spacing
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private val backButtonSize = 48.dp
 private val backChevronSize = 24.dp
@@ -71,7 +89,7 @@ private val markReadProgressStrokeWidth = 2.dp
 
 /** Renders the inbox and keeps opening an entry separate from marking it as read. */
 @Composable
-internal fun NotificationsScreen(
+fun NotificationsScreen(
     uiState: NotificationsUiState,
     onBack: () -> Unit,
     onRetry: () -> Unit,
@@ -80,15 +98,15 @@ internal fun NotificationsScreen(
     modifier: Modifier = Modifier,
     zoneId: TimeZone = TimeZone.currentSystemDefault(),
 ) {
-  val locale = LocalConfiguration.current.locales[0]
+  val locale = currentScreenLocale()
   val timestamps =
       remember(locale, zoneId) {
         DateFormatter.ofLocalizedDateTime(DateStyle.MEDIUM, DateStyle.SHORT, locale)
       }
-  val loadingLabel = stringResource(R.string.notifications_loading)
+  val loadingLabel = stringResource(Res.string.notifications_loading)
 
   Scaffold(
-      modifier = modifier.fillMaxSize().testTag(C.Tag.notifications_screen),
+      modifier = modifier.fillMaxSize().testTag(NotificationsTestTags.notifications_screen),
       containerColor = MaterialTheme.colorScheme.background,
       topBar = { NotificationsHeader(onBack) },
   ) { padding ->
@@ -97,7 +115,7 @@ internal fun NotificationsScreen(
             Modifier.fillMaxSize()
                 .padding(padding)
                 .consumeWindowInsets(padding)
-                .testTag(C.Tag.notifications_list),
+                .testTag(NotificationsTestTags.notifications_list),
         contentPadding =
             PaddingValues(horizontal = Spacing.screenPadding, vertical = Spacing.large),
         verticalArrangement = Arrangement.spacedBy(Spacing.large),
@@ -116,11 +134,11 @@ internal fun NotificationsScreen(
             item(key = "load-error") {
               Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                 Text(
-                    stringResource(R.string.notifications_load_failed),
+                    stringResource(Res.string.notifications_load_failed),
                     color = MaterialTheme.colorScheme.error,
                 )
                 OutlinedButton(onClick = onRetry) {
-                  Text(stringResource(R.string.notifications_retry))
+                  Text(stringResource(Res.string.notifications_retry))
                 }
               }
             }
@@ -128,7 +146,7 @@ internal fun NotificationsScreen(
             if (uiState.notifications.isEmpty()) {
               item(key = "empty") {
                 Text(
-                    stringResource(R.string.notifications_empty),
+                    stringResource(Res.string.notifications_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               }
@@ -169,12 +187,12 @@ private fun NotificationsHeader(onBack: () -> Unit) {
     IconButton(onClick = onBack, modifier = Modifier.size(backButtonSize)) {
       Icon(
           painterResource(chevronResource(back = true)),
-          contentDescription = stringResource(R.string.notifications_back),
+          contentDescription = stringResource(Res.string.notifications_back),
           modifier = Modifier.size(backChevronSize),
       )
     }
     Text(
-        stringResource(R.string.notifications_title),
+        stringResource(Res.string.notifications_title),
         modifier = Modifier.padding(start = headerTitleGap).semantics { heading() },
         style = MaterialTheme.typography.headlineMedium,
     )
@@ -194,14 +212,14 @@ private fun NotificationRow(
   val openAction =
       presentation.onOpen?.let { open ->
         Modifier.clickable(
-            onClickLabel = stringResource(R.string.notifications_open),
+            onClickLabel = stringResource(Res.string.notifications_open),
             role = Role.Button,
             onClick = open,
         )
       } ?: Modifier
   val readStatus =
       stringResource(
-          if (entry.isRead) R.string.notifications_read else R.string.notifications_unread
+          if (entry.isRead) Res.string.notifications_read else Res.string.notifications_unread
       )
 
   Surface(
@@ -219,7 +237,7 @@ private fun NotificationRow(
       Row(
           modifier =
               Modifier.weight(1f)
-                  .testTag(C.Tag.notifications_row_prefix + entry.uid)
+                  .testTag(NotificationsTestTags.notifications_row_prefix + entry.uid)
                   .semantics { stateDescription = readStatus }
                   .then(openAction)
                   .padding(horizontal = Spacing.cardPadding, vertical = Spacing.medium),
@@ -255,7 +273,7 @@ private fun NotificationRow(
           )
           if (readFailed) {
             Text(
-                stringResource(R.string.notifications_mark_read_failed),
+                stringResource(Res.string.notifications_mark_read_failed),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -293,19 +311,19 @@ private fun NotificationEvent.presentation(onOpen: () -> Unit): NotificationPres
     when (this) {
       is NotificationEvent.TripVoteCreated ->
           NotificationPresentation(
-              title = stringResource(R.string.notifications_trip_vote),
-              icon = rememberVectorPainter(Icons.Outlined.HowToVote),
+              title = stringResource(Res.string.notifications_trip_vote),
+              icon = painterResource(Res.drawable.ic_social_how_to_vote),
               onOpen = onOpen,
           )
       is NotificationEvent.TripInvitationReceived ->
           NotificationPresentation(
               title =
-                  tripName?.let { stringResource(R.string.notifications_trip_invitation_to, it) }
-                      ?: stringResource(R.string.notifications_trip_invitation),
-              icon = rememberVectorPainter(Icons.Outlined.CardTravel),
+                  tripName?.let { stringResource(Res.string.notifications_trip_invitation_to, it) }
+                      ?: stringResource(Res.string.notifications_trip_invitation),
+              icon = painterResource(Res.drawable.ic_social_card_travel),
               subtitle =
-                  inviterName?.let { stringResource(R.string.notifications_trip_invited_by, it) }
-                      ?: stringResource(R.string.notifications_trip_inviter_unknown),
+                  inviterName?.let { stringResource(Res.string.notifications_trip_invited_by, it) }
+                      ?: stringResource(Res.string.notifications_trip_inviter_unknown),
               onOpen = onOpen,
           )
     }
@@ -319,17 +337,16 @@ private fun MarkReadButton(
 ) {
   val label =
       stringResource(
-          if (markingRead) R.string.notifications_marking_read
-          else R.string.notifications_mark_read,
+          if (markingRead) Res.string.notifications_marking_read
+          else Res.string.notifications_mark_read,
           title,
       )
   IconButton(
       onClick = onMarkAsRead,
       enabled = !markingRead,
       modifier =
-          Modifier.testTag(C.Tag.notifications_mark_read_prefix + notificationId).semantics {
-            contentDescription = label
-          },
+          Modifier.testTag(NotificationsTestTags.notifications_mark_read_prefix + notificationId)
+              .semantics { contentDescription = label },
   ) {
     if (markingRead) {
       CircularProgressIndicator(
@@ -337,12 +354,13 @@ private fun MarkReadButton(
           strokeWidth = markReadProgressStrokeWidth,
       )
     } else {
-      Icon(painterResource(R.drawable.ic_notification_mark_read), contentDescription = null)
+      Icon(painterResource(Res.drawable.ic_social_mark_read), contentDescription = null)
     }
   }
 }
 
 @Composable
-private fun chevronResource(back: Boolean): Int =
-    if (back == (LocalLayoutDirection.current == LayoutDirection.Ltr)) R.drawable.ic_c2_chevron_left
-    else R.drawable.ic_c2_chevron_right
+private fun chevronResource(back: Boolean): DrawableResource =
+    if (back == (LocalLayoutDirection.current == LayoutDirection.Ltr))
+        Res.drawable.ic_social_chevron_left
+    else Res.drawable.ic_social_chevron_right

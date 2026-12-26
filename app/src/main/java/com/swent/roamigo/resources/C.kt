@@ -2,6 +2,7 @@
 package com.swent.roamigo.resources
 
 import com.swent.roamigo.ui.friends.FriendsTestTags
+import com.swent.roamigo.ui.notifications.NotificationsTestTags
 import com.swent.roamigo.ui.profile.ProfileTestTags
 import kotlinx.datetime.LocalDate
 
@@ -104,10 +105,10 @@ object C {
     const val trips_profile_photo = "trips_profile_photo"
 
     const val friends_screen = FriendsTestTags.friends_screen
-    const val notifications_screen = "notifications_screen"
-    const val notifications_list = "notifications_list"
-    const val notifications_row_prefix = "notifications_row_"
-    const val notifications_mark_read_prefix = "notifications_mark_read_"
+    const val notifications_screen = NotificationsTestTags.notifications_screen
+    const val notifications_list = NotificationsTestTags.notifications_list
+    const val notifications_row_prefix = NotificationsTestTags.notifications_row_prefix
+    const val notifications_mark_read_prefix = NotificationsTestTags.notifications_mark_read_prefix
     const val friends_list = FriendsTestTags.friends_list
     const val friends_show_more = FriendsTestTags.friends_show_more
     const val friends_search_scope = FriendsTestTags.friends_search_scope

@@ -68,7 +68,7 @@ class NotificationsViewModel(
   }
 
   /** A restored vote landing can report visibility before this inbox has loaded. */
-  internal fun markAsReadAfterViewing(notificationId: String) {
+  fun markAsReadAfterViewing(notificationId: String) {
     if (!ensureSession()) return
     sessionScope.launch {
       uiState.first { it.loadState != NotificationsLoadState.LOADING }
