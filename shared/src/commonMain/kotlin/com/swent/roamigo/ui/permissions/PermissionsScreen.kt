@@ -13,35 +13,51 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.home_ic_bell
+import com.swent.roamigo.shared.resources.home_ic_camera
+import com.swent.roamigo.shared.resources.home_ic_pin
+import com.swent.roamigo.shared.resources.home_ic_users
+import com.swent.roamigo.shared.resources.permissions_camera_description
+import com.swent.roamigo.shared.resources.permissions_camera_title
+import com.swent.roamigo.shared.resources.permissions_continue
+import com.swent.roamigo.shared.resources.permissions_description
+import com.swent.roamigo.shared.resources.permissions_location_description
+import com.swent.roamigo.shared.resources.permissions_location_title
+import com.swent.roamigo.shared.resources.permissions_members_description
+import com.swent.roamigo.shared.resources.permissions_members_title
+import com.swent.roamigo.shared.resources.permissions_notifications_description
+import com.swent.roamigo.shared.resources.permissions_notifications_title
+import com.swent.roamigo.shared.resources.permissions_title
 import com.swent.roamigo.ui.components.InfoRow
 import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 // Informational only: Roamigo requests each permission in context, never up front.
 private val permissionRows =
     listOf(
         Triple(
-            R.drawable.ic_pin,
-            R.string.permissions_location_title,
-            R.string.permissions_location_description,
+            Res.drawable.home_ic_pin,
+            Res.string.permissions_location_title,
+            Res.string.permissions_location_description,
         ),
         Triple(
-            R.drawable.ic_camera,
-            R.string.permissions_camera_title,
-            R.string.permissions_camera_description,
+            Res.drawable.home_ic_camera,
+            Res.string.permissions_camera_title,
+            Res.string.permissions_camera_description,
         ),
         Triple(
-            R.drawable.ic_bell,
-            R.string.permissions_notifications_title,
-            R.string.permissions_notifications_description,
+            Res.drawable.home_ic_bell,
+            Res.string.permissions_notifications_title,
+            Res.string.permissions_notifications_description,
         ),
         Triple(
-            R.drawable.ic_users,
-            R.string.permissions_members_title,
-            R.string.permissions_members_description,
+            Res.drawable.home_ic_users,
+            Res.string.permissions_members_title,
+            Res.string.permissions_members_description,
         ),
     )
 
@@ -61,17 +77,17 @@ fun PermissionsScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
       Text(
-          stringResource(R.string.permissions_title),
+          stringResource(Res.string.permissions_title),
           modifier = Modifier.testTag(C.Tag.permissions_title),
           style = MaterialTheme.typography.headlineMedium,
       )
       Text(
-          stringResource(R.string.permissions_description),
+          stringResource(Res.string.permissions_description),
           color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       permissionRows.forEach { (icon, title, subtitle) ->
         InfoRow(
-            icon,
+            painterResource(icon),
             stringResource(title),
             stringResource(subtitle),
             Modifier.testTag(C.Tag.permissions_row),
@@ -82,7 +98,7 @@ fun PermissionsScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
         onClick = onContinue,
         modifier = Modifier.fillMaxWidth().testTag(C.Tag.permissions_continue),
     ) {
-      Text(stringResource(R.string.permissions_continue))
+      Text(stringResource(Res.string.permissions_continue))
     }
   }
 }
