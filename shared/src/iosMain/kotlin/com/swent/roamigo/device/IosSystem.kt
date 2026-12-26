@@ -49,8 +49,7 @@ fun shareText(text: String) {
 
 /** Tells the user [message] in an alert with one button, labelled [dismiss]. */
 internal fun showMessage(message: String, dismiss: String) {
-  val alert =
-      UIAlertController.alertControllerWithTitle(null, message, UIAlertControllerStyleAlert)
+  val alert = UIAlertController.alertControllerWithTitle(null, message, UIAlertControllerStyleAlert)
   alert.addAction(UIAlertAction.actionWithTitle(dismiss, UIAlertActionStyleDefault, null))
   topViewController()?.presentViewController(alert, animated = true, completion = null)
 }

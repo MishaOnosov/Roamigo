@@ -1,10 +1,8 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.ui.map
 
-import androidx.lifecycle.ViewModelProvider
-import kotlin.time.Clock
-import com.swent.roamigo.ui.trip.logWarning
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.location.DeviceLocation
@@ -12,8 +10,10 @@ import com.swent.roamigo.model.location.LocationDisabledException
 import com.swent.roamigo.model.location.LocationRepository
 import com.swent.roamigo.model.location.LocationSharingException
 import com.swent.roamigo.model.location.MemberLocation
+import com.swent.roamigo.ui.trip.logWarning
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds

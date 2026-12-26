@@ -1,8 +1,6 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.map
 
-import com.swent.roamigo.shared.resources.ic_social_close
-import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,13 +21,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.swent.roamigo.resources.C
 import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_social_close
 import com.swent.roamigo.shared.resources.trip_map_activity_directions
 import com.swent.roamigo.shared.resources.trip_map_activity_time
 import com.swent.roamigo.shared.resources.trip_map_date_time_range
@@ -39,10 +38,11 @@ import com.swent.roamigo.shared.resources.trip_map_stop_card
 import com.swent.roamigo.shared.resources.trip_map_stop_close
 import com.swent.roamigo.shared.resources.trip_map_suggestion_proposed_time
 import com.swent.roamigo.shared.resources.trip_map_time_range
-import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButtonMinHeight
 import com.swent.roamigo.ui.theme.Spacing
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /**
  * What the group knows about the selected [marker]: whether it is planned or only suggested, its
@@ -116,7 +116,8 @@ private fun StopDetails(marker: TripMarkerUiState) {
   val time =
       marker.start?.let { start ->
         val span = timeSpan(start, marker.end)
-        if (isSuggestion) stringResource(Res.string.trip_map_suggestion_proposed_time, span) else span
+        if (isSuggestion) stringResource(Res.string.trip_map_suggestion_proposed_time, span)
+        else span
       }
   Column(
       modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},

@@ -28,7 +28,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.shared.resources.Res
@@ -150,12 +149,13 @@ fun TripMapFrame(
           // is left to the map's logo: on a map too short for everything, the last banners are cut
           // instead of covering it.
           Column(
-              modifier = Modifier.fillMaxSize().padding(bottom = layout.logoAreaHeight).clipToBounds()
+              modifier =
+                  Modifier.fillMaxSize().padding(bottom = layout.logoAreaHeight).clipToBounds()
           ) {
             TripMapStatusBanners(
                 compact =
                     layout.mapHeight > 0.dp &&
-                      layout.mapHeight < COMPACT_BANNERS_MAP_HEIGHT * density.fontScale,
+                        layout.mapHeight < COMPACT_BANNERS_MAP_HEIGHT * density.fontScale,
                 readOnly = readOnly,
                 isSharing = isSharing,
                 isStartingSharing = isStartingSharing,
@@ -164,7 +164,9 @@ fun TripMapFrame(
                 isOffline = isOffline,
                 loaded = loaded,
                 modifier =
-                    Modifier.onSizeChanged { layout.bannersHeight = with(density) { it.height.toDp() } },
+                    Modifier.onSizeChanged {
+                      layout.bannersHeight = with(density) { it.height.toDp() }
+                    },
             )
             Box(
                 modifier =
@@ -260,4 +262,3 @@ private val COMPACT_BANNERS_MAP_HEIGHT = 360.dp
 
 /** From this font scale on, the sharing and Route buttons no longer fit next to each other. */
 private const val LARGE_FONT_SCALE = 1.3f
-

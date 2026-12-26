@@ -1,10 +1,6 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.map
 
-import com.swent.roamigo.shared.resources.ic_map_info
-import com.swent.roamigo.shared.resources.ic_social_close
-import org.jetbrains.compose.resources.vectorResource
-import com.swent.roamigo.ui.social.currentScreenLocale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,33 +33,37 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.model.destination.DestinationPhoto
+import com.swent.roamigo.model.time.DateFormatter
+import com.swent.roamigo.resources.C
 import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.trip_schedule_starts_in
-import com.swent.roamigo.shared.resources.world_map_days
 import com.swent.roamigo.shared.resources.destination_photo_info_description
+import com.swent.roamigo.shared.resources.ic_map_info
+import com.swent.roamigo.shared.resources.ic_social_close
+import com.swent.roamigo.shared.resources.trip_schedule_starts_in
 import com.swent.roamigo.shared.resources.trips_nav_trips
 import com.swent.roamigo.shared.resources.world_map_close_trip
 import com.swent.roamigo.shared.resources.world_map_date_range
+import com.swent.roamigo.shared.resources.world_map_days
 import com.swent.roamigo.shared.resources.world_map_open_trip
 import com.swent.roamigo.shared.resources.world_map_pair
 import com.swent.roamigo.shared.resources.world_map_show_all
 import com.swent.roamigo.shared.resources.world_map_status_in_progress
 import com.swent.roamigo.shared.resources.world_map_status_past
 import com.swent.roamigo.shared.resources.world_map_status_upcoming
-import com.swent.roamigo.model.destination.DestinationPhoto
-import com.swent.roamigo.model.time.DateFormatter
-import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
 import com.swent.roamigo.ui.components.markNotImplemented
+import com.swent.roamigo.ui.social.currentScreenLocale
 import com.swent.roamigo.ui.theme.Spacing
 import kotlin.time.Duration.Companion.days
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /**
  * One card per trip. Choosing a card shows that trip on the map.
@@ -184,7 +184,10 @@ fun SelectedTripCard(
               color = MaterialTheme.colorScheme.surface,
           ) {
             IconButton(onClick = onClose, modifier = Modifier.testTag(WorldMapTestTags.CLOSE)) {
-              Icon(vectorResource(Res.drawable.ic_social_close), stringResource(Res.string.world_map_close_trip))
+              Icon(
+                  vectorResource(Res.drawable.ic_social_close),
+                  stringResource(Res.string.world_map_close_trip),
+              )
             }
           }
         }
@@ -269,7 +272,12 @@ fun tripDates(marker: TripMarkerUiState, today: LocalDate): String? {
   val pattern = if (start.year == today.year && end.year == today.year) "d MMM" else "d MMM yyyy"
   val formatter = DateFormatter.ofPattern(pattern, locale)
   return if (start == end) formatter.format(start)
-  else stringResource(Res.string.world_map_date_range, formatter.format(start), formatter.format(end))
+  else
+      stringResource(
+          Res.string.world_map_date_range,
+          formatter.format(start),
+          formatter.format(end),
+      )
 }
 
 @Composable

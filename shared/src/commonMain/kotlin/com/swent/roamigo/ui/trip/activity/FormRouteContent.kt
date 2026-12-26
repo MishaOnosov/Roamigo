@@ -1,21 +1,21 @@
 // Implemented with assistance from OpenAI Codex.
 package com.swent.roamigo.ui.trip.activity
 
-import androidx.compose.runtime.saveable.Saver
-import org.jetbrains.compose.resources.stringResource
-import com.swent.roamigo.ui.trip.stringResource
-import com.swent.roamigo.ui.trip.TripText
-import com.swent.roamigo.ui.trip.TripBackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.activity_form_discard_title
 import com.swent.roamigo.ui.components.DiscardChangesDialog
+import com.swent.roamigo.ui.trip.TripBackHandler
+import com.swent.roamigo.ui.trip.TripText
+import com.swent.roamigo.ui.trip.stringResource
+import org.jetbrains.compose.resources.stringResource
 
 // Each opening has its own identity so callbacks cannot affect a later opening of the same overlay.
 /**

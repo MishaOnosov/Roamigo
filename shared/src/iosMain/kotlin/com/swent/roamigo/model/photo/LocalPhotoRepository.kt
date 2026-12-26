@@ -45,7 +45,7 @@ class LocalPhotoRepository(private val currentUserId: () -> String?) : PhotoRepo
   // Only file names are stored: iOS moves the app's folder when the app is updated.
   private val folder: String =
       (NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, true).first()
-              as String) + "/photos"
+          as String) + "/photos"
 
   init {
     createFolder()
@@ -103,8 +103,8 @@ class LocalPhotoRepository(private val currentUserId: () -> String?) : PhotoRepo
 
   private fun detailsOf(name: String): Details? {
     val lines =
-        NSString.stringWithContentsOfFile("$folder/$name", NSUTF8StringEncoding, null)
-            ?.split('\n') ?: return null
+        NSString.stringWithContentsOfFile("$folder/$name", NSUTF8StringEncoding, null)?.split('\n')
+            ?: return null
     if (lines.size < 5) return null
     return Details(
         id = name.removeSuffix(DETAILS_SUFFIX),

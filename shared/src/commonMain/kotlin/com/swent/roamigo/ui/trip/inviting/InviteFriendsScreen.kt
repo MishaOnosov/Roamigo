@@ -1,20 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.inviting
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.direct_invite_friends_description
-import com.swent.roamigo.shared.resources.direct_invite_full
-import com.swent.roamigo.shared.resources.direct_invite_member
-import com.swent.roamigo.shared.resources.direct_invite_no_friends
-import com.swent.roamigo.shared.resources.direct_invite_pending
-import com.swent.roamigo.shared.resources.direct_invite_profiles_partial
-import com.swent.roamigo.shared.resources.direct_invite_profiles_unavailable
-import com.swent.roamigo.shared.resources.direct_invite_revoke
-import com.swent.roamigo.shared.resources.direct_invite_revoke_for
-import com.swent.roamigo.shared.resources.direct_invite_send_to
-import com.swent.roamigo.shared.resources.direct_invite_working
-import com.swent.roamigo.shared.resources.friends_unknown_traveler
-import com.swent.roamigo.shared.resources.home_trips_invite
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,7 +20,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -51,8 +36,23 @@ import com.swent.roamigo.model.trip.inviting.DirectInvitationKey
 import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.direct_invite_friends_description
+import com.swent.roamigo.shared.resources.direct_invite_full
+import com.swent.roamigo.shared.resources.direct_invite_member
+import com.swent.roamigo.shared.resources.direct_invite_no_friends
+import com.swent.roamigo.shared.resources.direct_invite_pending
+import com.swent.roamigo.shared.resources.direct_invite_profiles_partial
+import com.swent.roamigo.shared.resources.direct_invite_profiles_unavailable
+import com.swent.roamigo.shared.resources.direct_invite_revoke
+import com.swent.roamigo.shared.resources.direct_invite_revoke_for
+import com.swent.roamigo.shared.resources.direct_invite_send_to
+import com.swent.roamigo.shared.resources.direct_invite_working
+import com.swent.roamigo.shared.resources.friends_unknown_traveler
+import com.swent.roamigo.shared.resources.home_trips_invite
 import com.swent.roamigo.ui.friends.InitialAvatar
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 private val inviteAvatarSize = 36.dp
 

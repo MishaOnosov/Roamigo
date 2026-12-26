@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
-import kotlin.math.PI
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlinx.cinterop.BetaInteropApi
@@ -25,6 +24,7 @@ import platform.MapKit.MKAnnotationView
 import platform.MapKit.MKCoordinateRegionMake
 import platform.MapKit.MKCoordinateSpanMake
 import platform.MapKit.MKFeatureDisplayPriorityRequired
+import platform.MapKit.MKFeatureVisibility
 import platform.MapKit.MKMapPointForCoordinate
 import platform.MapKit.MKMapRectMake
 import platform.MapKit.MKMapView
@@ -43,7 +43,7 @@ import platform.UIKit.UITapGestureRecognizer
 import platform.UIKit.UIView
 import platform.darwin.NSObject
 
-/** One pin of an [AppleMap]. [title] is written under it and read out by VoiceOver. */
+/** One pin of an [AppleMap]. [title] is read out by VoiceOver, and written under it if asked. */
 internal data class MapPin(
     val id: String,
     val latitude: Double,
@@ -52,6 +52,7 @@ internal data class MapPin(
     val color: Color,
     val glyph: String? = null,
     val glyphColor: Color = Color.White,
+    val showsTitle: Boolean = true,
 )
 
 /**
@@ -186,7 +187,8 @@ private class MapController :
   }
 
   fun moveTo(camera: MapCamera?) {
-    // While the camera is the user's, the last target is forgotten, so going back to it moves again.
+    // While the camera is the user's, the last target is forgotten, so going back to it moves
+    // again.
     if (camera == null) moved = null
     target = camera
     applyCamera()
@@ -267,6 +269,9 @@ private class MapController :
     marker.markerTintColor = annotation.pin.color.toUIColor()
     marker.glyphTintColor = annotation.pin.glyphColor.toUIColor()
     marker.glyphText = annotation.pin.glyph
+    marker.titleVisibility =
+        if (annotation.pin.showsTitle) MKFeatureVisibility.MKFeatureVisibilityAdaptive
+        else MKFeatureVisibility.MKFeatureVisibilityHidden
     // MapKit would otherwise hide pins that are close together.
     marker.displayPriority = MKFeatureDisplayPriorityRequired
     marker.canShowCallout = false
@@ -295,9 +300,9 @@ private class MapController :
   fun onLongPress(recognizer: UIGestureRecognizer) {
     val onLongPress = events.onLongPress ?: return
     if (recognizer.state != UIGestureRecognizerStateBegan) return
-    view
-        .convertPoint(recognizer.locationInView(view), toCoordinateFromView = view)
-        .useContents { onLongPress(latitude, longitude) }
+    view.convertPoint(recognizer.locationInView(view), toCoordinateFromView = view).useContents {
+      onLongPress(latitude, longitude)
+    }
   }
 
   @ObjCAction

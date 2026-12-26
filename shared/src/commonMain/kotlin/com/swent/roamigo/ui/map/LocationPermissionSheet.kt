@@ -1,8 +1,8 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.map
 
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.Composable
+import com.swent.roamigo.resources.C
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.trip_map_location_blocked_description
 import com.swent.roamigo.shared.resources.trip_map_location_blocked_open_settings
@@ -14,9 +14,9 @@ import com.swent.roamigo.shared.resources.trip_map_location_not_now
 import com.swent.roamigo.shared.resources.trip_map_location_rationale_continue
 import com.swent.roamigo.shared.resources.trip_map_location_rationale_description
 import com.swent.roamigo.shared.resources.trip_map_location_rationale_title
-import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.PermissionBottomSheet
 import com.swent.roamigo.ui.components.PermissionSheetContent
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The location permission sheet matching [sheet], or nothing for [LocationPermissionSheet.None].

@@ -1,7 +1,6 @@
 // Implemented with assistance from OpenAI Codex.
 package com.swent.roamigo.ui.trip.suggestion
 
-import com.swent.roamigo.ui.trip.TripText
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.suggestion_already_saved
 import com.swent.roamigo.shared.resources.suggestion_conflict
@@ -15,6 +14,7 @@ import com.swent.roamigo.shared.resources.suggestion_sign_in
 import com.swent.roamigo.shared.resources.suggestion_trip_check_failed
 import com.swent.roamigo.shared.resources.suggestion_trip_unwritable
 import com.swent.roamigo.shared.resources.suggestion_unknown
+import com.swent.roamigo.ui.trip.TripText
 import com.swent.roamigo.ui.trip.activity.ActivityFormError
 import com.swent.roamigo.ui.trip.activity.ActivityFormField
 import com.swent.roamigo.ui.trip.activity.ActivityFormTrip

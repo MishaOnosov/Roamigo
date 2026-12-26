@@ -1,8 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.components
 
-import org.jetbrains.compose.resources.StringResource
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,10 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.resources.C
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.trip_add_activity
 import com.swent.roamigo.shared.resources.trip_add_activity_hint
@@ -37,9 +35,11 @@ import com.swent.roamigo.shared.resources.trip_add_suggestion
 import com.swent.roamigo.shared.resources.trip_add_suggestion_hint
 import com.swent.roamigo.shared.resources.trip_add_vote
 import com.swent.roamigo.shared.resources.trip_add_vote_hint
-import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.IconTile
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripIcons
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The single entry point for adding something to a trip. Each choice closes the sheet first, so

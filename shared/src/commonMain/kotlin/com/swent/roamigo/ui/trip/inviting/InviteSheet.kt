@@ -1,31 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.inviting
 
-import com.swent.roamigo.ui.social.currentScreenLocale
-import kotlin.random.Random
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.direct_invite_title
-import com.swent.roamigo.shared.resources.invite_cancel
-import com.swent.roamigo.shared.resources.invite_code_label
-import com.swent.roamigo.shared.resources.invite_copied
-import com.swent.roamigo.shared.resources.invite_copy_code
-import com.swent.roamigo.shared.resources.invite_description
-import com.swent.roamigo.shared.resources.invite_description_until
-import com.swent.roamigo.shared.resources.invite_failed
-import com.swent.roamigo.shared.resources.invite_friends_tab
-import com.swent.roamigo.shared.resources.invite_new_link
-import com.swent.roamigo.shared.resources.invite_not_allowed
-import com.swent.roamigo.shared.resources.invite_retry
-import com.swent.roamigo.shared.resources.invite_share
-import com.swent.roamigo.shared.resources.invite_share_message
-import com.swent.roamigo.shared.resources.invite_stop
-import com.swent.roamigo.shared.resources.invite_stop_confirm
-import com.swent.roamigo.shared.resources.invite_stop_failed
-import com.swent.roamigo.shared.resources.invite_stop_message
-import com.swent.roamigo.shared.resources.invite_stop_title
-import com.swent.roamigo.shared.resources.invite_stopped
-import com.swent.roamigo.shared.resources.invite_title
-import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,11 +38,37 @@ import com.swent.roamigo.model.time.DateStyle
 import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.direct_invite_title
+import com.swent.roamigo.shared.resources.invite_cancel
+import com.swent.roamigo.shared.resources.invite_code_label
+import com.swent.roamigo.shared.resources.invite_copied
+import com.swent.roamigo.shared.resources.invite_copy_code
+import com.swent.roamigo.shared.resources.invite_description
+import com.swent.roamigo.shared.resources.invite_description_until
+import com.swent.roamigo.shared.resources.invite_failed
+import com.swent.roamigo.shared.resources.invite_friends_tab
+import com.swent.roamigo.shared.resources.invite_new_link
+import com.swent.roamigo.shared.resources.invite_not_allowed
+import com.swent.roamigo.shared.resources.invite_retry
+import com.swent.roamigo.shared.resources.invite_share
+import com.swent.roamigo.shared.resources.invite_share_message
+import com.swent.roamigo.shared.resources.invite_stop
+import com.swent.roamigo.shared.resources.invite_stop_confirm
+import com.swent.roamigo.shared.resources.invite_stop_failed
+import com.swent.roamigo.shared.resources.invite_stop_message
+import com.swent.roamigo.shared.resources.invite_stop_title
+import com.swent.roamigo.shared.resources.invite_stopped
+import com.swent.roamigo.shared.resources.invite_title
 import com.swent.roamigo.ui.components.DestructiveConfirmationDialog
 import com.swent.roamigo.ui.components.DestructiveTextButton
+import com.swent.roamigo.ui.social.currentScreenLocale
 import com.swent.roamigo.ui.theme.Spacing
+import kotlin.random.Random
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val sheetCornerRadius = 28.dp
 private val codeCornerRadius = 12.dp

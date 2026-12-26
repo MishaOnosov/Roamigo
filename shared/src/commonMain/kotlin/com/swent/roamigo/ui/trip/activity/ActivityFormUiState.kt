@@ -1,7 +1,9 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.activity
 
-import com.swent.roamigo.ui.trip.TripText
+import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.place.PlaceSearchAreaState
+import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.activity_form_error_description_too_long
 import com.swent.roamigo.shared.resources.activity_form_error_end_before_start
@@ -17,9 +19,7 @@ import com.swent.roamigo.shared.resources.activity_form_failure_permission
 import com.swent.roamigo.shared.resources.activity_form_failure_removed
 import com.swent.roamigo.shared.resources.activity_form_failure_unknown
 import com.swent.roamigo.shared.resources.suggestion_missing_date
-import com.swent.roamigo.model.TripLocation
-import com.swent.roamigo.model.place.PlaceSearchAreaState
-import com.swent.roamigo.model.trip.Activity
+import com.swent.roamigo.ui.trip.TripText
 import kotlin.time.Duration
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -47,8 +47,7 @@ sealed interface ActivityFormMode {
 data class ActivityFormTrip(val name: String, val startDate: LocalDate, val endDate: LocalDate)
 
 /** Whether [date] falls between the first and last trip days, inclusive. */
-operator fun ActivityFormTrip.contains(date: LocalDate): Boolean =
-    date in startDate..endDate
+operator fun ActivityFormTrip.contains(date: LocalDate): Boolean = date in startDate..endDate
 
 /**
  * The values the user can change in the form.
@@ -122,7 +121,10 @@ enum class ActivityFormError(val field: ActivityFormField, val message: TripText
   MISSING_DATE(ActivityFormField.DATE, TripText(Res.string.suggestion_missing_date)),
 
   /** The activity would end before it starts. */
-  END_BEFORE_START(ActivityFormField.DURATION, TripText(Res.string.activity_form_error_end_before_start)),
+  END_BEFORE_START(
+      ActivityFormField.DURATION,
+      TripText(Res.string.activity_form_error_end_before_start),
+  ),
 }
 
 /**

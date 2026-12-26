@@ -1,14 +1,9 @@
 // Implemented with assistance from OpenAI Codex.
 package com.swent.roamigo.ui.trip.suggestion
 
-import com.swent.roamigo.ui.trip.stringResource
-import com.swent.roamigo.ui.trip.TripText
-import com.swent.roamigo.ui.trip.rememberTripDayFormatter
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.activity_form_description_placeholder
 import com.swent.roamigo.shared.resources.activity_form_outside_trip
@@ -26,6 +21,8 @@ import com.swent.roamigo.shared.resources.suggestion_time
 import com.swent.roamigo.shared.resources.suggestion_trip_context
 import com.swent.roamigo.shared.resources.trip_add_suggestion
 import com.swent.roamigo.shared.resources.trip_add_suggestion_hint
+import com.swent.roamigo.ui.trip.TripIcons
+import com.swent.roamigo.ui.trip.TripText
 import com.swent.roamigo.ui.trip.activity.ActivityFormContent
 import com.swent.roamigo.ui.trip.activity.ActivityFormDateField
 import com.swent.roamigo.ui.trip.activity.ActivityFormField
@@ -34,6 +31,9 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormTimeField
 import com.swent.roamigo.ui.trip.activity.FormTextField
 import com.swent.roamigo.ui.trip.activity.OutsideTripWarning
 import com.swent.roamigo.ui.trip.activity.PickerField
+import com.swent.roamigo.ui.trip.rememberTripDayFormatter
+import com.swent.roamigo.ui.trip.stringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Renders one suggestion draft and forwards actions to the caller. */
 @Composable

@@ -59,7 +59,9 @@ private fun sampleTrip(
         createdAt = (start - 30.days).toFirebaseTimestamp(),
     )
 
-/** Adds trips that are over, for the history and the explored world. Adding twice changes nothing. */
+/**
+ * Adds trips that are over, for the history and the explored world. Adding twice changes nothing.
+ */
 fun DemoTripStore.addPastTrips(now: Instant = Clock.System.now()) {
   val everyone = listOf(DemoUser.uid, "demo-friend", "demo-friend-2")
   val past =

@@ -39,8 +39,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** A little above the repository's own limit, which this only backs up. */
-const val PLACE_REQUEST_TIMEOUT_MILLIS =
-    PLACE_REQUEST_TIMEOUT_SECONDS * 1_000L + 3_000L
+const val PLACE_REQUEST_TIMEOUT_MILLIS = PLACE_REQUEST_TIMEOUT_SECONDS * 1_000L + 3_000L
 
 /**
  * Owns one picker draft. No candidate or in-flight operation is restored across provider sessions.

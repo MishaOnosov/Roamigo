@@ -1,10 +1,5 @@
 package com.swent.roamigo.ui.trip.history.components
 
-import com.swent.roamigo.ui.trip.TripIcons
-import com.swent.roamigo.ui.trip.englishDateLocale
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.trip_history_unknown_destination
-import com.swent.roamigo.shared.resources.trips_traveler_count
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,16 +16,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_history_unknown_destination
+import com.swent.roamigo.shared.resources.trips_traveler_count
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripIcons
+import com.swent.roamigo.ui.trip.englishDateLocale
 import com.swent.roamigo.ui.trip.history.TripHistoryItemUiModel
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Displays a clickable completed trip with its destinations, dates, and travelers. */
 @Composable

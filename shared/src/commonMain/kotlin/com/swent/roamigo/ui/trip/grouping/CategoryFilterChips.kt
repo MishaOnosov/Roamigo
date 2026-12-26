@@ -1,8 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.grouping
 
-import com.swent.roamigo.ui.trip.stringResource
-import com.swent.roamigo.ui.trip.TripText
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -16,7 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
+import com.swent.roamigo.model.place.ActivityCategory
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.category_all
 import com.swent.roamigo.shared.resources.category_food_and_drink
@@ -26,8 +24,10 @@ import com.swent.roamigo.shared.resources.category_other
 import com.swent.roamigo.shared.resources.category_parks_and_nature
 import com.swent.roamigo.shared.resources.category_shopping
 import com.swent.roamigo.shared.resources.category_sights
-import com.swent.roamigo.model.place.ActivityCategory
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripText
+import com.swent.roamigo.ui.trip.stringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * One row of chips, "All" then each of [categories], that scrolls sideways. [selected] is `null`

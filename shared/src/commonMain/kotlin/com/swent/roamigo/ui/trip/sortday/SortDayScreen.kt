@@ -1,9 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.sortday
 
-import com.swent.roamigo.ui.image.RemoteImage
-import com.swent.roamigo.ui.trip.rememberTripTimeFormatter
-import com.swent.roamigo.ui.trip.rememberTripDayFormatter
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,19 +26,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.sort_day_failed
 import com.swent.roamigo.shared.resources.close
 import com.swent.roamigo.shared.resources.itinerary_retry
 import com.swent.roamigo.shared.resources.sort_day_apply
 import com.swent.roamigo.shared.resources.sort_day_explanation
+import com.swent.roamigo.shared.resources.sort_day_failed
 import com.swent.roamigo.shared.resources.sort_day_keep
 import com.swent.roamigo.shared.resources.sort_day_stays_first
 import com.swent.roamigo.shared.resources.sort_day_title
@@ -50,8 +45,13 @@ import com.swent.roamigo.shared.resources.sort_day_unavailable
 import com.swent.roamigo.shared.resources.sort_day_unchanged
 import com.swent.roamigo.shared.resources.sort_day_was
 import com.swent.roamigo.ui.components.PrimaryButton
+import com.swent.roamigo.ui.image.RemoteImage
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.rememberTripDayFormatter
+import com.swent.roamigo.ui.trip.rememberTripTimeFormatter
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of [SortDayScreen]. */
 object SortDayTestTags {

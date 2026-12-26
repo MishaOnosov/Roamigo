@@ -1,11 +1,11 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.inviting
 
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.swent.roamigo.model.trip.inviting.InvitationException
 import com.swent.roamigo.model.trip.inviting.InvitationPreview
 import com.swent.roamigo.model.trip.inviting.TripInvitationService

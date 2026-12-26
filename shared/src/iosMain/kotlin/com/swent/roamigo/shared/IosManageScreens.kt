@@ -107,10 +107,9 @@ internal fun NavGraphBuilder.manageScreens(
     navController.navigate("authentication") { popUpTo("trips") { inclusive = true } }
   }
   fun userId() = dependencies.authRepository.getCurrentUser()?.uid.orEmpty()
-  val countries =
-      VisitedCountryCounts {
-        VisitedCountryRepository(dependencies.tripRepository, { it.countryCode }).visitCounts()
-      }
+  val countries = VisitedCountryCounts {
+    VisitedCountryRepository(dependencies.tripRepository, { it.countryCode }).visitCounts()
+  }
   val background: @Composable () -> Modifier = {
     Modifier.background(MaterialTheme.colorScheme.background).statusBarsPadding()
   }

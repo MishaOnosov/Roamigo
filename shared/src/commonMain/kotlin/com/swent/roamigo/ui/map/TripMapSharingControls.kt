@@ -1,10 +1,6 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.ui.map
 
-import com.swent.roamigo.shared.resources.ic_map_location_on_outline
-import com.swent.roamigo.shared.resources.ic_map_location_off_outline
-import org.jetbrains.compose.resources.vectorResource
-import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,14 +37,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.resources.C
 import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_map_location_off_outline
+import com.swent.roamigo.shared.resources.ic_map_location_on_outline
 import com.swent.roamigo.shared.resources.trip_map_my_location
 import com.swent.roamigo.shared.resources.trip_map_pause_sharing
 import com.swent.roamigo.shared.resources.trip_map_retry_activities
@@ -62,13 +60,15 @@ import com.swent.roamigo.shared.resources.trip_map_sharing_starting_button
 import com.swent.roamigo.shared.resources.trip_map_sharing_starting_title
 import com.swent.roamigo.shared.resources.trip_map_show_all_locations
 import com.swent.roamigo.shared.resources.trip_map_turn_on_sharing
-import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.components.TripActionButtonPadding
 import com.swent.roamigo.ui.theme.MyLocationBlue
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.theme.Success
 import com.swent.roamigo.ui.theme.Warning
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 val MyLocationDotSize = 18.dp
 val MyLocationDotBorderWidth = 3.dp
@@ -229,7 +229,9 @@ fun SharingChip(
       ) {
         Box(contentAlignment = Alignment.Center) {
           Icon(
-              imageVector = if (isOff) vectorResource(Res.drawable.ic_map_location_off_outline) else vectorResource(Res.drawable.ic_map_location_on_outline),
+              imageVector =
+                  if (isOff) vectorResource(Res.drawable.ic_map_location_off_outline)
+                  else vectorResource(Res.drawable.ic_map_location_on_outline),
               contentDescription = null,
               modifier = Modifier.size(18.dp),
               tint =
@@ -324,7 +326,8 @@ private fun SharingButton(
     } else {
       Text(
           stringResource(
-              if (isSharing) Res.string.trip_map_pause_sharing else Res.string.trip_map_turn_on_sharing
+              if (isSharing) Res.string.trip_map_pause_sharing
+              else Res.string.trip_map_turn_on_sharing
           )
       )
     }

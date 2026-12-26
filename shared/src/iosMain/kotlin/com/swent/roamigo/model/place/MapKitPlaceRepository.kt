@@ -81,8 +81,8 @@ class MapKitPlaceRepository : PlaceRepository {
           when {
             response != null -> result.resume(response.mapItems.filterIsInstance<MKMapItem>())
             // Nothing matching is reported as an error.
-            error?.domain == MKErrorDomain &&
-                error?.code == MKErrorPlacemarkNotFound.toLong() -> result.resume(emptyList())
+            error?.domain == MKErrorDomain && error?.code == MKErrorPlacemarkNotFound.toLong() ->
+                result.resume(emptyList())
             else ->
                 result.resumeWithException(
                     PlaceSearchException.Unavailable(error?.localizedDescription.orEmpty())

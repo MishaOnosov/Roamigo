@@ -33,12 +33,11 @@ internal fun hasCameraPermission(): Boolean =
         AVAuthorizationStatusAuthorized
 
 /** Asks for the camera. iOS only asks once; later calls return the standing answer at once. */
-internal suspend fun requestCameraPermission(): Boolean =
-    suspendCancellableCoroutine { answer ->
-      AVCaptureDevice.requestAccessForMediaType(AVMediaTypeVideo) { granted ->
-        dispatch_async(dispatch_get_main_queue()) { answer.resume(granted) }
-      }
-    }
+internal suspend fun requestCameraPermission(): Boolean = suspendCancellableCoroutine { answer ->
+  AVCaptureDevice.requestAccessForMediaType(AVMediaTypeVideo) { granted ->
+    dispatch_async(dispatch_get_main_queue()) { answer.resume(granted) }
+  }
+}
 
 // UIKit holds these delegates weakly, so the one in use is kept here.
 private var activeDelegate: NSObject? = null
@@ -62,9 +61,7 @@ internal fun openCamera(onTaken: (UIImage?) -> Unit): Boolean {
 }
 
 private class CameraDelegate(private val onTaken: (UIImage?) -> Unit) :
-    NSObject(),
-    UIImagePickerControllerDelegateProtocol,
-    UINavigationControllerDelegateProtocol {
+    NSObject(), UIImagePickerControllerDelegateProtocol, UINavigationControllerDelegateProtocol {
   override fun imagePickerController(
       picker: UIImagePickerController,
       didFinishPickingMediaWithInfo: Map<Any?, *>,

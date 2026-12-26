@@ -1,8 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.map
 
-import com.swent.roamigo.shared.resources.ic_map_place_outline
-import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,16 +17,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.ic_social_map_marker
-import com.swent.roamigo.shared.resources.trip_map_suggestion_marker_description
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.hasValidCoordinates
 import com.swent.roamigo.model.time.toLocalDate
@@ -37,11 +30,18 @@ import com.swent.roamigo.model.toLocalDateTime
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.Trip
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_map_place_outline
+import com.swent.roamigo.shared.resources.ic_social_map_marker
+import com.swent.roamigo.shared.resources.trip_map_suggestion_marker_description
 import com.swent.roamigo.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /** Test tags for identifying trip markers in UI tests. */
 object TripMarkerTestTags {
@@ -232,7 +232,11 @@ fun TripPin(isOutlined: Boolean, modifier: Modifier = Modifier) {
         tint = if (isOutlined) Color.White else MAP_PIN_COLOR,
     )
     if (isOutlined) {
-      Icon(imageVector = vectorResource(Res.drawable.ic_map_place_outline), contentDescription = null, tint = MAP_PIN_COLOR)
+      Icon(
+          imageVector = vectorResource(Res.drawable.ic_map_place_outline),
+          contentDescription = null,
+          tint = MAP_PIN_COLOR,
+      )
     }
   }
 }

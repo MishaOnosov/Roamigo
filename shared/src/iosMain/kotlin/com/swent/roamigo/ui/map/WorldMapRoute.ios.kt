@@ -85,6 +85,8 @@ private fun WorldAppleMap(state: WorldMapViewState) {
           longitude = first.longitude,
           title = worldPinText(cluster, state.today).description,
           color = Lagoon,
+          // The description is a sentence for VoiceOver, too long to print on the map.
+          showsTitle = false,
           glyph = if (count > 1) count.toString() else first.title.take(1).uppercase(),
       )
     }

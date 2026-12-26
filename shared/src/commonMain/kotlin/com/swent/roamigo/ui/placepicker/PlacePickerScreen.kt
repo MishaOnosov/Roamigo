@@ -1,10 +1,6 @@
 // Implemented with assistance from OpenAI Codex.
 package com.swent.roamigo.ui.placepicker
 
-import com.swent.roamigo.shared.resources.ic_social_arrow_back
-import org.jetbrains.compose.resources.vectorResource
-import org.jetbrains.compose.resources.StringResource
-import com.swent.roamigo.ui.social.currentScreenLocale
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,8 +36,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -51,9 +45,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.ui.image.RemoteImage
+import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.place.MAX_PLACE_QUERY_LENGTH
+import com.swent.roamigo.model.place.MIN_PLACE_QUERY_LENGTH
+import com.swent.roamigo.model.place.PlaceCandidate
+import com.swent.roamigo.model.place.PlacePhoto
+import com.swent.roamigo.model.place.PopularPlace
 import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.place_picker_short_query
+import com.swent.roamigo.shared.resources.ic_social_arrow_back
 import com.swent.roamigo.shared.resources.place_picker_attribution
 import com.swent.roamigo.shared.resources.place_picker_cancel
 import com.swent.roamigo.shared.resources.place_picker_choose_on_map
@@ -78,17 +77,18 @@ import com.swent.roamigo.shared.resources.place_picker_search
 import com.swent.roamigo.shared.resources.place_picker_search_everywhere
 import com.swent.roamigo.shared.resources.place_picker_searching
 import com.swent.roamigo.shared.resources.place_picker_selected
+import com.swent.roamigo.shared.resources.place_picker_short_query
 import com.swent.roamigo.shared.resources.place_picker_title
 import com.swent.roamigo.shared.resources.place_picker_unavailable
 import com.swent.roamigo.shared.resources.place_picker_view_on_map
-import com.swent.roamigo.model.TripLocation
-import com.swent.roamigo.model.place.MAX_PLACE_QUERY_LENGTH
-import com.swent.roamigo.model.place.MIN_PLACE_QUERY_LENGTH
-import com.swent.roamigo.model.place.PlaceCandidate
-import com.swent.roamigo.model.place.PlacePhoto
-import com.swent.roamigo.model.place.PopularPlace
 import com.swent.roamigo.ui.components.PrimaryButton
+import com.swent.roamigo.ui.image.RemoteImage
+import com.swent.roamigo.ui.social.currentScreenLocale
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /** Renders picker state and forwards actions without owning the caller's draft. */
 @Composable

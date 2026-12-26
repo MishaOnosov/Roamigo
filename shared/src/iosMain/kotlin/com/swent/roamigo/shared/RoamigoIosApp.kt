@@ -286,9 +286,7 @@ private fun NavGraphBuilder.tripScreens(
   composable(IosRoute.TRIP_READY) { entry ->
     val tripId = entry.arguments?.read { getString("tripId") }.orEmpty()
     val notImplemented = rememberNotImplementedAction()
-    val openTrip = {
-      navController.navigate(IosRoute.trip(tripId)) { popUpTo(IosRoute.TRIPS) }
-    }
+    val openTrip = { navController.navigate(IosRoute.trip(tripId)) { popUpTo(IosRoute.TRIPS) } }
     TripReadyRoute(
         tripRepository = dependencies.tripRepository,
         tripId = tripId,

@@ -1,8 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.map
 
-import com.swent.roamigo.shared.resources.ic_map_public
-import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -54,6 +52,7 @@ import androidx.compose.ui.unit.min
 import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.heatmap_country_count
+import com.swent.roamigo.shared.resources.ic_map_public
 import com.swent.roamigo.shared.resources.trip_map_empty
 import com.swent.roamigo.shared.resources.trip_map_load_error
 import com.swent.roamigo.shared.resources.trip_map_loading
@@ -74,6 +73,7 @@ import com.swent.roamigo.ui.trip.rememberLocalDate
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /** What the frame of the world map tells the map inside it. */
 class WorldMapViewState(
@@ -155,7 +155,10 @@ fun TripOverviewMapContent(
       uiState.markers
           .filter { it.tripId in uiState.groupTripIds }
           .takeIf { it.size > 1 && !canSeparate(it) }
-  TripBackHandler(enabled = selected != null || uiState.groupTripIds.isNotEmpty(), onBack = onCloseTrip)
+  TripBackHandler(
+      enabled = selected != null || uiState.groupTripIds.isNotEmpty(),
+      onBack = onCloseTrip,
+  )
   Scaffold(
       modifier = modifier,
       bottomBar = {
@@ -324,7 +327,10 @@ private fun WorldMapArea(
               },
               modifier = Modifier.testTag(WorldMapTestTags.SHOW_ALL),
           ) {
-            Icon(vectorResource(Res.drawable.ic_map_public), stringResource(Res.string.world_map_show_all))
+            Icon(
+                vectorResource(Res.drawable.ic_map_public),
+                stringResource(Res.string.world_map_show_all),
+            )
           }
         }
       }

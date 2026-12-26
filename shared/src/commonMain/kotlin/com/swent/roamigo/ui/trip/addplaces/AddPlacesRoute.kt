@@ -1,8 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.addplaces
 
-import org.jetbrains.compose.resources.stringResource
-import com.swent.roamigo.ui.trip.TripBackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,9 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.add_places_discard_message
-import com.swent.roamigo.shared.resources.add_places_discard_title
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.place.PlaceRepository
@@ -24,10 +19,15 @@ import com.swent.roamigo.model.place.PopularPlaceRepository
 import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.activity.ActivityRepository
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.add_places_discard_message
+import com.swent.roamigo.shared.resources.add_places_discard_title
 import com.swent.roamigo.ui.components.DiscardChangesDialog
+import com.swent.roamigo.ui.trip.TripBackHandler
 import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
 import com.swent.roamigo.ui.trip.activity.ActivityTimeDialog
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Connects the grid for adding several places to its repositories.

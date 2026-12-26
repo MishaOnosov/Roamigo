@@ -1,13 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.inviting
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.invite_cancel
-import com.swent.roamigo.shared.resources.join_code_error
-import com.swent.roamigo.shared.resources.join_code_hint
-import com.swent.roamigo.shared.resources.join_code_label
-import com.swent.roamigo.shared.resources.join_code_submit
-import com.swent.roamigo.shared.resources.join_code_title
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
@@ -21,9 +14,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import com.swent.roamigo.model.trip.inviting.InvitationLinks
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.invite_cancel
+import com.swent.roamigo.shared.resources.join_code_error
+import com.swent.roamigo.shared.resources.join_code_hint
+import com.swent.roamigo.shared.resources.join_code_label
+import com.swent.roamigo.shared.resources.join_code_submit
+import com.swent.roamigo.shared.resources.join_code_title
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Asks for an invitation link or code, for when a messaging app did not make the link clickable.

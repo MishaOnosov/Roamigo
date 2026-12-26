@@ -1,8 +1,6 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.ui.map
 
-import com.swent.roamigo.shared.resources.ic_map_cloud_off
-import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -23,13 +21,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import com.swent.roamigo.resources.C
 import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_map_cloud_off
 import com.swent.roamigo.shared.resources.trip_map_offline
 import com.swent.roamigo.shared.resources.trip_map_photos_empty
 import com.swent.roamigo.shared.resources.trip_map_photos_error
@@ -38,9 +37,10 @@ import com.swent.roamigo.shared.resources.trip_map_retry
 import com.swent.roamigo.shared.resources.trip_map_trip_load_error
 import com.swent.roamigo.shared.resources.trip_map_trip_loading
 import com.swent.roamigo.shared.resources.trip_unavailable_offline
-import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.theme.Warning
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /**
  * The banners stacked at the top of the map, in their own column placed above the status overlays
@@ -106,7 +106,8 @@ fun TripMapStatusBanners(
 fun PhotosStatusPill(state: PhotosLoadState, hasMarkers: Boolean) {
   val (tag, text) =
       when (state) {
-        PhotosLoadState.LOADING -> C.Tag.trip_map_photos_loading to Res.string.trip_map_photos_loading
+        PhotosLoadState.LOADING ->
+            C.Tag.trip_map_photos_loading to Res.string.trip_map_photos_loading
         PhotosLoadState.ERROR -> C.Tag.trip_map_photos_error to Res.string.trip_map_photos_error
         PhotosLoadState.LOADED ->
             if (hasMarkers) return
@@ -155,7 +156,11 @@ fun OfflineBanner() {
         horizontalArrangement = Arrangement.spacedBy(Spacing.small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-      Icon(imageVector = vectorResource(Res.drawable.ic_map_cloud_off), contentDescription = null, tint = Warning)
+      Icon(
+          imageVector = vectorResource(Res.drawable.ic_map_cloud_off),
+          contentDescription = null,
+          tint = Warning,
+      )
       Text(
           text = stringResource(Res.string.trip_map_offline),
           style = MaterialTheme.typography.bodySmall,

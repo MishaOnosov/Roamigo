@@ -80,20 +80,19 @@ fun formDraft(
     ActivityDraft(name.trim(), description.trim().ifEmpty { null }, location, start, end)
 
 /** Maps domain violations to fields, distinguishing a missing place from an invalid selection. */
-fun List<ActivityDraftError>.toFormErrors(placeChosen: Boolean): List<ActivityFormError> =
-    map {
-      when (it) {
-        ActivityDraftError.BlankName -> ActivityFormError.BLANK_NAME
-        ActivityDraftError.NameTooLong -> ActivityFormError.NAME_TOO_LONG
-        ActivityDraftError.DescriptionTooLong -> ActivityFormError.DESCRIPTION_TOO_LONG
-        ActivityDraftError.BlankLocationName,
-        ActivityDraftError.LocationNameTooLong,
-        ActivityDraftError.InvalidLocationCoordinates ->
-            if (placeChosen) ActivityFormError.INVALID_PLACE else ActivityFormError.MISSING_PLACE
-        // The form never sets an end without a start, so both mean the start is missing.
-        ActivityDraftError.MissingStartTime,
-        ActivityDraftError.EndWithoutStart -> ActivityFormError.MISSING_TIME
-        ActivityDraftError.EndBeforeStart -> ActivityFormError.END_BEFORE_START
-      }
-    }
+fun List<ActivityDraftError>.toFormErrors(placeChosen: Boolean): List<ActivityFormError> = map {
+  when (it) {
+    ActivityDraftError.BlankName -> ActivityFormError.BLANK_NAME
+    ActivityDraftError.NameTooLong -> ActivityFormError.NAME_TOO_LONG
+    ActivityDraftError.DescriptionTooLong -> ActivityFormError.DESCRIPTION_TOO_LONG
+    ActivityDraftError.BlankLocationName,
+    ActivityDraftError.LocationNameTooLong,
+    ActivityDraftError.InvalidLocationCoordinates ->
+        if (placeChosen) ActivityFormError.INVALID_PLACE else ActivityFormError.MISSING_PLACE
+    // The form never sets an end without a start, so both mean the start is missing.
+    ActivityDraftError.MissingStartTime,
+    ActivityDraftError.EndWithoutStart -> ActivityFormError.MISSING_TIME
+    ActivityDraftError.EndBeforeStart -> ActivityFormError.END_BEFORE_START
+  }
+}
     .distinct()

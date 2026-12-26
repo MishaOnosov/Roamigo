@@ -1,12 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.inviting
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.direct_invite_load_failed
-import com.swent.roamigo.shared.resources.direct_invite_loading
-import com.swent.roamigo.shared.resources.direct_invite_not_allowed
-import com.swent.roamigo.shared.resources.direct_invite_refresh
-import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
@@ -26,14 +20,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.direct_invite_load_failed
+import com.swent.roamigo.shared.resources.direct_invite_loading
+import com.swent.roamigo.shared.resources.direct_invite_not_allowed
+import com.swent.roamigo.shared.resources.direct_invite_refresh
 import com.swent.roamigo.ui.components.TripActionButtonMinHeight
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Displays accessible loading feedback for an invitation list. */
 @Composable
@@ -170,7 +170,9 @@ fun LazyListScope.invitationActionErrorItem(
     actionError: InvitationActionError?,
 ) {
   actionError?.let { error ->
-    item(key = "action-error") { InvitationError(error.message, tag = C.Tag.direct_invite_action_error) }
+    item(key = "action-error") {
+      InvitationError(error.message, tag = C.Tag.direct_invite_action_error)
+    }
   }
 }
 

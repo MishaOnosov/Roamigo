@@ -43,7 +43,9 @@ internal fun writeCompressedPhoto(image: UIImage, path: String) {
     val format = UIGraphicsImageRendererFormat().apply { this.scale = 1.0 }
     val scaled =
         UIGraphicsImageRenderer(size = CGSizeMake(width * scale, height * scale), format = format)
-            .imageWithActions { image.drawInRect(CGRectMake(0.0, 0.0, width * scale, height * scale)) }
+            .imageWithActions {
+              image.drawInRect(CGRectMake(0.0, 0.0, width * scale, height * scale))
+            }
     for (quality in listOf(0.85, 0.7, 0.55, 0.4)) {
       val data = UIImageJPEGRepresentation(scaled, quality) ?: continue
       if (data.length.toInt() <= MAX_PHOTO_BYTES) {

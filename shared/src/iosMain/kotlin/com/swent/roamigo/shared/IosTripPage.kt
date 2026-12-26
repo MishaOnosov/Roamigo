@@ -1,11 +1,8 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.shared
 
-import com.swent.roamigo.ui.trip.components.AddToTripSheet
-import com.swent.roamigo.model.trip.defaultActivityDay
-import com.swent.roamigo.model.trip.ActivityType
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,9 +19,11 @@ import androidx.navigation.NavHostController
 import com.swent.roamigo.device.openDirections
 import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.toLocalDate
+import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripReadResult
 import com.swent.roamigo.model.trip.activity.ActivitySnapshot
+import com.swent.roamigo.model.trip.defaultActivityDay
 import com.swent.roamigo.ui.map.TripMapRoute
 import com.swent.roamigo.ui.map.TripMemberProfiles
 import com.swent.roamigo.ui.map.memberDisplayInfo
@@ -33,17 +32,18 @@ import com.swent.roamigo.ui.trip.TripActivityState
 import com.swent.roamigo.ui.trip.TripHeaderUiState
 import com.swent.roamigo.ui.trip.TripScreen
 import com.swent.roamigo.ui.trip.TripSection
+import com.swent.roamigo.ui.trip.components.AddToTripSheet
 import com.swent.roamigo.ui.trip.details.TripDetailsRoute
 import com.swent.roamigo.ui.trip.itinerary.ItineraryRoute
 import com.swent.roamigo.ui.trip.itinerary.TripLoadError
 import com.swent.roamigo.ui.trip.voting.VotesRoute
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** What the iOS trip page shows, read from the sample repositories. */
@@ -136,16 +136,15 @@ internal fun IosTripPage(
   val scope = rememberCoroutineScope()
   val today = clock.today()
   val trip = data.trip
-  val header =
-      trip?.let {
-        TripHeaderUiState(
-            name = it.name,
-            startDate = it.startDate.toLocalDate(clock.zone),
-            endDate = it.endDate.toLocalDate(clock.zone),
-            memberCount = it.memberIds.size,
-            members = data.members?.members?.values?.toList().orEmpty(),
-        )
-      }
+  val header = trip?.let {
+    TripHeaderUiState(
+        name = it.name,
+        startDate = it.startDate.toLocalDate(clock.zone),
+        endDate = it.endDate.toLocalDate(clock.zone),
+        memberCount = it.memberIds.size,
+        members = data.members?.members?.values?.toList().orEmpty(),
+    )
+  }
   val ended = header != null && today > header.endDate
   val error = if (data.missing) TripLoadError.NOT_FOUND else null
   val userId = dependencies.authRepository.getCurrentUser()?.uid.orEmpty()
@@ -198,9 +197,7 @@ internal fun IosTripPage(
               // As on Android, the plan adds through the grid of places.
               onAddActivity =
                   writable?.let { trip ->
-                    { day ->
-                      onOpenForm(IosActivityRoute.addPlaces(tripId, day ?: trip.startDate))
-                    }
+                    { day -> onOpenForm(IosActivityRoute.addPlaces(tripId, day ?: trip.startDate)) }
                   },
               onOpenActivity =
                   writable?.let { { id -> onOpenForm(IosActivityRoute.edit(tripId, id)) } },

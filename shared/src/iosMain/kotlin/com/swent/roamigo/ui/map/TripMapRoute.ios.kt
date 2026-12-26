@@ -178,8 +178,7 @@ fun TripMapRoute(
           )
     }
     location.memberLocations.forEach { member ->
-      val info =
-          loaded?.members?.get(member.userId) ?: memberDisplayInfo(member.userId, null)
+      val info = loaded?.members?.get(member.userId) ?: memberDisplayInfo(member.userId, null)
       pins +=
           MapPin(
               id = "member:" + member.userId,
@@ -204,10 +203,9 @@ fun TripMapRoute(
                   if (id.startsWith(ACTIVITY_PIN)) {
                     tripModel.selectActivity(id.removePrefix(ACTIVITY_PIN))
                   } else if (id.startsWith(PHOTO_PIN)) {
-                    loaded
-                        ?.photoMarkers
-                        ?.getOrNull(id.removePrefix(PHOTO_PIN).toInt())
-                        ?.let { tripModel.selectPhotoGroup(it.coordinate) }
+                    loaded?.photoMarkers?.getOrNull(id.removePrefix(PHOTO_PIN).toInt())?.let {
+                      tripModel.selectPhotoGroup(it.coordinate)
+                    }
                   }
                 },
                 onTap = tripModel::clearActivitySelection,

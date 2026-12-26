@@ -1,7 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.activity
 
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,24 +18,25 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.activity_form_duration_hours_long
-import com.swent.roamigo.shared.resources.activity_form_duration_minutes_long
 import com.swent.roamigo.shared.resources.activity_form_duration_custom
 import com.swent.roamigo.shared.resources.activity_form_duration_custom_description
 import com.swent.roamigo.shared.resources.activity_form_duration_hours
+import com.swent.roamigo.shared.resources.activity_form_duration_hours_long
 import com.swent.roamigo.shared.resources.activity_form_duration_hours_minutes
 import com.swent.roamigo.shared.resources.activity_form_duration_long
 import com.swent.roamigo.shared.resources.activity_form_duration_minutes
+import com.swent.roamigo.shared.resources.activity_form_duration_minutes_long
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripIcons
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** The lengths offered as chips; any other length is chosen with the custom chip. */
 val ACTIVITY_DURATION_PRESETS: List<Duration> = listOf(30.minutes, 60.minutes, 120.minutes)
@@ -142,7 +142,8 @@ private fun durationLabel(duration: Duration): String {
   return when {
     hours == 0 -> stringResource(Res.string.activity_form_duration_minutes, minutes)
     minutes == 0 -> stringResource(Res.string.activity_form_duration_hours, hours)
-    else -> stringResource(
+    else ->
+        stringResource(
             Res.string.activity_form_duration_hours_minutes,
             hours,
             minutes.toString().padStart(2, '0'),

@@ -1,11 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.activity
 
-import com.swent.roamigo.ui.trip.stringResource
-import com.swent.roamigo.ui.trip.TripText
-import com.swent.roamigo.ui.trip.rememberTripTimeFormatter
-import com.swent.roamigo.ui.trip.rememberTripDayFormatter
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -79,10 +73,16 @@ import com.swent.roamigo.ui.components.TripActionButtonMinHeight
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.theme.Warning
+import com.swent.roamigo.ui.trip.TripIcons
+import com.swent.roamigo.ui.trip.TripText
+import com.swent.roamigo.ui.trip.rememberTripDayFormatter
+import com.swent.roamigo.ui.trip.rememberTripTimeFormatter
+import com.swent.roamigo.ui.trip.stringResource
 import kotlin.time.Duration
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.stringResource
 
 /** Size of the progress indicator inside the primary action. */
 private val PROGRESS_SIZE = 24.dp
@@ -296,9 +296,7 @@ fun ActivityFormDateField(
   var pickingDate by rememberSaveable { mutableStateOf(false) }
   PickerField(
       label = stringResource(label),
-      value =
-          date?.let(dayFormat)
-              ?: stringResource(Res.string.suggestion_date_hint),
+      value = date?.let(dayFormat) ?: stringResource(Res.string.suggestion_date_hint),
       isPlaceholder = date == null,
       icon = null,
       onClick = { pickingDate = true },
@@ -378,9 +376,7 @@ fun ActivityFormTimeField(
   Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
     PickerField(
         label = stringResource(label),
-        value =
-            time?.let(timeFormat)
-                ?: stringResource(Res.string.activity_form_time_placeholder),
+        value = time?.let(timeFormat) ?: stringResource(Res.string.activity_form_time_placeholder),
         isPlaceholder = time == null,
         icon = null,
         onClick = { pickingTime = true },

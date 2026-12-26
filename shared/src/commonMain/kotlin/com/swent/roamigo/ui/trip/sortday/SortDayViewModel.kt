@@ -3,9 +3,6 @@
 
 package com.swent.roamigo.ui.trip.sortday
 
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
-import com.swent.roamigo.ui.trip.logWarning
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -22,6 +19,9 @@ import com.swent.roamigo.model.trip.WalkingDaySorter
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.ActivitySnapshot
 import com.swent.roamigo.model.trip.activity.toDraft
+import com.swent.roamigo.ui.trip.logWarning
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

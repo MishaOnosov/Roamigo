@@ -1,30 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.inviting
 
-import com.swent.roamigo.ui.trip.TripIcons
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.invite_retry
-import com.swent.roamigo.shared.resources.join_already_member
-import com.swent.roamigo.shared.resources.join_back
-import com.swent.roamigo.shared.resources.join_back_to_trips
-import com.swent.roamigo.shared.resources.join_button
-import com.swent.roamigo.shared.resources.join_check_failed
-import com.swent.roamigo.shared.resources.join_decline
-import com.swent.roamigo.shared.resources.join_failed
-import com.swent.roamigo.shared.resources.join_full
-import com.swent.roamigo.shared.resources.join_invalid
-import com.swent.roamigo.shared.resources.join_invalid_description
-import com.swent.roamigo.shared.resources.join_invited
-import com.swent.roamigo.shared.resources.join_invited_by
-import com.swent.roamigo.shared.resources.join_joining
-import com.swent.roamigo.shared.resources.join_loading
-import com.swent.roamigo.shared.resources.join_not_allowed
-import com.swent.roamigo.shared.resources.join_open_trip
-import com.swent.roamigo.shared.resources.join_summary_private
-import com.swent.roamigo.shared.resources.join_summary_private_detail
-import com.swent.roamigo.shared.resources.join_summary_shared
-import com.swent.roamigo.shared.resources.join_summary_shared_detail
-import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -62,9 +37,34 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.model.trip.inviting.InvitationPreview
 import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.invite_retry
+import com.swent.roamigo.shared.resources.join_already_member
+import com.swent.roamigo.shared.resources.join_back
+import com.swent.roamigo.shared.resources.join_back_to_trips
+import com.swent.roamigo.shared.resources.join_button
+import com.swent.roamigo.shared.resources.join_check_failed
+import com.swent.roamigo.shared.resources.join_decline
+import com.swent.roamigo.shared.resources.join_failed
+import com.swent.roamigo.shared.resources.join_full
+import com.swent.roamigo.shared.resources.join_invalid
+import com.swent.roamigo.shared.resources.join_invalid_description
+import com.swent.roamigo.shared.resources.join_invited
+import com.swent.roamigo.shared.resources.join_invited_by
+import com.swent.roamigo.shared.resources.join_joining
+import com.swent.roamigo.shared.resources.join_loading
+import com.swent.roamigo.shared.resources.join_not_allowed
+import com.swent.roamigo.shared.resources.join_open_trip
+import com.swent.roamigo.shared.resources.join_summary_private
+import com.swent.roamigo.shared.resources.join_summary_private_detail
+import com.swent.roamigo.shared.resources.join_summary_shared
+import com.swent.roamigo.shared.resources.join_summary_shared_detail
 import com.swent.roamigo.ui.components.IconTile
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripIcons
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Checks the invitation [token] and joins the trip when the user accepts. */
 @Composable

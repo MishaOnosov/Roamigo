@@ -1,11 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.history
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.trip_history_countries_explored
-import com.swent.roamigo.shared.resources.trip_history_empty
-import com.swent.roamigo.shared.resources.trip_history_load_error
-import com.swent.roamigo.shared.resources.trip_history_retry
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,13 +22,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_history_countries_explored
+import com.swent.roamigo.shared.resources.trip_history_empty
+import com.swent.roamigo.shared.resources.trip_history_load_error
+import com.swent.roamigo.shared.resources.trip_history_retry
 import com.swent.roamigo.ui.components.AppBottomBar
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
 import com.swent.roamigo.ui.heatmap.TravelHeatmapPreview
@@ -41,6 +39,8 @@ import com.swent.roamigo.ui.heatmap.TravelHeatmapUiState
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.history.components.TripHistoryCard
 import com.swent.roamigo.ui.trip.history.components.TripHistoryHeader
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Lists the trips that are over. */
 @Composable

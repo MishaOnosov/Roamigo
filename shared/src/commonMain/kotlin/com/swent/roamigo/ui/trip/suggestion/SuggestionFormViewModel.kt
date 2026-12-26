@@ -3,8 +3,6 @@
 
 package com.swent.roamigo.ui.trip.suggestion
 
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 import androidx.annotation.MainThread
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -30,6 +28,8 @@ import com.swent.roamigo.ui.trip.activity.restoreDraft
 import com.swent.roamigo.ui.trip.activity.storeDraft
 import com.swent.roamigo.ui.trip.activity.toFormErrors
 import kotlin.time.Clock
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException

@@ -3,8 +3,6 @@
 
 package com.swent.roamigo.ui.trip.activity
 
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
@@ -28,6 +26,8 @@ import com.swent.roamigo.model.trip.activity.toDraft
 import com.swent.roamigo.model.trip.defaultActivityDay
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -365,10 +365,9 @@ private fun SavedStateHandle.restoreFields(): ActivityFormFields? {
  * Without a time the draft has no start, which validation reports instead of assuming midnight. The
  * end is the start plus the chosen duration, so moving the start moves the end too.
  */
-fun ActivityFormFields.toDraft(zone: TimeZone, edited: Activity?): ActivityDraft? =
-    place?.let {
-      draftAt(it, zone, edited)
-    }
+fun ActivityFormFields.toDraft(zone: TimeZone, edited: Activity?): ActivityDraft? = place?.let {
+  draftAt(it, zone, edited)
+}
 
 private fun ActivityFormFields.draftAt(
     location: TripLocation,

@@ -114,8 +114,8 @@ data class LocationUiState(
 
   /**
    * Whether the user can fix the error shown from the map. Only the device location being off can
-   * be: by turning it on. The action itself is chosen by
-   * [LocationViewModel.onLocationErrorAction], which must match this.
+   * be: by turning it on. The action itself is chosen by [LocationViewModel.onLocationErrorAction],
+   * which must match this.
    */
   val canTurnOnLocation: Boolean
     get() = sharingError == LocationSharingError.LocationDisabled

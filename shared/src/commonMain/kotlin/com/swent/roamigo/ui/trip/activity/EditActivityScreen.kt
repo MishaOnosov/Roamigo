@@ -14,19 +14,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.swent.roamigo.model.trip.Activity
+import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.activity_edit_back
 import com.swent.roamigo.shared.resources.activity_edit_load_failed
 import com.swent.roamigo.shared.resources.activity_edit_loading
 import com.swent.roamigo.shared.resources.activity_edit_not_found
 import com.swent.roamigo.shared.resources.activity_edit_retry
-import com.swent.roamigo.model.trip.Activity
-import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Loads the accepted activity [activityId] of [tripId], then hands it to [form].

@@ -1,7 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.place
 
-
 /** What kind of outing a place is, in the order the groups are listed. */
 enum class ActivityCategory {
   SIGHTS,

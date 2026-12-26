@@ -1,27 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.inviting
 
-import com.swent.roamigo.ui.social.currentScreenLocale
-import com.swent.roamigo.ui.trip.TripIcons
-import kotlin.random.Random
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.direct_invite_working
-import com.swent.roamigo.shared.resources.incoming_invites_accept
-import com.swent.roamigo.shared.resources.incoming_invites_accept_for
-import com.swent.roamigo.shared.resources.incoming_invites_decline
-import com.swent.roamigo.shared.resources.incoming_invites_decline_for
-import com.swent.roamigo.shared.resources.incoming_invites_declined
-import com.swent.roamigo.shared.resources.incoming_invites_description
-import com.swent.roamigo.shared.resources.incoming_invites_dismiss_explanation
-import com.swent.roamigo.shared.resources.incoming_invites_dismiss_response
-import com.swent.roamigo.shared.resources.incoming_invites_empty
-import com.swent.roamigo.shared.resources.incoming_invites_expires
-import com.swent.roamigo.shared.resources.incoming_invites_retry_response
-import com.swent.roamigo.shared.resources.incoming_invites_title
-import com.swent.roamigo.shared.resources.incoming_invites_unconfirmed
-import com.swent.roamigo.shared.resources.notifications_back
-import com.swent.roamigo.shared.resources.notifications_trip_invited_by
-import com.swent.roamigo.shared.resources.notifications_trip_inviter_unknown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -51,7 +30,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -66,10 +44,32 @@ import com.swent.roamigo.model.trip.inviting.DirectInvitationKey
 import com.swent.roamigo.model.trip.inviting.IncomingTripInvitation
 import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.direct_invite_working
+import com.swent.roamigo.shared.resources.incoming_invites_accept
+import com.swent.roamigo.shared.resources.incoming_invites_accept_for
+import com.swent.roamigo.shared.resources.incoming_invites_decline
+import com.swent.roamigo.shared.resources.incoming_invites_decline_for
+import com.swent.roamigo.shared.resources.incoming_invites_declined
+import com.swent.roamigo.shared.resources.incoming_invites_description
+import com.swent.roamigo.shared.resources.incoming_invites_dismiss_explanation
+import com.swent.roamigo.shared.resources.incoming_invites_dismiss_response
+import com.swent.roamigo.shared.resources.incoming_invites_empty
+import com.swent.roamigo.shared.resources.incoming_invites_expires
+import com.swent.roamigo.shared.resources.incoming_invites_retry_response
+import com.swent.roamigo.shared.resources.incoming_invites_title
+import com.swent.roamigo.shared.resources.incoming_invites_unconfirmed
+import com.swent.roamigo.shared.resources.notifications_back
+import com.swent.roamigo.shared.resources.notifications_trip_invited_by
+import com.swent.roamigo.shared.resources.notifications_trip_inviter_unknown
+import com.swent.roamigo.ui.social.currentScreenLocale
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripIcons
+import kotlin.random.Random
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 
 private val invitationCardGap = 10.dp
 

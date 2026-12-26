@@ -17,10 +17,11 @@ class LocalPhotoRepositoryTest {
   private val repository = LocalPhotoRepository { "user" }
   private val created = mutableListOf<PhotoFile>()
 
-  private fun photo(): PhotoFile = repository.newPhotoFile().also {
-    created += it
-    writeText(it.path, "picture")
-  }
+  private fun photo(): PhotoFile =
+      repository.newPhotoFile().also {
+        created += it
+        writeText(it.path, "picture")
+      }
 
   @AfterTest
   fun cleanUp() {

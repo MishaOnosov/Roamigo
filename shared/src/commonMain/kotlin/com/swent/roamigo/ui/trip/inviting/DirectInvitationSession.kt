@@ -1,13 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.inviting
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.direct_invite_action_failed
-import com.swent.roamigo.shared.resources.direct_invite_conflict
-import com.swent.roamigo.shared.resources.direct_invite_full
-import com.swent.roamigo.shared.resources.direct_invite_invalid
-import com.swent.roamigo.shared.resources.direct_invite_not_allowed
-import org.jetbrains.compose.resources.StringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,6 +8,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.trip.inviting.InvitationException
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.direct_invite_action_failed
+import com.swent.roamigo.shared.resources.direct_invite_conflict
+import com.swent.roamigo.shared.resources.direct_invite_full
+import com.swent.roamigo.shared.resources.direct_invite_invalid
+import com.swent.roamigo.shared.resources.direct_invite_not_allowed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -24,6 +23,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 
 /** Describes the availability of account-specific invitation data. */
 enum class InvitationLoadState {

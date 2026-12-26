@@ -33,8 +33,8 @@ import platform.darwin.NSObject
  * The phone's location through Core Location, while the app is in use.
  *
  * The iOS app has no server yet, so sharing is remembered on this device only: the position is
- * shown on the user's own map, nothing is sent and no other member's position is received. Create it
- * on the main thread, which Core Location answers on.
+ * shown on the user's own map, nothing is sent and no other member's position is received. Create
+ * it on the main thread, which Core Location answers on.
  */
 class CoreLocationRepository : LocationRepository {
   private val manager = CLLocationManager()

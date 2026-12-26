@@ -1,11 +1,11 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.history
 
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toLocalDate

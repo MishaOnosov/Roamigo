@@ -1,16 +1,11 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.addplaces
 
-import androidx.compose.foundation.layout.BoxScope
-import com.swent.roamigo.ui.image.RemoteImage
-import com.swent.roamigo.ui.trip.stringResource
-import com.swent.roamigo.ui.trip.rememberTripTimeFormatter
-import com.swent.roamigo.ui.trip.rememberTripDayFormatter
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,8 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -58,11 +51,19 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.model.place.ActivityCategory
+import com.swent.roamigo.model.place.categorizeActivity
 import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.activity_place_empty
+import com.swent.roamigo.shared.resources.activity_place_photo_credit
+import com.swent.roamigo.shared.resources.activity_place_popular_loading
+import com.swent.roamigo.shared.resources.activity_place_retry
+import com.swent.roamigo.shared.resources.activity_place_search
+import com.swent.roamigo.shared.resources.activity_place_unavailable
 import com.swent.roamigo.shared.resources.add_places_add
-import com.swent.roamigo.shared.resources.add_places_failed
 import com.swent.roamigo.shared.resources.add_places_added_at
 import com.swent.roamigo.shared.resources.add_places_change_time
+import com.swent.roamigo.shared.resources.add_places_failed
 import com.swent.roamigo.shared.resources.add_places_none
 import com.swent.roamigo.shared.resources.add_places_not_added
 import com.swent.roamigo.shared.resources.add_places_offline
@@ -72,21 +73,20 @@ import com.swent.roamigo.shared.resources.add_places_resolve_failed
 import com.swent.roamigo.shared.resources.add_places_search_in
 import com.swent.roamigo.shared.resources.add_places_title
 import com.swent.roamigo.shared.resources.create_trip_back
-import com.swent.roamigo.shared.resources.activity_place_empty
-import com.swent.roamigo.shared.resources.activity_place_photo_credit
-import com.swent.roamigo.shared.resources.activity_place_popular_loading
-import com.swent.roamigo.shared.resources.activity_place_retry
-import com.swent.roamigo.shared.resources.activity_place_search
-import com.swent.roamigo.shared.resources.activity_place_unavailable
-import com.swent.roamigo.model.place.ActivityCategory
-import com.swent.roamigo.model.place.categorizeActivity
 import com.swent.roamigo.ui.components.PlaceSquare
 import com.swent.roamigo.ui.components.PrimaryButton
+import com.swent.roamigo.ui.image.RemoteImage
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripIcons
 import com.swent.roamigo.ui.trip.grouping.CategoryFilterChips
 import com.swent.roamigo.ui.trip.grouping.label
+import com.swent.roamigo.ui.trip.rememberTripDayFormatter
+import com.swent.roamigo.ui.trip.rememberTripTimeFormatter
+import com.swent.roamigo.ui.trip.stringResource
 import kotlin.time.Duration.Companion.days
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of [AddPlacesScreen]. */
 object AddPlacesTestTags {

@@ -1,8 +1,6 @@
 // Implemented with assistance from OpenAI Codex.
 package com.swent.roamigo.ui.placepicker
 
-import com.swent.roamigo.shared.resources.ic_social_arrow_back
-import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -27,14 +25,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_social_arrow_back
 import com.swent.roamigo.shared.resources.ic_social_map_marker
 import com.swent.roamigo.shared.resources.place_picker_confirm
 import com.swent.roamigo.shared.resources.place_picker_confirm_named
@@ -48,6 +45,9 @@ import com.swent.roamigo.shared.resources.place_picker_map_retry
 import com.swent.roamigo.shared.resources.place_picker_map_title
 import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /** Map and editable name share a scroll area; confirmation stays reachable above the keyboard. */
 @Composable

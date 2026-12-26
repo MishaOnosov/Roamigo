@@ -14,16 +14,6 @@ import com.swent.roamigo.model.place.PlaceRepository
 import com.swent.roamigo.model.place.PlaceSearchException
 import com.swent.roamigo.model.place.PopularPlace
 import com.swent.roamigo.model.place.PopularPlaceRepository
-import com.swent.roamigo.model.trip.activity.ActivityCreationException
-import com.swent.roamigo.model.trip.activity.ActivitySnapshot
-import com.swent.roamigo.model.trip.activity.ActivitySnapshotSource
-import com.swent.roamigo.model.trip.activity.SuggestionVoteRepository
-import com.swent.roamigo.model.trip.activity.SuggestionWithVote
-import com.swent.roamigo.model.trip.activity.initialSuggestionVoteId
-import com.swent.roamigo.model.trip.activity.suggestionOptions
-import com.swent.roamigo.model.trip.voting.Vote
-import com.swent.roamigo.model.trip.voting.VoteRepository
-import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.toFirebaseTimestamp
 import com.swent.roamigo.model.trip.Activity
@@ -41,12 +31,22 @@ import com.swent.roamigo.model.trip.TripReadResult
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.TripStatus
 import com.swent.roamigo.model.trip.activity.ActivityChangeException
+import com.swent.roamigo.model.trip.activity.ActivityCreationException
 import com.swent.roamigo.model.trip.activity.ActivityDraft
 import com.swent.roamigo.model.trip.activity.ActivityRepository
+import com.swent.roamigo.model.trip.activity.ActivitySnapshot
+import com.swent.roamigo.model.trip.activity.ActivitySnapshotSource
+import com.swent.roamigo.model.trip.activity.SuggestionVoteRepository
+import com.swent.roamigo.model.trip.activity.SuggestionWithVote
+import com.swent.roamigo.model.trip.activity.initialSuggestionVoteId
 import com.swent.roamigo.model.trip.activity.patch
+import com.swent.roamigo.model.trip.activity.suggestionOptions
 import com.swent.roamigo.model.trip.activity.toActivity
 import com.swent.roamigo.model.trip.activity.toDraft
 import com.swent.roamigo.model.trip.activity.withDetailsOf
+import com.swent.roamigo.model.trip.voting.Vote
+import com.swent.roamigo.model.trip.voting.VoteRepository
+import com.swent.roamigo.model.trip.voting.VoteStatus
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -241,9 +241,7 @@ class DemoActivityRepository(private val store: DemoTripStore) : ActivityReposit
       find(tripId, activityId)?.takeIf { it.activityType == ActivityType.ACCEPTED }
 
   // Everything counts as server-confirmed, so suggestions show their vote outcome.
-  override fun observeActivitySnapshots(
-      tripId: String
-  ): Flow<TripReadResult<ActivitySnapshot>> =
+  override fun observeActivitySnapshots(tripId: String): Flow<TripReadResult<ActivitySnapshot>> =
       observeActivities(tripId).map {
         TripReadResult.ServerConfirmed(
             ActivitySnapshot(it, ActivitySnapshotSource.SERVER_CONFIRMED)

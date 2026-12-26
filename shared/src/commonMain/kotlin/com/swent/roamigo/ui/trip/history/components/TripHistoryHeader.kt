@@ -1,10 +1,5 @@
 package com.swent.roamigo.ui.trip.history.components
 
-import com.swent.roamigo.ui.trip.TripIcons
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.trip_history_back
-import com.swent.roamigo.shared.resources.trip_history_count
-import com.swent.roamigo.shared.resources.trip_history_title
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Icon
@@ -15,11 +10,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_history_back
+import com.swent.roamigo.shared.resources.trip_history_count
+import com.swent.roamigo.shared.resources.trip_history_title
 import com.swent.roamigo.ui.components.markNotImplemented
+import com.swent.roamigo.ui.trip.TripIcons
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Displays the back action, screen title, and completed-trip count when available. */
 @Composable

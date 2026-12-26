@@ -3,9 +3,6 @@
 
 package com.swent.roamigo.ui.trip.addplaces
 
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
-import com.swent.roamigo.ui.trip.logWarning
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
@@ -34,6 +31,9 @@ import com.swent.roamigo.model.trip.activity.ActivityDraft
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.MAX_ACTIVITY_NAME_LENGTH
 import com.swent.roamigo.model.trip.suggestTime
+import com.swent.roamigo.ui.trip.logWarning
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

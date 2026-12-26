@@ -2,36 +2,15 @@
 package com.swent.roamigo.shared
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
@@ -41,24 +20,14 @@ import androidx.savedstate.read
 import com.swent.roamigo.demo.DemoActivityPlaceRepository
 import com.swent.roamigo.demo.DemoActivityPopularPlaceRepository
 import com.swent.roamigo.demo.DemoSuggestionVoteRepository
-import com.swent.roamigo.model.TripLocation
-import com.swent.roamigo.model.place.PlaceCandidate
 import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.toLocalDate
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.activity_place_empty
-import com.swent.roamigo.shared.resources.activity_place_picker_cancel
-import com.swent.roamigo.shared.resources.activity_place_picker_title
-import com.swent.roamigo.shared.resources.activity_place_search
-import com.swent.roamigo.ui.theme.Spacing
-import com.swent.roamigo.ui.trip.TripIcons
+import com.swent.roamigo.ui.placepicker.PlacePickerRoute
 import com.swent.roamigo.ui.trip.activity.ActivityFormHost
 import com.swent.roamigo.ui.trip.activity.ActivityFormMode
 import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
 import com.swent.roamigo.ui.trip.activity.EditActivityHost
-import com.swent.roamigo.ui.placepicker.PlacePickerRoute
 import com.swent.roamigo.ui.trip.activity.FormPlacePicker
-import com.swent.roamigo.ui.trip.activity.PlacePickerRequest
 import com.swent.roamigo.ui.trip.addplaces.AddPlacesRoute
 import com.swent.roamigo.ui.trip.itinerary.ActivityRemovalViewModel
 import com.swent.roamigo.ui.trip.itinerary.PendingActivityRemoval
@@ -67,7 +36,6 @@ import com.swent.roamigo.ui.trip.sortday.SortDayRoute
 import com.swent.roamigo.ui.trip.suggestion.SuggestionFormHost
 import com.swent.roamigo.ui.trip.suggestion.SuggestionFormSession
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.stringResource
 
 /** What the activity screens of the iOS app need beyond the app's repositories. */
 internal class IosActivityForms(dependencies: IosDependencies) {

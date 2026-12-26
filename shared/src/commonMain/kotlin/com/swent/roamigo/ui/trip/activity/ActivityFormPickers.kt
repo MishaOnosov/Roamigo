@@ -1,8 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.activity
 
-import com.swent.roamigo.ui.trip.is24HourClock
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,8 +25,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.activity_form_dialog_cancel
 import com.swent.roamigo.shared.resources.activity_form_dialog_confirm
@@ -39,8 +38,8 @@ import com.swent.roamigo.shared.resources.activity_form_saved_places
 import com.swent.roamigo.shared.resources.activity_form_time_dialog_title
 import com.swent.roamigo.shared.resources.activity_form_time_use_clock
 import com.swent.roamigo.shared.resources.activity_form_time_use_keyboard
-import com.swent.roamigo.model.TripLocation
-import com.swent.roamigo.model.time.toLocalDate
+import com.swent.roamigo.ui.trip.TripIcons
+import com.swent.roamigo.ui.trip.is24HourClock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -50,6 +49,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import org.jetbrains.compose.resources.stringResource
 
 /** A time picker opened on an activity without a time starts at this hour. */
 private const val DEFAULT_PICKER_HOUR = 9
@@ -157,9 +157,15 @@ fun ActivityTimeDialog(
             modifier = Modifier.testTag(ActivityFormTestTags.TIME_MODE),
         ) {
           if (typing) {
-            Icon(TripIcons.OutlinedSchedule, stringResource(Res.string.activity_form_time_use_clock))
+            Icon(
+                TripIcons.OutlinedSchedule,
+                stringResource(Res.string.activity_form_time_use_clock),
+            )
           } else {
-            Icon(TripIcons.OutlinedKeyboard, stringResource(Res.string.activity_form_time_use_keyboard))
+            Icon(
+                TripIcons.OutlinedKeyboard,
+                stringResource(Res.string.activity_form_time_use_keyboard),
+            )
           }
         }
       },

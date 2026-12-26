@@ -71,9 +71,7 @@ fun PlacePickerRoute(
       val point = state.manualDraft.point
       AppleMap(
           pins =
-              listOfNotNull(
-                  point?.let { MapPin("picked", it.latitude, it.longitude, "", Lagoon) }
-              ),
+              listOfNotNull(point?.let { MapPin("picked", it.latitude, it.longitude, "", Lagoon) }),
           camera = camera,
           events = MapEvents(onLongPress = onPointSelected),
           modifier =

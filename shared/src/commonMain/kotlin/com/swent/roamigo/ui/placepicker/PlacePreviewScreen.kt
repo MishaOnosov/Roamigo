@@ -1,9 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.placepicker
 
-import com.swent.roamigo.shared.resources.ic_social_location_on
-import com.swent.roamigo.shared.resources.ic_social_arrow_back
-import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,15 +29,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.ui.image.RemoteImage
 import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_social_arrow_back
+import com.swent.roamigo.shared.resources.ic_social_location_on
 import com.swent.roamigo.shared.resources.place_picker_attribution
 import com.swent.roamigo.shared.resources.place_picker_confirm_named
 import com.swent.roamigo.shared.resources.place_picker_view_on_map
@@ -49,7 +46,10 @@ import com.swent.roamigo.shared.resources.place_preview_not_shown
 import com.swent.roamigo.shared.resources.place_preview_photo
 import com.swent.roamigo.shared.resources.place_preview_photo_source
 import com.swent.roamigo.ui.components.PrimaryButton
+import com.swent.roamigo.ui.image.RemoteImage
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /**
  * What is known about the chosen place, on one screen with one button to confirm it: its photo, a
@@ -80,7 +80,11 @@ fun PlacePreviewScreen(
                   .background(MaterialTheme.colorScheme.surfaceVariant),
               contentAlignment = Alignment.Center,
           ) {
-            Icon(vectorResource(Res.drawable.ic_social_location_on), contentDescription = null, Modifier.size(48.dp))
+            Icon(
+                vectorResource(Res.drawable.ic_social_location_on),
+                contentDescription = null,
+                Modifier.size(48.dp),
+            )
             preview.photo?.let {
               RemoteImage(
                   url = it.imageUrl,

@@ -1,9 +1,8 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.ui.map
 
-import androidx.lifecycle.ViewModelProvider
-import com.swent.roamigo.ui.trip.logWarning
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.swent.roamigo.model.photo.PhotoRepository
 import com.swent.roamigo.model.trip.TripReadResult
@@ -16,6 +15,7 @@ import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.ui.photos.PhotographerNamesState
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.TripActivityState
+import com.swent.roamigo.ui.trip.logWarning
 import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
