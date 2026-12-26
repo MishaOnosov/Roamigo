@@ -99,9 +99,25 @@ Add a journey here when a feature spans several screens and the backend, and a f
 
 ## Coverage and the quality gate
 
-JaCoCo measures coverage from the JVM and the connected tests; the `report` job merges them and SonarCloud analyses the result. Merge queue runs still build the report but skip the SonarCloud upload, since the pull request was already analysed. **A pull request that changes measurable production code (Kotlin in `app/src/main`) must keep at least 95% coverage on new code** and pass the quality gate. A pull request that only changes documentation, workflows or non-Kotlin tooling still passes the quality gate and carries tests where they apply (for example the script tests below), but Sonar reports 0.0% new-code coverage for it and no percentage is required. Sonar reports the uncovered new lines for each file on the pull request page, which is the quickest way to see what a missing test should cover.
+JaCoCo measures coverage from the JVM and the connected tests; the `report` job merges them and SonarCloud analyses the result. Merge queue runs still build the report but skip the SonarCloud upload, since the pull request was already analysed. **A pull request that changes measurable production code (Kotlin in `app/src/main` or `shared/src`) must keep at least 95% coverage on new code** and pass the quality gate. A pull request that only changes documentation, workflows or non-Kotlin tooling still passes the quality gate and carries tests where they apply (for example the script tests below), but Sonar reports 0.0% new-code coverage for it and no percentage is required. Sonar reports the uncovered new lines for each file on the pull request page, which is the quickest way to see what a missing test should cover.
 
 Backend code in `functions/` is covered by the emulator tests above and is not part of Sonar's number, so a change there needs its own tests.
+
+The shared module's common and Android code is counted with the app's. Its iOS code
+(`shared/src/iosMain`) is analysed but not measured, because JaCoCo does not run on the iPhone
+simulator.
+
+## iOS
+
+CI does not build the iOS app. Run its tests and build it on a Mac:
+
+```
+./gradlew :shared:iosSimulatorArm64Test
+xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator build
+```
+
+The scripts in `.maestro/` drive the installed app through its main journeys with
+[Maestro](https://maestro.mobile.dev), for example `maestro test .maestro/ios-vote.yaml`.
 
 ## Before asking for review
 
