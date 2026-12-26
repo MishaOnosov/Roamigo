@@ -1,9 +1,6 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.ui.profile
 
-import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,9 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Badge
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -44,9 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -57,17 +48,55 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.location.LocationRepository
 import com.swent.roamigo.model.notification.NotificationRepository
-import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.delete_account_title
+import com.swent.roamigo.shared.resources.ic_social_arrow_back
+import com.swent.roamigo.shared.resources.ic_social_bell
+import com.swent.roamigo.shared.resources.ic_social_camera
+import com.swent.roamigo.shared.resources.ic_social_keyboard_arrow_right
+import com.swent.roamigo.shared.resources.ic_social_map_marker
+import com.swent.roamigo.shared.resources.ic_social_user
+import com.swent.roamigo.shared.resources.ic_social_users
+import com.swent.roamigo.shared.resources.notifications_badge_number
+import com.swent.roamigo.shared.resources.notifications_profile_description
+import com.swent.roamigo.shared.resources.notifications_title
+import com.swent.roamigo.shared.resources.notifications_unread_count
+import com.swent.roamigo.shared.resources.profile_action_change
+import com.swent.roamigo.shared.resources.profile_action_edit
+import com.swent.roamigo.shared.resources.profile_action_view
+import com.swent.roamigo.shared.resources.profile_description
+import com.swent.roamigo.shared.resources.profile_display_name
+import com.swent.roamigo.shared.resources.profile_email
+import com.swent.roamigo.shared.resources.profile_location_sharing
+import com.swent.roamigo.shared.resources.profile_location_sharing_description
+import com.swent.roamigo.shared.resources.profile_log_out
+import com.swent.roamigo.shared.resources.profile_log_out_cancel
+import com.swent.roamigo.shared.resources.profile_log_out_message
+import com.swent.roamigo.shared.resources.profile_log_out_title
+import com.swent.roamigo.shared.resources.profile_picture
+import com.swent.roamigo.shared.resources.profile_picture_description
+import com.swent.roamigo.shared.resources.profile_sign_out_failed
+import com.swent.roamigo.shared.resources.profile_signing_out
+import com.swent.roamigo.shared.resources.profile_title
+import com.swent.roamigo.shared.resources.social_incoming_invites_profile_description
+import com.swent.roamigo.shared.resources.social_incoming_invites_title
+import com.swent.roamigo.shared.resources.social_trip_details_back
 import com.swent.roamigo.ui.components.AppBottomBar
 import com.swent.roamigo.ui.components.DestructiveConfirmationDialog
 import com.swent.roamigo.ui.components.DestructiveTextButton
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
+import com.swent.roamigo.ui.image.RemoteImage
+import com.swent.roamigo.ui.social.SocialBackHandler
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /**
  * Connects [authRepository] to [ProfileScreen] and forwards successful sign-out.
@@ -162,7 +191,7 @@ private fun profileViewModelFactory(
  * in, such as its back stack entry. The repositories and [endSession] must be the ones given to
  * [ProfileRoute]; they are only used if no ViewModel exists yet.
  */
-internal fun isProfileSigningOut(
+fun isProfileSigningOut(
     owner: ViewModelStoreOwner,
     authRepository: AuthRepository,
     notificationRepository: NotificationRepository,
@@ -209,7 +238,7 @@ fun ProfileScreen(
 ) {
   var confirmingLogOut by rememberSaveable { mutableStateOf(false) }
   val canLeave = !state.signingOut
-  BackHandler(enabled = state.signingOut) {}
+  SocialBackHandler(enabled = state.signingOut) {}
   Scaffold(
       modifier = modifier,
       bottomBar = {
@@ -235,21 +264,21 @@ fun ProfileScreen(
           IconButton(
               onClick = onTripsClick,
               enabled = canLeave,
-              modifier = Modifier.testTag(C.Tag.profile_back),
+              modifier = Modifier.testTag(ProfileTestTags.profile_back),
           ) {
             Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.trip_details_back),
+                vectorResource(Res.drawable.ic_social_arrow_back),
+                contentDescription = stringResource(Res.string.social_trip_details_back),
             )
           }
           Column {
             Text(
-                stringResource(R.string.profile_title),
-                modifier = Modifier.testTag(C.Tag.profile_title),
+                stringResource(Res.string.profile_title),
+                modifier = Modifier.testTag(ProfileTestTags.profile_title),
                 style = MaterialTheme.typography.headlineMedium,
             )
             Text(
-                stringResource(R.string.profile_description),
+                stringResource(Res.string.profile_description),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
@@ -265,29 +294,32 @@ fun ProfileScreen(
           ) {
             Text(
                 state.user.displayName.take(1),
-                modifier = Modifier.testTag(C.Tag.profile_avatar),
+                modifier = Modifier.testTag(ProfileTestTags.profile_avatar),
                 style = MaterialTheme.typography.displaySmall,
                 color = MaterialTheme.colorScheme.onSecondary,
             )
             // Drawn over the initial, which stays visible while loading or if the photo fails.
             state.user.profilePictureUrl?.let { url ->
-              AsyncImage(
-                  model = url,
+              RemoteImage(
+                  url = url,
                   contentDescription = null,
                   contentScale = ContentScale.Crop,
-                  modifier = Modifier.fillMaxSize().clip(CircleShape).testTag(C.Tag.profile_photo),
+                  modifier =
+                      Modifier.fillMaxSize()
+                          .clip(CircleShape)
+                          .testTag(ProfileTestTags.profile_photo),
               )
             }
           }
           Text(
               state.user.displayName,
-              modifier = Modifier.testTag(C.Tag.profile_name),
+              modifier = Modifier.testTag(ProfileTestTags.profile_name),
               style = MaterialTheme.typography.titleLarge,
           )
           state.email?.let { email ->
             Text(
-                stringResource(R.string.profile_email, email),
-                modifier = Modifier.testTag(C.Tag.profile_email),
+                stringResource(Res.string.profile_email, email),
+                modifier = Modifier.testTag(ProfileTestTags.profile_email),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -295,65 +327,67 @@ fun ProfileScreen(
           }
         }
         ProfileCardRow(
-            R.drawable.ic_user,
-            stringResource(R.string.profile_display_name),
+            Res.drawable.ic_social_user,
+            stringResource(Res.string.profile_display_name),
             state.user.displayName,
             onClick = onEditNameClick?.takeIf { canLeave },
-            actionLabel = R.string.profile_action_edit,
+            actionLabel = Res.string.profile_action_edit,
         )
         ProfileCardRow(
-            R.drawable.ic_camera,
-            stringResource(R.string.profile_picture),
-            stringResource(R.string.profile_picture_description),
+            Res.drawable.ic_social_camera,
+            stringResource(Res.string.profile_picture),
+            stringResource(Res.string.profile_picture_description),
             onClick = onChangePictureClick?.takeIf { canLeave },
-            actionLabel = R.string.profile_action_change,
+            actionLabel = Res.string.profile_action_change,
         )
         ProfileCardRow(
-            R.drawable.ic_map_marker,
-            stringResource(R.string.profile_location_sharing),
-            stringResource(R.string.profile_location_sharing_description),
-            Modifier.testTag(C.Tag.profile_location_sharing_row),
+            Res.drawable.ic_social_map_marker,
+            stringResource(Res.string.profile_location_sharing),
+            stringResource(Res.string.profile_location_sharing_description),
+            Modifier.testTag(ProfileTestTags.profile_location_sharing_row),
         )
         if (onNotificationsClick != null && !state.signedOut && canLeave) {
           ProfileNotificationsRow(unreadCount, onNotificationsClick)
         }
         if (onIncomingInvitationsClick != null && !state.signedOut && canLeave) {
           ProfileCardRow(
-              R.drawable.ic_users,
-              stringResource(R.string.incoming_invites_title),
-              stringResource(R.string.incoming_invites_profile_description),
-              Modifier.testTag(C.Tag.incoming_invites_profile),
+              Res.drawable.ic_social_users,
+              stringResource(Res.string.social_incoming_invites_title),
+              stringResource(Res.string.social_incoming_invites_profile_description),
+              Modifier.testTag(ProfileTestTags.incoming_invites_profile),
               onClick = onIncomingInvitationsClick,
-              actionLabel = R.string.profile_action_view,
+              actionLabel = Res.string.profile_action_view,
           )
         }
       }
-      state.errorMessageRes?.let {
-        Text(stringResource(it), color = MaterialTheme.colorScheme.error)
+      state.error?.let {
+        Text(stringResource(it.message()), color = MaterialTheme.colorScheme.error)
       }
       OutlinedButton(
           onClick = { confirmingLogOut = true },
           enabled = !state.signedOut && !state.signingOut,
-          modifier = Modifier.fillMaxWidth().testTag(C.Tag.profile_log_out),
+          modifier = Modifier.fillMaxWidth().testTag(ProfileTestTags.profile_log_out),
       ) {
         if (state.signingOut) {
           CircularProgressIndicator(
-              modifier = Modifier.size(18.dp).testTag(C.Tag.profile_signing_out_progress),
+              modifier = Modifier.size(18.dp).testTag(ProfileTestTags.profile_signing_out_progress),
               strokeWidth = 2.dp,
           )
           Spacer(Modifier.width(Spacing.small))
-          Text(stringResource(R.string.profile_signing_out))
+          Text(stringResource(Res.string.profile_signing_out))
         } else {
-          Text(stringResource(R.string.profile_log_out))
+          Text(stringResource(Res.string.profile_log_out))
         }
       }
       if (onDeleteAccountClick != null) {
         DestructiveTextButton(
-            label = stringResource(R.string.delete_account_title),
+            label = stringResource(Res.string.delete_account_title),
             onClick = onDeleteAccountClick,
             enabled = !state.signedOut && canLeave,
             modifier =
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(C.Tag.profile_delete_account),
+                Modifier.fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag(ProfileTestTags.profile_delete_account),
         )
       }
     }
@@ -361,16 +395,16 @@ fun ProfileScreen(
 
   if (confirmingLogOut) {
     DestructiveConfirmationDialog(
-        title = stringResource(R.string.profile_log_out_title),
-        message = stringResource(R.string.profile_log_out_message),
-        confirmLabel = stringResource(R.string.profile_log_out),
-        dismissLabel = stringResource(R.string.profile_log_out_cancel),
+        title = stringResource(Res.string.profile_log_out_title),
+        message = stringResource(Res.string.profile_log_out_message),
+        confirmLabel = stringResource(Res.string.profile_log_out),
+        dismissLabel = stringResource(Res.string.profile_log_out_cancel),
         onConfirm = {
           confirmingLogOut = false
           onSignOutClick()
         },
         onDismiss = { confirmingLogOut = false },
-        confirmTestTag = C.Tag.profile_log_out_confirm,
+        confirmTestTag = ProfileTestTags.profile_log_out_confirm,
     )
   }
 }
@@ -378,20 +412,20 @@ fun ProfileScreen(
 @Composable
 private fun ProfileNotificationsRow(unreadCount: Int, onClick: () -> Unit) {
   val unreadDescription =
-      pluralStringResource(R.plurals.notifications_unread_count, unreadCount, unreadCount)
+      pluralStringResource(Res.plurals.notifications_unread_count, unreadCount, unreadCount)
   ProfileCardRow(
-      R.drawable.ic_bell,
-      stringResource(R.string.notifications_title),
-      stringResource(R.string.notifications_profile_description),
-      Modifier.testTag(C.Tag.profile_notifications_row).semantics {
+      Res.drawable.ic_social_bell,
+      stringResource(Res.string.notifications_title),
+      stringResource(Res.string.notifications_profile_description),
+      Modifier.testTag(ProfileTestTags.profile_notifications_row).semantics {
         if (unreadCount > 0) stateDescription = unreadDescription
       },
       onClick = onClick,
-      chevronTag = C.Tag.profile_notifications_chevron,
+      chevronTag = ProfileTestTags.profile_notifications_chevron,
   ) {
     if (unreadCount > 0) {
       Badge(Modifier.clearAndSetSemantics {}) {
-        Text(stringResource(R.string.notifications_badge_number, unreadCount))
+        Text(stringResource(Res.string.notifications_badge_number, unreadCount))
       }
     }
   }
@@ -404,13 +438,13 @@ private fun ProfileNotificationsRow(unreadCount: Int, onClick: () -> Unit) {
  */
 @Composable
 private fun ProfileCardRow(
-    @DrawableRes icon: Int,
+    icon: DrawableResource,
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     chevronTag: String? = null,
-    @StringRes actionLabel: Int? = null,
+    actionLabel: StringResource? = null,
     trailing: @Composable () -> Unit = {},
 ) {
   val content: @Composable () -> Unit = {
@@ -452,7 +486,7 @@ private fun ProfileCardRow(
         }
       } else if (onClick != null) {
         Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            vectorResource(Res.drawable.ic_social_keyboard_arrow_right),
             contentDescription = null,
             modifier =
                 Modifier.size(18.dp).let { if (chevronTag != null) it.testTag(chevronTag) else it },
@@ -483,3 +517,8 @@ private fun ProfileCardRow(
     )
   }
 }
+
+private fun ProfileError.message(): StringResource =
+    when (this) {
+      ProfileError.SIGN_OUT_FAILED -> Res.string.profile_sign_out_failed
+    }

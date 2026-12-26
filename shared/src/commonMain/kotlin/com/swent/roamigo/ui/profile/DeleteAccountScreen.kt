@@ -1,8 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.profile
 
-import androidx.activity.compose.BackHandler
-import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,8 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -32,41 +28,67 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.credentials.CredentialManager
-import androidx.credentials.GetCredentialRequest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AccountDeletionService
 import com.swent.roamigo.model.authentication.AuthRepository
+import com.swent.roamigo.model.authentication.SignInCredential
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
-import com.swent.roamigo.model.connectivity.DefaultConnectivityRepository
 import com.swent.roamigo.model.location.LocationRepository
-import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.delete_account_action
+import com.swent.roamigo.shared.resources.delete_account_close
+import com.swent.roamigo.shared.resources.delete_account_confirm_message
+import com.swent.roamigo.shared.resources.delete_account_confirm_title
+import com.swent.roamigo.shared.resources.delete_account_failed
+import com.swent.roamigo.shared.resources.delete_account_finish
+import com.swent.roamigo.shared.resources.delete_account_heading
+import com.swent.roamigo.shared.resources.delete_account_in_progress
+import com.swent.roamigo.shared.resources.delete_account_keep
+import com.swent.roamigo.shared.resources.delete_account_not_available
+import com.swent.roamigo.shared.resources.delete_account_offline
+import com.swent.roamigo.shared.resources.delete_account_photos
+import com.swent.roamigo.shared.resources.delete_account_photos_description
+import com.swent.roamigo.shared.resources.delete_account_profile
+import com.swent.roamigo.shared.resources.delete_account_profile_description
+import com.swent.roamigo.shared.resources.delete_account_session_changed
+import com.swent.roamigo.shared.resources.delete_account_sign_in_cancelled
+import com.swent.roamigo.shared.resources.delete_account_sign_in_failed
+import com.swent.roamigo.shared.resources.delete_account_sign_out_failed
+import com.swent.roamigo.shared.resources.delete_account_solo_trips
+import com.swent.roamigo.shared.resources.delete_account_solo_trips_description
+import com.swent.roamigo.shared.resources.delete_account_title
+import com.swent.roamigo.shared.resources.delete_account_trips
+import com.swent.roamigo.shared.resources.delete_account_trips_description
+import com.swent.roamigo.shared.resources.delete_account_votes
+import com.swent.roamigo.shared.resources.delete_account_votes_description
+import com.swent.roamigo.shared.resources.delete_account_warning
+import com.swent.roamigo.shared.resources.delete_account_wrong_account
+import com.swent.roamigo.shared.resources.ic_social_close
+import com.swent.roamigo.shared.resources.profile_signing_out
 import com.swent.roamigo.ui.components.DestructiveConfirmationDialog
+import com.swent.roamigo.ui.social.SocialBackHandler
 import com.swent.roamigo.ui.theme.Spacing
 import kotlinx.coroutines.flow.collectLatest
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /**
  * Connects account deletion to [DeleteAccountScreen].
  *
- * @param connectivityRepository The device's own connectivity when it is null.
- * @param credentialManager Asks for the Google account again; the system's own when it is null.
+ * @param requestCredential Asks the user to prove who they are again.
  * @param endSession Ends this device's session once the account is deleted, like a sign-out.
  * @param onBack Leaves without deleting anything.
  * @param onDeleted Called once the account is deleted and this device is signed out.
@@ -76,27 +98,20 @@ fun DeleteAccountRoute(
     authRepository: AuthRepository,
     deletionService: AccountDeletionService,
     locationRepository: LocationRepository,
-    connectivityRepository: ConnectivityRepository?,
-    credentialManager: CredentialManager?,
+    connectivityRepository: ConnectivityRepository,
+    requestCredential: suspend () -> SignInCredential,
     endSession: suspend () -> Result<Unit>,
     onBack: () -> Unit,
     onDeleted: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  val context = LocalContext.current
-  val connectivity =
-      remember(context, connectivityRepository) {
-        connectivityRepository ?: DefaultConnectivityRepository(context)
-      }
-  val webClientId = stringResource(R.string.default_web_client_id)
-  val manager = credentialManager ?: remember(context) { CredentialManager.create(context) }
   val viewModel: DeleteAccountViewModel =
       viewModel(
           factory =
               DeleteAccountViewModel.factory(
                   authRepository,
                   deletionService,
-                  connectivity,
+                  connectivityRepository,
                   locationRepository,
                   endSession,
               )
@@ -105,13 +120,7 @@ fun DeleteAccountRoute(
   LaunchedEffect(state.signedOut) { if (state.signedOut) onDeleted() }
   DeleteAccountScreen(
       state = state,
-      onDeleteConfirmed = {
-        viewModel.deleteAccount {
-          val option = GetSignInWithGoogleOption.Builder(webClientId).build()
-          val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
-          manager.getCredential(context, request).credential
-        }
-      },
+      onDeleteConfirmed = { viewModel.deleteAccount(requestCredential) },
       onKeepClick = onBack,
       modifier = modifier,
   )
@@ -132,15 +141,15 @@ fun DeleteAccountScreen(
 ) {
   var confirming by rememberSaveable { mutableStateOf(false) }
   val canLeave = !state.working && !state.accountDeleted
-  BackHandler(enabled = !canLeave) {}
+  SocialBackHandler(enabled = !canLeave) {}
   val scroll = rememberScrollState()
   // The message is the last thing above the buttons, which may be below the visible part.
-  LaunchedEffect(state.errorMessageRes) {
+  LaunchedEffect(state.error) {
     // The end moves once the message is laid out, so it is followed instead of read once.
-    if (state.errorMessageRes != null)
+    if (state.error != null)
         snapshotFlow { scroll.maxValue }.collectLatest { scroll.animateScrollTo(it) }
   }
-  Scaffold(modifier = modifier.testTag(C.Tag.delete_account_screen)) { padding ->
+  Scaffold(modifier = modifier.testTag(ProfileTestTags.delete_account_screen)) { padding ->
     Column(
         modifier = Modifier.fillMaxSize().padding(padding).padding(Spacing.screenPadding),
         verticalArrangement = Arrangement.spacedBy(Spacing.medium),
@@ -152,28 +161,34 @@ fun DeleteAccountScreen(
       ) {
         DeleteAccountHeader(state.email, canLeave, onKeepClick)
         Text(
-            stringResource(R.string.delete_account_heading),
+            stringResource(Res.string.delete_account_heading),
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleMedium,
         )
-        DeletionEffect(R.string.delete_account_trips, R.string.delete_account_trips_description)
-        DeletionEffect(R.string.delete_account_photos, R.string.delete_account_photos_description)
-        DeletionEffect(R.string.delete_account_votes, R.string.delete_account_votes_description)
+        DeletionEffect(Res.string.delete_account_trips, Res.string.delete_account_trips_description)
         DeletionEffect(
-            R.string.delete_account_solo_trips,
-            R.string.delete_account_solo_trips_description,
+            Res.string.delete_account_photos,
+            Res.string.delete_account_photos_description,
         )
-        DeletionEffect(R.string.delete_account_profile, R.string.delete_account_profile_description)
+        DeletionEffect(Res.string.delete_account_votes, Res.string.delete_account_votes_description)
+        DeletionEffect(
+            Res.string.delete_account_solo_trips,
+            Res.string.delete_account_solo_trips_description,
+        )
+        DeletionEffect(
+            Res.string.delete_account_profile,
+            Res.string.delete_account_profile_description,
+        )
         Text(
-            stringResource(R.string.delete_account_warning),
+            stringResource(Res.string.delete_account_warning),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        state.errorMessageRes?.let {
+        state.error?.let {
           Text(
-              stringResource(it),
+              stringResource(it.message()),
               modifier =
-                  Modifier.testTag(C.Tag.delete_account_error).semantics {
+                  Modifier.testTag(ProfileTestTags.delete_account_error).semantics {
                     liveRegion = LiveRegionMode.Polite
                   },
               style = MaterialTheme.typography.bodyMedium,
@@ -195,9 +210,11 @@ fun DeleteAccountScreen(
                       contentColor = MaterialTheme.colorScheme.onSurface
                   ),
               modifier =
-                  Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(C.Tag.delete_account_keep),
+                  Modifier.fillMaxWidth()
+                      .heightIn(min = 48.dp)
+                      .testTag(ProfileTestTags.delete_account_keep),
           ) {
-            Text(stringResource(R.string.delete_account_keep))
+            Text(stringResource(Res.string.delete_account_keep))
           }
         }
       }
@@ -206,16 +223,16 @@ fun DeleteAccountScreen(
 
   if (confirming) {
     DestructiveConfirmationDialog(
-        title = stringResource(R.string.delete_account_confirm_title),
-        message = stringResource(R.string.delete_account_confirm_message),
-        confirmLabel = stringResource(R.string.delete_account_action),
-        dismissLabel = stringResource(R.string.delete_account_keep),
+        title = stringResource(Res.string.delete_account_confirm_title),
+        message = stringResource(Res.string.delete_account_confirm_message),
+        confirmLabel = stringResource(Res.string.delete_account_action),
+        dismissLabel = stringResource(Res.string.delete_account_keep),
         onConfirm = {
           confirming = false
           onDeleteConfirmed()
         },
         onDismiss = { confirming = false },
-        confirmTestTag = C.Tag.delete_account_confirm,
+        confirmTestTag = ProfileTestTags.delete_account_confirm,
     )
   }
 }
@@ -226,16 +243,16 @@ private fun DeleteAccountHeader(email: String?, canLeave: Boolean, onClose: () -
     IconButton(
         onClick = onClose,
         enabled = canLeave,
-        modifier = Modifier.testTag(C.Tag.delete_account_close),
+        modifier = Modifier.testTag(ProfileTestTags.delete_account_close),
     ) {
       Icon(
-          Icons.Default.Close,
-          contentDescription = stringResource(R.string.delete_account_close),
+          vectorResource(Res.drawable.ic_social_close),
+          contentDescription = stringResource(Res.string.delete_account_close),
       )
     }
     Column {
       Text(
-          stringResource(R.string.delete_account_title),
+          stringResource(Res.string.delete_account_title),
           modifier = Modifier.semantics { heading() },
           style = MaterialTheme.typography.headlineMedium,
       )
@@ -246,7 +263,7 @@ private fun DeleteAccountHeader(email: String?, canLeave: Boolean, onClose: () -
 
 /** One thing the deletion does, on an outlined card. */
 @Composable
-private fun DeletionEffect(@StringRes title: Int, @StringRes description: Int) {
+private fun DeletionEffect(title: StringResource, description: StringResource) {
   Surface(
       modifier = Modifier.fillMaxWidth(),
       shape = MaterialTheme.shapes.medium,
@@ -279,11 +296,14 @@ private fun DeleteButton(state: DeleteAccountUiState, onClick: () -> Unit) {
               containerColor = MaterialTheme.colorScheme.error,
               contentColor = MaterialTheme.colorScheme.onError,
           ),
-      modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(C.Tag.delete_account_delete),
+      modifier =
+          Modifier.fillMaxWidth()
+              .heightIn(min = 48.dp)
+              .testTag(ProfileTestTags.delete_account_delete),
   ) {
     if (state.working) {
       CircularProgressIndicator(
-          modifier = Modifier.size(18.dp).testTag(C.Tag.delete_account_progress),
+          modifier = Modifier.size(18.dp).testTag(ProfileTestTags.delete_account_progress),
           strokeWidth = 2.dp,
       )
       Spacer(Modifier.width(Spacing.small))
@@ -291,12 +311,24 @@ private fun DeleteButton(state: DeleteAccountUiState, onClick: () -> Unit) {
     Text(
         stringResource(
             when {
-              state.accountDeleted && state.working -> R.string.profile_signing_out
-              state.working -> R.string.delete_account_in_progress
-              state.accountDeleted -> R.string.delete_account_finish
-              else -> R.string.delete_account_action
+              state.accountDeleted && state.working -> Res.string.profile_signing_out
+              state.working -> Res.string.delete_account_in_progress
+              state.accountDeleted -> Res.string.delete_account_finish
+              else -> Res.string.delete_account_action
             }
         )
     )
   }
 }
+
+private fun DeleteAccountError.message(): StringResource =
+    when (this) {
+      DeleteAccountError.OFFLINE -> Res.string.delete_account_offline
+      DeleteAccountError.SESSION_CHANGED -> Res.string.delete_account_session_changed
+      DeleteAccountError.NOT_AVAILABLE -> Res.string.delete_account_not_available
+      DeleteAccountError.SIGN_IN_FAILED -> Res.string.delete_account_sign_in_failed
+      DeleteAccountError.FAILED -> Res.string.delete_account_failed
+      DeleteAccountError.SIGN_IN_CANCELLED -> Res.string.delete_account_sign_in_cancelled
+      DeleteAccountError.WRONG_ACCOUNT -> Res.string.delete_account_wrong_account
+      DeleteAccountError.SIGN_OUT_FAILED -> Res.string.delete_account_sign_out_failed
+    }

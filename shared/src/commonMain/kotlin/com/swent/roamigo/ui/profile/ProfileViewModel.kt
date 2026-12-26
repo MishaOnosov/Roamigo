@@ -1,20 +1,18 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.ui.profile
 
-import android.util.Log
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.authentication.AuthenticatedUser
 import com.swent.roamigo.model.authentication.observeForAccount
 import com.swent.roamigo.model.location.LocationRepository
 import com.swent.roamigo.model.location.LocationSharingException
 import com.swent.roamigo.model.notification.NotificationRepository
+import com.swent.roamigo.model.socialLogWarning
 import com.swent.roamigo.model.users.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,15 +33,20 @@ data class ProfileUiState(
     val email: String?,
     val signedOut: Boolean = false,
     val signingOut: Boolean = false,
-    @StringRes val errorMessageRes: Int? = null,
+    val error: ProfileError? = null,
 )
+
+/** What went wrong on the profile screen. */
+enum class ProfileError {
+  SIGN_OUT_FAILED,
+}
 
 /** Stops every sharing; a failure is only logged, because it must not keep the user signed in. */
 internal suspend fun LocationRepository.stopSharingBeforeSignOut() {
   try {
     stopAllSharing()
   } catch (error: LocationSharingException) {
-    Log.w("ProfileViewModel", "Could not stop location sharing before sign-out", error)
+    socialLogWarning("ProfileViewModel", "Could not stop location sharing before sign-out", error)
   }
 }
 
@@ -80,16 +83,16 @@ class ProfileViewModel(
   /** Ends the current session; navigation reacts only after successful sign-out. */
   fun signOut() {
     if (_uiState.value.signedOut || _uiState.value.signingOut) return
-    _uiState.value = _uiState.value.copy(signingOut = true, errorMessageRes = null)
+    _uiState.value = _uiState.value.copy(signingOut = true, error = null)
     viewModelScope.launch {
       locationRepository.stopSharingBeforeSignOut()
       val result = endSession()
-      result.exceptionOrNull()?.let { Log.w("ProfileViewModel", "Sign-out failed", it) }
+      result.exceptionOrNull()?.let { socialLogWarning("ProfileViewModel", "Sign-out failed", it) }
       _uiState.value =
           _uiState.value.copy(
               signingOut = false,
               signedOut = result.isSuccess,
-              errorMessageRes = R.string.profile_sign_out_failed.takeIf { result.isFailure },
+              error = ProfileError.SIGN_OUT_FAILED.takeIf { result.isFailure },
           )
     }
   }

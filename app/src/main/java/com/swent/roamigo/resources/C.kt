@@ -2,6 +2,7 @@
 package com.swent.roamigo.resources
 
 import com.swent.roamigo.ui.friends.FriendsTestTags
+import com.swent.roamigo.ui.profile.ProfileTestTags
 import kotlinx.datetime.LocalDate
 
 // Like R, but C
@@ -70,17 +71,17 @@ object C {
     const val permissions_row = "permissions_screen_row"
     const val permissions_continue = "permissions_screen_continue"
 
-    const val profile_title = "profile_screen_title"
-    const val profile_avatar = "profile_screen_avatar"
-    const val profile_photo = "profile_screen_photo"
-    const val profile_name = "profile_screen_name"
-    const val profile_email = "profile_screen_email"
-    const val profile_back = "profile_screen_back"
-    const val profile_location_sharing_row = "profile_screen_location_sharing_row"
-    const val profile_notifications_row = "profile_notifications_row"
-    const val profile_notifications_chevron = "profile_notifications_chevron"
-    const val profile_log_out = "profile_screen_log_out"
-    const val profile_signing_out_progress = "profile_screen_signing_out_progress"
+    const val profile_title = ProfileTestTags.profile_title
+    const val profile_avatar = ProfileTestTags.profile_avatar
+    const val profile_photo = ProfileTestTags.profile_photo
+    const val profile_name = ProfileTestTags.profile_name
+    const val profile_email = ProfileTestTags.profile_email
+    const val profile_back = ProfileTestTags.profile_back
+    const val profile_location_sharing_row = ProfileTestTags.profile_location_sharing_row
+    const val profile_notifications_row = ProfileTestTags.profile_notifications_row
+    const val profile_notifications_chevron = ProfileTestTags.profile_notifications_chevron
+    const val profile_log_out = ProfileTestTags.profile_log_out
+    const val profile_signing_out_progress = ProfileTestTags.profile_signing_out_progress
     const val trips_screen = "trips_screen"
     const val trips_main_trip_card = "trips_main_trip_card"
     const val trips_next_activity_card = "trips_next_activity_card"
@@ -190,15 +191,15 @@ object C {
     const val friends_directory_user_prefix = FriendsTestTags.friends_directory_user_prefix
     const val friends_directory_send_error = FriendsTestTags.friends_directory_send_error
     const val friends_directory_dismiss_error = FriendsTestTags.friends_directory_dismiss_error
-    const val profile_log_out_confirm = "profile_screen_log_out_confirm"
-    const val profile_delete_account = "profile_screen_delete_account"
-    const val delete_account_screen = "delete_account_screen"
-    const val delete_account_close = "delete_account_close"
-    const val delete_account_delete = "delete_account_delete"
-    const val delete_account_keep = "delete_account_keep"
-    const val delete_account_confirm = "delete_account_confirm"
-    const val delete_account_progress = "delete_account_progress"
-    const val delete_account_error = "delete_account_error"
+    const val profile_log_out_confirm = ProfileTestTags.profile_log_out_confirm
+    const val profile_delete_account = ProfileTestTags.profile_delete_account
+    const val delete_account_screen = ProfileTestTags.delete_account_screen
+    const val delete_account_close = ProfileTestTags.delete_account_close
+    const val delete_account_delete = ProfileTestTags.delete_account_delete
+    const val delete_account_keep = ProfileTestTags.delete_account_keep
+    const val delete_account_confirm = ProfileTestTags.delete_account_confirm
+    const val delete_account_progress = ProfileTestTags.delete_account_progress
+    const val delete_account_error = ProfileTestTags.delete_account_error
     const val friends_avatar_prefix = FriendsTestTags.friends_avatar_prefix
     const val friends_view_map_prefix = FriendsTestTags.friends_view_map_prefix
     const val friends_shared_trip_prefix = FriendsTestTags.friends_shared_trip_prefix
@@ -278,7 +279,7 @@ object C {
     const val direct_invite_refresh = "direct_invite_refresh"
     const val incoming_invites_screen = "incoming_invites_screen"
     const val incoming_invites_list = "incoming_invites_list"
-    const val incoming_invites_profile = "incoming_invites_profile"
+    const val incoming_invites_profile = ProfileTestTags.incoming_invites_profile
     const val incoming_invites_row_prefix = "incoming_invites_row_"
     const val incoming_invites_accept_prefix = "incoming_invites_accept_"
     const val incoming_invites_decline_prefix = "incoming_invites_decline_"
