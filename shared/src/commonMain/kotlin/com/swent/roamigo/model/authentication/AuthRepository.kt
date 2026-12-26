@@ -1,6 +1,5 @@
 package com.swent.roamigo.model.authentication
 
-import androidx.credentials.Credential
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -17,7 +16,7 @@ interface AuthRepository {
    * @return The authenticated account on success, or an [AuthException] on failure. Coroutine
    *   cancellation is thrown instead of returned as a failure.
    */
-  suspend fun signInWithGoogle(credential: Credential): Result<AuthenticatedUser>
+  suspend fun signInWithGoogle(credential: SignInCredential): Result<AuthenticatedUser>
 
   /**
    * Confirms that the signed-in user still owns the account, which renews its last sign-in time.
@@ -27,7 +26,7 @@ interface AuthRepository {
    * @return Success, or an [AuthException] on failure. Coroutine cancellation is thrown instead of
    *   returned as a failure.
    */
-  suspend fun reauthenticateWithGoogle(credential: Credential): Result<Unit>
+  suspend fun reauthenticateWithGoogle(credential: SignInCredential): Result<Unit>
 
   /** Returns a snapshot of the current account, or null when no user is signed in. */
   fun getCurrentUser(): AuthenticatedUser?
