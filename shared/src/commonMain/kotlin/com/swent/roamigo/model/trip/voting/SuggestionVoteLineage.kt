@@ -11,7 +11,7 @@ import com.swent.roamigo.model.trip.activity.suggestionOptions
  * Membership includes damaged lineages. It conveys neither validity nor freshness. The original
  * vote collection remains available to callers for exact-ID historical access.
  */
-internal class SuggestionVoteLineage(
+class SuggestionVoteLineage(
     val suggestionVoteIds: Set<String>,
     val currentRoundsByActivityId: Map<String, Vote>,
     val votesWithoutLinkedActivity: Set<String>,
@@ -23,7 +23,7 @@ internal class SuggestionVoteLineage(
  * whether their provenance is sufficient for the intended use. Closed results require independent
  * ballot evidence. Converted activities may retain a valid historical lineage.
  */
-internal fun resolveSuggestionVoteLineages(
+fun resolveSuggestionVoteLineages(
     tripId: String,
     activities: List<Activity>,
     votes: List<Vote>,

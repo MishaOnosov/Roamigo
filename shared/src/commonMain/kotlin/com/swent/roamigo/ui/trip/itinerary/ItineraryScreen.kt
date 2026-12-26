@@ -1,6 +1,51 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.itinerary
 
+import org.jetbrains.compose.resources.StringResource
+import com.swent.roamigo.ui.trip.TripPlaceSquare
+import com.swent.roamigo.ui.trip.rememberTripTimeFormatter
+import com.swent.roamigo.ui.trip.currentDateLocale
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.activity_edit
+import com.swent.roamigo.shared.resources.close
+import com.swent.roamigo.shared.resources.destination_photo_credits_title
+import com.swent.roamigo.shared.resources.itinerary_activity_removed
+import com.swent.roamigo.shared.resources.itinerary_add_square
+import com.swent.roamigo.shared.resources.itinerary_add_to_day
+import com.swent.roamigo.shared.resources.itinerary_empty_day
+import com.swent.roamigo.shared.resources.itinerary_empty_read_only
+import com.swent.roamigo.shared.resources.itinerary_empty_trip
+import com.swent.roamigo.shared.resources.itinerary_load_failed
+import com.swent.roamigo.shared.resources.itinerary_loading
+import com.swent.roamigo.shared.resources.itinerary_offline_banner
+import com.swent.roamigo.shared.resources.itinerary_open_map
+import com.swent.roamigo.shared.resources.itinerary_photo_credit
+import com.swent.roamigo.shared.resources.itinerary_photo_credits
+import com.swent.roamigo.shared.resources.itinerary_refresh_failed
+import com.swent.roamigo.shared.resources.itinerary_removal_failed
+import com.swent.roamigo.shared.resources.itinerary_retry
+import com.swent.roamigo.shared.resources.itinerary_status_refused
+import com.swent.roamigo.shared.resources.itinerary_status_waiting
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_conflict
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_dismiss
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_dismiss_failed
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_dismiss_label
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_dismiss_unplaced
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_invalid
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_named
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_not_found
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_permission
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_unknown
+import com.swent.roamigo.shared.resources.itinerary_sync_failures_unplaced
+import com.swent.roamigo.shared.resources.itinerary_trip_not_found
+import com.swent.roamigo.shared.resources.itinerary_unavailable_offline
+import com.swent.roamigo.shared.resources.itinerary_undo
+import com.swent.roamigo.shared.resources.itinerary_undo_failed
+import com.swent.roamigo.shared.resources.itinerary_waiting_suggestions
+import com.swent.roamigo.shared.resources.sort_day_button
+import com.swent.roamigo.shared.resources.trip_add_suggestion
+import com.swent.roamigo.shared.resources.trip_unavailable_offline
+import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,10 +69,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -54,12 +95,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -69,7 +109,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.R
 import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.model.time.DateStyle
@@ -77,11 +116,9 @@ import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.ActivitySyncFailure
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.resources.C
-import com.swent.roamigo.ui.components.PlaceSquare
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.components.TripActionButtonPadding
 import com.swent.roamigo.ui.components.entrance
-import com.swent.roamigo.ui.components.rememberTimeFormatter
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.details.ForecastUiState
@@ -90,7 +127,6 @@ import com.swent.roamigo.ui.trip.details.TripForecastUi
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toJavaLocalTime
 
 /**
  * Shows the live plan of [tripId].
@@ -246,12 +282,12 @@ fun ItineraryScreen(
   val snackbars = remember { SnackbarHostState() }
   val removalText = removalMessage?.let { message ->
     val text =
-        if (message is RemovalMessage.Undoable) R.string.itinerary_activity_removed
-        else if ((message as RemovalMessage.Failed).undo) R.string.itinerary_undo_failed
-        else R.string.itinerary_removal_failed
+        if (message is RemovalMessage.Undoable) Res.string.itinerary_activity_removed
+        else if ((message as RemovalMessage.Failed).undo) Res.string.itinerary_undo_failed
+        else Res.string.itinerary_removal_failed
     stringResource(text, message.removal.name)
   }
-  val undoLabel = stringResource(R.string.itinerary_undo)
+  val undoLabel = stringResource(Res.string.itinerary_undo)
   val currentOnUndo by rememberUpdatedState(onUndoRemoval)
   val currentOnShown by rememberUpdatedState(onRemovalMessageShown)
   // The Undo snackbar stays until the removal is stored or undone: the message then changes and
@@ -275,7 +311,7 @@ fun ItineraryScreen(
   // behind it. An interrupted message is not consumed: it is shown again afterwards.
   val tellDismissFailed =
       state is ItineraryUiState.Ready && state.dismissFailed && removalMessage == null
-  val dismissFailedText = stringResource(R.string.itinerary_sync_failure_dismiss_failed)
+  val dismissFailedText = stringResource(Res.string.itinerary_sync_failure_dismiss_failed)
   val currentOnDismissFailureShown by rememberUpdatedState(onDismissFailureShown)
   LaunchedEffect(tellDismissFailed) {
     if (!tellDismissFailed) return@LaunchedEffect
@@ -298,29 +334,29 @@ fun ItineraryScreen(
                   horizontalAlignment = Alignment.CenterHorizontally,
               ) {
                 CircularProgressIndicator()
-                Text(stringResource(R.string.itinerary_loading))
+                Text(stringResource(Res.string.itinerary_loading))
               }
           ItineraryUiState.Unavailable ->
               PlanUnavailable(
-                  stringResource(R.string.itinerary_unavailable_offline),
+                  stringResource(Res.string.itinerary_unavailable_offline),
                   onRetry,
                   Modifier.align(Alignment.Center),
               )
           ItineraryUiState.Error ->
               PlanUnavailable(
-                  stringResource(R.string.itinerary_load_failed),
+                  stringResource(Res.string.itinerary_load_failed),
                   onRetry,
                   Modifier.align(Alignment.Center),
               )
           ItineraryUiState.TripNotFound ->
               PlanUnavailable(
-                  stringResource(R.string.itinerary_trip_not_found),
+                  stringResource(Res.string.itinerary_trip_not_found),
                   onRetry = null,
                   Modifier.align(Alignment.Center),
               )
           ItineraryUiState.TripUnavailableOffline ->
               PlanUnavailable(
-                  stringResource(R.string.trip_unavailable_offline),
+                  stringResource(Res.string.trip_unavailable_offline),
                   onRetry,
                   Modifier.align(Alignment.Center),
               )
@@ -373,10 +409,10 @@ fun ItineraryScreen(
 @Composable
 private fun SuggestPlaceButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
   TripActionButton(onClick, modifier.testTag(C.Tag.itinerary_suggest_place), outlined = true) {
-    Icon(Icons.Filled.Add, contentDescription = null, Modifier.size(20.dp))
+    Icon(TripIcons.FilledAdd, contentDescription = null, Modifier.size(20.dp))
     Spacer(Modifier.width(Spacing.small))
     Text(
-        stringResource(R.string.trip_add_suggestion),
+        stringResource(Res.string.trip_add_suggestion),
         style = MaterialTheme.typography.labelLarge,
     )
   }
@@ -390,9 +426,9 @@ private fun MapButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
       shape = CircleShape,
       elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
   ) {
-    Icon(Icons.Outlined.Map, contentDescription = null, Modifier.size(18.dp))
+    Icon(TripIcons.OutlinedMap, contentDescription = null, Modifier.size(18.dp))
     Spacer(Modifier.width(Spacing.small))
-    Text(stringResource(R.string.itinerary_open_map), style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(Res.string.itinerary_open_map), style = MaterialTheme.typography.labelLarge)
   }
 }
 
@@ -459,8 +495,8 @@ private fun ItineraryContent(
         item {
           val count = state.unplacedFailures.size
           SyncFailureNotice(
-              pluralStringResource(R.plurals.itinerary_sync_failures_unplaced, count, count),
-              stringResource(R.string.itinerary_sync_failure_dismiss_unplaced),
+              pluralStringResource(Res.plurals.itinerary_sync_failures_unplaced, count, count),
+              stringResource(Res.string.itinerary_sync_failure_dismiss_unplaced),
               onDismissUnplacedFailures,
               Modifier.testTag(C.Tag.itinerary_unplaced_failures),
           )
@@ -473,8 +509,8 @@ private fun ItineraryContent(
         item {
           Text(
               stringResource(
-                  if (onAddActivity == null) R.string.itinerary_empty_read_only
-                  else R.string.itinerary_empty_trip
+                  if (onAddActivity == null) Res.string.itinerary_empty_read_only
+                  else Res.string.itinerary_empty_trip
               ),
               Modifier.fillMaxWidth().padding(horizontal = Spacing.screenPadding),
           )
@@ -507,7 +543,7 @@ private fun ItineraryContent(
                   Modifier.padding(horizontal = Spacing.small)
                       .testTag(C.Tag.itinerary_photo_credits),
           ) {
-            Text(stringResource(R.string.itinerary_photo_credits))
+            Text(stringResource(Res.string.itinerary_photo_credits))
           }
         }
       }
@@ -556,11 +592,11 @@ private fun DaySection(
     onSort: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-  val locale = LocalConfiguration.current.locales[0]
+  val locale = currentDateLocale()
   val shortDay = remember(locale) { DateFormatter.ofPattern("EEE d", locale) }.format(day)
   val fullDay =
       remember(locale) { DateFormatter.ofLocalizedDate(DateStyle.FULL, locale) }.format(day)
-  val timeFormatter = rememberTimeFormatter()
+  val timeFormatter = rememberTripTimeFormatter()
   Column(
       modifier.fillMaxWidth().padding(horizontal = Spacing.screenPadding),
       verticalArrangement = Arrangement.spacedBy(Spacing.small),
@@ -580,7 +616,7 @@ private fun DaySection(
       )
       // The first stays first, so fewer activities leave nothing to reorder.
       if (onSort != null && activities.size >= MIN_SORTABLE) {
-        val description = stringResource(R.string.sort_day_button) + ", " + fullDay
+        val description = stringResource(Res.string.sort_day_button) + ", " + fullDay
         FilledTonalButton(
             onClick = onSort,
             modifier =
@@ -588,13 +624,13 @@ private fun DaySection(
                   contentDescription = description
                 },
         ) {
-          Text(stringResource(R.string.sort_day_button))
+          Text(stringResource(Res.string.sort_day_button))
         }
       }
     }
     if (activities.isEmpty()) {
       Text(
-          stringResource(R.string.itinerary_empty_day),
+          stringResource(Res.string.itinerary_empty_day),
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -609,7 +645,7 @@ private fun DaySection(
           } else {
             ActivitySquare(
                 activity,
-                timeFormatter.format(activity.startTime.toJavaLocalTime()),
+                timeFormatter(activity.startTime),
                 square,
                 onOpenActivity?.let { open -> { open(activity.id) } },
             )
@@ -621,11 +657,11 @@ private fun DaySection(
       activity.syncFailure?.let { failure ->
         SyncFailureNotice(
             stringResource(
-                R.string.itinerary_sync_failure_named,
+                Res.string.itinerary_sync_failure_named,
                 activity.name,
                 stringResource(failure.message()),
             ),
-            stringResource(R.string.itinerary_sync_failure_dismiss, activity.name),
+            stringResource(Res.string.itinerary_sync_failure_dismiss, activity.name),
             { onDismissSyncFailure(activity.id) },
             Modifier.testTag(C.Tag.itinerarySyncFailure(activity.id)),
         )
@@ -641,16 +677,16 @@ private fun ActivitySquare(
     size: Dp,
     onClick: (() -> Unit)?,
 ) {
-  val editLabel = stringResource(R.string.activity_edit)
+  val editLabel = stringResource(Res.string.activity_edit)
   // A confirmed activity is the normal case, so only the other states are written on the square.
   val status =
       when (activity.status) {
-        ItineraryActivityStatus.WAITING -> stringResource(R.string.itinerary_status_waiting)
-        ItineraryActivityStatus.REFUSED -> stringResource(R.string.itinerary_status_refused)
+        ItineraryActivityStatus.WAITING -> stringResource(Res.string.itinerary_status_waiting)
+        ItineraryActivityStatus.REFUSED -> stringResource(Res.string.itinerary_status_refused)
         ItineraryActivityStatus.CONFIRMED,
         null -> null
       }
-  PlaceSquare(
+  TripPlaceSquare(
       size = size,
       name = activity.name,
       detail = if (status == null) startTime else "$startTime\n$status",
@@ -671,7 +707,7 @@ private fun ActivitySquare(
 
 @Composable
 private fun AddSquare(size: Dp, day: LocalDate, fullDay: String, onClick: () -> Unit) {
-  val description = stringResource(R.string.itinerary_add_to_day, fullDay)
+  val description = stringResource(Res.string.itinerary_add_to_day, fullDay)
   Box(
       Modifier.width(size)
           .heightIn(min = size)
@@ -684,7 +720,7 @@ private fun AddSquare(size: Dp, day: LocalDate, fullDay: String, onClick: () -> 
       contentAlignment = Alignment.Center,
   ) {
     Text(
-        stringResource(R.string.itinerary_add_square),
+        stringResource(Res.string.itinerary_add_square),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
     )
@@ -697,18 +733,18 @@ private fun PlanPhotoCredits(activities: List<ItineraryActivity>, onDismiss: () 
   val uriHandler = LocalUriHandler.current
   AlertDialog(
       onDismissRequest = onDismiss,
-      title = { Text(stringResource(R.string.destination_photo_credits_title)) },
+      title = { Text(stringResource(Res.string.destination_photo_credits_title)) },
       text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
           activities.forEach { activity ->
             val photo = activity.photo ?: return@forEach
             TextButton(onClick = { uriHandler.openUri(photo.sourceUrl) }) {
-              Text(stringResource(R.string.itinerary_photo_credit, activity.locationName))
+              Text(stringResource(Res.string.itinerary_photo_credit, activity.locationName))
             }
           }
         }
       },
-      confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+      confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.close)) } },
   )
 }
 
@@ -726,7 +762,7 @@ private fun PlanUnavailable(
     Text(message, textAlign = TextAlign.Center)
     if (onRetry != null) {
       Button(onClick = onRetry, modifier = Modifier.testTag(C.Tag.itinerary_retry)) {
-        Text(stringResource(R.string.itinerary_retry))
+        Text(stringResource(Res.string.itinerary_retry))
       }
     }
   }
@@ -747,11 +783,11 @@ private fun WaitingSuggestionsRow(count: Int, onOpenVotes: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(
-          pluralStringResource(R.plurals.itinerary_waiting_suggestions, count, count),
+          pluralStringResource(Res.plurals.itinerary_waiting_suggestions, count, count),
           Modifier.weight(1f),
           style = MaterialTheme.typography.bodyMedium,
       )
-      Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+      Icon(TripIcons.AutoMirroredFilledKeyboardArrowRight, contentDescription = null)
     }
   }
 }
@@ -768,7 +804,7 @@ private fun OfflinePlanBanner() {
   ) {
     Box(Modifier.padding(top = 5.dp).size(8.dp).clip(CircleShape).background(color))
     Text(
-        stringResource(R.string.itinerary_offline_banner),
+        stringResource(Res.string.itinerary_offline_banner),
         style = MaterialTheme.typography.labelMedium,
         color = color,
     )
@@ -797,18 +833,18 @@ private fun SyncFailureNotice(
         onClick = onDismiss,
         Modifier.semantics { contentDescription = dismissDescription },
     ) {
-      Text(stringResource(R.string.itinerary_sync_failure_dismiss_label))
+      Text(stringResource(Res.string.itinerary_sync_failure_dismiss_label))
     }
   }
 }
 
-private fun ActivitySyncFailure.message(): Int =
+private fun ActivitySyncFailure.message(): StringResource =
     when (this) {
-      ActivitySyncFailure.PermissionDenied -> R.string.itinerary_sync_failure_permission
-      ActivitySyncFailure.InvalidDetails -> R.string.itinerary_sync_failure_invalid
-      ActivitySyncFailure.NotFound -> R.string.itinerary_sync_failure_not_found
-      ActivitySyncFailure.Conflict -> R.string.itinerary_sync_failure_conflict
-      ActivitySyncFailure.Unknown -> R.string.itinerary_sync_failure_unknown
+      ActivitySyncFailure.PermissionDenied -> Res.string.itinerary_sync_failure_permission
+      ActivitySyncFailure.InvalidDetails -> Res.string.itinerary_sync_failure_invalid
+      ActivitySyncFailure.NotFound -> Res.string.itinerary_sync_failure_not_found
+      ActivitySyncFailure.Conflict -> Res.string.itinerary_sync_failure_conflict
+      ActivitySyncFailure.Unknown -> Res.string.itinerary_sync_failure_unknown
     }
 
 @Composable
@@ -818,13 +854,13 @@ private fun RefreshFailedBanner(onRetry: () -> Unit) {
       verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(
-        stringResource(R.string.itinerary_refresh_failed),
+        stringResource(Res.string.itinerary_refresh_failed),
         Modifier.weight(1f),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error,
     )
     TextButton(onClick = onRetry, modifier = Modifier.testTag(C.Tag.itinerary_retry)) {
-      Text(stringResource(R.string.itinerary_retry))
+      Text(stringResource(Res.string.itinerary_retry))
     }
   }
 }

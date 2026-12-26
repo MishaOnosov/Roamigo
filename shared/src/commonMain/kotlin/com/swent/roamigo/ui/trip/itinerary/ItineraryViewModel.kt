@@ -1,7 +1,8 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.itinerary
 
-import android.util.Log
+import com.swent.roamigo.ui.trip.logWarning
+import com.swent.roamigo.model.SharedIOException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -26,7 +27,6 @@ import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.model.trip.voting.resolveSuggestionVoteLineages
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.TripActivityState
-import java.io.IOException
 import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -208,9 +208,9 @@ class ItineraryViewModel(
     viewModelScope.launch {
       try {
         repository.dismissSyncFailures(tripId, operationIds)
-      } catch (e: IOException) {
+      } catch (e: SharedIOException) {
         // The failure stays on screen, so the user can dismiss it again.
-        Log.w(TAG, "Could not dismiss refused changes", e)
+        logWarning(TAG, "Could not dismiss refused changes", e)
         dismissFailed.value = true
       }
     }
@@ -356,7 +356,7 @@ class ItineraryViewModel(
      * How long the plan keeps listening after leaving the screen, so a quick tab switch doesn't
      * restart it.
      */
-    internal const val STOP_TIMEOUT_MILLIS = 5_000L
+    const val STOP_TIMEOUT_MILLIS = 5_000L
 
     /**
      * Creates the ViewModel for [tripId] backed by the shared [activityObservation] and

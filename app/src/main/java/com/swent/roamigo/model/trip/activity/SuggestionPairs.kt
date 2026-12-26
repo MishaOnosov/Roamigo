@@ -6,65 +6,12 @@ import com.swent.roamigo.model.time.truncatedToMicros
 import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
-import com.swent.roamigo.model.trip.validDocumentId
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteStatus
-import kotlin.time.Duration.Companion.nanoseconds
-import kotlin.time.Duration.Companion.seconds
-
-/**
- * A persisted suggestion and its initial vote, which may already have advanced to a later round.
- */
-data class SuggestionWithVote(val activity: Activity, val vote: Vote)
-
-/** Creates a suggestion together with the vote on it. */
-fun interface SuggestionVoteRepository {
-  /**
-   * Creates both documents atomically for the signed-in trip member. Generate [suggestionId] once
-   * per submission. A retry by the same author returns the stored pair regardless of [draft]. Begin
-   * at the returned vote and follow [Vote.nextRoundVoteId] for the current round.
-   *
-   * The signed-in author must match [expectedAuthorId]. Implementations reject a missing or
-   * mismatched account before dispatching the write and verify the account across asynchronous
-   * transaction and result boundaries.
-   *
-   * @throws IllegalArgumentException for invalid Firestore IDs, including a suggestion ID too long
-   *   to fit the reserved vote prefix.
-   * @throws ActivityCreationException for validation, permission, persistence or pair conflicts.
-   */
-  suspend fun createSuggestionWithVote(
-      tripId: String,
-      suggestionId: String,
-      draft: ActivityDraft,
-      expectedAuthorId: String,
-  ): SuggestionWithVote
-}
 
 /** Whether the user who sent the request, [currentUserId], is the one who wrote the suggestion. */
 internal fun String.matchesSuggestionAuthor(currentUserId: String?): Boolean = this == currentUserId
-
-internal const val SUGGESTION_VOTE_PREFIX = "suggestion-"
-internal const val SUGGESTION_YES_OPTION_ID = "YES"
-internal const val SUGGESTION_NO_OPTION_ID = "NO"
-internal val suggestionOptions =
-    listOf(VoteOption(SUGGESTION_YES_OPTION_ID, "Yes"), VoteOption(SUGGESTION_NO_OPTION_ID, "No"))
-
-/** The initial vote ID is the literal prefix `suggestion-` followed by the activity document ID. */
-fun initialSuggestionVoteId(suggestionId: String): String =
-    validateFirestoreDocumentId(SUGGESTION_VOTE_PREFIX + validateFirestoreDocumentId(suggestionId))
-
-/** Returns [id] if it is a valid Firestore document ID and throws otherwise. */
-internal fun validateFirestoreDocumentId(id: String): String {
-  validDocumentId(id)
-  require(
-      id.toByteArray(Charsets.UTF_8).size <= 1500 && !(id.startsWith("__") && id.endsWith("__"))
-  ) {
-    "Invalid Firestore document ID"
-  }
-  require(Charsets.UTF_8.newEncoder().canEncode(id)) { "Document ID must be valid UTF-8" }
-  return id
-}
 
 /**
  * The suggestion and its initial vote, both created by [authorId], with the IDs [suggestionId] and

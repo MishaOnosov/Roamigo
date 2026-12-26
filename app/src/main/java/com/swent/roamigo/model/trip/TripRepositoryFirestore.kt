@@ -291,17 +291,6 @@ private fun FirebaseFirestoreException.toTripCreationException(): TripCreationEx
       else -> TripCreationException.Unknown(this)
     }
 
-/**
- * Returns [id] if it can name a Firestore document, and throws otherwise. An ID with a slash would
- * address another collection.
- */
-internal fun validDocumentId(id: String): String {
-  require(id.isNotBlank() && '/' !in id && id != "." && id != "..") {
-    "Expected a non-blank Firestore document ID without path separators"
-  }
-  return id
-}
-
 /** The document's data, or an error naming the document when it has none. */
 internal fun DocumentSnapshot.requireData(): Map<String, Any?> =
     requireNotNull(data) { "Missing data at $reference" }

@@ -1,9 +1,47 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.trip.details
 
-import android.icu.text.ListFormatter
-import android.os.Build
-import android.text.format.DateUtils
+import com.swent.roamigo.shared.resources.weather_condition_snow
+import com.swent.roamigo.shared.resources.weather_condition_rain
+import com.swent.roamigo.shared.resources.weather_condition_cloudy
+import com.swent.roamigo.shared.resources.weather_condition_partly_cloudy
+import com.swent.roamigo.shared.resources.weather_condition_sunny
+import com.swent.roamigo.shared.resources.ic_trip_weather_snow
+import com.swent.roamigo.shared.resources.ic_trip_weather_rain
+import com.swent.roamigo.shared.resources.ic_trip_weather_cloudy
+import com.swent.roamigo.shared.resources.ic_trip_weather_partly_cloudy
+import com.swent.roamigo.shared.resources.ic_trip_weather_sunny
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.DrawableResource
+import kotlin.time.Duration.Companion.minutes
+import com.swent.roamigo.model.weather.WeatherCondition
+import com.swent.roamigo.model.time.DateLocale
+import com.swent.roamigo.ui.trip.formattedWith
+import com.swent.roamigo.ui.trip.currentDateLocale
+import com.swent.roamigo.ui.trip.currentFontScale
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_trip_weather_drop
+import com.swent.roamigo.shared.resources.weather_busy_body
+import com.swent.roamigo.shared.resources.weather_busy_title
+import com.swent.roamigo.shared.resources.weather_degrees
+import com.swent.roamigo.shared.resources.weather_failed_body
+import com.swent.roamigo.shared.resources.weather_failed_title
+import com.swent.roamigo.shared.resources.weather_high_low_description
+import com.swent.roamigo.shared.resources.weather_just_now
+import com.swent.roamigo.shared.resources.weather_list_and
+import com.swent.roamigo.shared.resources.weather_loading
+import com.swent.roamigo.shared.resources.weather_rain_chance
+import com.swent.roamigo.shared.resources.weather_rain_chance_description
+import com.swent.roamigo.shared.resources.weather_retry
+import com.swent.roamigo.shared.resources.weather_source_saved
+import com.swent.roamigo.shared.resources.weather_source_updated
+import com.swent.roamigo.shared.resources.weather_stale_notice
+import com.swent.roamigo.shared.resources.weather_summary_dry
+import com.swent.roamigo.shared.resources.weather_summary_wet
+import com.swent.roamigo.shared.resources.weather_title
+import com.swent.roamigo.shared.resources.weather_too_far_body
+import com.swent.roamigo.shared.resources.weather_too_far_title
+import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -15,9 +53,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,12 +64,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -47,7 +81,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.R
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.weather.DailyForecast
 import com.swent.roamigo.model.weather.ForecastWindow
@@ -56,10 +89,6 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.theme.Warning
-import com.swent.roamigo.ui.weather.formattedAs
-import com.swent.roamigo.ui.weather.iconRes
-import com.swent.roamigo.ui.weather.labelRes
-import java.util.Locale
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -80,7 +109,7 @@ class TripForecastUi(
  * whenever the screen comes back.
  */
 @Composable
-internal fun rememberTripForecast(
+fun rememberTripForecast(
     destination: TripLocation?,
     startDate: LocalDate?,
     endDate: LocalDate?,
@@ -105,7 +134,7 @@ internal fun rememberTripForecast(
 
 /** The current time, renewed every minute so an "updated … ago" line never goes stale. */
 @Composable
-internal fun rememberNow(): Instant {
+fun rememberNow(): Instant {
   val now by
       produceState(Clock.System.now()) {
         while (true) {
@@ -138,7 +167,7 @@ fun TripForecastCard(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       Text(
-          stringResource(R.string.weather_title, city),
+          stringResource(Res.string.weather_title, city),
           style = MaterialTheme.typography.titleMedium,
       )
       when (state) {
@@ -159,7 +188,7 @@ private fun ReadyBody(state: ForecastUiState.Ready, now: Instant) {
   if (state.fromCache) StaleNotice(age)
   Text(summaryOf(state.days), style = MaterialTheme.typography.bodyMedium)
   val windowWidth = LocalWindowInfo.current.containerDpSize.width
-  val fontScale = LocalConfiguration.current.fontScale
+  val fontScale = currentFontScale()
   // Tiles of five days do not fit a narrow screen, nor a large font, so they scroll instead.
   val scrolls =
       state.days.size > MAX_FITTING_DAYS ||
@@ -180,7 +209,7 @@ private fun ReadyBody(state: ForecastUiState.Ready, now: Instant) {
   }
   Text(
       stringResource(
-          if (state.fromCache) R.string.weather_source_saved else R.string.weather_source_updated,
+          if (state.fromCache) Res.string.weather_source_saved else Res.string.weather_source_updated,
           age,
       ),
       style = MaterialTheme.typography.labelSmall,
@@ -200,9 +229,9 @@ private fun StaleNotice(age: String) {
         Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Icon(Icons.Default.Warning, contentDescription = null, Modifier.size(16.dp))
+      Icon(TripIcons.FilledWarning, contentDescription = null, Modifier.size(16.dp))
       Text(
-          stringResource(R.string.weather_stale_notice, age),
+          stringResource(Res.string.weather_stale_notice, age),
           style = MaterialTheme.typography.bodySmall,
       )
     }
@@ -211,10 +240,10 @@ private fun StaleNotice(age: String) {
 
 @Composable
 private fun DayTile(day: DailyForecast, modifier: Modifier) {
-  val locale = LocalConfiguration.current.locales[0]
-  val weekday = day.date.formattedAs("EEE", locale).uppercase(locale)
+  val locale = currentDateLocale()
+  val weekday = day.date.formattedWith("EEE", locale).uppercaseIn(locale)
   val highLow =
-      stringResource(R.string.weather_high_low_description, day.highCelsius, day.lowCelsius)
+      stringResource(Res.string.weather_high_low_description, day.highCelsius, day.lowCelsius)
   Surface(
       // One item per day, so a screen reader reads the whole day in one go.
       modifier.testTag(C.Tag.weather_day_prefix + day.date).semantics(mergeDescendants = true) {},
@@ -235,18 +264,18 @@ private fun DayTile(day: DailyForecast, modifier: Modifier) {
           color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Text(
-          day.date.formattedAs("dMMM", locale),
+          day.date.formattedWith("dMMM", locale),
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Icon(
-          painterResource(day.condition.iconRes()),
+          painterResource(day.condition.tripIcon()),
           contentDescription = null,
           Modifier.padding(top = 4.dp).size(28.dp),
           tint = Color.Unspecified,
       )
       Text(
-          stringResource(day.condition.labelRes()),
+          stringResource(day.condition.tripLabel()),
           Modifier.padding(horizontal = 2.dp),
           style = MaterialTheme.typography.labelSmall,
           fontWeight = FontWeight.SemiBold,
@@ -256,13 +285,13 @@ private fun DayTile(day: DailyForecast, modifier: Modifier) {
       )
       // The two numbers alone do not say which is the high, so one description names both.
       Text(
-          stringResource(R.string.weather_degrees, day.highCelsius),
+          stringResource(Res.string.weather_degrees, day.highCelsius),
           Modifier.semantics { contentDescription = highLow },
           style = MaterialTheme.typography.titleSmall,
           fontWeight = FontWeight.Bold,
       )
       Text(
-          stringResource(R.string.weather_degrees, day.lowCelsius),
+          stringResource(Res.string.weather_degrees, day.lowCelsius),
           Modifier.clearAndSetSemantics {},
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -273,14 +302,14 @@ private fun DayTile(day: DailyForecast, modifier: Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
           Icon(
-              painterResource(R.drawable.ic_weather_drop),
-              contentDescription = stringResource(R.string.weather_rain_chance_description),
+              painterResource(Res.drawable.ic_trip_weather_drop),
+              contentDescription = stringResource(Res.string.weather_rain_chance_description),
               tint =
                   if (day.isWet) MaterialTheme.colorScheme.primary
                   else MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Text(
-              stringResource(R.string.weather_rain_chance, chance),
+              stringResource(Res.string.weather_rain_chance, chance),
               style = MaterialTheme.typography.labelSmall,
               fontWeight = FontWeight.SemiBold,
               color =
@@ -295,7 +324,7 @@ private fun DayTile(day: DailyForecast, modifier: Modifier) {
 
 @Composable
 private fun LoadingBody() {
-  val fontScale = LocalConfiguration.current.fontScale.coerceIn(1f, 2f)
+  val fontScale = currentFontScale().coerceIn(1f, 2f)
   Column(
       Modifier.testTag(C.Tag.weather_loading).semantics { liveRegion = LiveRegionMode.Polite },
       verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -310,7 +339,7 @@ private fun LoadingBody() {
       }
     }
     Text(
-        stringResource(R.string.weather_loading),
+        stringResource(Res.string.weather_loading),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -319,19 +348,19 @@ private fun LoadingBody() {
 
 @Composable
 private fun TooFarBody(availableFrom: LocalDate) {
-  val locale = LocalConfiguration.current.locales[0]
+  val locale = currentDateLocale()
   Message(
-      icon = { Icon(Icons.Default.DateRange, contentDescription = null, Modifier.size(20.dp)) },
+      icon = { Icon(TripIcons.FilledDateRange, contentDescription = null, Modifier.size(20.dp)) },
       title =
           pluralStringResource(
-              R.plurals.weather_too_far_title,
+              Res.plurals.weather_too_far_title,
               ForecastWindow.DAYS_AHEAD.toInt(),
               ForecastWindow.DAYS_AHEAD,
           ),
       body =
           stringResource(
-              R.string.weather_too_far_body,
-              availableFrom.formattedAs("dMMMM", locale),
+              Res.string.weather_too_far_body,
+              availableFrom.formattedWith("dMMMM", locale),
           ),
   )
 }
@@ -341,22 +370,22 @@ private fun FailedBody(onRetry: () -> Unit, busy: Boolean = false) {
   Message(
       icon = {
         Icon(
-            Icons.Default.Warning,
+            TripIcons.FilledWarning,
             contentDescription = null,
             Modifier.size(20.dp),
             tint = Warning,
         )
       },
       title =
-          stringResource(if (busy) R.string.weather_busy_title else R.string.weather_failed_title),
-      body = stringResource(if (busy) R.string.weather_busy_body else R.string.weather_failed_body),
+          stringResource(if (busy) Res.string.weather_busy_title else Res.string.weather_failed_title),
+      body = stringResource(if (busy) Res.string.weather_busy_body else Res.string.weather_failed_body),
   ) {
     TripActionButton(
         onClick = onRetry,
         modifier = Modifier.testTag(C.Tag.weather_retry),
         outlined = true,
     ) {
-      Text(stringResource(R.string.weather_retry), style = MaterialTheme.typography.labelLarge)
+      Text(stringResource(Res.string.weather_retry), style = MaterialTheme.typography.labelLarge)
     }
   }
 }
@@ -396,25 +425,25 @@ private fun Message(
 /** "Rain likely on Monday and Tuesday.", or that none is expected. Snow is not rain. */
 @Composable
 private fun summaryOf(days: List<DailyForecast>): String {
-  val locale = LocalConfiguration.current.locales[0]
+  val locale = currentDateLocale()
   val rainy = days.filter { it.isRainLikely }
-  if (rainy.isEmpty()) return stringResource(R.string.weather_summary_dry)
+  if (rainy.isEmpty()) return stringResource(Res.string.weather_summary_dry)
   // A week's names repeat on a longer trip, so the date says which Monday.
   val skeleton = if (days.size > DAYS_IN_A_WEEK) "EEEdMMM" else "EEEE"
-  val list = joinedForLocale(rainy.map { it.date.formattedAs(skeleton, locale) }, locale)
-  return pluralStringResource(R.plurals.weather_summary_wet, rainy.size, list)
+  val list = joinedForLocale(rainy.map { it.date.formattedWith(skeleton, locale) }, locale)
+  return pluralStringResource(Res.plurals.weather_summary_wet, rainy.size, list)
 }
 
 /** "A", "A and B" or "A, B and C", the way the [locale] writes a list. */
 @Composable
-private fun joinedForLocale(items: List<String>, locale: Locale): String {
+private fun joinedForLocale(items: List<String>, locale: DateLocale): String {
   if (items.size == 1) return items.single()
-  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-    return ListFormatter.getInstance(locale).format(items)
+  localizedList(items, locale)?.let {
+    return it
   }
   // Older phones have no list formatter, so the English shape is used.
   return stringResource(
-      R.string.weather_list_and,
+      Res.string.weather_list_and,
       items.dropLast(1).joinToString(", "),
       items.last(),
   )
@@ -422,15 +451,10 @@ private fun joinedForLocale(items: List<String>, locale: Locale): String {
 
 @Composable
 private fun ageOf(fetchedAt: Instant, now: Instant): String =
-    if ((now - fetchedAt).inWholeMilliseconds < DateUtils.MINUTE_IN_MILLIS) {
-      stringResource(R.string.weather_just_now)
+    if (now - fetchedAt < 1.minutes) {
+      stringResource(Res.string.weather_just_now)
     } else {
-      DateUtils.getRelativeTimeSpanString(
-              fetchedAt.toEpochMilliseconds(),
-              now.toEpochMilliseconds(),
-              DateUtils.MINUTE_IN_MILLIS,
-          )
-          .toString()
+      timeAgo(fetchedAt, now)
     }
 
 private const val MAX_FITTING_DAYS = 5
@@ -440,3 +464,23 @@ private const val MAX_FONT_SCALE_THAT_FITS = 1.15f
 private const val NOW_REFRESH_MILLIS = 60_000L
 private val DAY_TILE_WIDTH = 58.dp
 private val LOADING_TILE_HEIGHT = 112.dp
+
+/** The icon that draws this condition, in the colours of the forecast card. */
+private fun WeatherCondition.tripIcon(): DrawableResource =
+    when (this) {
+      WeatherCondition.SUNNY -> Res.drawable.ic_trip_weather_sunny
+      WeatherCondition.PARTLY_CLOUDY -> Res.drawable.ic_trip_weather_partly_cloudy
+      WeatherCondition.CLOUDY -> Res.drawable.ic_trip_weather_cloudy
+      WeatherCondition.RAIN -> Res.drawable.ic_trip_weather_rain
+      WeatherCondition.SNOW -> Res.drawable.ic_trip_weather_snow
+    }
+
+/** The word for this condition, so that no icon has to be decoded. */
+private fun WeatherCondition.tripLabel(): StringResource =
+    when (this) {
+      WeatherCondition.SUNNY -> Res.string.weather_condition_sunny
+      WeatherCondition.PARTLY_CLOUDY -> Res.string.weather_condition_partly_cloudy
+      WeatherCondition.CLOUDY -> Res.string.weather_condition_cloudy
+      WeatherCondition.RAIN -> Res.string.weather_condition_rain
+      WeatherCondition.SNOW -> Res.string.weather_condition_snow
+    }

@@ -9,3 +9,5 @@ import java.util.Locale
 actual val englishDateLocale: DateLocale = Locale.ENGLISH
 
 @Composable actual fun currentDateLocale(): DateLocale = LocalConfiguration.current.locales[0]
+
+@Composable actual fun currentFontScale(): Float = LocalConfiguration.current.fontScale

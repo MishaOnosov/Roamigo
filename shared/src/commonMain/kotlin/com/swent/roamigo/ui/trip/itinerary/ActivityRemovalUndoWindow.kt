@@ -11,7 +11,7 @@ import androidx.compose.ui.platform.LocalAccessibilityManager
  * needs more time to reach the Undo action of the snackbar.
  */
 @Composable
-internal fun activityRemovalUndoWindowMillis(): Long =
+fun activityRemovalUndoWindowMillis(): Long =
     LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(
         ActivityRemovalViewModel.UNDO_WINDOW_MILLIS,
         containsText = true,

@@ -9,3 +9,6 @@ expect val englishDateLocale: DateLocale
 
 /** The locale the screen is shown in, which follows a change of the device language. */
 @Composable expect fun currentDateLocale(): DateLocale
+
+/** How much the user enlarged text. */
+@Composable expect fun currentFontScale(): Float

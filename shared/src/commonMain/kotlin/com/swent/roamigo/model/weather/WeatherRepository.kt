@@ -1,7 +1,7 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.model.weather
 
-import java.io.IOException
+import com.swent.roamigo.model.SharedIOException
 import kotlinx.datetime.LocalDate
 
 /** Source of the daily weather forecast of a place. */
@@ -31,4 +31,4 @@ class WeatherUnavailableException(
     cause: Throwable? = null,
     val retryable: Boolean = false,
     val rateLimited: Boolean = false,
-) : IOException(message, cause)
+) : SharedIOException(message, cause)

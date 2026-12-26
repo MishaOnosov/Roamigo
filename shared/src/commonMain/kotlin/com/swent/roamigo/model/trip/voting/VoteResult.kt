@@ -23,7 +23,7 @@ private constructor(
    * Aggregate-only results for previews and tests cannot establish ballot validity or voter
    * attribution. Production derives both from actual ballots via [calculateVoteResult].
    */
-  internal constructor(
+  constructor(
       counts: Map<String, Int>,
       winningOptionIds: Set<String>,
       currentUserOptionId: String? = null,
@@ -56,7 +56,7 @@ private constructor(
   val hasNoVotes: Boolean
     get() = winningOptionIds.isEmpty()
 
-  internal companion object {
+  companion object {
     /** Derives attribution and the ordinary tally together so they cannot be copied separately. */
     fun fromBallots(
         options: List<VoteOption>,
@@ -97,7 +97,7 @@ fun calculateVoteResult(
 ): VoteResult = VoteResult.fromBallots(options, ballots, currentUserId)
 
 /** Derives a final result only while the ballot snapshot is server-confirmed. */
-internal fun BallotSnapshot.confirmedResult(
+fun BallotSnapshot.confirmedResult(
     options: List<VoteOption>,
     userId: String,
 ): VoteResult? =
