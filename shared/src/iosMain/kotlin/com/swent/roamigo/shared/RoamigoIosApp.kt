@@ -58,8 +58,6 @@ import com.swent.roamigo.demo.DemoLocationRepository
 import com.swent.roamigo.demo.DemoPhotoRepository
 import com.swent.roamigo.ui.friends.FriendsRoute
 import com.swent.roamigo.ui.friends.FriendsSearchRoute
-import com.swent.roamigo.ui.heatmap.ExploredWorldRoute
-import com.swent.roamigo.ui.heatmap.VisitedCountryCounts
 import com.swent.roamigo.ui.notifications.NotificationsRoute
 import com.swent.roamigo.ui.photos.PhotographerNamesState
 import com.swent.roamigo.ui.photos.PhotosRoute
@@ -69,6 +67,7 @@ import androidx.compose.runtime.produceState
 import com.swent.roamigo.demo.DemoVoteRepository
 import com.swent.roamigo.ui.trip.creation.CreateTripRoute
 import com.swent.roamigo.ui.trip.creation.TripReadyRoute
+import com.swent.roamigo.ui.trip.creation.saveTripmates
 import com.swent.roamigo.ui.trip.voting.CreateVoteRoute
 import com.swent.roamigo.ui.trip.voting.VoteRoute
 import com.swent.roamigo.ui.authentication.AuthenticationRoute
@@ -85,7 +84,8 @@ import org.jetbrains.compose.resources.stringResource
  * later take their repositories from here.
  */
 internal class IosDependencies {
-  private val tripStore = DemoTripStore()
+  val tripStore = DemoTripStore()
+  val manage = IosManage(tripStore)
   val authRepository = DemoAuthRepository(initialUser = null)
   val tripRepository = DemoTripRepository(tripStore)
   val activityRepository = DemoActivityRepository(tripStore)
@@ -111,11 +111,7 @@ private object IosRoute {
   const val PHOTOS = "photos"
   const val FRIENDS = "friends"
   const val PROFILE = "profile"
-  const val TRIP_HISTORY = "trip_history"
-  const val EXPLORED_WORLD = "explored_world"
   const val TRIP_DETAILS = "trip_details"
-  const val JOIN = "join"
-  const val INVITE = "invite"
   const val FRIENDS_SEARCH = "friends_search"
   const val NOTIFICATIONS = "notifications"
   const val DELETE_ACCOUNT = "delete_account"
@@ -141,6 +137,7 @@ internal fun RoamigoIosApp() = RoamigoTheme {
       LocalOpenHomeTripPhotos provides { navController.openTab(IosRoute.PHOTOS) },
   ) {
     IosNavHost(navController, dependencies)
+    IosInvitationOverlays(navController, dependencies)
   }
 }
 
@@ -183,12 +180,7 @@ private fun IosNavHost(navController: NavHostController, dependencies: IosDepend
     composable(IosRoute.MAP) { TabPlaceholder(navController, IosRoute.MAP) }
     composable(IosRoute.PHOTOS) { PhotosTab(navController, dependencies) }
     socialScreens(navController, dependencies)
-    listOf(
-            IosRoute.TRIP_HISTORY,
-            IosRoute.JOIN,
-            IosRoute.INVITE,
-        )
-        .forEach { route -> composable(route) { Placeholder(onBack = back) } }
+    manageScreens(navController, dependencies)
   }
 }
 
@@ -214,6 +206,7 @@ private fun NavGraphBuilder.tripScreens(
       IosTripPage(
           tripId = tripId,
           dependencies = dependencies,
+          navController = navController,
           onBack = back,
           onTripsClick = toTrips,
           onMapClick = { navController.openTab(IosRoute.MAP) },
@@ -257,8 +250,10 @@ private fun NavGraphBuilder.tripScreens(
         savedStateHandle = entry.savedStateHandle,
         onClose = back,
         onSignIn = toSignIn,
-        onTripCreated = { tripId, _, _ ->
+        onTripCreated = { tripId, _, tripmates ->
           navController.navigate("trip_ready/$tripId") { popUpTo(IosRoute.TRIPS) }
+          // Saved before the new screen is composed, which then sends the invitations.
+          navController.currentBackStackEntry?.savedStateHandle?.saveTripmates(tripmates)
         },
     )
   }
@@ -272,7 +267,9 @@ private fun NavGraphBuilder.tripScreens(
         tripRepository = dependencies.tripRepository,
         tripId = tripId,
         photo = null,
-        onInviteClick = notImplemented,
+        onInviteClick = { dependencies.manage.inviteTripId = tripId },
+        invitationService = dependencies.manage.invitationService,
+        savedStateHandle = entry.savedStateHandle,
         onShareLocationClick = notImplemented,
         onOpenItineraryClick = openTrip,
         onBackToTripsClick = toTrips,
@@ -333,6 +330,7 @@ private fun NavGraphBuilder.socialScreens(
           onFriendsClick = { navController.openTab(IosRoute.FRIENDS) },
           onMapClick = { navController.openTab(IosRoute.MAP) },
           onNotificationsClick = open(IosRoute.NOTIFICATIONS),
+          onIncomingInvitationsClick = { navController.openIncomingInvitations() },
           onDeleteAccountClick = open(IosRoute.DELETE_ACCOUNT),
       )
     }
@@ -359,17 +357,7 @@ private fun NavGraphBuilder.socialScreens(
           currentUserId = userId(),
           onBack = back,
           onSessionEnded = toSignIn,
-          // What a notification opens is part of the trip screens, which are not on iOS yet.
-          onOpenNotification = { toTrips() },
-      )
-    }
-  }
-  composable(IosRoute.EXPLORED_WORLD) {
-    Box(Modifier.background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
-      ExploredWorldRoute(
-          countryCounts = VisitedCountryCounts { mapOf("PT" to 2, "ES" to 1, "FR" to 1) },
-          completedTripCount = 4,
-          onBackClick = back,
+          onOpenNotification = rememberIosNotificationOpener(navController, dependencies),
       )
     }
   }
@@ -421,15 +409,15 @@ private fun TripsHome(navController: NavHostController, dependencies: IosDepende
       weatherRepository = dependencies.weatherRepository,
       refreshRequested = refresh,
       onRefreshConsumed = { refresh = false },
-      onInviteTrip = { open(IosRoute.INVITE) },
-      onJoinClick = { open(IosRoute.JOIN) },
+      onInviteTrip = { dependencies.manage.inviteTripId = it },
+      onJoinClick = { dependencies.manage.joinCodeOpen = true },
       onNewTripClick = { open(IosRoute.NEW_TRIP) },
       onMapClick = { navController.openTab(IosRoute.MAP) },
       onFriendsClick = { navController.openTab(IosRoute.FRIENDS) },
       onProfileClick = { open(IosRoute.PROFILE) },
-      onHistoryClick = { open(IosRoute.TRIP_HISTORY) },
+      onHistoryClick = { open("trip_history") },
       onOpenTrip = { open(IosRoute.trip(it)) },
-      onExploredWorldClick = { open(IosRoute.EXPLORED_WORLD) },
+      onExploredWorldClick = { open("explored_world") },
   )
 }
 

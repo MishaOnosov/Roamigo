@@ -47,7 +47,7 @@ The Android app lives under `app/src/main/java/com/swent/roamigo`. Code it share
 
 `shared/src/commonMain` holds what the Android app and the iOS app both use, under the same package names: model types, the theme's colours, shapes and spacing, and the reusable components in `ui/components`, with their text and images in `composeResources`. The sign-in, permissions and Trips home screens and their ViewModels are shared too (`ui/authentication`, `ui/permissions`, `ui/trips`), as are the test tags in `resources/C.kt`; the app keeps what needs Android, such as acquiring the Google credential in `AuthenticationAndroid.kt`. `iosMain/.../shared/RoamigoIosApp.kt` is the navigation of the iOS app. What remains in the app's `ui/components` is Android specific: wrappers that take Android resource ids or load a photo with Coil, and the `java.time` formatters. Test tags of shared components are declared beside them with the same values as in `C.kt`.
 
-The Friends, Profile, account deletion, notification inbox, travel heatmap and trip photo screens and ViewModels are shared too, with their text in `strings_social.xml`. What needs Android stays in the app and calls into them: `PhotosRoute` (camera, photo picker, permission, settings and toasts), `DeleteAccountRoute` (signing in with Google again) and `ExploredWorldRoute` (the trip count from Trip History). On iOS, taking or picking a photo is not available yet.
+The Friends, Profile, account deletion, notification inbox, travel heatmap and trip photo screens and ViewModels are shared too, with their text in `strings_social.xml`. What needs Android stays in the app and calls into them: `PhotosRoute` (camera, photo picker, permission, settings and toasts) and `DeleteAccountRoute` (signing in with Google again). On iOS, taking or picking a photo is not available yet.
 
 The trip screens and their ViewModels under `ui/trip` are shared as well: trip creation, the trip
 details and tab frame, the itinerary with its forecast, the votes, the members and the trip options. Their text is in
@@ -56,6 +56,12 @@ that names a text holds a `TripText`, and code in `app` uses `TripTexts`. What n
 behind `expect` declarations in `ui/trip` (back handling, image loading, date patterns, screen size,
 logging) or a parameter (opening directions). The Material icons the screens use are drawn from
 `TripIcons`, because `material-icons-extended` is an Android dependency.
+
+Trip history, invitations and joining (`ui/trip/history`, `ui/trip/inviting`) are shared, with their
+text in `strings_manage.xml`; sharing and copying an invitation is behind `InvitationSharing`. The app
+keeps the same text in its `strings.xml` for its tests. On iOS, `IosManageScreens.kt` connects these
+screens, the members and the trip options to sample services. The iOS app does not register the
+`roamigo://` link scheme yet, so an invitation is joined by pasting its link or code.
 
 ### Dates and times
 

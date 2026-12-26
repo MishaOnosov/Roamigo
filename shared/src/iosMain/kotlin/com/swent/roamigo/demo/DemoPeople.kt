@@ -160,7 +160,7 @@ class DemoFriendRepository : FriendRepository {
   }
 }
 
-/** One unread notification about the sample vote. */
+/** Unread notifications about the sample vote and the sample invitation. */
 class DemoNotificationRepository : NotificationRepository {
   private val notifications =
       MutableStateFlow(
@@ -171,7 +171,21 @@ class DemoNotificationRepository : NotificationRepository {
                   event = NotificationEvent.TripVoteCreated(DEMO_TRIP_ID, "demo-vote"),
                   createdAt = Clock.System.now() - 1.hours,
                   isRead = false,
-              )
+              ),
+              Notification(
+                  uid = "demo-invitation-notification",
+                  recipientUserId = DemoUser.uid,
+                  event =
+                      NotificationEvent.TripInvitationReceived(
+                          invitationId = DEMO_INVITATION.invitationId,
+                          requestId = DEMO_INVITATION.requestId,
+                          inviterUserId = "demo-friend",
+                          tripName = "Barcelona long weekend",
+                          inviterName = "Alex Martin",
+                      ),
+                  createdAt = Clock.System.now() - 3.hours,
+                  isRead = false,
+              ),
           )
       )
 

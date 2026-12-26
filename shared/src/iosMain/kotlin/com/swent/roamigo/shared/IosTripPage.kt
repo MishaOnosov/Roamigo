@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NavHostController
 import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.Trip
@@ -93,6 +94,7 @@ private class IosTripModel(tripId: String, private val dependencies: IosDependen
 internal fun IosTripPage(
     tripId: String,
     dependencies: IosDependencies,
+    navController: NavHostController,
     onBack: () -> Unit,
     onTripsClick: () -> Unit,
     onMapClick: () -> Unit,
@@ -101,8 +103,13 @@ internal fun IosTripPage(
     onOpenVote: (String) -> Unit,
     onCreateVote: () -> Unit,
 ) {
+  // A new model reads the trip again after it was edited or its members changed.
+  val trips by dependencies.tripStore.trips.collectAsStateWithLifecycle()
   val model: IosTripModel =
-      viewModel(factory = viewModelFactory { initializer { IosTripModel(tripId, dependencies) } })
+      viewModel(
+          key = "trip_${tripId}_${trips.firstOrNull { it.uid == tripId }.hashCode()}",
+          factory = viewModelFactory { initializer { IosTripModel(tripId, dependencies) } },
+      )
   val data by model.uiState.collectAsStateWithLifecycle()
   var tab by rememberSaveable { mutableStateOf(TripSection.Detail) }
   val notImplemented = rememberNotImplementedAction()
@@ -122,6 +129,7 @@ internal fun IosTripPage(
   val ended = header != null && today > header.endDate
   val error = if (data.missing) TripLoadError.NOT_FOUND else null
   val userId = dependencies.authRepository.getCurrentUser()?.uid.orEmpty()
+  val actions = rememberIosTripActions(tripId, trip, ended, navController, dependencies)
 
   TripScreen(
       tripId = tripId,
@@ -135,7 +143,9 @@ internal fun IosTripPage(
       onBack = onBack,
       onTabSelected = { tab = it },
       onPauseSharing = {},
-      onMembersClick = notImplemented,
+      onMembersClick = actions.onMembers,
+      onShareClick = actions.onInvite,
+      onMoreClick = actions.onMore,
       onTripsClick = onTripsClick,
       onMapClick = onMapClick,
       onPhotosClick = onPhotosClick,
@@ -179,8 +189,8 @@ internal fun IosTripPage(
               tripError = error,
               onRetryTrip = {},
               isSharing = false,
-              onMembersClick = notImplemented,
-              onInviteClick = null,
+              onMembersClick = actions.onMembers,
+              onInviteClick = actions.onInvite,
               onPlacesClick = { tab = TripSection.Itinerary },
               onVotesClick = { tab = TripSection.Votes },
               onPhotosClick = onPhotosClick,
