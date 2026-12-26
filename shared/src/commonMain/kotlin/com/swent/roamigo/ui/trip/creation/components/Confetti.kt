@@ -35,7 +35,7 @@ private data class Piece(val x: Float, val y: Float, val turn: Float, val color:
 
 /** Confetti that falls once over the top of the screen and fades away. It is decoration only. */
 @Composable
-internal fun Confetti(modifier: Modifier = Modifier) {
+fun Confetti(modifier: Modifier = Modifier) {
   // Saved so that turning the phone does not celebrate again.
   var fallen by rememberSaveable { mutableStateOf(false) }
   val progress = remember { Animatable(if (fallen) 1f else 0f) }

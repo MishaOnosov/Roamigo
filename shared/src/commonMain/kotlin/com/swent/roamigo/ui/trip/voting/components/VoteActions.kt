@@ -1,6 +1,12 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.voting.components
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_back
+import com.swent.roamigo.shared.resources.vote_submit
+import com.swent.roamigo.shared.resources.vote_submitting
+import com.swent.roamigo.shared.resources.vote_update
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -14,9 +20,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.ui.theme.Spacing
 
 /** The buttons that submit or cancel a vote. */
@@ -44,9 +48,9 @@ fun VoteActions(
           Text(
               stringResource(
                   when {
-                    isSubmitting -> R.string.vote_submitting
-                    hasPersistedBallot -> R.string.vote_update
-                    else -> R.string.vote_submit
+                    isSubmitting -> Res.string.vote_submitting
+                    hasPersistedBallot -> Res.string.vote_update
+                    else -> Res.string.vote_submit
                   }
               )
           )
@@ -56,7 +60,7 @@ fun VoteActions(
         enabled = !isSubmitting,
         modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
     ) {
-      Text(stringResource(R.string.vote_back))
+      Text(stringResource(Res.string.vote_back))
     }
   }
 }

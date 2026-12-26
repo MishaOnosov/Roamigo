@@ -20,4 +20,9 @@
     <string name="trips_nav_map">Map</string>
     <string name="trips_nav_photos">Photos</string>
     <string name="trips_nav_friends">Friends</string>
+    <string name="trip_ended_banner">This trip has ended, view only. Photos and memories stay with the group.</string>
+    <string name="vote_submitting">Submitting vote…</string>
+    <string name="vote_update">Update vote</string>
+    <string name="vote_submit">Submit vote</string>
+    <string name="vote_back">Back</string>
 </resources>
