@@ -4,6 +4,8 @@ package com.swent.roamigo.shared
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -88,8 +90,8 @@ private class IosTripModel(tripId: String, private val dependencies: IosDependen
 }
 
 /**
- * The page of one trip on iOS, with its Details, Plan and Votes tabs. The Android page also shares
- * location and syncs offline changes, which iOS does not do yet.
+ * The page of one trip on iOS, with its Details, Plan and Votes tabs and its map. The Android page
+ * also syncs offline changes, which iOS does not do yet.
  */
 @Composable
 internal fun IosTripPage(
@@ -108,6 +110,11 @@ internal fun IosTripPage(
   var tab by rememberSaveable { mutableStateOf(TripSection.Detail) }
   val notImplemented = rememberNotImplementedAction()
   val clock = ZonedClock.systemDefaultZone()
+  // Sharing stays visible on every tab of the trip, with a way to pause it.
+  val isSharing by
+      remember(tripId) { dependencies.locationRepository.isSharing(tripId) }
+          .collectAsStateWithLifecycle(false)
+  val scope = rememberCoroutineScope()
   val today = clock.today()
   val trip = data.trip
   val header =
@@ -128,14 +135,14 @@ internal fun IosTripPage(
       tripId = tripId,
       trip = header,
       selectedTab = tab,
-      isSharing = false,
+      isSharing = isSharing,
       syncState = null,
       lastConfirmedAt = null,
       today = today,
       zone = clock.zone,
       onBack = onBack,
       onTabSelected = { tab = it },
-      onPauseSharing = {},
+      onPauseSharing = { scope.launch { dependencies.locationRepository.stopSharing(tripId) } },
       onMembersClick = notImplemented,
       onTripsClick = onTripsClick,
       onMapClick = { tab = TripSection.Map },
@@ -191,7 +198,7 @@ internal fun IosTripPage(
               memberCount = header?.memberCount,
               tripError = error,
               onRetryTrip = {},
-              isSharing = false,
+              isSharing = isSharing,
               onMembersClick = notImplemented,
               onInviteClick = null,
               onPlacesClick = { tab = TripSection.Itinerary },
