@@ -1,6 +1,10 @@
 // Implemented with assistance from OpenAI Codex.
+@file:OptIn(ExperimentalUuidApi::class)
+
 package com.swent.roamigo.ui.trip.suggestion
 
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import androidx.annotation.MainThread
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -25,7 +29,6 @@ import com.swent.roamigo.ui.trip.activity.proposedStart
 import com.swent.roamigo.ui.trip.activity.restoreDraft
 import com.swent.roamigo.ui.trip.activity.storeDraft
 import com.swent.roamigo.ui.trip.activity.toFormErrors
-import java.util.UUID
 import kotlin.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -47,7 +50,7 @@ import kotlinx.datetime.todayIn
  * A restored navigation entry may lack [userId]. The form invalidates immediately so the current
  * account cannot inherit a draft whose origin is unknown.
  */
-internal class SuggestionFormSession(
+class SuggestionFormSession(
     val auth: AuthRepository,
     val trips: TripRepository,
     val userId: String?,
@@ -60,7 +63,7 @@ private fun SuggestionFields.draft(zone: TimeZone): ActivityDraft =
 /**
  * Owns one draft and one saved-state ID, including after an ambiguous write or process recreation.
  */
-internal class SuggestionFormViewModel(
+class SuggestionFormViewModel(
     private val repository: SuggestionVoteRepository,
     private val tripId: String,
     trip: ActivityFormTrip,
@@ -70,7 +73,7 @@ internal class SuggestionFormViewModel(
     private val today: () -> LocalDate = { Clock.System.todayIn(zone) },
 ) : ViewModel() {
   private val id =
-      savedState.get<String>("id") ?: UUID.randomUUID().toString().also { savedState["id"] = it }
+      savedState.get<String>("id") ?: Uuid.random().toString().also { savedState["id"] = it }
   private val state = MutableStateFlow(restore(trip))
   val uiState = state.asStateFlow()
   private var submissionJob: Job? = null

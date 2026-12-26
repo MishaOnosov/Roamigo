@@ -1,7 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.sortday
 
-import androidx.activity.compose.BackHandler
+import com.swent.roamigo.ui.trip.TripBackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +38,6 @@ fun SortDayRoute(
   val done = (state as? SortDayUiState.Ready)?.done == true
   LaunchedEffect(done) { if (done) currentOnClose() }
   // Leaving in the middle of applying would leave the day half moved without saying so.
-  BackHandler(enabled = (state as? SortDayUiState.Ready)?.applying == true) {}
+  TripBackHandler(enabled = (state as? SortDayUiState.Ready)?.applying == true) {}
   SortDayScreen(day, state, model::apply, onClose, model::load, modifier)
 }

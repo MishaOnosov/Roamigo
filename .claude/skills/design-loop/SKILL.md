@@ -30,8 +30,9 @@ the relevant lines on. Trust command output, exit codes and screenshots over an 
    or after 2 rounds.
 9. **Learn.** For each mistake that could happen again, add one line to docs/lessons.md, and
    where possible a test or a hook that makes it impossible.
-10. **Report.** What was checked, what was fixed, what is left and what nobody verified. Open a
-    pull request only if asked.
+10. **Report.** What was checked, what was fixed, what is left and what nobody verified.
+11. **Pull request.** After the security findings are fixed, open a draft with the `open-pr`
+    skill. Mark it ready only when CI is green and coverage on new code is at least 95%.
 
 When a round limit is reached, stop and show the open findings to the user. Do not lower a
 severity to get out of a loop.

@@ -13,7 +13,7 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 
 /** Draft values as typed or picked. A suggestion may omit the date independently of the time. */
-internal data class FormDraftFields(
+data class FormDraftFields(
     val name: String = "",
     val place: TripLocation? = null,
     val date: LocalDate? = null,
@@ -32,7 +32,7 @@ private const val KEY_DESCRIPTION = "activity_form_description"
 
 // Dates and times are stored as ISO strings, which a saved-state Bundle can always hold.
 /** Saves the form's fields in the saved state, so the draft survives the process being killed. */
-internal fun SavedStateHandle.storeDraft(fields: FormDraftFields) {
+fun SavedStateHandle.storeDraft(fields: FormDraftFields) {
   this[KEY_NAME] = fields.name
   this[KEY_DATE] = fields.date?.toString()
   this[KEY_TIME] = fields.time?.toString()
@@ -44,7 +44,7 @@ internal fun SavedStateHandle.storeDraft(fields: FormDraftFields) {
 }
 
 /** Returns the fields saved by [storeDraft], or `null` when nothing was changed yet. */
-internal fun SavedStateHandle.restoreDraft(): FormDraftFields? {
+fun SavedStateHandle.restoreDraft(): FormDraftFields? {
   // The draft always writes a name key, even when both scheduling fields are empty.
   if (!contains(KEY_NAME) && !contains(KEY_DATE)) return null
   val placeName = get<String>(KEY_PLACE_NAME)
@@ -63,14 +63,14 @@ internal fun SavedStateHandle.restoreDraft(): FormDraftFields? {
 
 // A draft always has a location, so a missing place is validated as an empty one and reported as
 // MISSING_PLACE. This keeps every rule in ActivityDraft.validate.
-internal val NO_PLACE = TripLocation(Double.NaN, Double.NaN, "")
+val NO_PLACE = TripLocation(Double.NaN, Double.NaN, "")
 
 /** Combines the local selection only when both parts are present. */
-internal fun proposedStart(date: LocalDate?, time: LocalTime?, zone: TimeZone): Instant? =
+fun proposedStart(date: LocalDate?, time: LocalTime?, zone: TimeZone): Instant? =
     if (date == null || time == null) null else date.atTime(time).toInstant(zone)
 
 /** Applies the text normalization shared by activity and suggestion submissions. */
-internal fun formDraft(
+fun formDraft(
     name: String,
     description: String,
     location: TripLocation,
@@ -80,7 +80,7 @@ internal fun formDraft(
     ActivityDraft(name.trim(), description.trim().ifEmpty { null }, location, start, end)
 
 /** Maps domain violations to fields, distinguishing a missing place from an invalid selection. */
-internal fun List<ActivityDraftError>.toFormErrors(placeChosen: Boolean): List<ActivityFormError> =
+fun List<ActivityDraftError>.toFormErrors(placeChosen: Boolean): List<ActivityFormError> =
     map {
       when (it) {
         ActivityDraftError.BlankName -> ActivityFormError.BLANK_NAME

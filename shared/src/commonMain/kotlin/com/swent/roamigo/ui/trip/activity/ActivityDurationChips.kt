@@ -1,13 +1,12 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.activity
 
+import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -20,19 +19,27 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.activity_form_duration_hours_long
+import com.swent.roamigo.shared.resources.activity_form_duration_minutes_long
+import com.swent.roamigo.shared.resources.activity_form_duration_custom
+import com.swent.roamigo.shared.resources.activity_form_duration_custom_description
+import com.swent.roamigo.shared.resources.activity_form_duration_hours
+import com.swent.roamigo.shared.resources.activity_form_duration_hours_minutes
+import com.swent.roamigo.shared.resources.activity_form_duration_long
+import com.swent.roamigo.shared.resources.activity_form_duration_minutes
 import com.swent.roamigo.ui.theme.Spacing
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
 /** The lengths offered as chips; any other length is chosen with the custom chip. */
-internal val ACTIVITY_DURATION_PRESETS: List<Duration> = listOf(30.minutes, 60.minutes, 120.minutes)
+val ACTIVITY_DURATION_PRESETS: List<Duration> = listOf(30.minutes, 60.minutes, 120.minutes)
 
 /**
  * Lets the user pick how long the activity lasts among [ACTIVITY_DURATION_PRESETS], or type another
@@ -47,7 +54,7 @@ internal val ACTIVITY_DURATION_PRESETS: List<Duration> = listOf(30.minutes, 60.m
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ActivityDurationChips(
+fun ActivityDurationChips(
     duration: Duration?,
     endText: String?,
     onDurationChange: (Duration?) -> Unit,
@@ -78,14 +85,14 @@ internal fun ActivityDurationChips(
       }
       val customDescription =
           custom?.let { durationDescription(it) }
-              ?: stringResource(R.string.activity_form_duration_custom_description)
+              ?: stringResource(Res.string.activity_form_duration_custom_description)
       FilterChip(
           selected = custom != null,
           onClick = { choosingCustom = true },
           label = {
             Text(
                 custom?.let { durationLabel(it) }
-                    ?: stringResource(R.string.activity_form_duration_custom)
+                    ?: stringResource(Res.string.activity_form_duration_custom)
             )
           },
           leadingIcon =
@@ -93,7 +100,7 @@ internal fun ActivityDurationChips(
               else {
                 {
                   Icon(
-                      Icons.Outlined.Edit,
+                      TripIcons.OutlinedEdit,
                       contentDescription = null,
                       Modifier.size(FilterChipDefaults.IconSize),
                   )
@@ -133,9 +140,13 @@ internal fun ActivityDurationChips(
 private fun durationLabel(duration: Duration): String {
   val (hours, minutes) = duration.toHoursAndMinutes()
   return when {
-    hours == 0 -> stringResource(R.string.activity_form_duration_minutes, minutes)
-    minutes == 0 -> stringResource(R.string.activity_form_duration_hours, hours)
-    else -> stringResource(R.string.activity_form_duration_hours_minutes, hours, minutes)
+    hours == 0 -> stringResource(Res.string.activity_form_duration_minutes, minutes)
+    minutes == 0 -> stringResource(Res.string.activity_form_duration_hours, hours)
+    else -> stringResource(
+            Res.string.activity_form_duration_hours_minutes,
+            hours,
+            minutes.toString().padStart(2, '0'),
+        )
   }
 }
 
@@ -143,13 +154,13 @@ private fun durationLabel(duration: Duration): String {
 @Composable
 private fun durationDescription(duration: Duration): String {
   val (hours, minutes) = duration.toHoursAndMinutes()
-  val hoursText = pluralStringResource(R.plurals.activity_form_duration_hours_long, hours, hours)
+  val hoursText = pluralStringResource(Res.plurals.activity_form_duration_hours_long, hours, hours)
   val minutesText =
-      pluralStringResource(R.plurals.activity_form_duration_minutes_long, minutes, minutes)
+      pluralStringResource(Res.plurals.activity_form_duration_minutes_long, minutes, minutes)
   return when {
     hours == 0 -> minutesText
     minutes == 0 -> hoursText
-    else -> stringResource(R.string.activity_form_duration_long, hoursText, minutesText)
+    else -> stringResource(Res.string.activity_form_duration_long, hoursText, minutesText)
   }
 }
 
@@ -157,7 +168,7 @@ private fun durationDescription(duration: Duration): String {
  * Splits this duration into whole hours and the minutes past them. `toMinutesPart` would give the
  * minutes, but only from API 31.
  */
-internal fun Duration.toHoursAndMinutes(): Pair<Int, Int> =
+fun Duration.toHoursAndMinutes(): Pair<Int, Int> =
     inWholeHours.toInt() to (inWholeMinutes % MINUTES_PER_HOUR).toInt()
 
 private const val MINUTES_PER_HOUR = 60L

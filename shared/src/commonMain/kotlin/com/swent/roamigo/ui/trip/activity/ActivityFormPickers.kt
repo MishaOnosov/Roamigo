@@ -1,14 +1,12 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.activity
 
-import android.text.format.DateFormat
+import com.swent.roamigo.ui.trip.is24HourClock
+import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Keyboard
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -28,11 +26,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.activity_form_dialog_cancel
+import com.swent.roamigo.shared.resources.activity_form_dialog_confirm
+import com.swent.roamigo.shared.resources.activity_form_duration_dialog_title
+import com.swent.roamigo.shared.resources.activity_form_duration_remove
+import com.swent.roamigo.shared.resources.activity_form_no_saved_places
+import com.swent.roamigo.shared.resources.activity_form_saved_places
+import com.swent.roamigo.shared.resources.activity_form_time_dialog_title
+import com.swent.roamigo.shared.resources.activity_form_time_use_clock
+import com.swent.roamigo.shared.resources.activity_form_time_use_keyboard
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.time.toLocalDate
 import kotlin.time.Duration
@@ -50,7 +56,7 @@ private const val DEFAULT_PICKER_HOUR = 9
 
 /** Lets the user pick one of the trip's saved places. */
 @Composable
-internal fun SavedPlacesDialog(
+fun SavedPlacesDialog(
     places: List<TripLocation>,
     onSelect: (TripLocation) -> Unit,
     onDismiss: () -> Unit,
@@ -59,10 +65,10 @@ internal fun SavedPlacesDialog(
   AlertDialog(
       modifier = modifier.testTag(ActivityFormTestTags.SAVED_PLACES_DIALOG),
       onDismissRequest = onDismiss,
-      title = { Text(stringResource(R.string.activity_form_saved_places)) },
+      title = { Text(stringResource(Res.string.activity_form_saved_places)) },
       text = {
         if (places.isEmpty()) {
-          Text(stringResource(R.string.activity_form_no_saved_places))
+          Text(stringResource(Res.string.activity_form_no_saved_places))
         } else {
           LazyColumn(Modifier.heightIn(max = 240.dp)) {
             itemsIndexed(places) { index, place ->
@@ -78,7 +84,7 @@ internal fun SavedPlacesDialog(
       },
       confirmButton = {
         TextButton(onClick = onDismiss) {
-          Text(stringResource(R.string.activity_form_dialog_cancel))
+          Text(stringResource(Res.string.activity_form_dialog_cancel))
         }
       },
   )
@@ -87,7 +93,7 @@ internal fun SavedPlacesDialog(
 /** Lets the user choose the day of the activity, starting on [date]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ActivityDateDialog(
+fun ActivityDateDialog(
     date: LocalDate,
     onPick: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
@@ -108,12 +114,12 @@ internal fun ActivityDateDialog(
             // Typed text that is not a valid date leaves no selection to confirm.
             enabled = pickerState.selectedDateMillis != null,
         ) {
-          Text(stringResource(R.string.activity_form_dialog_confirm))
+          Text(stringResource(Res.string.activity_form_dialog_confirm))
         }
       },
       dismissButton = {
         TextButton(onClick = onDismiss) {
-          Text(stringResource(R.string.activity_form_dialog_cancel))
+          Text(stringResource(Res.string.activity_form_dialog_cancel))
         }
       },
       modifier = modifier.testTag(ActivityFormTestTags.DATE_DIALOG),
@@ -128,7 +134,7 @@ internal fun ActivityDateDialog(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ActivityTimeDialog(
+fun ActivityTimeDialog(
     time: LocalTime?,
     onPick: (LocalTime) -> Unit,
     onDismiss: () -> Unit,
@@ -138,22 +144,22 @@ internal fun ActivityTimeDialog(
       rememberTimePickerState(
           initialHour = time?.hour ?: DEFAULT_PICKER_HOUR,
           initialMinute = time?.minute ?: 0,
-          is24Hour = DateFormat.is24HourFormat(LocalContext.current),
+          is24Hour = is24HourClock(),
       )
   // Typing is the default: the dial starts at 9:00 and takes several taps to set a minute.
   var typing by rememberSaveable { mutableStateOf(true) }
   TimePickerDialog(
       onDismissRequest = onDismiss,
-      title = { Text(stringResource(R.string.activity_form_time_dialog_title)) },
+      title = { Text(stringResource(Res.string.activity_form_time_dialog_title)) },
       modeToggleButton = {
         IconButton(
             onClick = { typing = !typing },
             modifier = Modifier.testTag(ActivityFormTestTags.TIME_MODE),
         ) {
           if (typing) {
-            Icon(Icons.Outlined.Schedule, stringResource(R.string.activity_form_time_use_clock))
+            Icon(TripIcons.OutlinedSchedule, stringResource(Res.string.activity_form_time_use_clock))
           } else {
-            Icon(Icons.Outlined.Keyboard, stringResource(R.string.activity_form_time_use_keyboard))
+            Icon(TripIcons.OutlinedKeyboard, stringResource(Res.string.activity_form_time_use_keyboard))
           }
         }
       },
@@ -164,12 +170,12 @@ internal fun ActivityTimeDialog(
               onDismiss()
             }
         ) {
-          Text(stringResource(R.string.activity_form_dialog_confirm))
+          Text(stringResource(Res.string.activity_form_dialog_confirm))
         }
       },
       dismissButton = {
         TextButton(onClick = onDismiss) {
-          Text(stringResource(R.string.activity_form_dialog_cancel))
+          Text(stringResource(Res.string.activity_form_dialog_cancel))
         }
       },
       modifier = modifier.testTag(ActivityFormTestTags.TIME_DIALOG),
@@ -193,7 +199,7 @@ private val MAX_CUSTOM_DURATION: Duration = 1.days - 1.minutes
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ActivityDurationDialog(
+fun ActivityDurationDialog(
     duration: Duration?,
     onPick: (Duration) -> Unit,
     onDismiss: () -> Unit,
@@ -212,7 +218,7 @@ internal fun ActivityDurationDialog(
   val picked = pickerState.hour.hours + pickerState.minute.minutes
   TimePickerDialog(
       onDismissRequest = onDismiss,
-      title = { Text(stringResource(R.string.activity_form_duration_dialog_title)) },
+      title = { Text(stringResource(Res.string.activity_form_duration_dialog_title)) },
       confirmButton = {
         TextButton(
             onClick = {
@@ -221,7 +227,7 @@ internal fun ActivityDurationDialog(
             },
             enabled = picked != Duration.ZERO,
         ) {
-          Text(stringResource(R.string.activity_form_dialog_confirm))
+          Text(stringResource(Res.string.activity_form_dialog_confirm))
         }
       },
       dismissButton = {
@@ -233,11 +239,11 @@ internal fun ActivityDurationDialog(
                   onDismiss()
                 }
             ) {
-              Text(stringResource(R.string.activity_form_duration_remove))
+              Text(stringResource(Res.string.activity_form_duration_remove))
             }
           }
           TextButton(onClick = onDismiss) {
-            Text(stringResource(R.string.activity_form_dialog_cancel))
+            Text(stringResource(Res.string.activity_form_dialog_cancel))
           }
         }
       },

@@ -1,6 +1,9 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.sortday
 
+import com.swent.roamigo.ui.image.RemoteImage
+import com.swent.roamigo.ui.trip.rememberTripTimeFormatter
+import com.swent.roamigo.ui.trip.rememberTripDayFormatter
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,27 +28,33 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.sort_day_failed
+import com.swent.roamigo.shared.resources.close
+import com.swent.roamigo.shared.resources.itinerary_retry
+import com.swent.roamigo.shared.resources.sort_day_apply
+import com.swent.roamigo.shared.resources.sort_day_explanation
+import com.swent.roamigo.shared.resources.sort_day_keep
+import com.swent.roamigo.shared.resources.sort_day_stays_first
+import com.swent.roamigo.shared.resources.sort_day_title
+import com.swent.roamigo.shared.resources.sort_day_try_again
+import com.swent.roamigo.shared.resources.sort_day_unavailable
+import com.swent.roamigo.shared.resources.sort_day_unchanged
+import com.swent.roamigo.shared.resources.sort_day_was
 import com.swent.roamigo.ui.components.PrimaryButton
-import com.swent.roamigo.ui.components.rememberDayFormatter
-import com.swent.roamigo.ui.components.rememberTimeFormatter
 import com.swent.roamigo.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toJavaLocalTime
 
 /** Test tags of [SortDayScreen]. */
-internal object SortDayTestTags {
+object SortDayTestTags {
   const val APPLY = "sort_day_apply"
   const val KEEP = "sort_day_keep"
   const val RETRY = "sort_day_retry"
@@ -58,7 +67,7 @@ internal object SortDayTestTags {
  * that large text and landscape never hide one of them.
  */
 @Composable
-internal fun SortDayScreen(
+fun SortDayScreen(
     day: LocalDate,
     state: SortDayUiState,
     onApply: () -> Unit,
@@ -75,8 +84,8 @@ internal fun SortDayScreen(
     ) {
       Text(
           stringResource(
-              R.string.sort_day_title,
-              rememberDayFormatter().format(day.toJavaLocalDate()),
+              Res.string.sort_day_title,
+              rememberTripDayFormatter()(day),
           ),
           Modifier.semantics { heading() },
           style = MaterialTheme.typography.headlineMedium,
@@ -84,9 +93,9 @@ internal fun SortDayScreen(
       when (state) {
         SortDayUiState.Loading -> CircularProgressIndicator()
         SortDayUiState.Unavailable -> {
-          Text(stringResource(R.string.sort_day_unavailable))
+          Text(stringResource(Res.string.sort_day_unavailable))
           TextButton(onRetry, Modifier.testTag(SortDayTestTags.RETRY)) {
-            Text(stringResource(R.string.itinerary_retry))
+            Text(stringResource(Res.string.itinerary_retry))
           }
         }
         is SortDayUiState.Ready -> Proposal(state, onApply)
@@ -97,7 +106,7 @@ internal fun SortDayScreen(
           modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(SortDayTestTags.KEEP),
       ) {
         val partly = (state as? SortDayUiState.Ready)?.let { it.failed > 0 } == true
-        Text(stringResource(if (partly) R.string.close else R.string.sort_day_keep))
+        Text(stringResource(if (partly) Res.string.close else Res.string.sort_day_keep))
       }
     }
   }
@@ -105,10 +114,10 @@ internal fun SortDayScreen(
 
 @Composable
 private fun Proposal(state: SortDayUiState.Ready, onApply: () -> Unit) {
-  val timeFormatter = rememberTimeFormatter()
+  val timeFormatter = rememberTripTimeFormatter()
   Text(
       stringResource(
-          if (state.changes) R.string.sort_day_explanation else R.string.sort_day_unchanged
+          if (state.changes) Res.string.sort_day_explanation else Res.string.sort_day_unchanged
       ),
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -127,10 +136,9 @@ private fun Proposal(state: SortDayUiState.Ready, onApply: () -> Unit) {
           horizontalArrangement = Arrangement.spacedBy(14.dp),
           verticalAlignment = Alignment.CenterVertically,
       ) {
-        AsyncImage(
-            model = row.photoUrl,
+        RemoteImage(
+            url = row.photoUrl,
             contentDescription = null,
-            contentScale = ContentScale.Crop,
             modifier =
                 Modifier.size(64.dp)
                     .clip(RoundedCornerShape(18.dp))
@@ -138,7 +146,7 @@ private fun Proposal(state: SortDayUiState.Ready, onApply: () -> Unit) {
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
           Text(
-              timeFormatter.format(row.time.toJavaLocalTime()),
+              timeFormatter(row.time),
               style = MaterialTheme.typography.labelLarge,
               color = MaterialTheme.colorScheme.primary,
           )
@@ -147,10 +155,10 @@ private fun Proposal(state: SortDayUiState.Ready, onApply: () -> Unit) {
               when {
                 row.was != null ->
                     stringResource(
-                        R.string.sort_day_was,
-                        timeFormatter.format(row.was.toJavaLocalTime()),
+                        Res.string.sort_day_was,
+                        timeFormatter(row.was),
                     )
-                index == 0 && state.changes -> stringResource(R.string.sort_day_stays_first)
+                index == 0 && state.changes -> stringResource(Res.string.sort_day_stays_first)
                 else -> null
               }
           note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
@@ -160,7 +168,7 @@ private fun Proposal(state: SortDayUiState.Ready, onApply: () -> Unit) {
   }
   if (state.failed > 0) {
     Text(
-        pluralStringResource(R.plurals.sort_day_failed, state.failed, state.failed),
+        pluralStringResource(Res.plurals.sort_day_failed, state.failed, state.failed),
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         color = MaterialTheme.colorScheme.error,
     )
@@ -174,7 +182,7 @@ private fun Proposal(state: SortDayUiState.Ready, onApply: () -> Unit) {
       if (state.applying) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
       Text(
           stringResource(
-              if (state.failed > 0) R.string.sort_day_try_again else R.string.sort_day_apply
+              if (state.failed > 0) Res.string.sort_day_try_again else Res.string.sort_day_apply
           )
       )
     }

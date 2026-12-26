@@ -1,6 +1,10 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.shared
 
+import com.swent.roamigo.ui.trip.components.AddToTripSheet
+import com.swent.roamigo.model.trip.defaultActivityDay
+import com.swent.roamigo.model.trip.ActivityType
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -102,6 +106,7 @@ internal fun IosTripPage(
     onFriendsClick: () -> Unit,
     onOpenVote: (String) -> Unit,
     onCreateVote: () -> Unit,
+    onOpenForm: (String) -> Unit,
 ) {
   // A new model reads the trip again after it was edited or its members changed.
   val trips by dependencies.tripStore.trips.collectAsStateWithLifecycle()
@@ -131,6 +136,18 @@ internal fun IosTripPage(
   val userId = dependencies.authRepository.getCurrentUser()?.uid.orEmpty()
   val actions = rememberIosTripActions(tripId, trip, ended, navController, dependencies)
 
+  // Ended and unknown trips cannot be changed.
+  val writable = header?.takeUnless { ended }
+  val forms = dependencies.activityForms
+  val suggest = writable?.let { { onOpenForm(IosActivityRoute.suggestion(tripId)) } }
+  var showAdd by rememberSaveable { mutableStateOf(false) }
+  LaunchedEffect(forms.suggestionAdded) {
+    if (forms.suggestionAdded) {
+      forms.suggestionAdded = false
+      tab = TripSection.Votes
+    }
+  }
+
   TripScreen(
       tripId = tripId,
       trip = header,
@@ -143,6 +160,7 @@ internal fun IosTripPage(
       onBack = onBack,
       onTabSelected = { tab = it },
       onPauseSharing = {},
+      onAddClick = writable?.takeIf { tab.isTab }?.let { { showAdd = true } },
       onMembersClick = actions.onMembers,
       onShareClick = actions.onInvite,
       onMoreClick = actions.onMore,
@@ -162,8 +180,21 @@ internal fun IosTripPage(
               voteRepository = dependencies.voteRepository,
               tripStartDate = header?.startDate,
               tripEndDate = header?.endDate,
-              // Adding and editing activities is not on iOS yet.
-              onAddActivity = null,
+              // As on Android, the plan adds through the grid of places.
+              onAddActivity =
+                  writable?.let { trip ->
+                    { day ->
+                      onOpenForm(IosActivityRoute.addPlaces(tripId, day ?: trip.startDate))
+                    }
+                  },
+              onOpenActivity =
+                  writable?.let { { id -> onOpenForm(IosActivityRoute.edit(tripId, id)) } },
+              activityRemovals = forms.removals,
+              activityRepository = dependencies.activityRepository,
+              onSuggestPlace = suggest,
+              onSortDay =
+                  writable?.let { { day -> onOpenForm(IosActivityRoute.sortDay(tripId, day)) } },
+              onOpenMap = onMapClick,
               onOpenVotes = { tab = TripSection.Votes },
               tripError = error,
           )
@@ -176,6 +207,7 @@ internal fun IosTripPage(
               onOpenLiveVote = onOpenVote,
               onCreateVote = onCreateVote,
               readOnly = ended,
+              onSuggestPlace = suggest,
               tripRepository = dependencies.tripRepository,
               activityObservation = model,
               members = data.members,
@@ -200,5 +232,28 @@ internal fun IosTripPage(
               onOpenDirections = { notImplemented() },
           )
     }
+  }
+
+  if (showAdd && writable != null) {
+    AddToTripSheet(
+        onDismiss = { showAdd = false },
+        onActivity = {
+          // Today, or the next day with nothing planned.
+          val planned =
+              (model.activityState.value as? TripActivityState.Current)
+                  ?.snapshot
+                  ?.activities
+                  .orEmpty()
+                  .filter { it.activityType == ActivityType.ACCEPTED }
+                  .mapNotNull { it.startTime?.toLocalDate(clock.zone) }
+                  .toSet()
+          val day = defaultActivityDay(writable.startDate, writable.endDate, today, planned)
+          onOpenForm(IosActivityRoute.newActivity(tripId, day))
+        },
+        onSuggestion = suggest,
+        onVote = onCreateVote,
+        tripName = writable.name,
+        onInvite = actions.onInvite,
+    )
   }
 }

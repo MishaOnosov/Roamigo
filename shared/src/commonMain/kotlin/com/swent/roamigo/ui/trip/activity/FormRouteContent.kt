@@ -1,8 +1,11 @@
 // Implemented with assistance from OpenAI Codex.
 package com.swent.roamigo.ui.trip.activity
 
-import androidx.activity.compose.BackHandler
-import androidx.annotation.StringRes
+import androidx.compose.runtime.saveable.Saver
+import org.jetbrains.compose.resources.stringResource
+import com.swent.roamigo.ui.trip.stringResource
+import com.swent.roamigo.ui.trip.TripText
+import com.swent.roamigo.ui.trip.TripBackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -10,16 +13,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.activity_form_discard_title
 import com.swent.roamigo.ui.components.DiscardChangesDialog
-import java.io.Serializable
 
 // Each opening has its own identity so callbacks cannot affect a later opening of the same overlay.
 /**
  * What covers the activity form: a picker or a dialog. It is saved with the state so the form
  * returns to it after process death.
  */
-internal class FormOverlay(val kind: Kind) : Serializable {
+class FormOverlay(val kind: Kind) {
   /** What can be shown above the form. */
   enum class Kind {
     PlacePicker,
@@ -27,6 +30,20 @@ internal class FormOverlay(val kind: Kind) : Serializable {
     CallerConfirmation,
   }
 }
+
+// Only the kind is saved: a restored overlay is a new opening.
+private val FormOverlaySaver =
+    Saver<FormOverlay?, String>(
+        save = { it?.kind?.name.orEmpty() },
+        restore = { name ->
+          FormOverlay.Kind.entries.firstOrNull { it.name == name }?.let(::FormOverlay)
+        },
+    )
+
+/** The overlay of one form, saved so that the form returns to it after process death. */
+@Composable
+fun rememberFormOverlayState(): MutableState<FormOverlay?> =
+    rememberSaveable(stateSaver = FormOverlaySaver) { mutableStateOf(null) }
 
 /**
  * Keeps the active picker or discard prompt across state restoration. The caller owns the draft and
@@ -37,14 +54,14 @@ internal class FormOverlay(val kind: Kind) : Serializable {
  * run after its ViewModel has started saving.
  */
 @Composable
-internal fun FormRouteContent(
+fun FormRouteContent(
     canOpenPicker: () -> Boolean,
     canClose: () -> Boolean,
     needsDiscard: () -> Boolean,
     onClose: () -> Unit,
-    @StringRes discardMessage: Int,
+    discardMessage: TripText,
     picker: @Composable (closePicker: () -> Unit) -> Unit,
-    overlayState: MutableState<FormOverlay?> = rememberSaveable { mutableStateOf(null) },
+    overlayState: MutableState<FormOverlay?> = rememberFormOverlayState(),
     form: @Composable (openPicker: () -> Unit, close: () -> Unit) -> Unit,
 ) {
   var overlay by overlayState
@@ -68,7 +85,7 @@ internal fun FormRouteContent(
       }
     }
   }
-  BackHandler(onBack = close)
+  TripBackHandler(onBack = close)
   form(
       {
         if (overlay == null && latestCanOpenPicker()) {
@@ -79,8 +96,8 @@ internal fun FormRouteContent(
   )
   if (activeOverlay?.kind == FormOverlay.Kind.DiscardConfirmation) {
     DiscardChangesDialog(
-        title = R.string.activity_form_discard_title,
-        message = discardMessage,
+        title = stringResource(Res.string.activity_form_discard_title),
+        message = stringResource(discardMessage),
         onDiscard = {
           if (overlay === activeOverlay) {
             overlay = null

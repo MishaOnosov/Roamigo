@@ -59,7 +59,7 @@ class SharedActivityFormPresentationTest {
             onDateChange = { date = it },
             enabled = true,
             initialDate = day,
-            error = if (date == null) R.string.suggestion_missing_date else null,
+            error = if (date == null) ActivityTexts.suggestionMissingDate else null,
             onClear = { date = null },
         )
       }
@@ -121,13 +121,13 @@ class SharedActivityFormPresentationTest {
             onSubmit = {},
             onClose = {},
         ) {
-          ActivityFormDateField(day, {}, true, day, label = R.string.suggestion_date_hint)
+          ActivityFormDateField(day, {}, true, day, label = ActivityTexts.suggestionDateHint)
           ActivityFormTimeField(
               null,
               {},
               true,
               error = null,
-              label = R.string.activity_form_time_dialog_title,
+              label = ActivityTexts.timeDialogTitle,
           )
         }
       }

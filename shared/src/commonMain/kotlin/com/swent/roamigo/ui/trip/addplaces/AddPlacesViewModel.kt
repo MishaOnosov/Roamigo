@@ -1,7 +1,11 @@
 // AI assistance was used for implementation support.
+@file:OptIn(ExperimentalUuidApi::class)
+
 package com.swent.roamigo.ui.trip.addplaces
 
-import android.util.Log
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+import com.swent.roamigo.ui.trip.logWarning
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
@@ -30,7 +34,6 @@ import com.swent.roamigo.model.trip.activity.ActivityDraft
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.MAX_ACTIVITY_NAME_LENGTH
 import com.swent.roamigo.model.trip.suggestTime
-import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -45,8 +48,6 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
-import org.json.JSONArray
-import org.json.JSONObject
 
 /**
  * A square of the grid. A search result has no [location] until it is ticked, when [candidate] is
@@ -197,7 +198,7 @@ class AddPlacesViewModel(
       activityRepository
           .observeActivitySnapshots(tripId)
           // Without the plan the times are only less well placed, so adding still works.
-          .catch { Log.w(TAG, "Could not read the plan", it) }
+          .catch { logWarning(TAG, "Could not read the plan", it) }
           .collect { read ->
             val snapshot =
                 when (read) {
@@ -234,7 +235,7 @@ class AddPlacesViewModel(
           } catch (cancelled: CancellationException) {
             throw cancelled
           } catch (error: Exception) {
-            Log.w(TAG, "Could not read the trip", error)
+            logWarning(TAG, "Could not read the trip", error)
             emptyList()
           }
       area = placeSearchAreaOf(destinations)
@@ -251,7 +252,7 @@ class AddPlacesViewModel(
             "popular:${found.place.name}",
             location.name,
             found.description,
-            found.photo.imageUrl,
+            found.photo.imageUrl.takeIf(String::isNotEmpty),
             location,
         )
       }
@@ -321,7 +322,7 @@ class AddPlacesViewModel(
     } catch (cancelled: CancellationException) {
       throw cancelled
     } catch (error: Exception) {
-      Log.w(TAG, "Place search failed", error)
+      logWarning(TAG, "Place search failed", error)
       _uiState.update { it.copy(searchStatus = AddSearchStatus.ERROR) }
     }
   }
@@ -367,7 +368,7 @@ class AddPlacesViewModel(
       } catch (cancelled: CancellationException) {
         throw cancelled
       } catch (error: Exception) {
-        Log.w(TAG, "Could not look the place up", error)
+        logWarning(TAG, "Could not look the place up", error)
         _uiState.update { it.copy(resolvingId = null, resolveFailed = true) }
       }
     }
@@ -381,7 +382,7 @@ class AddPlacesViewModel(
     val pick =
         PlacePick(
             tile.id,
-            UUID.randomUUID().toString(),
+            Uuid.random().toString(),
             location,
             day,
             suggestTime(busy),
@@ -421,7 +422,7 @@ class AddPlacesViewModel(
               } catch (callerBug: IllegalArgumentException) {
                 throw callerBug
               } catch (error: Exception) {
-                Log.w(TAG, "Could not add a place", error)
+                logWarning(TAG, "Could not add a place", error)
                 PickStatus.FAILED
               }
           setPicks(
@@ -463,49 +464,44 @@ class AddPlacesViewModel(
   }
 
   private fun setPicks(picks: List<PlacePick>) {
-    savedState[KEY_PICKS] = encode(picks)
+    savedState[KEY_PICKS] = ArrayList(picks.flatMap { it.toSaved() })
     _uiState.update { it.copy(picks = picks, addFailed = false) }
   }
 
-  private fun encode(picks: List<PlacePick>): String =
-      JSONArray(
-              picks.map {
-                JSONObject()
-                    .put("tile", it.tileId)
-                    .put("id", it.activityId)
-                    .put("name", it.location.name)
-                    .put("lat", it.location.latitude)
-                    .put("lon", it.location.longitude)
-                    .putOpt("country", it.location.countryCode)
-                    .put("day", it.day.toString())
-                    .put("time", it.time.toString())
-                    .putOpt("photo", it.photoUrl)
-                    .put("status", it.status.name)
-              }
-          )
-          .toString()
-
-  private fun restorePicks(): List<PlacePick> {
-    val saved = savedState.get<String>(KEY_PICKS) ?: return emptyList()
-    val array = JSONArray(saved)
-    return (0 until array.length()).map { index ->
-      val pick = array.getJSONObject(index)
-      PlacePick(
-          pick.getString("tile"),
-          pick.getString("id"),
-          TripLocation(
-              pick.getDouble("lat"),
-              pick.getDouble("lon"),
-              pick.getString("name"),
-              pick.optString("country").takeIf(String::isNotEmpty),
-          ),
-          LocalDate.parse(pick.getString("day")),
-          LocalTime.parse(pick.getString("time")),
-          pick.optString("photo").takeIf(String::isNotEmpty),
-          PickStatus.valueOf(pick.getString("status")),
+  // Saved as one flat list of texts, which every platform's saved state can hold.
+  private fun PlacePick.toSaved(): List<String> =
+      listOf(
+          tileId,
+          activityId,
+          location.name,
+          location.latitude.toString(),
+          location.longitude.toString(),
+          location.countryCode.orEmpty(),
+          day.toString(),
+          time.toString(),
+          photoUrl.orEmpty(),
+          status.name,
       )
-    }
-  }
+
+  private fun restorePicks(): List<PlacePick> =
+      savedState.get<List<String>>(KEY_PICKS).orEmpty().chunked(SAVED_PICK_FIELDS).map { fields ->
+        val (tile, id, name, latitude, longitude) = fields
+        val (country, day, time, photo, status) = fields.drop(5)
+        PlacePick(
+            tile,
+            id,
+            TripLocation(
+                latitude.toDouble(),
+                longitude.toDouble(),
+                name,
+                country.takeIf(String::isNotEmpty),
+            ),
+            LocalDate.parse(day),
+            LocalTime.parse(time),
+            photo.takeIf(String::isNotEmpty),
+            PickStatus.valueOf(status),
+        )
+      }
 
   companion object {
     /** Builds the ViewModel of one opening of the screen. */
@@ -547,5 +543,6 @@ private fun TripLocation.usable(): TripLocation? =
 private const val TAG = "AddPlacesViewModel"
 private const val KEY_DAY = "add_places_day"
 private const val KEY_PICKS = "add_places_picks"
+private const val SAVED_PICK_FIELDS = 10
 private const val MAX_QUERY_LENGTH = 100
 private const val SEARCH_PAUSE_MILLIS = 300L

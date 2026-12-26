@@ -1,6 +1,8 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.components
 
+import org.jetbrains.compose.resources.StringResource
+import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,11 +13,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.CheckBox
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -25,11 +22,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_add_activity
+import com.swent.roamigo.shared.resources.trip_add_activity_hint
+import com.swent.roamigo.shared.resources.trip_add_invite
+import com.swent.roamigo.shared.resources.trip_add_invite_hint
+import com.swent.roamigo.shared.resources.trip_add_menu
+import com.swent.roamigo.shared.resources.trip_add_menu_named
+import com.swent.roamigo.shared.resources.trip_add_suggestion
+import com.swent.roamigo.shared.resources.trip_add_suggestion_hint
+import com.swent.roamigo.shared.resources.trip_add_vote
+import com.swent.roamigo.shared.resources.trip_add_vote_hint
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.IconTile
 import com.swent.roamigo.ui.theme.Spacing
@@ -64,44 +71,44 @@ fun AddToTripSheet(
           text =
               tripName
                   ?.takeIf { it.isNotBlank() }
-                  ?.let { stringResource(R.string.trip_add_menu_named, it) }
-                  ?: stringResource(R.string.trip_add_menu),
+                  ?.let { stringResource(Res.string.trip_add_menu_named, it) }
+                  ?: stringResource(Res.string.trip_add_menu),
           style = MaterialTheme.typography.titleLarge,
           fontWeight = FontWeight.Bold,
           modifier = Modifier.padding(horizontal = Spacing.screenPadding),
       )
       if (onInvite != null) {
         AddOption(
-            Icons.Outlined.PersonAdd,
-            R.string.trip_add_invite,
-            R.string.trip_add_invite_hint,
+            TripIcons.OutlinedPersonAdd,
+            Res.string.trip_add_invite,
+            Res.string.trip_add_invite_hint,
         ) {
           onDismiss()
           onInvite()
         }
       }
       AddOption(
-          Icons.Outlined.CalendarToday,
-          R.string.trip_add_activity,
-          R.string.trip_add_activity_hint,
+          TripIcons.OutlinedCalendarToday,
+          Res.string.trip_add_activity,
+          Res.string.trip_add_activity_hint,
       ) {
         onDismiss()
         onActivity()
       }
       if (onSuggestion != null) {
         AddOption(
-            Icons.Outlined.LocationOn,
-            R.string.trip_add_suggestion,
-            R.string.trip_add_suggestion_hint,
+            TripIcons.OutlinedLocationOn,
+            Res.string.trip_add_suggestion,
+            Res.string.trip_add_suggestion_hint,
         ) {
           onDismiss()
           onSuggestion()
         }
       }
       AddOption(
-          Icons.Outlined.CheckBox,
-          R.string.trip_add_vote,
-          R.string.trip_add_vote_hint,
+          TripIcons.OutlinedCheckBox,
+          Res.string.trip_add_vote,
+          Res.string.trip_add_vote_hint,
       ) {
         onDismiss()
         onVote()
@@ -111,7 +118,12 @@ fun AddToTripSheet(
 }
 
 @Composable
-private fun AddOption(icon: ImageVector, title: Int, hint: Int, onClick: () -> Unit) {
+private fun AddOption(
+    icon: ImageVector,
+    title: StringResource,
+    hint: StringResource,
+    onClick: () -> Unit,
+) {
   Row(
       Modifier.fillMaxWidth()
           .heightIn(min = 56.dp)

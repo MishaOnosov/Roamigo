@@ -1,7 +1,8 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.addplaces
 
-import androidx.activity.compose.BackHandler
+import org.jetbrains.compose.resources.stringResource
+import com.swent.roamigo.ui.trip.TripBackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,7 +14,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.add_places_discard_message
+import com.swent.roamigo.shared.resources.add_places_discard_title
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.place.PlaceRepository
@@ -81,7 +84,7 @@ fun AddPlacesRoute(
       if (state.pending.isNotEmpty()) confirmingDiscard = true else onClose()
     }
   }
-  BackHandler(onBack = close)
+  TripBackHandler(onBack = close)
   AddPlacesScreen(
       state,
       onDaySelected = model::selectDay,
@@ -105,8 +108,8 @@ fun AddPlacesRoute(
       }
   if (confirmingDiscard) {
     DiscardChangesDialog(
-        title = R.string.add_places_discard_title,
-        message = R.string.add_places_discard_message,
+        title = stringResource(Res.string.add_places_discard_title),
+        message = stringResource(Res.string.add_places_discard_message),
         onDiscard = {
           confirmingDiscard = false
           onClose()
@@ -118,4 +121,4 @@ fun AddPlacesRoute(
 }
 
 /** The test tag of the button that leaves and forgets the ticks. */
-internal const val DISCARD_TAG = "add_places_discard"
+const val DISCARD_TAG = "add_places_discard"

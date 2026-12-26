@@ -1,7 +1,11 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.activity
 
-import androidx.annotation.StringRes
+import com.swent.roamigo.ui.trip.stringResource
+import com.swent.roamigo.ui.trip.TripText
+import com.swent.roamigo.ui.trip.rememberTripTimeFormatter
+import com.swent.roamigo.ui.trip.rememberTripDayFormatter
+import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,10 +24,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,7 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -48,22 +48,41 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.activity_edit
+import com.swent.roamigo.shared.resources.activity_form_add
+import com.swent.roamigo.shared.resources.activity_form_adding
+import com.swent.roamigo.shared.resources.activity_form_date
+import com.swent.roamigo.shared.resources.activity_form_delete
+import com.swent.roamigo.shared.resources.activity_form_description
+import com.swent.roamigo.shared.resources.activity_form_description_placeholder
+import com.swent.roamigo.shared.resources.activity_form_duration
+import com.swent.roamigo.shared.resources.activity_form_duration_ends_at
+import com.swent.roamigo.shared.resources.activity_form_duration_ends_on
+import com.swent.roamigo.shared.resources.activity_form_name
+import com.swent.roamigo.shared.resources.activity_form_name_placeholder
+import com.swent.roamigo.shared.resources.activity_form_outside_trip
+import com.swent.roamigo.shared.resources.activity_form_place
+import com.swent.roamigo.shared.resources.activity_form_place_placeholder
+import com.swent.roamigo.shared.resources.activity_form_save_changes
+import com.swent.roamigo.shared.resources.activity_form_subtitle
+import com.swent.roamigo.shared.resources.activity_form_time
+import com.swent.roamigo.shared.resources.activity_form_time_clear
+import com.swent.roamigo.shared.resources.activity_form_time_placeholder
+import com.swent.roamigo.shared.resources.activity_form_title_new
+import com.swent.roamigo.shared.resources.close
+import com.swent.roamigo.shared.resources.suggestion_clear_date
+import com.swent.roamigo.shared.resources.suggestion_date_hint
 import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.components.TripActionButtonMinHeight
 import com.swent.roamigo.ui.components.markNotImplemented
-import com.swent.roamigo.ui.components.rememberDayFormatter
-import com.swent.roamigo.ui.components.rememberTimeFormatter
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.theme.Warning
 import kotlin.time.Duration
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toJavaLocalDateTime
-import kotlinx.datetime.toJavaLocalTime
 
 /** Size of the progress indicator inside the primary action. */
 private val PROGRESS_SIZE = 24.dp
@@ -91,24 +110,24 @@ fun ActivityFormScreen(
 ) {
   val fields = state.fields
   val enabled = state.canSave
-  val dayFormat = rememberDayFormatter()
+  val dayFormat = rememberTripDayFormatter()
   ActivityFormContent(
       title =
           stringResource(
-              if (state.isEdit) R.string.activity_edit else R.string.activity_form_title_new
+              if (state.isEdit) Res.string.activity_edit else Res.string.activity_form_title_new
           ),
       subtitle =
           stringResource(
-              R.string.activity_form_subtitle,
+              Res.string.activity_form_subtitle,
               state.trip.name,
-              fields.date.toJavaLocalDate().format(dayFormat),
+              dayFormat(fields.date),
           ),
       submitLabel =
           stringResource(
               when {
-                state.isEdit -> R.string.activity_form_save_changes
-                state.isSaving -> R.string.activity_form_adding
-                else -> R.string.activity_form_add
+                state.isEdit -> Res.string.activity_form_save_changes
+                state.isSaving -> Res.string.activity_form_adding
+                else -> Res.string.activity_form_add
               }
           ),
       enabled = enabled,
@@ -125,14 +144,14 @@ fun ActivityFormScreen(
               outlined = true,
               modifier = Modifier.testTag(ActivityFormTestTags.DELETE).markNotImplemented(onDelete),
           ) {
-            Text(stringResource(R.string.activity_form_delete))
+            Text(stringResource(Res.string.activity_form_delete))
           }
         }
       },
   ) {
     FormTextField(
-        label = stringResource(R.string.activity_form_name),
-        placeholder = stringResource(R.string.activity_form_name_placeholder),
+        label = stringResource(Res.string.activity_form_name),
+        placeholder = stringResource(Res.string.activity_form_name_placeholder),
         value = fields.name,
         onValueChange = onNameChange,
         error = state.errorFor(ActivityFormField.NAME)?.message?.let { stringResource(it) },
@@ -143,9 +162,9 @@ fun ActivityFormScreen(
     if (state.isOutsideTrip) {
       OutsideTripWarning(
           stringResource(
-              R.string.activity_form_outside_trip,
-              state.trip.startDate.toJavaLocalDate().format(dayFormat),
-              state.trip.endDate.toJavaLocalDate().format(dayFormat),
+              Res.string.activity_form_outside_trip,
+              dayFormat(state.trip.startDate),
+              dayFormat(state.trip.endDate),
           )
       )
     }
@@ -164,18 +183,18 @@ fun ActivityFormScreen(
         error = state.errorFor(ActivityFormField.DURATION)?.message,
     )
     PickerField(
-        label = stringResource(R.string.activity_form_place),
-        value = fields.place?.name ?: stringResource(R.string.activity_form_place_placeholder),
+        label = stringResource(Res.string.activity_form_place),
+        value = fields.place?.name ?: stringResource(Res.string.activity_form_place_placeholder),
         isPlaceholder = fields.place == null,
-        icon = Icons.Outlined.LocationOn,
+        icon = TripIcons.OutlinedLocationOn,
         onClick = onPlaceClick,
         enabled = enabled,
         tag = ActivityFormTestTags.PLACE,
         error = state.errorFor(ActivityFormField.PLACE)?.message?.let { stringResource(it) },
     )
     FormTextField(
-        label = stringResource(R.string.activity_form_description),
-        placeholder = stringResource(R.string.activity_form_description_placeholder),
+        label = stringResource(Res.string.activity_form_description),
+        placeholder = stringResource(Res.string.activity_form_description_placeholder),
         value = fields.description,
         onValueChange = onDescriptionChange,
         error = state.errorFor(ActivityFormField.DESCRIPTION)?.message?.let { stringResource(it) },
@@ -195,13 +214,13 @@ fun ActivityFormScreen(
  * [closeEnabled] lets a feature hold the form open while its confirmed result is pending.
  */
 @Composable
-internal fun ActivityFormContent(
+fun ActivityFormContent(
     title: String,
     subtitle: String,
     submitLabel: String,
     enabled: Boolean,
     isSaving: Boolean,
-    @StringRes failure: Int?,
+    failure: TripText?,
     onSubmit: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -264,22 +283,22 @@ internal fun ActivityFormContent(
  * Supply [onClear] for a form that can return to an empty date.
  */
 @Composable
-internal fun ActivityFormDateField(
+fun ActivityFormDateField(
     date: LocalDate?,
     onDateChange: (LocalDate) -> Unit,
     enabled: Boolean,
     initialDate: LocalDate,
-    @StringRes label: Int = R.string.activity_form_date,
-    @StringRes error: Int? = null,
+    label: TripText = TripText(Res.string.activity_form_date),
+    error: TripText? = null,
     onClear: (() -> Unit)? = null,
 ) {
-  val dayFormat = rememberDayFormatter()
+  val dayFormat = rememberTripDayFormatter()
   var pickingDate by rememberSaveable { mutableStateOf(false) }
   PickerField(
       label = stringResource(label),
       value =
-          date?.toJavaLocalDate()?.format(dayFormat)
-              ?: stringResource(R.string.suggestion_date_hint),
+          date?.let(dayFormat)
+              ?: stringResource(Res.string.suggestion_date_hint),
       isPlaceholder = date == null,
       icon = null,
       onClick = { pickingDate = true },
@@ -290,7 +309,7 @@ internal fun ActivityFormDateField(
           if (date != null && onClear != null) {
             {
               IconButton(onClick = onClear, enabled = enabled) {
-                Icon(Icons.Default.Close, stringResource(R.string.suggestion_clear_date))
+                Icon(TripIcons.FilledClose, stringResource(Res.string.suggestion_clear_date))
               }
             }
           } else null,
@@ -305,19 +324,19 @@ internal fun ActivityFormDateField(
  * of [end] is shown too when [endsOnAnotherDay].
  */
 @Composable
-internal fun ActivityFormDurationField(
+fun ActivityFormDurationField(
     duration: Duration?,
     end: LocalDateTime?,
     endsOnAnotherDay: Boolean,
     onDurationChange: (Duration?) -> Unit,
     enabled: Boolean,
-    @StringRes error: Int?,
+    error: TripText?,
     modifier: Modifier = Modifier,
 ) {
-  val timeFormat = rememberTimeFormatter()
-  val dayFormat = rememberDayFormatter()
+  val timeFormat = rememberTripTimeFormatter()
+  val dayFormat = rememberTripDayFormatter()
   LabeledField(
-      stringResource(R.string.activity_form_duration),
+      stringResource(Res.string.activity_form_duration),
       error?.let { stringResource(it) },
       announceLabel = true,
       modifier = modifier,
@@ -328,14 +347,14 @@ internal fun ActivityFormDurationField(
             end?.let {
               if (endsOnAnotherDay) {
                 stringResource(
-                    R.string.activity_form_duration_ends_on,
-                    it.toJavaLocalDateTime().format(dayFormat),
-                    it.toJavaLocalDateTime().format(timeFormat),
+                    Res.string.activity_form_duration_ends_on,
+                    dayFormat(it.date),
+                    timeFormat(it.time),
                 )
               } else {
                 stringResource(
-                    R.string.activity_form_duration_ends_at,
-                    it.toJavaLocalDateTime().format(timeFormat),
+                    Res.string.activity_form_duration_ends_at,
+                    timeFormat(it.time),
                 )
               }
             },
@@ -347,21 +366,21 @@ internal fun ActivityFormDurationField(
 
 /** Shows a start time, with the option to clear a chosen value or open the time picker. */
 @Composable
-internal fun ActivityFormTimeField(
+fun ActivityFormTimeField(
     time: LocalTime?,
     onTimeChange: (LocalTime?) -> Unit,
     enabled: Boolean,
-    @StringRes error: Int?,
-    @StringRes label: Int = R.string.activity_form_time,
+    error: TripText?,
+    label: TripText = TripText(Res.string.activity_form_time),
 ) {
-  val timeFormat = rememberTimeFormatter()
+  val timeFormat = rememberTripTimeFormatter()
   var pickingTime by rememberSaveable { mutableStateOf(false) }
   Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
     PickerField(
         label = stringResource(label),
         value =
-            time?.toJavaLocalTime()?.format(timeFormat)
-                ?: stringResource(R.string.activity_form_time_placeholder),
+            time?.let(timeFormat)
+                ?: stringResource(Res.string.activity_form_time_placeholder),
         isPlaceholder = time == null,
         icon = null,
         onClick = { pickingTime = true },
@@ -377,7 +396,7 @@ internal fun ActivityFormTimeField(
                     enabled = enabled,
                     modifier = Modifier.testTag(ActivityFormTestTags.TIME_CLEAR),
                 ) {
-                  Icon(Icons.Default.Close, stringResource(R.string.activity_form_time_clear))
+                  Icon(TripIcons.FilledClose, stringResource(Res.string.activity_form_time_clear))
                 }
               }
             },
@@ -391,7 +410,7 @@ internal fun ActivityFormTimeField(
         SUGGESTED_START_TIMES.forEach { suggestion ->
           SuggestionChip(
               onClick = { onTimeChange(suggestion) },
-              label = { Text(suggestion.toJavaLocalTime().format(timeFormat)) },
+              label = { Text(timeFormat(suggestion)) },
               enabled = enabled,
               modifier = Modifier.testTag(ActivityFormTestTags.timeSuggestion(suggestion)),
           )
@@ -430,14 +449,14 @@ private fun Header(title: String, subtitle: String, closeEnabled: Boolean, onClo
         enabled = closeEnabled,
         modifier = Modifier.testTag(ActivityFormTestTags.CLOSE),
     ) {
-      Icon(Icons.Default.Close, stringResource(R.string.close))
+      Icon(TripIcons.FilledClose, stringResource(Res.string.close))
     }
   }
 }
 
 /** Announces that the chosen day is outside the trip without blocking submission. */
 @Composable
-internal fun OutsideTripWarning(text: String) {
+fun OutsideTripWarning(text: String) {
   Row(
       Modifier.fillMaxWidth().testTag(ActivityFormTestTags.OUTSIDE_TRIP).semantics(
           mergeDescendants = true
@@ -446,7 +465,7 @@ internal fun OutsideTripWarning(text: String) {
       },
       horizontalArrangement = Arrangement.spacedBy(Spacing.small),
   ) {
-    Icon(Icons.Outlined.Info, contentDescription = null, tint = Warning)
+    Icon(TripIcons.OutlinedInfo, contentDescription = null, tint = Warning)
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
