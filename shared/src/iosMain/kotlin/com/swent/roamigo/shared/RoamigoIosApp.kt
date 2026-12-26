@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -49,6 +50,20 @@ import com.swent.roamigo.shared.resources.home_ios_sign_in_notice
 import com.swent.roamigo.shared.resources.trips_nav_friends
 import com.swent.roamigo.shared.resources.trips_nav_map
 import com.swent.roamigo.shared.resources.trips_nav_photos
+import com.swent.roamigo.demo.DemoAccountDeletionService
+import com.swent.roamigo.demo.DemoConnectivityRepository
+import com.swent.roamigo.demo.DemoLocationRepository
+import com.swent.roamigo.demo.DemoPhotoRepository
+import com.swent.roamigo.ui.friends.FriendsRoute
+import com.swent.roamigo.ui.friends.FriendsSearchRoute
+import com.swent.roamigo.ui.heatmap.ExploredWorldRoute
+import com.swent.roamigo.ui.heatmap.VisitedCountryCounts
+import com.swent.roamigo.ui.notifications.NotificationsRoute
+import com.swent.roamigo.ui.photos.PhotographerNamesState
+import com.swent.roamigo.ui.photos.PhotosRoute
+import com.swent.roamigo.ui.profile.DeleteAccountRoute
+import com.swent.roamigo.ui.profile.ProfileRoute
+import androidx.compose.runtime.produceState
 import com.swent.roamigo.ui.authentication.AuthenticationRoute
 import com.swent.roamigo.ui.components.AppBottomBar
 import com.swent.roamigo.ui.components.LocalHasPendingFriendRequests
@@ -71,6 +86,10 @@ internal class IosDependencies {
   val notificationRepository = DemoNotificationRepository()
   val destinationRepository = DemoDestinationRepository()
   val weatherRepository = DemoWeatherRepository()
+  val locationRepository = DemoLocationRepository()
+  val connectivityRepository = DemoConnectivityRepository()
+  val photoRepository = DemoPhotoRepository()
+  val accountDeletionService = DemoAccountDeletionService()
 }
 
 /** The destinations of the iOS app. */
@@ -88,6 +107,9 @@ private object IosRoute {
   const val TRIP_DETAILS = "trip_details"
   const val JOIN = "join"
   const val INVITE = "invite"
+  const val FRIENDS_SEARCH = "friends_search"
+  const val NOTIFICATIONS = "notifications"
+  const val DELETE_ACCOUNT = "delete_account"
 }
 
 /** The iOS app: its navigation over sample data, starting at sign-in. */
@@ -149,17 +171,140 @@ private fun IosNavHost(navController: NavHostController, dependencies: IosDepend
 
     // Tabs and screens that are not ported yet: replace a placeholder with the real screen here.
     composable(IosRoute.MAP) { TabPlaceholder(navController, IosRoute.MAP) }
-    composable(IosRoute.PHOTOS) { TabPlaceholder(navController, IosRoute.PHOTOS) }
-    composable(IosRoute.FRIENDS) { TabPlaceholder(navController, IosRoute.FRIENDS) }
+    composable(IosRoute.PHOTOS) { PhotosTab(navController, dependencies) }
+    socialScreens(navController, dependencies)
     listOf(
-            IosRoute.PROFILE,
             IosRoute.TRIP_HISTORY,
-            IosRoute.EXPLORED_WORLD,
             IosRoute.TRIP_DETAILS,
             IosRoute.JOIN,
             IosRoute.INVITE,
         )
         .forEach { route -> composable(route) { Placeholder(onBack = back) } }
+  }
+}
+
+/** Friends, profile, notifications and the explored world. */
+private fun NavGraphBuilder.socialScreens(
+    navController: NavHostController,
+    dependencies: IosDependencies,
+) {
+  val back: () -> Unit = { navController.popBackStack() }
+  val toTrips: () -> Unit = { navController.popBackStack(IosRoute.TRIPS, inclusive = false) }
+  val toSignIn: () -> Unit = {
+    navController.navigate(IosRoute.AUTHENTICATION) { popUpTo(IosRoute.TRIPS) { inclusive = true } }
+  }
+  fun open(route: String): () -> Unit = { navController.navigate(route) { launchSingleTop = true } }
+  fun userId() = dependencies.authRepository.getCurrentUser()?.uid.orEmpty()
+
+  composable(IosRoute.FRIENDS) {
+    Box(Modifier.statusBarsPadding()) {
+      FriendsRoute(
+          friendRepository = dependencies.friendRepository,
+          userRepository = dependencies.userRepository,
+          authRepository = dependencies.authRepository,
+          currentUserId = userId(),
+          onSessionEnded = toSignIn,
+          onTripsClick = toTrips,
+          onMapClick = { navController.openTab(IosRoute.MAP) },
+          onAddFriendClick = open(IosRoute.FRIENDS_SEARCH),
+          tripRepository = dependencies.tripRepository,
+      )
+    }
+  }
+  composable(IosRoute.FRIENDS_SEARCH) {
+    Box(Modifier.statusBarsPadding()) {
+      FriendsSearchRoute(
+          userRepository = dependencies.userRepository,
+          friendRepository = dependencies.friendRepository,
+          authRepository = dependencies.authRepository,
+          currentUserId = userId(),
+          onBack = back,
+          onSessionEnded = toSignIn,
+      )
+    }
+  }
+  composable(IosRoute.PROFILE) {
+    Box(Modifier.statusBarsPadding()) {
+      ProfileRoute(
+          authRepository = dependencies.authRepository,
+          notificationRepository = dependencies.notificationRepository,
+          locationRepository = dependencies.locationRepository,
+          onSignedOut = toSignIn,
+          onTripsClick = toTrips,
+          onFriendsClick = { navController.openTab(IosRoute.FRIENDS) },
+          onMapClick = { navController.openTab(IosRoute.MAP) },
+          onNotificationsClick = open(IosRoute.NOTIFICATIONS),
+          onDeleteAccountClick = open(IosRoute.DELETE_ACCOUNT),
+      )
+    }
+  }
+  composable(IosRoute.DELETE_ACCOUNT) {
+    Box(Modifier.statusBarsPadding()) {
+      DeleteAccountRoute(
+          authRepository = dependencies.authRepository,
+          deletionService = dependencies.accountDeletionService,
+          locationRepository = dependencies.locationRepository,
+          connectivityRepository = dependencies.connectivityRepository,
+          requestCredential = { DemoCredential() },
+          endSession = { dependencies.authRepository.signOut() },
+          onBack = back,
+          onDeleted = toSignIn,
+      )
+    }
+  }
+  composable(IosRoute.NOTIFICATIONS) {
+    Box(Modifier.statusBarsPadding()) {
+      NotificationsRoute(
+          notificationRepository = dependencies.notificationRepository,
+          authRepository = dependencies.authRepository,
+          currentUserId = userId(),
+          onBack = back,
+          onSessionEnded = toSignIn,
+          // What a notification opens is part of the trip screens, which are not on iOS yet.
+          onOpenNotification = { navController.navigate(IosRoute.TRIP_DETAILS) },
+      )
+    }
+  }
+  composable(IosRoute.EXPLORED_WORLD) {
+    Box(Modifier.statusBarsPadding()) {
+      ExploredWorldRoute(
+          countryCounts = VisitedCountryCounts { mapOf("PT" to 2, "ES" to 1, "FR" to 1) },
+          completedTripCount = 4,
+          onBackClick = back,
+      )
+    }
+  }
+}
+
+/** The photos tab shows the gallery of the next sample trip. */
+@Composable
+private fun PhotosTab(navController: NavHostController, dependencies: IosDependencies) {
+  val tripId by
+      produceState<String?>(null) {
+        value = dependencies.tripRepository.getTrips().firstOrNull()?.uid
+      }
+  Scaffold(
+      bottomBar = {
+        AppBottomBar(
+            onTripsClick = { navController.popBackStack(IosRoute.TRIPS, inclusive = false) },
+            onMapClick = { navController.openTab(IosRoute.MAP) },
+            tripsSelected = false,
+            onFriendsClick = { navController.openTab(IosRoute.FRIENDS) },
+            photosSelected = true,
+        )
+      }
+  ) { padding ->
+    val id = tripId ?: return@Scaffold
+    PhotosRoute(
+        photoRepository = dependencies.photoRepository,
+        connectivityRepository = dependencies.connectivityRepository,
+        tripId = id,
+        currentUserId = dependencies.authRepository.getCurrentUser()?.uid,
+        onOpenMap = { navController.openTab(IosRoute.MAP) },
+        photographerNames = emptyMap(),
+        photographerNamesState = PhotographerNamesState.LOADED,
+        modifier = Modifier.padding(padding),
+    )
   }
 }
 
