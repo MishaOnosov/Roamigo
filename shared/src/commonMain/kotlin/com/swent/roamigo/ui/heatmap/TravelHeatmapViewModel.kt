@@ -4,6 +4,8 @@ package com.swent.roamigo.ui.heatmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,13 +71,8 @@ class TravelHeatmapViewModel(
   companion object {
     fun factory(
         source: VisitedCountryCounts,
-    ): ViewModelProvider.Factory =
-        object : ViewModelProvider.Factory {
-          @Suppress("UNCHECKED_CAST")
-          override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            require(modelClass.isAssignableFrom(TravelHeatmapViewModel::class.java))
-            return TravelHeatmapViewModel(source) as T
-          }
-        }
+    ): ViewModelProvider.Factory = viewModelFactory {
+      initializer { TravelHeatmapViewModel(source) }
+    }
   }
 }

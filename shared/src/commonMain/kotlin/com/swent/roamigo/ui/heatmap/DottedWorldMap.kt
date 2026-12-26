@@ -24,30 +24,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.heatmap_less
+import com.swent.roamigo.shared.resources.heatmap_map_description
+import com.swent.roamigo.shared.resources.heatmap_map_unavailable
+import com.swent.roamigo.shared.resources.heatmap_more
 import com.swent.roamigo.ui.theme.Spacing
 import kotlin.math.min
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * One dot of the world map, with its position in the map's own units and the country it belongs to.
  */
-internal data class WorldDot(
+data class WorldDot(
     val x: Float,
     val y: Float,
     val countryCode: String,
 )
 
 /** Reads the dots from the lines of the world map file, skipping malformed lines. */
-internal fun parseWorldDots(lines: Sequence<String>): List<WorldDot> =
+fun parseWorldDots(lines: Sequence<String>): List<WorldDot> =
     lines
         .mapNotNull { line ->
           val parts = line.trim().split(',')
@@ -65,17 +70,17 @@ internal fun parseWorldDots(lines: Sequence<String>): List<WorldDot> =
         }
         .toList()
 
-internal val HeatmapUnvisited = Color(0xFFD7DFDC)
-internal val HeatmapLight = Color(0xFF9BDDD0)
-internal val HeatmapMedium = Color(0xFF66C9B8)
-internal val HeatmapDark = Color(0xFF078C79)
+val HeatmapUnvisited = Color(0xFFD7DFDC)
+val HeatmapLight = Color(0xFF9BDDD0)
+val HeatmapMedium = Color(0xFF66C9B8)
+val HeatmapDark = Color(0xFF078C79)
 
 /**
  * The colour of a country visited [count] times, relative to the user's most-visited country
  * ([maxCount] visits): that country gets the darkest shade, and the others are scaled down in
  * thirds, so even a single trip stands out.
  */
-internal fun colorForVisits(count: Int, maxCount: Int): Color =
+fun colorForVisits(count: Int, maxCount: Int): Color =
     when {
       count <= 0 -> HeatmapUnvisited
       count <= maxCount / 3 -> HeatmapLight
@@ -84,7 +89,7 @@ internal fun colorForVisits(count: Int, maxCount: Int): Color =
     }
 
 /** The colour of [countryCode]'s dots, given the user's visits and their highest visit count. */
-internal fun colorForCountry(
+fun colorForCountry(
     countryCode: String,
     visitCounts: Map<String, Int>,
     maxCount: Int,
@@ -94,7 +99,7 @@ internal fun colorForCountry(
  * Draw countries with fewer visits first, so countries with more visits remain visible when
  * neighboring dots overlap.
  */
-internal fun orderWorldDots(
+fun orderWorldDots(
     dots: List<WorldDot>,
     visitCounts: Map<String, Int>,
 ): List<WorldDot> = dots.sortedBy { dot -> visitCounts[dot.countryCode] ?: 0 }
@@ -103,31 +108,29 @@ internal fun orderWorldDots(
  * Null means the asset is still loading. A failed or empty result means that the map cannot be
  * displayed.
  */
-internal fun isWorldMapUnavailable(
+fun isWorldMapUnavailable(
     result: Result<List<WorldDot>>?,
 ): Boolean = result != null && result.getOrNull().isNullOrEmpty()
 
 /** Draws the world as dots and colours each country by how often the user has been there. */
+@OptIn(ExperimentalResourceApi::class)
 @Composable
-internal fun DottedWorldMap(
+fun DottedWorldMap(
     visitCounts: Map<String, Int>,
     modifier: Modifier = Modifier,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
-  val context = LocalContext.current
-
   val dotsResult by
       produceState<Result<List<WorldDot>>?>(
           initialValue = null,
-          key1 = context,
       ) {
         value =
             try {
               val loaded =
                   withContext(ioDispatcher) {
-                    context.assets.open("world_dots.csv").bufferedReader().use { reader ->
-                      parseWorldDots(reader.lineSequence())
-                    }
+                    parseWorldDots(
+                        Res.readBytes("files/world_dots.csv").decodeToString().lineSequence()
+                    )
                   }
               Result.success(loaded)
             } catch (e: CancellationException) {
@@ -143,7 +146,7 @@ internal fun DottedWorldMap(
   val drawingDots = remember(dots, visitCounts) { orderWorldDots(dots, visitCounts) }
   val maxCount = remember(visitCounts) { visitCounts.values.maxOrNull() ?: 0 }
 
-  val description = stringResource(R.string.heatmap_map_description)
+  val description = stringResource(Res.string.heatmap_map_description)
 
   Column(
       modifier =
@@ -161,7 +164,7 @@ internal fun DottedWorldMap(
           contentAlignment = Alignment.Center,
       ) {
         Text(
-            text = stringResource(R.string.heatmap_map_unavailable),
+            text = stringResource(Res.string.heatmap_map_unavailable),
             color = MaterialTheme.colorScheme.error,
         )
       }
@@ -191,7 +194,7 @@ internal fun DottedWorldMap(
         verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(
-          text = stringResource(R.string.heatmap_less),
+          text = stringResource(Res.string.heatmap_less),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -209,7 +212,7 @@ internal fun DottedWorldMap(
           }
 
       Text(
-          text = stringResource(R.string.heatmap_more),
+          text = stringResource(Res.string.heatmap_more),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
       )

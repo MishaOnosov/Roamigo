@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,14 +21,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
-import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.heatmap_country_count
+import com.swent.roamigo.shared.resources.heatmap_empty
+import com.swent.roamigo.shared.resources.heatmap_load_error
+import com.swent.roamigo.shared.resources.heatmap_loading
+import com.swent.roamigo.shared.resources.heatmap_title
+import com.swent.roamigo.shared.resources.heatmap_trip_count
+import com.swent.roamigo.shared.resources.ic_social_arrow_back
+import com.swent.roamigo.shared.resources.ic_social_place
+import com.swent.roamigo.shared.resources.social_trip_history_back
 import com.swent.roamigo.ui.theme.Spacing
-import java.util.Locale
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /** Shows the countries the user has visited on a world map, with the number of completed trips. */
 @Composable
@@ -49,7 +54,7 @@ fun ExploredWorldScreen(
       )
 
   Scaffold(
-      modifier = modifier.testTag(C.Tag.heatmap_screen),
+      modifier = modifier.testTag(HeatmapTestTags.heatmap_screen),
   ) { padding ->
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
@@ -66,17 +71,17 @@ fun ExploredWorldScreen(
         ) {
           IconButton(
               onClick = onBackClick,
-              modifier = Modifier.testTag(C.Tag.heatmap_back),
+              modifier = Modifier.testTag(HeatmapTestTags.heatmap_back),
           ) {
             Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.trip_history_back),
+                vectorResource(Res.drawable.ic_social_arrow_back),
+                contentDescription = stringResource(Res.string.social_trip_history_back),
             )
           }
 
           Column {
             Text(
-                text = stringResource(R.string.heatmap_title),
+                text = stringResource(Res.string.heatmap_title),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
             )
@@ -85,13 +90,13 @@ fun ExploredWorldScreen(
               Text(
                   text =
                       pluralStringResource(
-                          R.plurals.heatmap_country_count,
+                          Res.plurals.heatmap_country_count,
                           countries.size,
                           countries.size,
                       ) +
                           ", " +
                           pluralStringResource(
-                              R.plurals.heatmap_trip_count,
+                              Res.plurals.heatmap_trip_count,
                               completedTripCount,
                               completedTripCount,
                           ),
@@ -117,8 +122,8 @@ fun ExploredWorldScreen(
         TravelHeatmapUiState.Loading -> {
           item {
             Text(
-                text = stringResource(R.string.heatmap_loading),
-                modifier = Modifier.testTag(C.Tag.heatmap_loading),
+                text = stringResource(Res.string.heatmap_loading),
+                modifier = Modifier.testTag(HeatmapTestTags.heatmap_loading),
             )
           }
         }
@@ -126,9 +131,9 @@ fun ExploredWorldScreen(
         TravelHeatmapUiState.Error -> {
           item {
             Text(
-                text = stringResource(R.string.heatmap_load_error),
+                text = stringResource(Res.string.heatmap_load_error),
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.testTag(C.Tag.heatmap_error),
+                modifier = Modifier.testTag(HeatmapTestTags.heatmap_error),
             )
           }
         }
@@ -137,8 +142,8 @@ fun ExploredWorldScreen(
           if (countries.isEmpty()) {
             item {
               Text(
-                  text = stringResource(R.string.heatmap_empty),
-                  modifier = Modifier.testTag(C.Tag.heatmap_empty),
+                  text = stringResource(Res.string.heatmap_empty),
+                  modifier = Modifier.testTag(HeatmapTestTags.heatmap_empty),
               )
             }
           } else {
@@ -162,14 +167,10 @@ fun ExploredWorldScreen(
  * The name of the country with the ISO [code], in the user's language, or the code itself when it
  * is not valid.
  */
-internal fun countryName(code: String): String {
+fun countryName(code: String): String {
   if (code.length != 2 || !code.all { it in 'A'..'Z' }) return code
 
-  return runCatching {
-        Locale.Builder().setRegion(code).build().getDisplayCountry(Locale.ENGLISH).takeIf {
-          it.isNotBlank()
-        } ?: code
-      }
+  return runCatching { englishCountryName(code)?.takeIf { it.isNotBlank() } ?: code }
       .getOrDefault(code)
 }
 
@@ -179,7 +180,7 @@ private fun CountryVisitRow(
     visits: Int,
 ) {
   Surface(
-      modifier = Modifier.fillMaxWidth().testTag(C.Tag.heatmap_country_prefix + code),
+      modifier = Modifier.fillMaxWidth().testTag(HeatmapTestTags.heatmap_country_prefix + code),
       shape = RoundedCornerShape(14.dp),
       color = MaterialTheme.colorScheme.surfaceVariant,
   ) {
@@ -189,7 +190,7 @@ private fun CountryVisitRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
       Icon(
-          imageVector = Icons.Outlined.Place,
+          imageVector = vectorResource(Res.drawable.ic_social_place),
           contentDescription = null,
           tint = MaterialTheme.colorScheme.onSurface,
       )
@@ -207,7 +208,7 @@ private fun CountryVisitRow(
         Text(
             text =
                 pluralStringResource(
-                    R.plurals.heatmap_trip_count,
+                    Res.plurals.heatmap_trip_count,
                     visits,
                     visits,
                 ),

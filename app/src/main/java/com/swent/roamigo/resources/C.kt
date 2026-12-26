@@ -2,6 +2,7 @@
 package com.swent.roamigo.resources
 
 import com.swent.roamigo.ui.friends.FriendsTestTags
+import com.swent.roamigo.ui.heatmap.HeatmapTestTags
 import com.swent.roamigo.ui.notifications.NotificationsTestTags
 import com.swent.roamigo.ui.profile.ProfileTestTags
 import kotlinx.datetime.LocalDate
@@ -212,7 +213,7 @@ object C {
     const val trip_history_error = "trip_history_error"
     const val trip_history_back = "trip_history_back"
     const val trip_history_explored = "trip_history_explored"
-    const val trip_history_world_map = "trip_history_world_map"
+    const val trip_history_world_map = HeatmapTestTags.trip_history_world_map
     const val trips_history_button = "trips_history_button"
     const val trips_join_button = "trips_join_button"
     const val invite_sheet = "invite_sheet"
@@ -288,12 +289,12 @@ object C {
     const val incoming_invites_retry = "incoming_invites_retry"
     const val incoming_invites_dismiss = "incoming_invites_dismiss"
     const val trip_history_retry = "trip_history_retry"
-    const val heatmap_screen = "heatmap_screen"
-    const val heatmap_back = "heatmap_back"
-    const val heatmap_empty = "heatmap_empty"
-    const val heatmap_loading = "heatmap_loading"
-    const val heatmap_error = "heatmap_error"
-    const val heatmap_country_prefix = "heatmap_country_"
+    const val heatmap_screen = HeatmapTestTags.heatmap_screen
+    const val heatmap_back = HeatmapTestTags.heatmap_back
+    const val heatmap_empty = HeatmapTestTags.heatmap_empty
+    const val heatmap_loading = HeatmapTestTags.heatmap_loading
+    const val heatmap_error = HeatmapTestTags.heatmap_error
+    const val heatmap_country_prefix = HeatmapTestTags.heatmap_country_prefix
 
     const val trip_map_map = "trip_map_map"
     const val trip_map_compass = "trip_map_compass"

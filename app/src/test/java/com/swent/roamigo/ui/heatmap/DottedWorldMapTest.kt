@@ -9,6 +9,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 
+/** Where the shared module's world map file ends up among the Android app's assets. */
+internal const val WORLD_DOTS_ASSET =
+    "composeResources/com.swent.roamigo.shared.resources/files/world_dots.csv"
+
 @RunWith(AndroidJUnit4::class)
 class DottedWorldMapTest {
 
@@ -225,7 +229,7 @@ class DottedWorldMapTest {
     val context = RuntimeEnvironment.getApplication()
 
     val dots =
-        context.assets.open("world_dots.csv").bufferedReader().use { reader ->
+        context.assets.open(WORLD_DOTS_ASSET).bufferedReader().use { reader ->
           parseWorldDots(reader.lineSequence())
         }
 

@@ -31,7 +31,7 @@ class DottedWorldMapRecompositionTest {
   private val context = RuntimeEnvironment.getApplication()
 
   private val dots =
-      context.assets.open("world_dots.csv").bufferedReader().use { reader ->
+      context.assets.open(WORLD_DOTS_ASSET).bufferedReader().use { reader ->
         parseWorldDots(reader.lineSequence())
       }
 
