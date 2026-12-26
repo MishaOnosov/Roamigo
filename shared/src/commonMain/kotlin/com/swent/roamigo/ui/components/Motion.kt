@@ -38,14 +38,14 @@ import androidx.compose.ui.unit.dp
 // Compose scales every animation here, delays included, by the system animator duration setting.
 
 /** The layout in which the trip card grows into the trip screen; `null` without one. */
-internal val LocalSharedTripScope = compositionLocalOf<SharedTransitionScope?> { null }
+val LocalSharedTripScope = compositionLocalOf<SharedTransitionScope?> { null }
 
 /** The visibility of the current destination, which drives the shared trip bounds. */
-internal val LocalTripVisibilityScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
+val LocalTripVisibilityScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
 
 /** Marks the card and the header of the trip [tripId] as the same surface between two screens. */
 @Composable
-internal fun Modifier.sharedTripBounds(tripId: String?): Modifier {
+fun Modifier.sharedTripBounds(tripId: String?): Modifier {
   val shared = LocalSharedTripScope.current
   val visibility = LocalTripVisibilityScope.current
   if (shared == null || visibility == null || tripId == null) return this
@@ -59,7 +59,7 @@ internal fun Modifier.sharedTripBounds(tripId: String?): Modifier {
  * above it. Cards further down appear at once, so scrolling never waits for them.
  */
 @Composable
-internal fun Modifier.entrance(index: Int): Modifier {
+fun Modifier.entrance(index: Int): Modifier {
   var entered by rememberSaveable { mutableStateOf(index > LAST_STAGGERED_INDEX) }
   val progress = remember { Animatable(if (entered) 1f else 0f) }
   LaunchedEffect(Unit) {
@@ -74,7 +74,7 @@ internal fun Modifier.entrance(index: Int): Modifier {
 
 /** Shrinks a button while it is pressed and gives a light tick when the press completes. */
 @Composable
-internal fun Modifier.pressFeedback(source: InteractionSource): Modifier {
+fun Modifier.pressFeedback(source: InteractionSource): Modifier {
   val pressed by source.collectIsPressedAsState()
   val haptics = LocalHapticFeedback.current
   LaunchedEffect(source, haptics) {
@@ -98,7 +98,7 @@ internal fun Modifier.pressFeedback(source: InteractionSource): Modifier {
 
 /** The filled button of a screen's main action, with [pressFeedback]. */
 @Composable
-internal fun PrimaryButton(
+fun PrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,

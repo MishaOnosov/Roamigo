@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
@@ -47,8 +48,8 @@ fun PhotoShimmer(modifier: Modifier = Modifier) {
           .background(
               Brush.linearGradient(
                   colors = listOf(Color.Transparent, highlight, Color.Transparent),
-                  start = androidx.compose.ui.geometry.Offset(offset, 0f),
-                  end = androidx.compose.ui.geometry.Offset(offset + SWEEP_PX, SWEEP_PX / 2),
+                  start = Offset(offset, 0f),
+                  end = Offset(offset + SWEEP_PX, SWEEP_PX / 2),
               )
           )
   )

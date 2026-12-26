@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
  * @param enabled whether the action can be activated.
  */
 @Composable
-internal fun DestructiveTextButton(
+fun DestructiveTextButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
