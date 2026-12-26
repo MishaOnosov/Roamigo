@@ -72,14 +72,8 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toJavaLocalTime
 
-/** Minimum height of a form field: 13dp of padding around a 15sp line. */
-private val FIELD_MIN_HEIGHT = 48.dp
 
-/** Horizontal padding inside a form field. */
-private val FIELD_HORIZONTAL_PADDING = 14.dp
 
-/** Size of the icon inside a field. */
-private val FIELD_ICON_SIZE = 18.dp
 
 /** Size of the progress indicator inside the primary action. */
 private val PROGRESS_SIZE = 24.dp
@@ -87,14 +81,10 @@ private val PROGRESS_SIZE = 24.dp
 /** Stroke width of the progress indicator inside the primary action. */
 private val PROGRESS_STROKE_WIDTH = 2.dp
 
-/** Border width of a picker field, matching an outlined text field. */
-private val FIELD_BORDER_WIDTH = 1.dp
 
 /** Lines the header subtitle may take before a long trip name is cut short. */
 private const val SUBTITLE_MAX_LINES = 2
 
-/** Lines the description field shows before it scrolls. */
-private const val DESCRIPTION_MIN_LINES = 3
 
 /** Renders the activity form from [state] and forwards every change and action. */
 @Composable
@@ -157,7 +147,7 @@ fun ActivityFormScreen(
         placeholder = stringResource(R.string.activity_form_name_placeholder),
         value = fields.name,
         onValueChange = onNameChange,
-        error = state.errorFor(ActivityFormField.NAME)?.message,
+        error = state.errorFor(ActivityFormField.NAME)?.message?.let { stringResource(it) },
         enabled = enabled,
         tag = ActivityFormTestTags.NAME,
     )
@@ -193,14 +183,14 @@ fun ActivityFormScreen(
         onClick = onPlaceClick,
         enabled = enabled,
         tag = ActivityFormTestTags.PLACE,
-        error = state.errorFor(ActivityFormField.PLACE)?.message,
+        error = state.errorFor(ActivityFormField.PLACE)?.message?.let { stringResource(it) },
     )
     FormTextField(
         label = stringResource(R.string.activity_form_description),
         placeholder = stringResource(R.string.activity_form_description_placeholder),
         value = fields.description,
         onValueChange = onDescriptionChange,
-        error = state.errorFor(ActivityFormField.DESCRIPTION)?.message,
+        error = state.errorFor(ActivityFormField.DESCRIPTION)?.message?.let { stringResource(it) },
         enabled = enabled,
         tag = ActivityFormTestTags.DESCRIPTION,
         singleLine = false,
@@ -307,7 +297,7 @@ internal fun ActivityFormDateField(
       onClick = { pickingDate = true },
       enabled = enabled,
       tag = ActivityFormTestTags.DATE,
-      error = error,
+      error = error?.let { stringResource(it) },
       trailing =
           if (date != null && onClear != null) {
             {
@@ -389,7 +379,7 @@ internal fun ActivityFormTimeField(
         onClick = { pickingTime = true },
         enabled = enabled,
         tag = ActivityFormTestTags.TIME,
-        error = error,
+        error = error?.let { stringResource(it) },
         trailing =
             if (time == null) null
             else {
@@ -453,94 +443,6 @@ private fun Header(title: String, subtitle: String, closeEnabled: Boolean, onClo
         modifier = Modifier.testTag(ActivityFormTestTags.CLOSE),
     ) {
       Icon(Icons.Default.Close, stringResource(R.string.close))
-    }
-  }
-}
-
-/** Renders a labeled form input and its optional inline validation message. */
-@Composable
-internal fun FormTextField(
-    label: String,
-    placeholder: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    @StringRes error: Int?,
-    enabled: Boolean,
-    tag: String,
-    singleLine: Boolean = true,
-) {
-  // A content description would replace the typed text for TalkBack, so the label is read on its
-  // own just before the field.
-  LabeledField(label, error?.let { stringResource(it) }, announceLabel = true) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        placeholder = { Text(placeholder) },
-        isError = error != null,
-        enabled = enabled,
-        singleLine = singleLine,
-        minLines = if (singleLine) 1 else DESCRIPTION_MIN_LINES,
-        shape = MaterialTheme.shapes.small,
-        colors = formFieldColors(),
-        modifier = Modifier.fillMaxWidth().heightIn(min = FIELD_MIN_HEIGHT).testTag(tag),
-    )
-  }
-}
-
-/** Renders a labeled picker launcher, with an optional trailing action such as clearing a value. */
-@Composable
-internal fun PickerField(
-    label: String,
-    value: String,
-    icon: ImageVector?,
-    onClick: () -> Unit,
-    enabled: Boolean,
-    tag: String,
-    isPlaceholder: Boolean = false,
-    @StringRes error: Int? = null,
-    trailing: (@Composable () -> Unit)? = null,
-) {
-  val colors = MaterialTheme.colorScheme
-  LabeledField(label, error?.let { stringResource(it) }) {
-    Surface(
-        onClick = onClick,
-        enabled = enabled,
-        shape = MaterialTheme.shapes.small,
-        color = colors.surfaceVariant,
-        border =
-            BorderStroke(
-                FIELD_BORDER_WIDTH,
-                if (error != null) colors.error else colors.outlineVariant,
-            ),
-        modifier =
-            Modifier.fillMaxWidth().heightIn(min = FIELD_MIN_HEIGHT).testTag(tag).semantics {
-              contentDescription = label
-              // Read after the label, as the card's description replaces the text it shows.
-              stateDescription = value
-            },
-    ) {
-      Row(
-          Modifier.heightIn(min = FIELD_MIN_HEIGHT)
-              .padding(start = FIELD_HORIZONTAL_PADDING, end = FIELD_HORIZONTAL_PADDING),
-          horizontalArrangement = Arrangement.spacedBy(Spacing.small),
-          verticalAlignment = Alignment.CenterVertically,
-      ) {
-        icon?.let {
-          Icon(
-              it,
-              contentDescription = null,
-              tint = colors.onSurfaceVariant,
-              modifier = Modifier.size(FIELD_ICON_SIZE),
-          )
-        }
-        Text(
-            value,
-            color = if (isPlaceholder) colors.onSurfaceVariant else colors.onSurface,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-        )
-        trailing?.invoke()
-      }
     }
   }
 }

@@ -1,19 +1,19 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
+import com.swent.roamigo.ui.trip.countryName
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.model.destination.DestinationKind
 import com.swent.roamigo.model.trip.MAX_DESTINATIONS
 import com.swent.roamigo.model.trip.MAX_TRIP_NAME_LENGTH
 import com.swent.roamigo.model.validCountryCodeOrNull
-import java.util.Locale
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.yearMonth
 
 /** What the form that edits a trip shows. */
-internal sealed interface EditTripUiState {
+sealed interface EditTripUiState {
   /** The stored trip is being read. */
   data object Loading : EditTripUiState
 
@@ -28,7 +28,7 @@ internal sealed interface EditTripUiState {
 }
 
 /** Why the form cannot open. */
-internal enum class EditTripUnavailable {
+enum class EditTripUnavailable {
   /** The device is offline. An edit is based on the stored trip, so it needs a connection. */
   OFFLINE,
 
@@ -43,7 +43,7 @@ internal enum class EditTripUnavailable {
 }
 
 /** Why the last attempt to save failed. */
-internal enum class EditTripFailure {
+enum class EditTripFailure {
   OFFLINE,
   CONFLICT,
   NOT_ALLOWED,
@@ -53,7 +53,7 @@ internal enum class EditTripFailure {
 }
 
 /** The details the organiser edits: what is stored, and what they want instead. */
-internal data class EditTripDetails(
+data class EditTripDetails(
     val name: String,
     val cities: List<TripLocation>,
     val startDate: LocalDate,
@@ -70,7 +70,7 @@ internal data class EditTripDetails(
  * @property visibleMonth the month the calendar shows.
  * @property plannedDays the day of each planned activity, or `null` when they could not be read.
  */
-internal data class EditTripForm(
+data class EditTripForm(
     val stored: EditTripDetails,
     val edited: EditTripDetails = stored,
     val startLocked: Boolean = false,
@@ -118,13 +118,13 @@ internal data class EditTripForm(
  * The city of a stored trip as the destination components show it. A city stored without its id
  * gets one from its name and place, which only has to be the same each time.
  */
-internal fun TripLocation.toDestination(): Destination =
+fun TripLocation.toDestination(): Destination =
     Destination(
         stableId = destinationId ?: "stored:$name:$latitude:$longitude",
         kind = DestinationKind.CITY,
         name = name,
         countryName =
-            countryCode?.let { Locale.Builder().setRegion(it).build().displayCountry }.orEmpty(),
+            countryCode?.let { countryName(it) }.orEmpty(),
         countryCode = countryCode.orEmpty(),
         latitude = latitude,
         longitude = longitude,
@@ -133,7 +133,7 @@ internal fun TripLocation.toDestination(): Destination =
     )
 
 /** The city as it is stored in a trip, the same way as when the trip was created. */
-internal fun Destination.toTripLocation(): TripLocation =
+fun Destination.toTripLocation(): TripLocation =
     TripLocation(
         latitude = latitude,
         longitude = longitude,

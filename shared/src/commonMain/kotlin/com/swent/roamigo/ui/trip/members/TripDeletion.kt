@@ -1,9 +1,16 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.members
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_delete_cancel
+import com.swent.roamigo.shared.resources.trip_delete_confirm
+import com.swent.roamigo.shared.resources.trip_delete_failed
+import com.swent.roamigo.shared.resources.trip_delete_in_progress
+import com.swent.roamigo.shared.resources.trip_delete_message
+import com.swent.roamigo.shared.resources.trip_delete_not_allowed
+import com.swent.roamigo.shared.resources.trip_delete_title
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import com.swent.roamigo.R
+import org.jetbrains.compose.resources.stringResource
 import com.swent.roamigo.model.trip.TripDeletionException
 import com.swent.roamigo.model.trip.TripDeletionService
 import com.swent.roamigo.resources.C
@@ -36,7 +43,7 @@ sealed interface TripDeletionUiState {
  * Runs the confirmed deletion of [tripId] in the ViewModel [scope] of a screen that offers it.
  * Without a [service] nothing can be deleted.
  */
-internal class TripDeletion(
+class TripDeletion(
     private val tripId: String,
     private val service: TripDeletionService?,
     private val scope: CoroutineScope,
@@ -79,7 +86,7 @@ internal class TripDeletion(
 
 /** Asks to confirm the deletion and tells its outcome; shows nothing before and after it. */
 @Composable
-internal fun TripDeletionDialog(
+fun TripDeletionDialog(
     deletion: TripDeletionUiState,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -91,18 +98,18 @@ internal fun TripDeletionDialog(
   val failure =
       (deletion as? TripDeletionUiState.Failed)?.let {
         stringResource(
-            if (it.notAllowed) R.string.trip_delete_not_allowed else R.string.trip_delete_failed
+            if (it.notAllowed) Res.string.trip_delete_not_allowed else Res.string.trip_delete_failed
         )
       }
   DestructiveConfirmationDialog(
-      title = stringResource(R.string.trip_delete_title),
+      title = stringResource(Res.string.trip_delete_title),
       message =
-          listOfNotNull(stringResource(R.string.trip_delete_message), failure).joinToString("\n\n"),
+          listOfNotNull(stringResource(Res.string.trip_delete_message), failure).joinToString("\n\n"),
       confirmLabel =
           stringResource(
-              if (deleting) R.string.trip_delete_in_progress else R.string.trip_delete_confirm
+              if (deleting) Res.string.trip_delete_in_progress else Res.string.trip_delete_confirm
           ),
-      dismissLabel = stringResource(R.string.trip_delete_cancel),
+      dismissLabel = stringResource(Res.string.trip_delete_cancel),
       onConfirm = onConfirm.takeUnless { refused },
       onDismiss = onDismiss,
       confirmTestTag = C.Tag.trip_delete_confirm,

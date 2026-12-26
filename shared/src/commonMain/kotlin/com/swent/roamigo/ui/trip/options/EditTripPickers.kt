@@ -1,6 +1,17 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.c2_select_end_date
+import com.swent.roamigo.shared.resources.destination_geonames_credit
+import com.swent.roamigo.shared.resources.destination_search_empty
+import com.swent.roamigo.shared.resources.destination_search_retry
+import com.swent.roamigo.shared.resources.trip_edit_cities
+import com.swent.roamigo.shared.resources.trip_edit_cities_subtitle
+import com.swent.roamigo.shared.resources.trip_edit_dates
+import com.swent.roamigo.shared.resources.trip_edit_dates_started
+import com.swent.roamigo.shared.resources.trip_edit_dates_subtitle
+import com.swent.roamigo.shared.resources.trip_edit_done
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,9 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.ui.trip.TripTexts
 import com.swent.roamigo.ui.trip.stringResource
 import com.swent.roamigo.model.destination.Destination
@@ -46,7 +56,7 @@ import kotlinx.datetime.LocalDate
  * [search].
  */
 @Composable
-internal fun EditCitiesScreen(
+fun EditCitiesScreen(
     cities: List<Destination>,
     search: CreateTripUiState,
     onQueryChange: (String) -> Unit,
@@ -56,8 +66,8 @@ internal fun EditCitiesScreen(
     onDone: () -> Unit,
 ) {
   EditTripPage(
-      title = stringResource(R.string.trip_edit_cities),
-      subtitle = stringResource(R.string.trip_edit_cities_subtitle),
+      title = stringResource(Res.string.trip_edit_cities),
+      subtitle = stringResource(Res.string.trip_edit_cities_subtitle),
       onLeave = onDone,
       tag = C.Tag.trip_edit_cities_screen,
       actions = { DoneButton(onDone, enabled = cities.isNotEmpty()) },
@@ -93,7 +103,7 @@ internal fun EditCitiesScreen(
             if (hasResults) {
               fullWidthItem("geonames") {
                 Text(
-                    stringResource(R.string.destination_geonames_credit),
+                    stringResource(Res.string.destination_geonames_credit),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -110,7 +120,7 @@ internal fun EditCitiesScreen(
             }
         DestinationSearchStatus.EMPTY ->
             Text(
-                stringResource(R.string.destination_search_empty),
+                stringResource(Res.string.destination_search_empty),
                 modifier = Modifier.testTag(DestinationScreenTestTags.EMPTY),
             )
         DestinationSearchStatus.ERROR -> {
@@ -122,7 +132,7 @@ internal fun EditCitiesScreen(
               onClick = onRetry,
               modifier = Modifier.testTag(DestinationScreenTestTags.RETRY),
           ) {
-            Text(stringResource(R.string.destination_search_retry))
+            Text(stringResource(Res.string.destination_search_retry))
           }
         }
       }
@@ -132,7 +142,7 @@ internal fun EditCitiesScreen(
 
 /** Chooses the first and the last day of the trip in the calendar of trip creation. */
 @Composable
-internal fun EditDatesScreen(
+fun EditDatesScreen(
     form: EditTripForm,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
@@ -140,13 +150,13 @@ internal fun EditDatesScreen(
     onDone: () -> Unit,
 ) {
   EditTripPage(
-      title = stringResource(R.string.trip_edit_dates),
+      title = stringResource(Res.string.trip_edit_dates),
       subtitle =
           stringResource(
               when {
-                form.startLocked -> R.string.trip_edit_dates_started
-                form.pickingEnd -> R.string.c2_select_end_date
-                else -> R.string.trip_edit_dates_subtitle
+                form.startLocked -> Res.string.trip_edit_dates_started
+                form.pickingEnd -> Res.string.c2_select_end_date
+                else -> Res.string.trip_edit_dates_subtitle
               }
           ),
       onLeave = onDone,
@@ -182,7 +192,7 @@ internal fun EditDatesScreen(
 @Composable
 private fun DoneButton(onDone: () -> Unit, enabled: Boolean) =
     PrimaryButton(
-        stringResource(R.string.trip_edit_done),
+        stringResource(Res.string.trip_edit_done),
         onDone,
         enabled,
         C.Tag.trip_edit_done,

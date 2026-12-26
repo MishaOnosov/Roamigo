@@ -1,6 +1,28 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.members
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_delete_action
+import com.swent.roamigo.shared.resources.trip_details_back
+import com.swent.roamigo.shared.resources.trip_details_member_count
+import com.swent.roamigo.shared.resources.trip_map_retry
+import com.swent.roamigo.shared.resources.trip_members_invite
+import com.swent.roamigo.shared.resources.trip_members_load_error
+import com.swent.roamigo.shared.resources.trip_members_member
+import com.swent.roamigo.shared.resources.trip_members_organiser
+import com.swent.roamigo.shared.resources.trip_members_refresh
+import com.swent.roamigo.shared.resources.trip_members_remove
+import com.swent.roamigo.shared.resources.trip_members_remove_cancel
+import com.swent.roamigo.shared.resources.trip_members_remove_dismiss
+import com.swent.roamigo.shared.resources.trip_members_remove_error
+import com.swent.roamigo.shared.resources.trip_members_remove_message
+import com.swent.roamigo.shared.resources.trip_members_remove_named
+import com.swent.roamigo.shared.resources.trip_members_remove_title
+import com.swent.roamigo.shared.resources.trip_members_removing
+import com.swent.roamigo.shared.resources.trip_members_title
+import com.swent.roamigo.shared.resources.trip_members_unknown
+import com.swent.roamigo.shared.resources.trip_members_you
+import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,8 +39,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,8 +55,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -46,7 +66,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.R
 import com.swent.roamigo.model.trip.TripDeletionService
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.inviting.TripInvitationService
@@ -138,7 +157,7 @@ fun TripMembersScreen(
   LaunchedEffect(pending == null) { if (pending == null) memberToRemove = null }
   if (pending != null) {
     RemoveMemberDialog(
-        name = pending.name.ifBlank { stringResource(R.string.trip_members_unknown) },
+        name = pending.name.ifBlank { stringResource(Res.string.trip_members_unknown) },
         onConfirm = {
           memberToRemove = null
           onRemoveMember(pending.userId)
@@ -150,13 +169,13 @@ fun TripMembersScreen(
     Row(verticalAlignment = Alignment.CenterVertically) {
       IconButton(onClick = onBack, modifier = Modifier.testTag(C.Tag.trip_members_back)) {
         Icon(
-            Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = stringResource(R.string.trip_details_back),
+            TripIcons.AutoMirroredFilledArrowBack,
+            contentDescription = stringResource(Res.string.trip_details_back),
         )
       }
       Column(Modifier.weight(1f)) {
         Text(
-            text = stringResource(R.string.trip_members_title),
+            text = stringResource(Res.string.trip_members_title),
             style = MaterialTheme.typography.headlineMedium,
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
@@ -165,7 +184,7 @@ fun TripMembersScreen(
           Text(
               text =
                   pluralStringResource(
-                      R.plurals.trip_details_member_count,
+                      Res.plurals.trip_details_member_count,
                       state.members.size,
                       state.members.size,
                   ),
@@ -180,7 +199,7 @@ fun TripMembersScreen(
             modifier = Modifier.padding(end = Spacing.small).testTag(C.Tag.trip_members_invite),
         ) {
           Text(
-              stringResource(R.string.trip_members_invite),
+              stringResource(Res.string.trip_members_invite),
               style = MaterialTheme.typography.labelLarge,
               fontWeight = FontWeight.SemiBold,
           )
@@ -197,12 +216,12 @@ fun TripMembersScreen(
         TripMembersUiState.Error -> {
           item(key = "error") {
             Text(
-                stringResource(R.string.trip_members_load_error),
+                stringResource(Res.string.trip_members_load_error),
                 color = MaterialTheme.colorScheme.error,
             )
           }
           item(key = "retry") {
-            TextButton(onClick = onRetry) { Text(stringResource(R.string.trip_map_retry)) }
+            TextButton(onClick = onRetry) { Text(stringResource(Res.string.trip_map_retry)) }
           }
         }
         is TripMembersUiState.Loaded -> {
@@ -212,7 +231,7 @@ fun TripMembersScreen(
                 enabled = state.removingUserId == null,
                 modifier = Modifier.testTag(C.Tag.trip_members_refresh),
             ) {
-              Text(stringResource(R.string.trip_members_refresh))
+              Text(stringResource(Res.string.trip_members_refresh))
             }
           }
           if (state.removalFailed) {
@@ -239,7 +258,7 @@ fun TripMembersScreen(
                   modifier = Modifier.testTag(C.Tag.trip_members_delete),
               ) {
                 Text(
-                    stringResource(R.string.trip_delete_action),
+                    stringResource(Res.string.trip_delete_action),
                     color = MaterialTheme.colorScheme.error,
                 )
               }
@@ -260,7 +279,7 @@ private fun MemberRow(
     removing: Boolean,
     enabled: Boolean,
 ) {
-  val name = member.name.ifBlank { stringResource(R.string.trip_members_unknown) }
+  val name = member.name.ifBlank { stringResource(Res.string.trip_members_unknown) }
   Row(
       modifier = Modifier.fillMaxWidth().testTag(C.Tag.trip_members_row_prefix + member.userId),
       verticalAlignment = Alignment.CenterVertically,
@@ -271,7 +290,7 @@ private fun MemberRow(
     ) {
       Text(
           // A code point, not a UTF-16 char: an emoji at the start of a name must not be split.
-          text = name.substring(0, name.offsetByCodePoints(0, 1)).uppercase(),
+          text = name.take(if (name.first().isHighSurrogate()) 2 else 1).uppercase(),
           style = MaterialTheme.typography.titleMedium,
           color = MaterialTheme.colorScheme.onPrimary,
       )
@@ -279,28 +298,28 @@ private fun MemberRow(
     Spacer(Modifier.width(Spacing.medium))
     Column(Modifier.weight(1f)) {
       Text(
-          text = if (isYou) stringResource(R.string.trip_members_you, name) else name,
+          text = if (isYou) stringResource(Res.string.trip_members_you, name) else name,
           style = MaterialTheme.typography.titleMedium,
       )
       Text(
           text =
               stringResource(
-                  if (member.isOrganiser) R.string.trip_members_organiser
-                  else R.string.trip_members_member
+                  if (member.isOrganiser) Res.string.trip_members_organiser
+                  else Res.string.trip_members_member
               ),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
     if (removing) {
-      val removingLabel = stringResource(R.string.trip_members_removing, name)
+      val removingLabel = stringResource(Res.string.trip_members_removing, name)
       CircularProgressIndicator(
           Modifier.size(24.dp).testTag(C.Tag.trip_members_removing).semantics {
             contentDescription = removingLabel
           }
       )
     } else if (onRemove != null) {
-      val removeLabel = stringResource(R.string.trip_members_remove_named, name)
+      val removeLabel = stringResource(Res.string.trip_members_remove_named, name)
       TextButton(
           onClick = onRemove,
           enabled = enabled,
@@ -309,7 +328,7 @@ private fun MemberRow(
                 contentDescription = removeLabel
               },
       ) {
-        Text(stringResource(R.string.trip_members_remove))
+        Text(stringResource(Res.string.trip_members_remove))
       }
     }
   }
@@ -318,10 +337,10 @@ private fun MemberRow(
 @Composable
 private fun RemoveMemberDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
   DestructiveConfirmationDialog(
-      title = stringResource(R.string.trip_members_remove_title, name),
-      message = stringResource(R.string.trip_members_remove_message),
-      confirmLabel = stringResource(R.string.trip_members_remove),
-      dismissLabel = stringResource(R.string.trip_members_remove_cancel),
+      title = stringResource(Res.string.trip_members_remove_title, name),
+      message = stringResource(Res.string.trip_members_remove_message),
+      confirmLabel = stringResource(Res.string.trip_members_remove),
+      dismissLabel = stringResource(Res.string.trip_members_remove_cancel),
       onConfirm = onConfirm,
       onDismiss = onDismiss,
       confirmTestTag = C.Tag.trip_members_remove_confirm,
@@ -332,10 +351,10 @@ private fun RemoveMemberDialog(name: String, onConfirm: () -> Unit, onDismiss: (
 private fun RemovalFailedNotice(onShown: () -> Unit) {
   Row(verticalAlignment = Alignment.CenterVertically) {
     Text(
-        stringResource(R.string.trip_members_remove_error),
+        stringResource(Res.string.trip_members_remove_error),
         modifier = Modifier.weight(1f),
         color = MaterialTheme.colorScheme.error,
     )
-    TextButton(onClick = onShown) { Text(stringResource(R.string.trip_members_remove_dismiss)) }
+    TextButton(onClick = onShown) { Text(stringResource(Res.string.trip_members_remove_dismiss)) }
   }
 }

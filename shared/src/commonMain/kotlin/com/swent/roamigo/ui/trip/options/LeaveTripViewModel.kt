@@ -1,7 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
-import android.util.Log
+import com.swent.roamigo.ui.trip.logWarning
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Why the user is still in the trip, as far as the app knows. */
-internal enum class LeaveTripFailure {
+enum class LeaveTripFailure {
   /** The device is offline, so nothing was sent. */
   OFFLINE,
 
@@ -30,7 +30,7 @@ internal enum class LeaveTripFailure {
 }
 
 /** Where leaving a trip stands. */
-internal sealed interface LeaveTripUiState {
+sealed interface LeaveTripUiState {
   /** Nothing is asked or running. */
   data object Idle : LeaveTripUiState
 
@@ -49,7 +49,7 @@ internal sealed interface LeaveTripUiState {
  * Takes the user off [tripId] once they confirm. The location sharing stops on the device first, so
  * that it never publishes a position to a trip the user left.
  */
-internal class LeaveTripViewModel(
+class LeaveTripViewModel(
     private val tripId: String,
     private val tripRepository: TripRepository,
     private val connectivityRepository: ConnectivityRepository,
@@ -91,7 +91,7 @@ internal class LeaveTripViewModel(
       locationRepository().stopSharing(tripId)
     } catch (error: LocationSharingException) {
       // The device no longer publishes; only removing the last position failed, which leaving does.
-      Log.w(TAG, "Could not remove the shared location before leaving", error)
+      logWarning(TAG, "Could not remove the shared location before leaving", error)
     }
     return try {
       tripRepository.leaveTrip(tripId)

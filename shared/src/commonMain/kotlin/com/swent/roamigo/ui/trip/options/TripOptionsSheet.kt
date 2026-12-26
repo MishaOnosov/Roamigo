@@ -1,8 +1,18 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_trip_edit
+import com.swent.roamigo.shared.resources.ic_trip_leave
+import com.swent.roamigo.shared.resources.ic_trip_users
+import com.swent.roamigo.shared.resources.trip_details_member_count
+import com.swent.roamigo.shared.resources.trip_options_edit
+import com.swent.roamigo.shared.resources.trip_options_edit_hint
+import com.swent.roamigo.shared.resources.trip_options_leave
+import com.swent.roamigo.shared.resources.trip_options_leave_hint
+import com.swent.roamigo.shared.resources.trip_options_members
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,15 +36,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.Spacing
 
@@ -47,7 +56,7 @@ import com.swent.roamigo.ui.theme.Spacing
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun TripOptionsSheet(
+fun TripOptionsSheet(
     tripName: String,
     memberCount: Int,
     onDismiss: () -> Unit,
@@ -76,7 +85,7 @@ internal fun TripOptionsSheet(
 
 /** The options without the sheet around them. */
 @Composable
-internal fun TripOptionsContent(
+fun TripOptionsContent(
     tripName: String,
     memberCount: Int,
     onEdit: (() -> Unit)?,
@@ -103,25 +112,25 @@ internal fun TripOptionsContent(
     )
     if (onEdit != null) {
       TripOption(
-          R.drawable.ic_trip_edit,
-          R.string.trip_options_edit,
-          stringResource(R.string.trip_options_edit_hint),
+          Res.drawable.ic_trip_edit,
+          Res.string.trip_options_edit,
+          stringResource(Res.string.trip_options_edit_hint),
           C.Tag.trip_options_edit,
           onEdit,
       )
     }
     TripOption(
-        R.drawable.ic_users,
-        R.string.trip_options_members,
-        pluralStringResource(R.plurals.trip_details_member_count, memberCount, memberCount),
+        Res.drawable.ic_trip_users,
+        Res.string.trip_options_members,
+        pluralStringResource(Res.plurals.trip_details_member_count, memberCount, memberCount),
         C.Tag.trip_options_members,
         onMembers,
     )
     if (onLeave != null) {
       TripOption(
-          R.drawable.ic_trip_leave,
-          R.string.trip_options_leave,
-          stringResource(R.string.trip_options_leave_hint),
+          Res.drawable.ic_trip_leave,
+          Res.string.trip_options_leave,
+          stringResource(Res.string.trip_options_leave_hint),
           C.Tag.trip_options_leave,
           onLeave,
           destructive = true,
@@ -132,8 +141,8 @@ internal fun TripOptionsContent(
 
 @Composable
 private fun TripOption(
-    @DrawableRes icon: Int,
-    @StringRes title: Int,
+    icon: DrawableResource,
+    title: StringResource,
     hint: String,
     tag: String,
     onClick: () -> Unit,

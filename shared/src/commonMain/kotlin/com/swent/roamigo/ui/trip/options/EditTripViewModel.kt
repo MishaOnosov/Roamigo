@@ -1,7 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
-import android.util.Log
+import com.swent.roamigo.ui.trip.logWarning
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -46,7 +46,7 @@ import kotlinx.datetime.yearMonth
  * edit made on another device meanwhile is reported instead of overwritten. Nothing is queued: both
  * reading and saving need a connection. Dates use the [clock]'s zone, as when the trip was created.
  */
-internal class EditTripViewModel(
+class EditTripViewModel(
     private val tripId: String,
     private val currentUserId: String,
     private val tripRepository: TripRepository,
@@ -83,7 +83,7 @@ internal class EditTripViewModel(
           } catch (error: CancellationException) {
             throw error
           } catch (error: Exception) {
-            Log.w(TAG, "Could not read the trip to edit", error)
+            logWarning(TAG, "Could not read the trip to edit", error)
             EditTripUiState.Unavailable(EditTripUnavailable.FAILED)
           }
     }
@@ -125,7 +125,7 @@ internal class EditTripViewModel(
         } catch (error: CancellationException) {
           throw error
         } catch (error: Exception) {
-          Log.w(TAG, "Could not read the activities of the trip", error)
+          logWarning(TAG, "Could not read the activities of the trip", error)
           return null
         }
     val activities =

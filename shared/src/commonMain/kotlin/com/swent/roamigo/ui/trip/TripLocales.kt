@@ -12,3 +12,6 @@ expect val englishDateLocale: DateLocale
 
 /** How much the user enlarged text. */
 @Composable expect fun currentFontScale(): Float
+
+/** The name of the country [code] in the language of the device. */
+expect fun countryName(code: String): String

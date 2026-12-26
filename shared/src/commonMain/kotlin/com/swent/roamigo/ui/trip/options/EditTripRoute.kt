@@ -1,22 +1,22 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
-import androidx.activity.compose.BackHandler
+import org.jetbrains.compose.resources.stringResource
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_edit_discard_message
+import com.swent.roamigo.shared.resources.trip_edit_discard_title
+import com.swent.roamigo.ui.trip.TripBackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.R
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
-import com.swent.roamigo.model.connectivity.DefaultConnectivityRepository
 import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.TripDeletionService
@@ -28,7 +28,7 @@ import com.swent.roamigo.ui.trip.members.TripDeletionDialog
 import com.swent.roamigo.ui.trip.members.TripDeletionUiState
 
 /** The part of the form shown. The cities and the dates each get the whole screen. */
-internal enum class EditTripStep {
+enum class EditTripStep {
   FORM,
   CITIES,
   DATES,
@@ -37,28 +37,23 @@ internal enum class EditTripStep {
 /**
  * Lets the organiser change the name, cities and dates of trip [tripId], or delete it.
  *
- * @param connectivityRepository tells whether the device is online; `null` asks the system.
+ * @param connectivityRepository tells whether the device is online.
  * @param onSaved called once the changes are stored.
  * @param onTripDeleted called once the trip is deleted.
  */
 @Composable
-internal fun EditTripRoute(
+fun EditTripRoute(
     tripId: String,
     currentUserId: String,
     tripRepository: TripRepository,
     destinationRepository: DestinationRepository,
-    connectivityRepository: ConnectivityRepository?,
+    connectivityRepository: ConnectivityRepository,
     deletionService: TripDeletionService,
     onClose: () -> Unit,
     onSaved: () -> Unit,
     onTripDeleted: () -> Unit,
     clock: ZonedClock = ZonedClock.systemDefaultZone(),
 ) {
-  val context = LocalContext.current
-  val connectivity =
-      remember(context, connectivityRepository) {
-        connectivityRepository ?: DefaultConnectivityRepository(context)
-      }
   val model: EditTripViewModel =
       viewModel(
           key = "edit_trip_${tripId}_$currentUserId",
@@ -67,7 +62,7 @@ internal fun EditTripRoute(
                   tripId,
                   currentUserId,
                   tripRepository,
-                  connectivity,
+                  connectivityRepository,
                   deletionService,
                   clock,
               ),
@@ -104,7 +99,7 @@ internal fun EditTripRoute(
       else -> onClose()
     }
   }
-  BackHandler(onBack = back)
+  TripBackHandler(onBack = back)
 
   if (form == null) {
     EditTripStatusScreen(state, onRetry = model::load, onClose = onClose)
@@ -143,8 +138,8 @@ internal fun EditTripRoute(
   }
   if (confirmingDiscard) {
     DiscardChangesDialog(
-        title = R.string.trip_edit_discard_title,
-        message = R.string.trip_edit_discard_message,
+        title = stringResource(Res.string.trip_edit_discard_title),
+        message = stringResource(Res.string.trip_edit_discard_message),
         onDiscard = {
           confirmingDiscard = false
           onClose()

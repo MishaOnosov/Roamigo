@@ -1,6 +1,8 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.ui
 
+import androidx.compose.ui.platform.LocalContext
+import com.swent.roamigo.model.connectivity.DefaultConnectivityRepository
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -112,12 +114,14 @@ internal fun NavGraphBuilder.tripDetailsGraph(env: NavGraphEnvironment) {
   }
   screen(Route.EDIT_TRIP) { entry ->
     env.SignedIn { userId ->
+      val context = LocalContext.current
       EditTripRoute(
           tripId = entry.tripId(),
           currentUserId = userId,
           tripRepository = env.tripRepository,
           destinationRepository = env.destinationRepository,
-          connectivityRepository = env.connectivityRepository,
+          connectivityRepository =
+              env.connectivityRepository ?: DefaultConnectivityRepository(context),
           deletionService = env.tripDeletionService,
           onClose = dropUnlessResumed { navController.popBackStack() },
           onSaved = {

@@ -1,6 +1,15 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_leave_confirm
+import com.swent.roamigo.shared.resources.trip_leave_failed
+import com.swent.roamigo.shared.resources.trip_leave_in_progress
+import com.swent.roamigo.shared.resources.trip_leave_message
+import com.swent.roamigo.shared.resources.trip_leave_not_allowed
+import com.swent.roamigo.shared.resources.trip_leave_offline
+import com.swent.roamigo.shared.resources.trip_leave_stay
+import com.swent.roamigo.shared.resources.trip_leave_title
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,13 +32,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.components.TripActionButtonMinHeight
@@ -42,7 +50,7 @@ import com.swent.roamigo.ui.theme.Spacing
  *   that is still starting.
  */
 @Composable
-internal fun LeaveTripHost(
+fun LeaveTripHost(
     viewModel: LeaveTripViewModel,
     beforeLeaving: () -> Unit,
     onLeft: () -> Unit,
@@ -83,7 +91,7 @@ private fun LeaveTripSheet(
 
 /** The question without the sheet around it. */
 @Composable
-internal fun LeaveTripContent(
+fun LeaveTripContent(
     state: LeaveTripUiState.Asking,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -98,12 +106,12 @@ internal fun LeaveTripContent(
       verticalArrangement = Arrangement.spacedBy(Spacing.medium),
   ) {
     Text(
-        stringResource(R.string.trip_leave_title, state.tripName),
+        stringResource(Res.string.trip_leave_title, state.tripName),
         style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier.semantics { heading() },
     )
     Text(
-        stringResource(R.string.trip_leave_message),
+        stringResource(Res.string.trip_leave_message),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -111,9 +119,9 @@ internal fun LeaveTripContent(
       Text(
           stringResource(
               when (failure) {
-                LeaveTripFailure.OFFLINE -> R.string.trip_leave_offline
-                LeaveTripFailure.NOT_ALLOWED -> R.string.trip_leave_not_allowed
-                LeaveTripFailure.UNCONFIRMED -> R.string.trip_leave_failed
+                LeaveTripFailure.OFFLINE -> Res.string.trip_leave_offline
+                LeaveTripFailure.NOT_ALLOWED -> Res.string.trip_leave_not_allowed
+                LeaveTripFailure.UNCONFIRMED -> Res.string.trip_leave_failed
               }
           ),
           style = MaterialTheme.typography.bodyMedium,
@@ -142,8 +150,8 @@ internal fun LeaveTripContent(
       ) {
         Text(
             stringResource(
-                if (state.isLeaving) R.string.trip_leave_in_progress
-                else R.string.trip_leave_confirm
+                if (state.isLeaving) Res.string.trip_leave_in_progress
+                else Res.string.trip_leave_confirm
             )
         )
       }
@@ -154,7 +162,7 @@ internal fun LeaveTripContent(
         loading = state.isLeaving,
         modifier = Modifier.testTag(C.Tag.trip_leave_stay),
     ) {
-      Text(stringResource(R.string.trip_leave_stay))
+      Text(stringResource(Res.string.trip_leave_stay))
     }
   }
 }

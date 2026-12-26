@@ -48,7 +48,7 @@ The Android app lives under `app/src/main/java/com/swent/roamigo`. Code it share
 `shared/src/commonMain` holds what the Android app and the iOS app both use, under the same package names: model types, the theme's colours, shapes and spacing, and the reusable components in `ui/components`, with their text and images in `composeResources`. What remains in the app's `ui/components` is Android specific: wrappers that take Android resource ids or load a photo with Coil, and the `java.time` formatters. Test tags of shared components are declared beside them with the same values as in `C.kt`.
 
 The trip screens and their ViewModels under `ui/trip` are shared as well: trip creation, the trip
-details and tab frame, the itinerary with its forecast, and the votes. Their text is in
+details and tab frame, the itinerary with its forecast, the votes, the members and the trip options. Their text is in
 `composeResources/values/strings_trip.xml`. The resource class is internal to `shared`, so UI state
 that names a text holds a `TripText`, and code in `app` uses `TripTexts`. What needs a platform is
 behind `expect` declarations in `ui/trip` (back handling, image loading, date patterns, screen size,

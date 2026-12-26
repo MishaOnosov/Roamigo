@@ -1,7 +1,42 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
-import androidx.annotation.StringRes
+import org.jetbrains.compose.resources.StringResource
+import com.swent.roamigo.ui.trip.rememberTripDayFormatter
+import com.swent.roamigo.ui.trip.currentScreenSize
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.c2_trip_days
+import com.swent.roamigo.shared.resources.close
+import com.swent.roamigo.shared.resources.trip_delete_action
+import com.swent.roamigo.shared.resources.trip_details_back
+import com.swent.roamigo.shared.resources.trip_edit_back
+import com.swent.roamigo.shared.resources.trip_edit_cities
+import com.swent.roamigo.shared.resources.trip_edit_cities_empty
+import com.swent.roamigo.shared.resources.trip_edit_cities_placeholder
+import com.swent.roamigo.shared.resources.trip_edit_cities_too_many
+import com.swent.roamigo.shared.resources.trip_edit_closed
+import com.swent.roamigo.shared.resources.trip_edit_conflict
+import com.swent.roamigo.shared.resources.trip_edit_date_range
+import com.swent.roamigo.shared.resources.trip_edit_dates
+import com.swent.roamigo.shared.resources.trip_edit_invalid
+import com.swent.roamigo.shared.resources.trip_edit_load_failed
+import com.swent.roamigo.shared.resources.trip_edit_load_latest
+import com.swent.roamigo.shared.resources.trip_edit_loading
+import com.swent.roamigo.shared.resources.trip_edit_name
+import com.swent.roamigo.shared.resources.trip_edit_name_blank
+import com.swent.roamigo.shared.resources.trip_edit_name_placeholder
+import com.swent.roamigo.shared.resources.trip_edit_name_too_long
+import com.swent.roamigo.shared.resources.trip_edit_not_allowed
+import com.swent.roamigo.shared.resources.trip_edit_offline
+import com.swent.roamigo.shared.resources.trip_edit_outside
+import com.swent.roamigo.shared.resources.trip_edit_outside_unknown
+import com.swent.roamigo.shared.resources.trip_edit_retry
+import com.swent.roamigo.shared.resources.trip_edit_save
+import com.swent.roamigo.shared.resources.trip_edit_saving
+import com.swent.roamigo.shared.resources.trip_edit_subtitle
+import com.swent.roamigo.shared.resources.trip_edit_title
+import com.swent.roamigo.shared.resources.trip_edit_unconfirmed
+import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,11 +52,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -35,28 +65,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.DestructiveTextButton
 import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.components.TripActionButtonMinHeight
-import com.swent.roamigo.ui.components.rememberDayFormatter
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.activity.FormTextField
 import com.swent.roamigo.ui.trip.activity.PickerField
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.toJavaLocalDate
 
 /** Below this screen height, divided by the font scale, Delete scrolls with the fields. */
 private const val SHORT_HEIGHT_DP = 600
@@ -67,7 +93,7 @@ private const val SHORT_HEIGHT_DP = 600
  * @param onLoadLatest reads the stored trip again after a conflict, dropping the changes.
  */
 @Composable
-internal fun EditTripScreen(
+fun EditTripScreen(
     form: EditTripForm,
     onNameChange: (String) -> Unit,
     onCitiesClick: () -> Unit,
@@ -79,10 +105,10 @@ internal fun EditTripScreen(
 ) {
   val enabled = !form.isSaving
   val short =
-      LocalConfiguration.current.screenHeightDp / LocalDensity.current.fontScale < SHORT_HEIGHT_DP
+      currentScreenSize().heightDp / LocalDensity.current.fontScale < SHORT_HEIGHT_DP
   val delete: @Composable () -> Unit = {
     DestructiveTextButton(
-        label = stringResource(R.string.trip_delete_action),
+        label = stringResource(Res.string.trip_delete_action),
         onClick = onDelete,
         enabled = enabled,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(C.Tag.trip_edit_delete),
@@ -92,10 +118,10 @@ internal fun EditTripScreen(
   // The failure is below the fields, so a small screen would not show it.
   LaunchedEffect(form.failure) { if (form.failure != null) failureInView.bringIntoView() }
   EditTripPage(
-      title = stringResource(R.string.trip_edit_title),
-      subtitle = stringResource(R.string.trip_edit_subtitle),
-      icon = Icons.Default.Close,
-      iconLabel = R.string.close,
+      title = stringResource(Res.string.trip_edit_title),
+      subtitle = stringResource(Res.string.trip_edit_subtitle),
+      icon = TripIcons.FilledClose,
+      iconLabel = Res.string.close,
       onLeave = onClose,
       leaveEnabled = enabled,
       tag = C.Tag.trip_edit_screen,
@@ -103,7 +129,7 @@ internal fun EditTripScreen(
         PrimaryButton(
             label =
                 stringResource(
-                    if (form.isSaving) R.string.trip_edit_saving else R.string.trip_edit_save
+                    if (form.isSaving) Res.string.trip_edit_saving else Res.string.trip_edit_save
                 ),
             onClick = onSave,
             enabled = form.canSave,
@@ -117,41 +143,41 @@ internal fun EditTripScreen(
         verticalArrangement = Arrangement.spacedBy(Spacing.large),
     ) {
       FormTextField(
-          label = stringResource(R.string.trip_edit_name),
-          placeholder = stringResource(R.string.trip_edit_name_placeholder),
+          label = stringResource(Res.string.trip_edit_name),
+          placeholder = stringResource(Res.string.trip_edit_name_placeholder),
           value = form.edited.name,
           onValueChange = onNameChange,
           error =
               when {
-                form.isNameBlank -> R.string.trip_edit_name_blank
-                form.isNameTooLong -> R.string.trip_edit_name_too_long
+                form.isNameBlank -> Res.string.trip_edit_name_blank
+                form.isNameTooLong -> Res.string.trip_edit_name_too_long
                 else -> null
-              },
+              }?.let { stringResource(it) },
           enabled = enabled,
           tag = C.Tag.trip_edit_name,
       )
       PickerField(
-          label = stringResource(R.string.trip_edit_cities),
+          label = stringResource(Res.string.trip_edit_cities),
           value =
               form.edited.cities
                   .joinToString { it.name }
-                  .ifEmpty { stringResource(R.string.trip_edit_cities_placeholder) },
-          icon = Icons.Outlined.LocationOn,
+                  .ifEmpty { stringResource(Res.string.trip_edit_cities_placeholder) },
+          icon = TripIcons.OutlinedLocationOn,
           onClick = onCitiesClick,
           enabled = enabled,
           tag = C.Tag.trip_edit_cities,
           isPlaceholder = form.edited.cities.isEmpty(),
           error =
               when {
-                form.edited.cities.isEmpty() -> R.string.trip_edit_cities_empty
-                form.hasTooManyCities -> R.string.trip_edit_cities_too_many
+                form.edited.cities.isEmpty() -> Res.string.trip_edit_cities_empty
+                form.hasTooManyCities -> Res.string.trip_edit_cities_too_many
                 else -> null
-              },
+              }?.let { stringResource(it) },
       )
       PickerField(
-          label = stringResource(R.string.trip_edit_dates),
+          label = stringResource(Res.string.trip_edit_dates),
           value = form.edited.dateSummary(),
-          icon = Icons.Outlined.CalendarToday,
+          icon = TripIcons.OutlinedCalendarToday,
           onClick = onDatesClick,
           enabled = enabled,
           tag = C.Tag.trip_edit_dates,
@@ -167,14 +193,14 @@ internal fun EditTripScreen(
 
 /** The dates as "Sat 12 Oct – Sat 19 Oct, 8 days", in the order of the user's locale. */
 @Composable
-internal fun EditTripDetails.dateSummary(): String {
-  val formatter = rememberDayFormatter()
+fun EditTripDetails.dateSummary(): String {
+  val formatter = rememberTripDayFormatter()
   val days = startDate.daysUntil(endDate) + 1
   return stringResource(
-      R.string.trip_edit_date_range,
-      formatter.format(startDate.toJavaLocalDate()),
-      formatter.format(endDate.toJavaLocalDate()),
-      pluralStringResource(R.plurals.c2_trip_days, days, days),
+      Res.string.trip_edit_date_range,
+      formatter(startDate),
+      formatter(endDate),
+      pluralStringResource(Res.plurals.c2_trip_days, days, days),
   )
 }
 
@@ -182,13 +208,13 @@ internal fun EditTripDetails.dateSummary(): String {
 @Composable
 private fun EditTripForm.outsideNote(): String? {
   if (!datesChanged) return null
-  val count = activitiesOutside ?: return stringResource(R.string.trip_edit_outside_unknown)
+  val count = activitiesOutside ?: return stringResource(Res.string.trip_edit_outside_unknown)
   if (count == 0) return null
-  return pluralStringResource(R.plurals.trip_edit_outside, count, count)
+  return pluralStringResource(Res.plurals.trip_edit_outside, count, count)
 }
 
 @Composable
-internal fun OutsideNote(text: String) {
+fun OutsideNote(text: String) {
   Text(
       text,
       style = MaterialTheme.typography.bodyMedium,
@@ -205,12 +231,12 @@ private fun SaveFailure(failure: EditTripFailure, onLoadLatest: () -> Unit) {
   Text(
       stringResource(
           when (failure) {
-            EditTripFailure.OFFLINE -> R.string.trip_edit_offline
-            EditTripFailure.CONFLICT -> R.string.trip_edit_conflict
-            EditTripFailure.NOT_ALLOWED -> R.string.trip_edit_not_allowed
-            EditTripFailure.CLOSED -> R.string.trip_edit_closed
-            EditTripFailure.INVALID -> R.string.trip_edit_invalid
-            EditTripFailure.UNCONFIRMED -> R.string.trip_edit_unconfirmed
+            EditTripFailure.OFFLINE -> Res.string.trip_edit_offline
+            EditTripFailure.CONFLICT -> Res.string.trip_edit_conflict
+            EditTripFailure.NOT_ALLOWED -> Res.string.trip_edit_not_allowed
+            EditTripFailure.CLOSED -> Res.string.trip_edit_closed
+            EditTripFailure.INVALID -> Res.string.trip_edit_invalid
+            EditTripFailure.UNCONFIRMED -> Res.string.trip_edit_unconfirmed
           }
       ),
       style = MaterialTheme.typography.bodyMedium,
@@ -220,14 +246,14 @@ private fun SaveFailure(failure: EditTripFailure, onLoadLatest: () -> Unit) {
   )
   if (failure == EditTripFailure.CONFLICT) {
     TextButton(onClick = onLoadLatest, modifier = Modifier.testTag(C.Tag.trip_edit_load_latest)) {
-      Text(stringResource(R.string.trip_edit_load_latest))
+      Text(stringResource(Res.string.trip_edit_load_latest))
     }
   }
 }
 
 /** Shows that the trip is loading, or why it cannot be edited. */
 @Composable
-internal fun EditTripStatusScreen(
+fun EditTripStatusScreen(
     state: EditTripUiState,
     onRetry: () -> Unit,
     onClose: () -> Unit,
@@ -245,40 +271,40 @@ internal fun EditTripStatusScreen(
   ) {
     if (reason == null) {
       CircularProgressIndicator()
-      Text(stringResource(R.string.trip_edit_loading))
+      Text(stringResource(Res.string.trip_edit_loading))
       return@Column
     }
     Text(
         stringResource(
             when (reason) {
-              EditTripUnavailable.OFFLINE -> R.string.trip_edit_offline
-              EditTripUnavailable.FAILED -> R.string.trip_edit_load_failed
-              EditTripUnavailable.NOT_ALLOWED -> R.string.trip_edit_not_allowed
-              EditTripUnavailable.ENDED -> R.string.trip_edit_closed
+              EditTripUnavailable.OFFLINE -> Res.string.trip_edit_offline
+              EditTripUnavailable.FAILED -> Res.string.trip_edit_load_failed
+              EditTripUnavailable.NOT_ALLOWED -> Res.string.trip_edit_not_allowed
+              EditTripUnavailable.ENDED -> Res.string.trip_edit_closed
             }
         ),
         textAlign = TextAlign.Center,
     )
     if (reason == EditTripUnavailable.OFFLINE || reason == EditTripUnavailable.FAILED) {
       Button(onClick = onRetry, modifier = Modifier.testTag(C.Tag.trip_edit_retry)) {
-        Text(stringResource(R.string.trip_edit_retry))
+        Text(stringResource(Res.string.trip_edit_retry))
       }
     }
     TextButton(onClick = onClose, modifier = Modifier.testTag(C.Tag.trip_edit_back)) {
-      Text(stringResource(R.string.trip_edit_back))
+      Text(stringResource(Res.string.trip_edit_back))
     }
   }
 }
 
 /** A page of the form: a way out beside its title, the [content], and [actions] pinned below. */
 @Composable
-internal fun EditTripPage(
+fun EditTripPage(
     title: String,
     subtitle: String?,
     onLeave: () -> Unit,
     tag: String,
-    icon: ImageVector = Icons.AutoMirrored.Filled.ArrowBack,
-    @StringRes iconLabel: Int = R.string.trip_details_back,
+    icon: ImageVector = TripIcons.AutoMirroredFilledArrowBack,
+    iconLabel: StringResource = Res.string.trip_details_back,
     leaveEnabled: Boolean = true,
     actions: @Composable ColumnScope.() -> Unit,
     content: @Composable () -> Unit,
@@ -324,7 +350,7 @@ internal fun EditTripPage(
 }
 
 @Composable
-internal fun PrimaryButton(label: String, onClick: () -> Unit, enabled: Boolean, tag: String) {
+fun PrimaryButton(label: String, onClick: () -> Unit, enabled: Boolean, tag: String) {
   PrimaryButton(
       onClick = onClick,
       enabled = enabled,

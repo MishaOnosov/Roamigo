@@ -1,6 +1,8 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.members
 
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -195,11 +197,9 @@ class TripMembersViewModel(
         currentUserName: String? = null,
         deletionService: TripDeletionService? = null,
     ): ViewModelProvider.Factory =
-        object : ViewModelProvider.Factory {
-          @Suppress("UNCHECKED_CAST")
-          override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            require(modelClass.isAssignableFrom(TripMembersViewModel::class.java))
-            return TripMembersViewModel(
+        viewModelFactory {
+          initializer {
+            TripMembersViewModel(
                 tripId,
                 tripRepository,
                 userRepository,
@@ -208,7 +208,6 @@ class TripMembersViewModel(
                 currentUserName,
                 deletionService,
             )
-                as T
           }
         }
   }
