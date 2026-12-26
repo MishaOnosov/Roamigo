@@ -12,6 +12,8 @@ kotlin {
         namespace = "com.swent.roamigo.shared"
         compileSdk = 37
         minSdk = 28
+        // Without this the library's compose resources are left out of the Android app.
+        androidResources { enable = true }
         compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
     }
 

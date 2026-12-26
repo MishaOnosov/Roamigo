@@ -1,7 +1,6 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.components
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.ui.theme.Spacing
 
@@ -30,7 +29,7 @@ import com.swent.roamigo.ui.theme.Spacing
  */
 @Composable
 fun InfoRow(
-    @DrawableRes icon: Int,
+    icon: Painter,
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
@@ -54,7 +53,7 @@ fun InfoRow(
           contentAlignment = Alignment.Center,
       ) {
         Icon(
-            painterResource(icon),
+            icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
         )

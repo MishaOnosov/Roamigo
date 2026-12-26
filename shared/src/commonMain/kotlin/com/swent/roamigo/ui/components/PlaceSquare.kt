@@ -18,23 +18,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 
 /**
  * A place as a photo square [size] wide, with its [name] and [detail] at the bottom. It grows
- * taller rather than cutting its text when the text is large. [overlay] draws over the square, such
- * as a tick.
+ * taller rather than cutting its text when the text is large. [photo] draws behind the text and
+ * fills the square; `null` leaves the plain background. [overlay] draws over the square, such as a
+ * tick.
  */
 @Composable
-internal fun PlaceSquare(
+fun PlaceSquare(
     size: Dp,
     name: String,
     detail: String?,
-    photoUrl: String?,
+    photo: (@Composable BoxScope.() -> Unit)?,
     modifier: Modifier = Modifier,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
@@ -46,14 +45,7 @@ internal fun PlaceSquare(
           .background(NO_PHOTO)
           .then(modifier)
   ) {
-    photoUrl?.let {
-      AsyncImage(
-          model = it,
-          contentDescription = null,
-          contentScale = ContentScale.Crop,
-          modifier = Modifier.matchParentSize(),
-      )
-    }
+    photo?.invoke(this)
     Column(
         Modifier.align(Alignment.BottomStart)
             .fillMaxWidth()

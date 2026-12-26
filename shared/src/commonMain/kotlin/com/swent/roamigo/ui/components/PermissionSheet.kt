@@ -1,7 +1,6 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.components
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -17,7 +16,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.ui.theme.Spacing
 
@@ -41,14 +39,14 @@ import com.swent.roamigo.ui.theme.Spacing
 @Composable
 fun PermissionSheet(
     sheetTag: String,
-    @StringRes title: Int,
-    @StringRes description: Int,
-    @StringRes primaryText: Int,
+    title: String,
+    description: String,
+    primaryText: String,
     primaryTag: String,
     onPrimary: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    @StringRes secondaryText: Int? = null,
+    secondaryText: String? = null,
     secondaryTag: String? = null,
 ) {
   PermissionBottomSheet(onDismiss = onDismiss) {
@@ -109,14 +107,14 @@ fun PermissionBottomSheet(
 @Composable
 fun PermissionSheetContent(
     sheetTag: String,
-    @StringRes title: Int,
-    @StringRes description: Int,
-    @StringRes primaryText: Int,
+    title: String,
+    description: String,
+    primaryText: String,
     primaryTag: String,
     onPrimary: () -> Unit,
     onSecondary: () -> Unit,
     modifier: Modifier = Modifier,
-    @StringRes secondaryText: Int? = null,
+    secondaryText: String? = null,
     secondaryTag: String? = null,
 ) {
   Column(
@@ -127,9 +125,9 @@ fun PermissionSheetContent(
           .padding(bottom = Spacing.extraLarge),
       verticalArrangement = Arrangement.spacedBy(Spacing.medium),
   ) {
-    Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
+    Text(title, style = MaterialTheme.typography.titleLarge)
     Text(
-        stringResource(description),
+        description,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -138,7 +136,7 @@ fun PermissionSheetContent(
         modifier = Modifier.fillMaxWidth().height(50.dp).testTag(primaryTag),
         shape = MaterialTheme.shapes.medium,
     ) {
-      Text(stringResource(primaryText))
+      Text(primaryText)
     }
     if (secondaryText != null && secondaryTag != null) {
       OutlinedButton(
@@ -146,7 +144,7 @@ fun PermissionSheetContent(
           modifier = Modifier.fillMaxWidth().height(52.dp).testTag(secondaryTag),
           shape = MaterialTheme.shapes.medium,
       ) {
-        Text(stringResource(secondaryText))
+        Text(secondaryText)
       }
     }
   }

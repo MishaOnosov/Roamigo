@@ -6,4 +6,12 @@
     <string name="close">Close</string>
     <string name="search_go">Search</string>
     <string name="search_empty">No sample city matches. The real search needs the Android app.</string>
+    <string name="discard_changes_confirm">Discard</string>
+    <string name="discard_changes_keep_editing">Keep editing</string>
+    <string name="destination_photo_credits_title">Photo credits</string>
+    <string name="destination_photo_creator">Photo: %1$s</string>
+    <string name="destination_photo_public_domain_creator">Public domain</string>
+    <string name="destination_photo_license_cropped">%1$s, Cropped for display</string>
+    <string name="destination_photo_view_original">View original</string>
+    <string name="destination_photo_view_license">View license</string>
 </resources>

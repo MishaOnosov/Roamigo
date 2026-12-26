@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.swent.roamigo.R
 
 /**
  * Asks the user whether to leave a form and lose its unsaved draft, with the same Discard and Keep
@@ -28,14 +27,12 @@ fun DiscardChangesDialog(
     discardTestTag: String,
     modifier: Modifier = Modifier,
 ) {
-  DestructiveConfirmationDialog(
+  DiscardChangesDialog(
       title = stringResource(title),
       message = stringResource(message),
-      confirmLabel = stringResource(R.string.discard_changes_confirm),
-      dismissLabel = stringResource(R.string.discard_changes_keep_editing),
-      onConfirm = onDiscard,
-      onDismiss = onKeepEditing,
-      confirmTestTag = discardTestTag,
+      onDiscard = onDiscard,
+      onKeepEditing = onKeepEditing,
+      discardTestTag = discardTestTag,
       modifier = modifier,
   )
 }

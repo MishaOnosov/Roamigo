@@ -1,6 +1,15 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.components
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.destination_photo_credits_title
+import com.swent.roamigo.shared.resources.destination_photo_creator
+import com.swent.roamigo.shared.resources.destination_photo_public_domain_creator
+import com.swent.roamigo.shared.resources.destination_photo_license_cropped
+import com.swent.roamigo.shared.resources.destination_photo_view_original
+import com.swent.roamigo.shared.resources.destination_photo_view_license
+import com.swent.roamigo.shared.resources.close
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,13 +19,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
-import com.swent.roamigo.R
 
 /** Test tags of the photo credits dialog. */
-internal object PhotoCreditsDialogTestTags {
+object PhotoCreditsDialogTestTags {
   const val TITLE = "trip_ready_photo_title"
   const val CREATOR = "trip_ready_photo_creator"
   const val CREDIT = "trip_ready_photo_credit"
@@ -25,7 +32,7 @@ internal object PhotoCreditsDialogTestTags {
 
 /** Shows who took a photo and links to its source, as its licence requires. */
 @Composable
-internal fun PhotoCreditsDialog(
+fun PhotoCreditsDialog(
     title: String?,
     creator: String?,
     credit: String?,
@@ -37,29 +44,29 @@ internal fun PhotoCreditsDialog(
   val uriHandler = LocalUriHandler.current
   AlertDialog(
       onDismissRequest = onDismiss,
-      title = { Text(stringResource(R.string.destination_photo_credits_title)) },
+      title = { Text(stringResource(Res.string.destination_photo_credits_title)) },
       text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
           title?.let { Text(it, Modifier.semantics { testTag = PhotoCreditsDialogTestTags.TITLE }) }
           Text(
               stringResource(
-                  R.string.destination_photo_creator,
-                  creator ?: stringResource(R.string.destination_photo_public_domain_creator),
+                  Res.string.destination_photo_creator,
+                  creator ?: stringResource(Res.string.destination_photo_public_domain_creator),
               ),
               Modifier.semantics { testTag = PhotoCreditsDialogTestTags.CREATOR },
           )
           credit
               ?.takeIf { it != creator }
               ?.let { Text(it, Modifier.semantics { testTag = PhotoCreditsDialogTestTags.CREDIT }) }
-          Text(stringResource(R.string.destination_photo_license_cropped, license))
+          Text(stringResource(Res.string.destination_photo_license_cropped, license))
           sourceUrl?.let { url ->
             TextButton(onClick = { uriHandler.openUri(url) }) {
-              Text(stringResource(R.string.destination_photo_view_original))
+              Text(stringResource(Res.string.destination_photo_view_original))
             }
           }
           licenseUrl?.let { url ->
             TextButton(onClick = { uriHandler.openUri(url) }) {
-              Text(stringResource(R.string.destination_photo_view_license))
+              Text(stringResource(Res.string.destination_photo_view_license))
             }
           }
         }
@@ -69,7 +76,7 @@ internal fun PhotoCreditsDialog(
             onClick = onDismiss,
             modifier = Modifier.semantics { testTag = PhotoCreditsDialogTestTags.CLOSE },
         ) {
-          Text(stringResource(R.string.close))
+          Text(stringResource(Res.string.close))
         }
       },
   )
