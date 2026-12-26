@@ -143,9 +143,10 @@ private fun TripLandingPlaceholder(
   Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
     when {
       error == null -> Text(stringResource(R.string.trip_map_trip_loading))
-      error.notFound -> VoteErrorContent(R.string.itinerary_trip_not_found, onRetry)
-      error.unavailableOffline -> VoteErrorContent(R.string.trip_unavailable_offline, onRetry)
-      else -> VoteErrorContent(R.string.trip_map_trip_load_error, onRetry)
+      error.notFound -> VoteErrorContent(stringResource(R.string.itinerary_trip_not_found), onRetry)
+      error.unavailableOffline ->
+          VoteErrorContent(stringResource(R.string.trip_unavailable_offline), onRetry)
+      else -> VoteErrorContent(stringResource(R.string.trip_map_trip_load_error), onRetry)
     }
   }
 }

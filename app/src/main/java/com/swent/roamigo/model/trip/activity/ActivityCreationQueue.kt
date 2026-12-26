@@ -27,9 +27,6 @@ import org.json.JSONObject
 
 private val OUTCOME_RETENTION = 7.days
 
-/** Identifies an activity operation within a trip. Creations use a separate key space. */
-data class ActivityOperationId(val id: String, val isCreation: Boolean)
-
 /**
  * Where a queued creation or change stands. Only [Waiting] is sent; every other status is final.
  */

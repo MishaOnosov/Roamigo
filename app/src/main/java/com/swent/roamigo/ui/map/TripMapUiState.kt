@@ -106,26 +106,3 @@ enum class PhotosLoadState {
   LOADED,
   ERROR,
 }
-
-/**
- * How a trip member is shown on the map.
- *
- * @property displayName name of the member, or the first character of their user ID, uppercased,
- *   when their profile is missing or has no name.
- * @property initial uppercased first character of [displayName].
- * @property avatarUrl URL of the member's profile picture, or null when they have none, in which
- *   case the UI shows the default avatar.
- */
-data class MemberDisplayInfo(
-    val displayName: String,
-    val initial: String,
-    val avatarUrl: String?,
-)
-
-/** Includes fallback labels for authors. Null resolvedIds means no lookup has succeeded yet. */
-data class TripMemberProfiles(
-    val members: Map<String, MemberDisplayInfo>,
-    val resolvedIds: Set<String>? = members.keys,
-) {
-  val resolved = resolvedIds?.let { ids -> members.filterKeys { it in ids } }
-}

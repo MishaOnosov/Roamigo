@@ -1,6 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.members
 
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.google.firebase.Timestamp
 import com.swent.roamigo.model.trip.FakeTripDeletionService
 import com.swent.roamigo.model.trip.FakeTripRepository
@@ -783,7 +784,7 @@ class TripMembersViewModelTest {
                     currentUserId = "alex",
                     deletionService = deletions,
                 )
-                .create(TripMembersViewModel::class.java)
+                .create(TripMembersViewModel::class.java, CreationExtras.Empty)
         advanceUntilIdle()
 
         assertEquals(true, (model.uiState.value as TripMembersUiState.Loaded).canDelete)

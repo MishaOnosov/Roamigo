@@ -53,7 +53,7 @@ internal fun SuggestionFormScreen(
         stringResource(R.string.suggestion_name_hint),
         fields.name,
         { name -> onEdit { it.copy(name = name) } },
-        state.errorFor(ActivityFormField.NAME),
+        state.errorFor(ActivityFormField.NAME)?.let { stringResource(it) },
         enabled,
         ActivityFormTestTags.NAME,
     )
@@ -65,7 +65,7 @@ internal fun SuggestionFormScreen(
         enabled,
         ActivityFormTestTags.PLACE,
         isPlaceholder = fields.place == null,
-        error = state.errorFor(ActivityFormField.PLACE),
+        error = state.errorFor(ActivityFormField.PLACE)?.let { stringResource(it) },
     )
     ActivityFormDateField(
         date = fields.date,
@@ -98,7 +98,7 @@ internal fun SuggestionFormScreen(
         stringResource(R.string.activity_form_description_placeholder),
         fields.description,
         { description -> onEdit { it.copy(description = description) } },
-        state.errorFor(ActivityFormField.DESCRIPTION),
+        state.errorFor(ActivityFormField.DESCRIPTION)?.let { stringResource(it) },
         enabled,
         ActivityFormTestTags.DESCRIPTION,
         singleLine = false,

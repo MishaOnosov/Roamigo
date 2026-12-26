@@ -40,7 +40,7 @@ The Android app lives under `app/src/main/java/com/swent/roamigo`. Code it share
 | `ui/components`, `ui/theme` | Shared Compose components and the design system (colours, spacing, typography). Most live in the `shared` module, see below. |
 | `ui/navigation` | The route names used by the navigation graph; the graph itself is wired in `ui/RoamigoApp.kt`. |
 | `model/<domain>` | Repository interfaces, their Firestore, Realtime Database or HTTP implementations, domain types and exceptions. Examples: `model/trip` (with `activity`, `voting` and `inviting`), `model/photo`, `model/location`, `model/friends`, `model/place`, `model/destination`, `model/weather`, `model/notification`, `model/authentication`. |
-| `resources` | `C.kt`, the single place for UI test tags. |
+| `resources` | `C.kt`, the single place for UI test tags. It lives in the `shared` module. |
 | `RoamigoApplication.kt` | Creates the long-lived repositories that several screens share (location, places, destinations, weather, photos). |
 
 ### The `shared` module
@@ -48,6 +48,14 @@ The Android app lives under `app/src/main/java/com/swent/roamigo`. Code it share
 `shared/src/commonMain` holds what the Android app and the iOS app both use, under the same package names: model types, the theme's colours, shapes and spacing, and the reusable components in `ui/components`, with their text and images in `composeResources`. The sign-in, permissions and Trips home screens and their ViewModels are shared too (`ui/authentication`, `ui/permissions`, `ui/trips`), as are the test tags in `resources/C.kt`; the app keeps what needs Android, such as acquiring the Google credential in `AuthenticationAndroid.kt`. `iosMain/.../shared/RoamigoIosApp.kt` is the navigation of the iOS app. What remains in the app's `ui/components` is Android specific: wrappers that take Android resource ids or load a photo with Coil, and the `java.time` formatters. Test tags of shared components are declared beside them with the same values as in `C.kt`.
 
 The Friends, Profile, account deletion, notification inbox, travel heatmap and trip photo screens and ViewModels are shared too, with their text in `strings_social.xml`. What needs Android stays in the app and calls into them: `PhotosRoute` (camera, photo picker, permission, settings and toasts), `DeleteAccountRoute` (signing in with Google again) and `ExploredWorldRoute` (the trip count from Trip History). On iOS, taking or picking a photo is not available yet.
+
+The trip screens and their ViewModels under `ui/trip` are shared as well: trip creation, the trip
+details and tab frame, the itinerary with its forecast, the votes, the members and the trip options. Their text is in
+`composeResources/values/strings_trip.xml`. The resource class is internal to `shared`, so UI state
+that names a text holds a `TripText`, and code in `app` uses `TripTexts`. What needs a platform is
+behind `expect` declarations in `ui/trip` (back handling, image loading, date patterns, screen size,
+logging) or a parameter (opening directions). The Material icons the screens use are drawn from
+`TripIcons`, because `material-icons-extended` is an Android dependency.
 
 ### Dates and times
 
