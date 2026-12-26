@@ -4,7 +4,9 @@ package com.swent.roamigo.model.time
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -116,5 +118,19 @@ class DateTimeBehaviourTest {
 
     assertEquals("29/03/2026", DateFormatter.ofPattern("dd/MM/yyyy", english).format(date))
     assertEquals("02:30", DateFormatter.ofPattern("HH:mm", english).format(LocalTime(2, 30)))
+  }
+
+  // The device's locale differs between machines, so only what holds in every locale is checked.
+  @Test
+  fun theDeviceLocaleNamesItsWeekAndWritesItsStyles() {
+    val locale = defaultDateLocale()
+
+    firstDayOfWeek(locale)
+    assertTrue(DayOfWeek.entries.all { narrowDayName(it, locale).isNotBlank() })
+    assertTrue(
+        DateFormatter.ofLocalizedDateTime(DateStyle.MEDIUM, DateStyle.SHORT, locale)
+            .format(LocalDateTime(2026, 3, 29, 2, 30))
+            .contains("2026")
+    )
   }
 }
