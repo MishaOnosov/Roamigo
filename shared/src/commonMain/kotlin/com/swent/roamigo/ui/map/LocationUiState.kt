@@ -1,8 +1,6 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.map
 
-import androidx.annotation.StringRes
-import com.swent.roamigo.R
 import com.swent.roamigo.model.location.MemberLocation
 
 /** Location permission state of the current user, as seen by the trip map. */
@@ -57,6 +55,14 @@ enum class LocationSharingError {
   RequestFailed,
 }
 
+/** The location errors the trip map tells the user about. */
+enum class LocationError {
+  PERMISSION_REQUIRED,
+  LOCATION_DISABLED,
+  SHARING_FAILED,
+  LOCATIONS_UNAVAILABLE,
+}
+
 /**
  * State rendered by the trip map for location sharing.
  *
@@ -91,36 +97,28 @@ data class LocationUiState(
     val observationErrorMessage: String? = null,
 ) {
   /**
-   * Localized message of the error to show, or null if there is none. A [sharingError] comes first,
-   * since it answers an action the user just made. Only the kind of error picks the text:
-   * [observationErrorMessage] is not localized and may come from the repository, so it is never
-   * shown.
+   * The error to show, or null if there is none. A [sharingError] comes first, since it answers an
+   * action the user just made. Only the kind of error picks the text: [observationErrorMessage] is
+   * not localized and may come from the repository, so it is never shown.
    */
-  @get:StringRes
-  val errorMessageRes: Int?
+  val shownError: LocationError?
     get() =
         when {
           sharingError == LocationSharingError.PermissionRequired ->
-              R.string.trip_map_error_permission_required
-          sharingError == LocationSharingError.LocationDisabled ->
-              R.string.trip_map_error_location_disabled
-          sharingError == LocationSharingError.RequestFailed ->
-              R.string.trip_map_error_sharing_failed
-          observationErrorMessage != null -> R.string.trip_map_error_locations_unavailable
+              LocationError.PERMISSION_REQUIRED
+          sharingError == LocationSharingError.LocationDisabled -> LocationError.LOCATION_DISABLED
+          sharingError == LocationSharingError.RequestFailed -> LocationError.SHARING_FAILED
+          observationErrorMessage != null -> LocationError.LOCATIONS_UNAVAILABLE
           else -> null
         }
 
   /**
-   * Label of the action that fixes the error shown by [errorMessageRes], or null if the user cannot
-   * fix it from the map. Only the device location being off has one: turning it on. The action
-   * itself is chosen by [LocationViewModel.onLocationErrorAction], which must match this label.
+   * Whether the user can fix the error shown from the map. Only the device location being off can
+   * be: by turning it on. The action itself is chosen by
+   * [LocationViewModel.onLocationErrorAction], which must match this.
    */
-  @get:StringRes
-  val errorActionLabelRes: Int?
-    get() =
-        R.string.trip_map_turn_on_location.takeIf {
-          sharingError == LocationSharingError.LocationDisabled
-        }
+  val canTurnOnLocation: Boolean
+    get() = sharingError == LocationSharingError.LocationDisabled
 
   /**
    * Own position to show on the map, or null if none. Only shown while the user shares with the

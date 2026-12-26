@@ -54,3 +54,6 @@ sealed class PlaceSearchException(message: String, cause: Throwable? = null) :
   class Unavailable(message: String, cause: Throwable? = null) :
       PlaceSearchException(message, cause)
 }
+
+/** How long a request to a place provider may take before it is given up. */
+const val PLACE_REQUEST_TIMEOUT_SECONDS = 12L

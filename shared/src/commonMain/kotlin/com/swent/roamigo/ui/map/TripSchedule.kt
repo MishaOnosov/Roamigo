@@ -7,7 +7,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
 /** Where a trip stands relative to today, as a short status next to its dates. */
-internal sealed interface TripSchedule {
+sealed interface TripSchedule {
   /** The trip has ended. */
   data object Past : TripSchedule
 
@@ -22,10 +22,10 @@ internal sealed interface TripSchedule {
 }
 
 /** A trip starting within this many days is shown as "in N days" rather than "planning". */
-internal const val SOON_DAYS = 14L
+const val SOON_DAYS = 14L
 
 /** Where the trip from [start] to [end] is in time, seen from [today]. */
-internal fun tripScheduleOf(start: LocalDate, end: LocalDate, today: LocalDate): TripSchedule =
+fun tripScheduleOf(start: LocalDate, end: LocalDate, today: LocalDate): TripSchedule =
     when {
       end.isBefore(today) -> TripSchedule.Past
       !start.isAfter(today) -> TripSchedule.InProgress

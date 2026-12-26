@@ -1,8 +1,19 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.map
 
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.Composable
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_map_location_blocked_description
+import com.swent.roamigo.shared.resources.trip_map_location_blocked_open_settings
+import com.swent.roamigo.shared.resources.trip_map_location_blocked_title
+import com.swent.roamigo.shared.resources.trip_map_location_denied_description
+import com.swent.roamigo.shared.resources.trip_map_location_denied_got_it
+import com.swent.roamigo.shared.resources.trip_map_location_denied_title
+import com.swent.roamigo.shared.resources.trip_map_location_not_now
+import com.swent.roamigo.shared.resources.trip_map_location_rationale_continue
+import com.swent.roamigo.shared.resources.trip_map_location_rationale_description
+import com.swent.roamigo.shared.resources.trip_map_location_rationale_title
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.PermissionBottomSheet
 import com.swent.roamigo.ui.components.PermissionSheetContent
@@ -39,7 +50,7 @@ fun LocationPermissionSheet(
  * [LocationPermissionSheet].
  */
 @Composable
-internal fun LocationPermissionSheetContent(
+fun LocationPermissionSheetContent(
     sheet: LocationPermissionSheet,
     onContinue: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -50,21 +61,21 @@ internal fun LocationPermissionSheetContent(
     LocationPermissionSheet.Rationale ->
         PermissionSheetContent(
             sheetTag = C.Tag.trip_map_share_location_sheet,
-            title = R.string.trip_map_location_rationale_title,
-            description = R.string.trip_map_location_rationale_description,
-            primaryText = R.string.trip_map_location_rationale_continue,
+            title = stringResource(Res.string.trip_map_location_rationale_title),
+            description = stringResource(Res.string.trip_map_location_rationale_description),
+            primaryText = stringResource(Res.string.trip_map_location_rationale_continue),
             primaryTag = C.Tag.trip_map_share_location_continue,
             onPrimary = onContinue,
-            secondaryText = R.string.trip_map_location_not_now,
+            secondaryText = stringResource(Res.string.trip_map_location_not_now),
             secondaryTag = C.Tag.trip_map_share_location_not_now,
             onSecondary = onDismiss,
         )
     LocationPermissionSheet.Denied ->
         PermissionSheetContent(
             sheetTag = C.Tag.trip_map_location_denied_sheet,
-            title = R.string.trip_map_location_denied_title,
-            description = R.string.trip_map_location_denied_description,
-            primaryText = R.string.trip_map_location_denied_got_it,
+            title = stringResource(Res.string.trip_map_location_denied_title),
+            description = stringResource(Res.string.trip_map_location_denied_description),
+            primaryText = stringResource(Res.string.trip_map_location_denied_got_it),
             primaryTag = C.Tag.trip_map_location_denied_got_it,
             onPrimary = onDismiss,
             onSecondary = onDismiss,
@@ -72,12 +83,12 @@ internal fun LocationPermissionSheetContent(
     LocationPermissionSheet.Blocked ->
         PermissionSheetContent(
             sheetTag = C.Tag.trip_map_location_blocked_sheet,
-            title = R.string.trip_map_location_blocked_title,
-            description = R.string.trip_map_location_blocked_description,
-            primaryText = R.string.trip_map_location_blocked_open_settings,
+            title = stringResource(Res.string.trip_map_location_blocked_title),
+            description = stringResource(Res.string.trip_map_location_blocked_description),
+            primaryText = stringResource(Res.string.trip_map_location_blocked_open_settings),
             primaryTag = C.Tag.trip_map_location_blocked_open_settings,
             onPrimary = onOpenSettings,
-            secondaryText = R.string.trip_map_location_not_now,
+            secondaryText = stringResource(Res.string.trip_map_location_not_now),
             secondaryTag = C.Tag.trip_map_location_blocked_not_now,
             onSecondary = onDismiss,
         )

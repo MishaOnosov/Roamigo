@@ -1,6 +1,10 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.map
 
+import com.swent.roamigo.shared.resources.ic_map_info
+import com.swent.roamigo.shared.resources.ic_social_close
+import org.jetbrains.compose.resources.vectorResource
+import com.swent.roamigo.ui.social.currentScreenLocale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,9 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,14 +36,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_schedule_starts_in
+import com.swent.roamigo.shared.resources.world_map_days
+import com.swent.roamigo.shared.resources.destination_photo_info_description
+import com.swent.roamigo.shared.resources.trips_nav_trips
+import com.swent.roamigo.shared.resources.world_map_close_trip
+import com.swent.roamigo.shared.resources.world_map_date_range
+import com.swent.roamigo.shared.resources.world_map_open_trip
+import com.swent.roamigo.shared.resources.world_map_pair
+import com.swent.roamigo.shared.resources.world_map_show_all
+import com.swent.roamigo.shared.resources.world_map_status_in_progress
+import com.swent.roamigo.shared.resources.world_map_status_past
+import com.swent.roamigo.shared.resources.world_map_status_upcoming
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.resources.C
@@ -60,13 +72,13 @@ import kotlinx.datetime.daysUntil
  * @param onShowAll when the list holds only some trips, leads back to all of them.
  */
 @Composable
-internal fun TripCards(
+fun TripCards(
     markers: List<TripMarkerUiState>,
     photos: Map<String, DestinationPhoto>,
     today: LocalDate,
     onTripClick: (String) -> Unit,
     modifier: Modifier = Modifier,
-    title: String = stringResource(R.string.trips_nav_trips),
+    title: String = stringResource(Res.string.trips_nav_trips),
     onShowAll: (() -> Unit)? = null,
 ) {
   var creditsFor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -83,7 +95,7 @@ internal fun TripCards(
       )
       if (onShowAll != null) {
         TextButton(onClick = onShowAll, modifier = Modifier.testTag(WorldMapTestTags.ALL_TRIPS)) {
-          Text(stringResource(R.string.world_map_show_all))
+          Text(stringResource(Res.string.world_map_show_all))
         }
       }
     }
@@ -141,7 +153,7 @@ internal fun TripCards(
 
 /** The large card of the chosen trip: its cover, dates and the way into the trip. */
 @Composable
-internal fun SelectedTripCard(
+fun SelectedTripCard(
     marker: TripMarkerUiState,
     photo: DestinationPhoto?,
     today: LocalDate,
@@ -172,7 +184,7 @@ internal fun SelectedTripCard(
               color = MaterialTheme.colorScheme.surface,
           ) {
             IconButton(onClick = onClose, modifier = Modifier.testTag(WorldMapTestTags.CLOSE)) {
-              Icon(Icons.Outlined.Close, stringResource(R.string.world_map_close_trip))
+              Icon(vectorResource(Res.drawable.ic_social_close), stringResource(Res.string.world_map_close_trip))
             }
           }
         }
@@ -214,7 +226,7 @@ internal fun SelectedTripCard(
                   .testTag(WorldMapTestTags.OPEN_TRIP)
                   .markNotImplemented(onOpenTrip),
       ) {
-        Text(stringResource(R.string.world_map_open_trip))
+        Text(stringResource(Res.string.world_map_open_trip))
       }
     }
   }
@@ -228,8 +240,8 @@ private fun CreditButton(marker: TripMarkerUiState, onClick: () -> Unit) {
       modifier = Modifier.testTag(TripRowTestTags.credit(marker.tripId)),
   ) {
     Icon(
-        Icons.Outlined.Info,
-        stringResource(R.string.destination_photo_info_description, marker.locationName),
+        vectorResource(Res.drawable.ic_map_info),
+        stringResource(Res.string.destination_photo_info_description, marker.locationName),
         Modifier.size(CREDIT_ICON_SIZE),
     )
   }
@@ -250,14 +262,14 @@ private fun PhotoCredit(photo: DestinationPhoto, onDismiss: () -> Unit) {
 
 /** "28 Dec – 3 Jan", with the year for dates of another year, or null without both dates. */
 @Composable
-internal fun tripDates(marker: TripMarkerUiState, today: LocalDate): String? {
+fun tripDates(marker: TripMarkerUiState, today: LocalDate): String? {
   val start = marker.startDate ?: return null
   val end = marker.endDate ?: return null
-  val locale = LocalConfiguration.current.locales[0]
+  val locale = currentScreenLocale()
   val pattern = if (start.year == today.year && end.year == today.year) "d MMM" else "d MMM yyyy"
   val formatter = DateFormatter.ofPattern(pattern, locale)
   return if (start == end) formatter.format(start)
-  else stringResource(R.string.world_map_date_range, formatter.format(start), formatter.format(end))
+  else stringResource(Res.string.world_map_date_range, formatter.format(start), formatter.format(end))
 }
 
 @Composable
@@ -266,36 +278,36 @@ private fun tripDatesAndLength(marker: TripMarkerUiState, today: LocalDate): Str
   val days = checkNotNull(marker.startDate).daysUntil(checkNotNull(marker.endDate)) + 1
   if (days < 1) return dates
   return stringResource(
-      R.string.world_map_pair,
+      Res.string.world_map_pair,
       dates,
-      pluralStringResource(R.plurals.world_map_days, days, days),
+      pluralStringResource(Res.plurals.world_map_days, days, days),
   )
 }
 
 /** Where the trip stands, in words: the same on cards and in the pins' descriptions. */
 @Composable
-internal fun tripStatusText(marker: TripMarkerUiState, today: LocalDate): String? {
+fun tripStatusText(marker: TripMarkerUiState, today: LocalDate): String? {
   val stage = tripStageOf(marker.startDate, marker.endDate, today) ?: return null
   return when (stage) {
-    TripStage.PAST -> stringResource(R.string.world_map_status_past)
-    TripStage.IN_PROGRESS -> stringResource(R.string.world_map_status_in_progress)
+    TripStage.PAST -> stringResource(Res.string.world_map_status_past)
+    TripStage.IN_PROGRESS -> stringResource(Res.string.world_map_status_in_progress)
     TripStage.UPCOMING -> {
-      val upcoming = stringResource(R.string.world_map_status_upcoming)
+      val upcoming = stringResource(Res.string.world_map_status_upcoming)
       val soon =
           tripScheduleOf(marker.startDate!!, marker.endDate!!, today) as? TripSchedule.StartsIn
       if (soon == null) upcoming
       else
           stringResource(
-              R.string.world_map_pair,
+              Res.string.world_map_pair,
               upcoming,
-              pluralStringResource(R.plurals.trip_schedule_starts_in, soon.days, soon.days),
+              pluralStringResource(Res.plurals.trip_schedule_starts_in, soon.days, soon.days),
           )
     }
   }
 }
 
 /** Test tags of the credit button of a trip. */
-internal object TripRowTestTags {
+object TripRowTestTags {
   fun credit(tripId: String) = "trip_overview_photo_credit_$tripId"
 }
 

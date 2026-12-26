@@ -14,7 +14,7 @@ import com.swent.roamigo.model.MIN_LONGITUDE
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.place.MAX_PLACE_QUERY_LENGTH
 import com.swent.roamigo.model.place.MIN_PLACE_QUERY_LENGTH
-import com.swent.roamigo.model.place.MapboxPlaceRepository
+import com.swent.roamigo.model.place.PLACE_REQUEST_TIMEOUT_SECONDS
 import com.swent.roamigo.model.place.Place
 import com.swent.roamigo.model.place.PlaceCandidate
 import com.swent.roamigo.model.place.PlacePhoto
@@ -26,7 +26,6 @@ import com.swent.roamigo.model.place.PopularPlaceRepository
 import com.swent.roamigo.model.trip.MAX_LOCATION_NAME_LENGTH
 import com.swent.roamigo.model.validCountryCodeOrNull
 import com.swent.roamigo.ui.map.MapCoordinate
-import java.util.WeakHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -40,8 +39,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** A little above the repository's own limit, which this only backs up. */
-internal const val PLACE_REQUEST_TIMEOUT_MILLIS =
-    MapboxPlaceRepository.REQUEST_TIMEOUT_SECONDS * 1_000L + 3_000L
+const val PLACE_REQUEST_TIMEOUT_MILLIS =
+    PLACE_REQUEST_TIMEOUT_SECONDS * 1_000L + 3_000L
 
 /**
  * Owns one picker draft. No candidate or in-flight operation is restored across provider sessions.
@@ -60,7 +59,7 @@ class PlacePickerViewModel(
 ) : ViewModel() {
   // What the form already has, selected again when the user backs out of a preview.
   private val opened = initialLocation
-  private val session = synchronized(sessions) { sessions.getOrPut(repository) { PickerSession() } }
+  private val session = sessions.getOrPut(repository) { PickerSession() }
   private val proximity = proximity?.takeIf { validCoordinates(it.latitude, it.longitude) }
   private val mapProximity = this.proximity?.let { MapCoordinate(it.latitude, it.longitude) }
   private val restoredDraft = restoreManualDraft()
@@ -604,7 +603,7 @@ class PlacePickerViewModel(
   companion object {
     // Serialize picker operations sharing the app-wide provider, including cancelled calls still
     // unwinding. Revision invalidates candidate lists held by another picker after a retrieve.
-    private val sessions = WeakHashMap<PlaceRepository, PickerSession>()
+    private val sessions = PerRepository<PickerSession>()
 
     fun factory(
         repository: PlaceRepository,
@@ -639,7 +638,7 @@ private class PickerSession {
 }
 
 /** Whether the point lies on Earth: both values finite and within the valid range. */
-internal fun validCoordinates(latitude: Double, longitude: Double) =
+fun validCoordinates(latitude: Double, longitude: Double) =
     latitude.isFinite() &&
         longitude.isFinite() &&
         latitude in MIN_LATITUDE..MAX_LATITUDE &&

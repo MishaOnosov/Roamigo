@@ -1,9 +1,9 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.ui.map
 
-import android.util.Log
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.swent.roamigo.ui.trip.logWarning
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.swent.roamigo.model.photo.PhotoRepository
 import com.swent.roamigo.model.trip.TripReadResult
@@ -130,7 +130,7 @@ class TripMapViewModel(
       } catch (e: Exception) {
         currentCoroutineContext().ensureActive()
         // Repository messages can expose backend details, so users only see a fixed message.
-        Log.w(TAG, "Could not load trip $tripId", e)
+        logWarning(TAG, "Could not load trip $tripId", e)
         _uiState.value = TripMapUiState.Error(LOAD_FAILED_MESSAGE)
       }
     }
@@ -166,7 +166,7 @@ class TripMapViewModel(
         throw e
       } catch (e: Exception) {
         currentCoroutineContext().ensureActive()
-        Log.w(TAG, "Could not refresh trip $tripId", e)
+        logWarning(TAG, "Could not refresh trip $tripId", e)
       }
     }
   }
@@ -210,7 +210,7 @@ class TripMapViewModel(
           throw e
         } catch (e: Exception) {
           currentCoroutineContext().ensureActive()
-          Log.w(TAG, "Could not load activities for trip $tripId", e)
+          logWarning(TAG, "Could not load activities for trip $tripId", e)
           publishActivities(TripActivityState.Failed(displaySnapshot()))
         }
       }
@@ -326,7 +326,7 @@ class TripMapViewModel(
         throw e
       } catch (e: Exception) {
         currentCoroutineContext().ensureActive()
-        Log.w(TAG, "Could not load photos for trip $tripId", e)
+        logWarning(TAG, "Could not load photos for trip $tripId", e)
         updateLoaded { it.copy(photosLoadState = PhotosLoadState.ERROR) }
       }
     }
@@ -395,11 +395,11 @@ class TripMapViewModel(
 
   companion object {
 
-    internal const val TRIP_NOT_FOUND_MESSAGE = "This trip could not be found."
+    const val TRIP_NOT_FOUND_MESSAGE = "This trip could not be found."
 
-    internal const val TRIP_UNAVAILABLE_OFFLINE_MESSAGE = "This trip is unavailable offline."
+    const val TRIP_UNAVAILABLE_OFFLINE_MESSAGE = "This trip is unavailable offline."
 
-    internal const val LOAD_FAILED_MESSAGE = "Unable to load the trip."
+    const val LOAD_FAILED_MESSAGE = "Unable to load the trip."
 
     private const val TAG = "TripMapViewModel"
 
@@ -420,23 +420,14 @@ class TripMapViewModel(
         userRepository: UserRepository,
         photoRepository: PhotoRepository,
     ): ViewModelProvider.Factory =
-        object : ViewModelProvider.Factory {
-
-          @Suppress("UNCHECKED_CAST")
-          override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            if (modelClass.isAssignableFrom(TripMapViewModel::class.java)) {
-              return TripMapViewModel(
-                  tripId = tripId,
-                  tripRepository = tripRepository,
-                  activityRepository = activityRepository,
-                  userRepository = userRepository,
-                  photoRepository = photoRepository,
-              )
-                  as T
-            }
-
-            throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
-          }
+        singleViewModelFactory(TripMapViewModel::class) {
+          TripMapViewModel(
+              tripId = tripId,
+              tripRepository = tripRepository,
+              activityRepository = activityRepository,
+              userRepository = userRepository,
+              photoRepository = photoRepository,
+          )
         }
   }
 }

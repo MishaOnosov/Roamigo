@@ -110,7 +110,7 @@ class TripOverviewMapViewModel(
             trips = emptyList()
             _uiState.update {
               TripOverviewMapUiState(
-                  errorMessage = error.localizedMessage.orEmpty(),
+                  errorMessage = error.message.orEmpty(),
                   isOffline = it.isOffline,
               )
             }

@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 import com.swent.roamigo.ui.theme.Spacing
 
 /** Space between the top of the map and its first banner, and on the sides of the banners. */
-internal val TripMapBannersPadding = Spacing.medium
+val TripMapBannersPadding = Spacing.medium
 
 /**
  * Padding of the Mapbox compass and scale bar, given the height of the banners stacked over the top
@@ -21,7 +21,7 @@ internal val TripMapBannersPadding = Spacing.medium
  *
  * @param bannersHeight height of the banners, without the padding around them, or zero if none.
  */
-internal fun tripMapOrnamentPadding(bannersHeight: Dp): PaddingValues {
+fun tripMapOrnamentPadding(bannersHeight: Dp): PaddingValues {
   val top =
       if (bannersHeight > 0.dp) TripMapBannersPadding + bannersHeight + Spacing.medium
       else Spacing.medium
@@ -32,14 +32,14 @@ internal fun tripMapOrnamentPadding(bannersHeight: Dp): PaddingValues {
  * The height at the top of the map that the camera keeps free, so that the banners do not hide the
  * pins it frames. It is limited to a part of [mapHeight]: a short map would have no room left.
  */
-internal fun tripMapCameraTopInset(bannersHeight: Dp, mapHeight: Dp): Dp =
+fun tripMapCameraTopInset(bannersHeight: Dp, mapHeight: Dp): Dp =
     if (bannersHeight <= 0.dp) 0.dp
     else (TripMapBannersPadding + bannersHeight).coerceAtMost(mapHeight * MAX_CAMERA_TOP_INSET)
 
 private const val MAX_CAMERA_TOP_INSET = 0.35f
 
 /** Mapbox's default padding around its logo, kept so that the logo does not move. */
-internal val MapboxLogoPadding = 4.dp
+val MapboxLogoPadding = 4.dp
 
 /**
  * Whether a Mapbox ornament of [ornamentHeight], placed with [padding] at the top of a map of
@@ -55,7 +55,7 @@ internal val MapboxLogoPadding = 4.dp
  * @param bottomActionsHeight height of the snackbar and buttons at the bottom of the map, or zero
  *   if none is shown.
  */
-internal fun tripMapOrnamentFits(
+fun tripMapOrnamentFits(
     padding: PaddingValues,
     ornamentHeight: Dp,
     mapHeight: Dp,
@@ -74,7 +74,7 @@ internal fun tripMapOrnamentFits(
  * @param ornamentsHeight height of the taller of the compass and the scale bar.
  * @param legendHeight height of the legend, or zero before it is first measured.
  */
-internal fun tripMapLegendFits(
+fun tripMapLegendFits(
     padding: PaddingValues,
     ornamentsHeight: Dp,
     legendHeight: Dp,

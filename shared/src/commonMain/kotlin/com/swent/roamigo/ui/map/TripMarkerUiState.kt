@@ -1,14 +1,14 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.map
 
+import com.swent.roamigo.shared.resources.ic_map_place_outline
+import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -19,14 +19,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_social_map_marker
+import com.swent.roamigo.shared.resources.trip_map_suggestion_marker_description
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.hasValidCoordinates
 import com.swent.roamigo.model.time.toLocalDate
@@ -174,7 +176,7 @@ fun TripMarkerIcon(
   val description =
       when (kind) {
         TripMarkerKind.SUGGESTION ->
-            stringResource(R.string.trip_map_suggestion_marker_description, label)
+            stringResource(Res.string.trip_map_suggestion_marker_description, label)
         else -> label
       }
   Column(
@@ -215,7 +217,7 @@ fun TripMarkerIcon(
  * so the map does not show through it. It is decorative: the marker or the legend names it.
  */
 @Composable
-internal fun TripPin(isOutlined: Boolean, modifier: Modifier = Modifier) {
+fun TripPin(isOutlined: Boolean, modifier: Modifier = Modifier) {
   Box(
       modifier.drawBehind {
         // The pin has a hole around its dot, at (12, 9) of its 24 x 24 grid.
@@ -225,12 +227,12 @@ internal fun TripPin(isOutlined: Boolean, modifier: Modifier = Modifier) {
       }
   ) {
     Icon(
-        painter = painterResource(R.drawable.ic_map_marker),
+        painter = painterResource(Res.drawable.ic_social_map_marker),
         contentDescription = null,
         tint = if (isOutlined) Color.White else MAP_PIN_COLOR,
     )
     if (isOutlined) {
-      Icon(imageVector = Icons.Outlined.Place, contentDescription = null, tint = MAP_PIN_COLOR)
+      Icon(imageVector = vectorResource(Res.drawable.ic_map_place_outline), contentDescription = null, tint = MAP_PIN_COLOR)
     }
   }
 }

@@ -1,9 +1,10 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.ui.map
 
-import android.util.Log
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import kotlin.time.Clock
+import com.swent.roamigo.ui.trip.logWarning
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.location.DeviceLocation
@@ -63,7 +64,7 @@ class LocationViewModel(
     private val currentUserId: String,
     private val locationRepository: LocationRepository,
     private val connectivityRepository: ConnectivityRepository,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val cleanupScope: CoroutineScope =
         CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) : ViewModel() {
@@ -339,7 +340,7 @@ class LocationViewModel(
         try {
           locationRepository.stopSharing(tripId)
         } catch (exception: LocationSharingException) {
-          Log.w(TAG, "Could not stop the location sharing", exception)
+          logWarning(TAG, "Could not stop the location sharing", exception)
         }
       }
     }
@@ -373,7 +374,7 @@ class LocationViewModel(
 
   // The UI only needs the kind of failure; the exception is logged for diagnostics.
   private fun onSharingRequestFailed(exception: Exception) {
-    Log.w(TAG, "Could not update the location sharing", exception)
+    logWarning(TAG, "Could not update the location sharing", exception)
     _uiState.update { state -> state.copy(sharingError = LocationSharingError.RequestFailed) }
   }
 
@@ -497,25 +498,16 @@ class LocationViewModel(
         currentUserId: String,
         locationRepository: LocationRepository,
         connectivityRepository: ConnectivityRepository,
-        clock: () -> Long = System::currentTimeMillis,
+        clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     ): ViewModelProvider.Factory =
-        object : ViewModelProvider.Factory {
-
-          @Suppress("UNCHECKED_CAST")
-          override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            if (modelClass.isAssignableFrom(LocationViewModel::class.java)) {
-              return LocationViewModel(
-                  tripId = tripId,
-                  currentUserId = currentUserId,
-                  locationRepository = locationRepository,
-                  connectivityRepository = connectivityRepository,
-                  clock = clock,
-              )
-                  as T
-            }
-
-            throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
-          }
+        singleViewModelFactory(LocationViewModel::class) {
+          LocationViewModel(
+              tripId = tripId,
+              currentUserId = currentUserId,
+              locationRepository = locationRepository,
+              connectivityRepository = connectivityRepository,
+              clock = clock,
+          )
         }
   }
 }
@@ -531,7 +523,7 @@ class LocationViewModel(
  * @param shouldShowRationale value of `shouldShowRequestPermissionRationale` after the request.
  * @return the permission state after the result.
  */
-internal fun nextPermissionState(
+fun nextPermissionState(
     granted: Boolean,
     shouldShowRationale: Boolean,
 ): LocationPermissionState =
@@ -555,7 +547,7 @@ internal fun nextPermissionState(
  * @param granted whether the app now holds a location permission.
  * @return the permission state after the check.
  */
-internal fun checkedPermissionState(
+fun checkedPermissionState(
     current: LocationPermissionState,
     granted: Boolean,
 ): LocationPermissionState =

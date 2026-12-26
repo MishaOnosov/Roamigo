@@ -15,17 +15,17 @@ import androidx.compose.runtime.setValue
  */
 @Stable
 class TripMapCameraState
-internal constructor(
+constructor(
     hasUserMovedCamera: Boolean = false,
     viewportAtGesture: TripMapViewport = TripMapViewport.None,
 ) {
-  internal var hasUserMovedCamera by mutableStateOf(hasUserMovedCamera)
+  var hasUserMovedCamera by mutableStateOf(hasUserMovedCamera)
     private set
 
   private var viewportAtGesture by mutableStateOf(viewportAtGesture)
 
   /** Call from map gesture callbacks to pause automatic framing at the current viewport. */
-  internal fun onCameraGesture(viewport: TripMapViewport) {
+  fun onCameraGesture(viewport: TripMapViewport) {
     if (!hasUserMovedCamera) {
       viewportAtGesture = viewport
       hasUserMovedCamera = true
@@ -33,11 +33,11 @@ internal constructor(
   }
 
   /** Use to decide whether updated bounds warrant showing the "Show all locations" button. */
-  internal fun shouldShowAllLocations(viewport: TripMapViewport): Boolean =
+  fun shouldShowAllLocations(viewport: TripMapViewport): Boolean =
       hasUserMovedCamera && viewport != TripMapViewport.None && viewport != viewportAtGesture
 
   /** Call when "Show all locations" is tapped to resume framing with the latest viewport. */
-  internal fun showAllLocations() {
+  fun showAllLocations() {
     hasUserMovedCamera = false
   }
 

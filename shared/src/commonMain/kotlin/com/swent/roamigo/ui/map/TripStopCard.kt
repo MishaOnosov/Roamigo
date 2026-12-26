@@ -1,6 +1,8 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.map
 
+import com.swent.roamigo.shared.resources.ic_social_close
+import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,8 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,20 +23,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_map_activity_directions
+import com.swent.roamigo.shared.resources.trip_map_activity_time
+import com.swent.roamigo.shared.resources.trip_map_date_time_range
+import com.swent.roamigo.shared.resources.trip_map_kind_planned
+import com.swent.roamigo.shared.resources.trip_map_kind_suggested
+import com.swent.roamigo.shared.resources.trip_map_stop_card
+import com.swent.roamigo.shared.resources.trip_map_stop_close
+import com.swent.roamigo.shared.resources.trip_map_suggestion_proposed_time
+import com.swent.roamigo.shared.resources.trip_map_time_range
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButtonMinHeight
-import com.swent.roamigo.ui.components.rememberDayFormatter
-import com.swent.roamigo.ui.components.rememberTimeFormatter
 import com.swent.roamigo.ui.theme.Spacing
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.toJavaLocalDateTime
 
 /**
  * What the group knows about the selected [marker]: whether it is planned or only suggested, its
@@ -50,13 +56,13 @@ import kotlinx.datetime.toJavaLocalDateTime
  *   next to the sharing button instead, see [TripMapActionBar].
  */
 @Composable
-internal fun TripStopCard(
+fun TripStopCard(
     marker: TripMarkerUiState,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     onRouteClick: (() -> Unit)? = null,
 ) {
-  val announcement = stringResource(R.string.trip_map_stop_card, marker.title)
+  val announcement = stringResource(Res.string.trip_map_stop_card, marker.title)
   Surface(
       modifier =
           modifier.testTag(C.Tag.trip_map_activity_popup).semantics { paneTitle = announcement },
@@ -76,8 +82,8 @@ internal fun TripStopCard(
       }
       IconButton(onClick = onClose, modifier = Modifier.testTag(C.Tag.trip_map_stop_close)) {
         Icon(
-            Icons.Outlined.Close,
-            contentDescription = stringResource(R.string.trip_map_stop_close),
+            vectorResource(Res.drawable.ic_social_close),
+            contentDescription = stringResource(Res.string.trip_map_stop_close),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
@@ -87,7 +93,7 @@ internal fun TripStopCard(
 
 /** Opens the route to the selected stop in another app. */
 @Composable
-internal fun RouteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun RouteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
   OutlinedButton(
       onClick = onClick,
       modifier =
@@ -99,7 +105,7 @@ internal fun RouteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
       colors =
           ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
   ) {
-    Text(stringResource(R.string.trip_map_activity_directions))
+    Text(stringResource(Res.string.trip_map_activity_directions))
   }
 }
 
@@ -110,7 +116,7 @@ private fun StopDetails(marker: TripMarkerUiState) {
   val time =
       marker.start?.let { start ->
         val span = timeSpan(start, marker.end)
-        if (isSuggestion) stringResource(R.string.trip_map_suggestion_proposed_time, span) else span
+        if (isSuggestion) stringResource(Res.string.trip_map_suggestion_proposed_time, span) else span
       }
   Column(
       modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
@@ -119,8 +125,8 @@ private fun StopDetails(marker: TripMarkerUiState) {
     Text(
         text =
             stringResource(
-                if (isSuggestion) R.string.trip_map_kind_suggested
-                else R.string.trip_map_kind_planned
+                if (isSuggestion) Res.string.trip_map_kind_suggested
+                else Res.string.trip_map_kind_planned
             ),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -146,30 +152,29 @@ private fun StopDetails(marker: TripMarkerUiState) {
  */
 @Composable
 private fun timeSpan(start: LocalDateTime, end: LocalDateTime?): String {
-  val dayFormatter = rememberDayFormatter()
-  val timeFormatter = rememberTimeFormatter()
-  val startDay = dayFormatter.format(start.toJavaLocalDateTime())
-  val startClock = timeFormatter.format(start.toJavaLocalDateTime())
+  val formats = rememberStopTimeFormats()
+  val startDay = formats.day(start)
+  val startClock = formats.time(start)
   return when {
-    end == null -> stringResource(R.string.trip_map_activity_time, startDay, startClock)
+    end == null -> stringResource(Res.string.trip_map_activity_time, startDay, startClock)
     end.date == start.date ->
         stringResource(
-            R.string.trip_map_activity_time,
+            Res.string.trip_map_activity_time,
             startDay,
             stringResource(
-                R.string.trip_map_time_range,
+                Res.string.trip_map_time_range,
                 startClock,
-                timeFormatter.format(end.toJavaLocalDateTime()),
+                formats.time(end),
             ),
         )
     else ->
         stringResource(
-            R.string.trip_map_date_time_range,
-            stringResource(R.string.trip_map_activity_time, startDay, startClock),
+            Res.string.trip_map_date_time_range,
+            stringResource(Res.string.trip_map_activity_time, startDay, startClock),
             stringResource(
-                R.string.trip_map_activity_time,
-                dayFormatter.format(end.toJavaLocalDateTime()),
-                timeFormatter.format(end.toJavaLocalDateTime()),
+                Res.string.trip_map_activity_time,
+                formats.day(end),
+                formats.time(end),
             ),
         )
   }

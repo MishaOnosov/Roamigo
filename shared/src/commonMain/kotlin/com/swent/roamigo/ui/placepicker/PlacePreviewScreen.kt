@@ -1,6 +1,9 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.placepicker
 
+import com.swent.roamigo.shared.resources.ic_social_location_on
+import com.swent.roamigo.shared.resources.ic_social_arrow_back
+import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,9 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,15 +32,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import com.swent.roamigo.R
+import com.swent.roamigo.ui.image.RemoteImage
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.place_picker_attribution
+import com.swent.roamigo.shared.resources.place_picker_confirm_named
+import com.swent.roamigo.shared.resources.place_picker_view_on_map
+import com.swent.roamigo.shared.resources.place_preview_back
+import com.swent.roamigo.shared.resources.place_preview_not_shown
+import com.swent.roamigo.shared.resources.place_preview_photo
+import com.swent.roamigo.shared.resources.place_preview_photo_source
 import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.theme.Spacing
 
@@ -50,7 +57,7 @@ import com.swent.roamigo.ui.theme.Spacing
  * what no source says, such as opening hours or prices.
  */
 @Composable
-internal fun PlacePreviewScreen(
+fun PlacePreviewScreen(
     state: PlacePickerUiState,
     preview: PlacePreview,
     onConfirm: () -> Unit,
@@ -73,11 +80,11 @@ internal fun PlacePreviewScreen(
                   .background(MaterialTheme.colorScheme.surfaceVariant),
               contentAlignment = Alignment.Center,
           ) {
-            Icon(Icons.Filled.Place, contentDescription = null, Modifier.size(48.dp))
+            Icon(vectorResource(Res.drawable.ic_social_location_on), contentDescription = null, Modifier.size(48.dp))
             preview.photo?.let {
-              AsyncImage(
-                  model = it.imageUrl,
-                  contentDescription = stringResource(R.string.place_preview_photo, name),
+              RemoteImage(
+                  url = it.imageUrl,
+                  contentDescription = stringResource(Res.string.place_preview_photo, name),
                   contentScale = ContentScale.Crop,
                   modifier = Modifier.fillMaxSize().testTag(PlacePickerTestTags.PREVIEW_PHOTO),
               )
@@ -90,8 +97,8 @@ internal fun PlacePreviewScreen(
                         .testTag(PlacePickerTestTags.CANCEL),
             ) {
               Icon(
-                  Icons.AutoMirrored.Filled.ArrowBack,
-                  contentDescription = stringResource(R.string.place_preview_back),
+                  vectorResource(Res.drawable.ic_social_arrow_back),
+                  contentDescription = stringResource(Res.string.place_preview_back),
               )
             }
           }
@@ -127,24 +134,26 @@ internal fun PlacePreviewScreen(
                 onClick = onViewOnMap,
                 modifier = Modifier.fillMaxWidth().testTag(PlacePickerTestTags.VIEW_ON_MAP),
             ) {
-              Text(stringResource(R.string.place_picker_view_on_map))
+              Text(stringResource(Res.string.place_picker_view_on_map))
             }
             Text(
-                stringResource(R.string.place_preview_not_shown),
+                stringResource(Res.string.place_preview_not_shown),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             preview.photo?.let { photo ->
               TextButton(onClick = { uriHandler.openUri(photo.sourceUrl) }) {
-                Text(stringResource(R.string.place_preview_photo_source))
+                Text(stringResource(Res.string.place_preview_photo_source))
               }
             }
             state.attribution?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            TextButton(
-                onClick = { uriHandler.openUri("https://www.mapbox.com/about/maps/") },
-                modifier = Modifier.testTag(PlacePickerTestTags.ATTRIBUTION),
-            ) {
-              Text(stringResource(R.string.place_picker_attribution))
+            if (LocalShowsMapboxAttribution.current) {
+              TextButton(
+                  onClick = { uriHandler.openUri("https://www.mapbox.com/about/maps/") },
+                  modifier = Modifier.testTag(PlacePickerTestTags.ATTRIBUTION),
+              ) {
+                Text(stringResource(Res.string.place_picker_attribution))
+              }
             }
           }
         }
@@ -157,7 +166,7 @@ internal fun PlacePreviewScreen(
                     .testTag(PlacePickerTestTags.CONFIRM),
         ) {
           Text(
-              stringResource(R.string.place_picker_confirm_named, name),
+              stringResource(Res.string.place_picker_confirm_named, name),
               Modifier.weight(1f),
               textAlign = TextAlign.Center,
           )

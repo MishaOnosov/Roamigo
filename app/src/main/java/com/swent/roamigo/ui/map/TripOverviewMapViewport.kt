@@ -94,9 +94,6 @@ private suspend fun MapViewportState.worldCameraOptions(
   }
 }
 
-/** The closest the overview goes, so that even one trip is shown on a map of the world. */
-internal const val WORLD_MAX_ZOOM = 3.0
-
 private const val SELECTED_TRIP_ZOOM = 4.5
 
 /**

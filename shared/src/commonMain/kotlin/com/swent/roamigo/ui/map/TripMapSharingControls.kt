@@ -1,7 +1,10 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.ui.map
 
-import androidx.annotation.StringRes
+import com.swent.roamigo.shared.resources.ic_map_location_on_outline
+import com.swent.roamigo.shared.resources.ic_map_location_off_outline
+import org.jetbrains.compose.resources.vectorResource
+import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,9 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.LocationOff
-import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -41,14 +41,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_map_my_location
+import com.swent.roamigo.shared.resources.trip_map_pause_sharing
+import com.swent.roamigo.shared.resources.trip_map_retry_activities
+import com.swent.roamigo.shared.resources.trip_map_retry_photos
+import com.swent.roamigo.shared.resources.trip_map_sharing_chip_pause
+import com.swent.roamigo.shared.resources.trip_map_sharing_chip_turn_on
+import com.swent.roamigo.shared.resources.trip_map_sharing_off_description
+import com.swent.roamigo.shared.resources.trip_map_sharing_off_title
+import com.swent.roamigo.shared.resources.trip_map_sharing_on_title
+import com.swent.roamigo.shared.resources.trip_map_sharing_starting_button
+import com.swent.roamigo.shared.resources.trip_map_sharing_starting_title
+import com.swent.roamigo.shared.resources.trip_map_show_all_locations
+import com.swent.roamigo.shared.resources.trip_map_turn_on_sharing
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.components.TripActionButtonPadding
@@ -57,15 +70,15 @@ import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.theme.Success
 import com.swent.roamigo.ui.theme.Warning
 
-internal val MyLocationDotSize = 18.dp
-internal val MyLocationDotBorderWidth = 3.dp
+val MyLocationDotSize = 18.dp
+val MyLocationDotBorderWidth = 3.dp
 
 /**
  * The location error snackbar and the map's actions, stacked so that the snackbar never covers
  * them. An action is shown only when its callback is not null.
  */
 @Composable
-internal fun TripMapBottomActions(
+fun TripMapBottomActions(
     snackbarHostState: SnackbarHostState,
     showAllLocations: (() -> Unit)?,
     onRetryActivities: (() -> Unit)?,
@@ -79,14 +92,14 @@ internal fun TripMapBottomActions(
     )
     showAllLocations?.let {
       TripMapActionButton(
-          text = R.string.trip_map_show_all_locations,
+          text = Res.string.trip_map_show_all_locations,
           tag = C.Tag.trip_map_show_all_locations,
           onClick = it,
       )
     }
     onRetryActivities?.let {
       TripMapActionButton(
-          text = R.string.trip_map_retry_activities,
+          text = Res.string.trip_map_retry_activities,
           tag = C.Tag.trip_map_retry_activities,
           onClick = it,
           colors =
@@ -98,7 +111,7 @@ internal fun TripMapBottomActions(
     }
     onRetryPhotos?.let {
       TripMapActionButton(
-          text = R.string.trip_map_retry_photos,
+          text = Res.string.trip_map_retry_photos,
           tag = C.Tag.trip_map_retry_photos,
           onClick = it,
       )
@@ -107,8 +120,8 @@ internal fun TripMapBottomActions(
 }
 
 @Composable
-internal fun TripMapActionButton(
-    @StringRes text: Int,
+fun TripMapActionButton(
+    text: StringResource,
     tag: String,
     onClick: () -> Unit,
     colors: ButtonColors = ButtonDefaults.buttonColors(),
@@ -127,8 +140,8 @@ internal fun TripMapActionButton(
 
 /** The user's own position: a blue dot, unlike the members' avatar markers. */
 @Composable
-internal fun MyLocationDot() {
-  val description = stringResource(R.string.trip_map_my_location)
+fun MyLocationDot() {
+  val description = stringResource(Res.string.trip_map_my_location)
   Surface(
       modifier =
           Modifier.size(MyLocationDotSize)
@@ -152,7 +165,7 @@ internal fun MyLocationDot() {
  * A [compact] chip keeps to one line with a small icon, for maps with little height.
  */
 @Composable
-internal fun SharingChip(
+fun SharingChip(
     compact: Boolean,
     isSharing: Boolean,
     isStartingSharing: Boolean,
@@ -164,14 +177,14 @@ internal fun SharingChip(
   val isOff = !isSharing && !isStarting
   val title =
       when {
-        isSharing -> R.string.trip_map_sharing_on_title
-        isStarting -> R.string.trip_map_sharing_starting_title
-        else -> R.string.trip_map_sharing_off_title
+        isSharing -> Res.string.trip_map_sharing_on_title
+        isStarting -> Res.string.trip_map_sharing_starting_title
+        else -> Res.string.trip_map_sharing_off_title
       }
   val clickLabel =
       stringResource(
-          if (isSharing) R.string.trip_map_sharing_chip_pause
-          else R.string.trip_map_sharing_chip_turn_on
+          if (isSharing) Res.string.trip_map_sharing_chip_pause
+          else Res.string.trip_map_sharing_chip_turn_on
       )
   Surface(
       modifier =
@@ -216,7 +229,7 @@ internal fun SharingChip(
       ) {
         Box(contentAlignment = Alignment.Center) {
           Icon(
-              imageVector = if (isOff) Icons.Outlined.LocationOff else Icons.Outlined.LocationOn,
+              imageVector = if (isOff) vectorResource(Res.drawable.ic_map_location_off_outline) else vectorResource(Res.drawable.ic_map_location_on_outline),
               contentDescription = null,
               modifier = Modifier.size(18.dp),
               tint =
@@ -236,7 +249,7 @@ internal fun SharingChip(
         )
         if (isOff && !compact) {
           Text(
-              text = stringResource(R.string.trip_map_sharing_off_description),
+              text = stringResource(Res.string.trip_map_sharing_off_description),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -251,7 +264,7 @@ internal fun SharingChip(
  * is [readOnly], and Route next to it when [onRouteClick] is not null.
  */
 @Composable
-internal fun TripMapActionBar(
+fun TripMapActionBar(
     readOnly: Boolean,
     isSharing: Boolean,
     isStartingSharing: Boolean,
@@ -307,11 +320,11 @@ private fun SharingButton(
       )
       Spacer(Modifier.width(Spacing.small))
       // Doubles as the accessible description of the button while it is loading.
-      Text(stringResource(R.string.trip_map_sharing_starting_button))
+      Text(stringResource(Res.string.trip_map_sharing_starting_button))
     } else {
       Text(
           stringResource(
-              if (isSharing) R.string.trip_map_pause_sharing else R.string.trip_map_turn_on_sharing
+              if (isSharing) Res.string.trip_map_pause_sharing else Res.string.trip_map_turn_on_sharing
           )
       )
     }
@@ -319,5 +332,5 @@ private fun SharingButton(
 }
 
 private val ActionSpacing = 10.dp
-internal val SharingProgressSize = 20.dp
-internal val SharingProgressStrokeWidth = 2.dp
+val SharingProgressSize = 20.dp
+val SharingProgressStrokeWidth = 2.dp

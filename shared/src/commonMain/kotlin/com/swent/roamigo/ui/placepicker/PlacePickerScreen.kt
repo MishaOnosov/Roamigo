@@ -1,7 +1,10 @@
 // Implemented with assistance from OpenAI Codex.
 package com.swent.roamigo.ui.placepicker
 
-import androidx.annotation.StringRes
+import com.swent.roamigo.shared.resources.ic_social_arrow_back
+import org.jetbrains.compose.resources.vectorResource
+import org.jetbrains.compose.resources.StringResource
+import com.swent.roamigo.ui.social.currentScreenLocale
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,8 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,11 +38,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -51,8 +51,36 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import com.swent.roamigo.R
+import com.swent.roamigo.ui.image.RemoteImage
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.place_picker_short_query
+import com.swent.roamigo.shared.resources.place_picker_attribution
+import com.swent.roamigo.shared.resources.place_picker_cancel
+import com.swent.roamigo.shared.resources.place_picker_choose_on_map
+import com.swent.roamigo.shared.resources.place_picker_configuration
+import com.swent.roamigo.shared.resources.place_picker_confirm
+import com.swent.roamigo.shared.resources.place_picker_confirm_named
+import com.swent.roamigo.shared.resources.place_picker_distance_km
+import com.swent.roamigo.shared.resources.place_picker_distance_m
+import com.swent.roamigo.shared.resources.place_picker_empty
+import com.swent.roamigo.shared.resources.place_picker_initial
+import com.swent.roamigo.shared.resources.place_picker_invalid_place
+import com.swent.roamigo.shared.resources.place_picker_invalid_token
+import com.swent.roamigo.shared.resources.place_picker_photo_credit
+import com.swent.roamigo.shared.resources.place_picker_popular
+import com.swent.roamigo.shared.resources.place_picker_popular_in
+import com.swent.roamigo.shared.resources.place_picker_popular_loading
+import com.swent.roamigo.shared.resources.place_picker_quota
+import com.swent.roamigo.shared.resources.place_picker_resolving
+import com.swent.roamigo.shared.resources.place_picker_retry
+import com.swent.roamigo.shared.resources.place_picker_same_name
+import com.swent.roamigo.shared.resources.place_picker_search
+import com.swent.roamigo.shared.resources.place_picker_search_everywhere
+import com.swent.roamigo.shared.resources.place_picker_searching
+import com.swent.roamigo.shared.resources.place_picker_selected
+import com.swent.roamigo.shared.resources.place_picker_title
+import com.swent.roamigo.shared.resources.place_picker_unavailable
+import com.swent.roamigo.shared.resources.place_picker_view_on_map
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.place.MAX_PLACE_QUERY_LENGTH
 import com.swent.roamigo.model.place.MIN_PLACE_QUERY_LENGTH
@@ -61,7 +89,6 @@ import com.swent.roamigo.model.place.PlacePhoto
 import com.swent.roamigo.model.place.PopularPlace
 import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.theme.Spacing
-import java.text.NumberFormat
 
 /** Renders picker state and forwards actions without owning the caller's draft. */
 @Composable
@@ -124,12 +151,12 @@ private fun PickerHeader(finished: Boolean, onCancel: () -> Unit) {
         modifier = Modifier.testTag(PlacePickerTestTags.CANCEL),
     ) {
       Icon(
-          Icons.AutoMirrored.Filled.ArrowBack,
-          contentDescription = stringResource(R.string.place_picker_cancel),
+          vectorResource(Res.drawable.ic_social_arrow_back),
+          contentDescription = stringResource(Res.string.place_picker_cancel),
       )
     }
     Text(
-        stringResource(R.string.place_picker_title),
+        stringResource(Res.string.place_picker_title),
         style = MaterialTheme.typography.headlineMedium,
     )
   }
@@ -139,7 +166,7 @@ private fun PickerHeader(finished: Boolean, onCancel: () -> Unit) {
 private fun SelectedPlaceLabel(selected: TripLocation?) {
   selected?.let {
     Text(
-        stringResource(R.string.place_picker_selected, it.name),
+        stringResource(Res.string.place_picker_selected, it.name),
         style = MaterialTheme.typography.titleMedium,
         modifier =
             Modifier.testTag(PlacePickerTestTags.SELECTED).semantics {
@@ -160,7 +187,7 @@ private fun SearchContent(
   if (state.resolvingCandidateId != null) {
     Column(Modifier.testTag(PlacePickerTestTags.RESOLVING)) {
       CircularProgressIndicator()
-      Text(stringResource(R.string.place_picker_resolving))
+      Text(stringResource(Res.string.place_picker_resolving))
     }
     return
   }
@@ -169,11 +196,11 @@ private fun SearchContent(
         InitialHint(state) { PopularSuggestions(state, onPopularPlaceClick) }
     PlaceSearchStatus.LOADING -> {
       CircularProgressIndicator(Modifier.testTag(PlacePickerTestTags.LOADING))
-      Text(stringResource(R.string.place_picker_searching))
+      Text(stringResource(Res.string.place_picker_searching))
     }
     PlaceSearchStatus.EMPTY -> {
       Text(
-          stringResource(R.string.place_picker_empty),
+          stringResource(Res.string.place_picker_empty),
           Modifier.testTag(PlacePickerTestTags.EMPTY),
       )
       if (state.limitedToCountries) SearchEverywhereButton(onSearchEverywhere)
@@ -213,7 +240,7 @@ private fun CandidateResults(
   }
   if (state.photos.isNotEmpty()) {
     Text(
-        stringResource(R.string.place_picker_photo_credit),
+        stringResource(Res.string.place_picker_photo_credit),
         style = MaterialTheme.typography.bodySmall,
     )
   }
@@ -255,15 +282,15 @@ private fun CandidateRow(
         }
         position?.let { (index, count) ->
           Text(
-              stringResource(R.string.place_picker_same_name, index, count),
+              stringResource(Res.string.place_picker_same_name, index, count),
               style = MaterialTheme.typography.bodySmall,
               modifier = Modifier.testTag(PlacePickerTestTags.candidatePosition(candidate.id)),
           )
         }
       }
       photo?.let {
-        AsyncImage(
-            model = it.imageUrl,
+        RemoteImage(
+            url = it.imageUrl,
             // Decorative: the button already says the name.
             contentDescription = null,
             contentScale = ContentScale.Crop,
@@ -312,7 +339,7 @@ private fun RetryButton(enabled: Boolean, onRetry: () -> Unit) {
       enabled = enabled,
       modifier = Modifier.testTag(PlacePickerTestTags.RETRY),
   ) {
-    Text(stringResource(R.string.place_picker_retry))
+    Text(stringResource(Res.string.place_picker_retry))
   }
 }
 
@@ -338,17 +365,19 @@ private fun PickerActions(
   ) {
     Text(
         stringResource(
-            if (hasSelection) R.string.place_picker_view_on_map
-            else R.string.place_picker_choose_on_map
+            if (hasSelection) Res.string.place_picker_view_on_map
+            else Res.string.place_picker_choose_on_map
         )
     )
   }
-  val uriHandler = LocalUriHandler.current
-  TextButton(
-      onClick = { uriHandler.openUri("https://www.mapbox.com/about/maps/") },
-      modifier = Modifier.testTag(PlacePickerTestTags.ATTRIBUTION),
-  ) {
-    Text(stringResource(R.string.place_picker_attribution))
+  if (LocalShowsMapboxAttribution.current) {
+    val uriHandler = LocalUriHandler.current
+    TextButton(
+        onClick = { uriHandler.openUri("https://www.mapbox.com/about/maps/") },
+        modifier = Modifier.testTag(PlacePickerTestTags.ATTRIBUTION),
+    ) {
+      Text(stringResource(Res.string.place_picker_attribution))
+    }
   }
   PrimaryButton(
       onClick = onConfirm,
@@ -358,22 +387,21 @@ private fun PickerActions(
     Text(
         text =
             state.selectedLocation?.let {
-              stringResource(R.string.place_picker_confirm_named, it.name)
-            } ?: stringResource(R.string.place_picker_confirm),
+              stringResource(Res.string.place_picker_confirm_named, it.name)
+            } ?: stringResource(Res.string.place_picker_confirm),
         modifier = Modifier.weight(1f),
         textAlign = TextAlign.Center,
     )
   }
 }
 
-@StringRes
-private fun PlacePickerError.messageResource(): Int =
+private fun PlacePickerError.messageResource(): StringResource =
     when (this) {
-      PlacePickerError.CONFIGURATION -> R.string.place_picker_configuration
-      PlacePickerError.INVALID_TOKEN -> R.string.place_picker_invalid_token
-      PlacePickerError.QUOTA -> R.string.place_picker_quota
-      PlacePickerError.INVALID_PLACE -> R.string.place_picker_invalid_place
-      PlacePickerError.UNAVAILABLE -> R.string.place_picker_unavailable
+      PlacePickerError.CONFIGURATION -> Res.string.place_picker_configuration
+      PlacePickerError.INVALID_TOKEN -> Res.string.place_picker_invalid_token
+      PlacePickerError.QUOTA -> Res.string.place_picker_quota
+      PlacePickerError.INVALID_PLACE -> Res.string.place_picker_invalid_place
+      PlacePickerError.UNAVAILABLE -> Res.string.place_picker_unavailable
     }
 
 /** What to tell the user before any search: the minimum length, or where to start. */
@@ -382,13 +410,13 @@ private fun InitialHint(state: PlacePickerUiState, suggestions: @Composable () -
   if (state.query.isNotBlank() && state.query.trim().length < MIN_PLACE_QUERY_LENGTH) {
     Text(
         pluralStringResource(
-            R.plurals.place_picker_short_query,
+            Res.plurals.place_picker_short_query,
             MIN_PLACE_QUERY_LENGTH,
             MIN_PLACE_QUERY_LENGTH,
         )
     )
   } else if (state.selectedLocation == null && state.resolutionError == null) {
-    Text(stringResource(R.string.place_picker_initial))
+    Text(stringResource(Res.string.place_picker_initial))
     suggestions()
   }
 }
@@ -429,7 +457,7 @@ private fun PlaceQueryField(
       singleLine = true,
       keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
       keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-      label = { Text(stringResource(R.string.place_picker_search)) },
+      label = { Text(stringResource(Res.string.place_picker_search)) },
       enabled = enabled,
       modifier =
           Modifier.fillMaxWidth().testTag(PlacePickerTestTags.QUERY).onFocusChanged {
@@ -443,19 +471,12 @@ private fun PlaceQueryField(
 /** "350 m" below a kilometre, otherwise kilometres with one decimal in the user's number format. */
 @Composable
 private fun distanceText(meters: Int): String =
-    if (meters < METERS_PER_KILOMETER) stringResource(R.string.place_picker_distance_m, meters)
+    if (meters < METERS_PER_KILOMETER) stringResource(Res.string.place_picker_distance_m, meters)
     else {
-      val locale = LocalConfiguration.current.locales[0]
-      val format =
-          remember(locale) {
-            NumberFormat.getNumberInstance(locale).apply {
-              minimumFractionDigits = 1
-              maximumFractionDigits = 1
-            }
-          }
+      val locale = currentScreenLocale()
       stringResource(
-          R.string.place_picker_distance_km,
-          format.format(meters / METERS_PER_KILOMETER.toDouble()),
+          Res.string.place_picker_distance_km,
+          oneDecimalText(meters / METERS_PER_KILOMETER.toDouble(), locale),
       )
     }
 
@@ -484,7 +505,7 @@ private fun PopularPlacesLoading(city: String?) {
     PopularHeading(city)
     CircularProgressIndicator()
     Text(
-        stringResource(R.string.place_picker_popular_loading),
+        stringResource(Res.string.place_picker_popular_loading),
         style = MaterialTheme.typography.bodySmall,
     )
   }
@@ -493,8 +514,8 @@ private fun PopularPlacesLoading(city: String?) {
 @Composable
 private fun PopularHeading(city: String?) {
   Text(
-      if (city == null) stringResource(R.string.place_picker_popular)
-      else stringResource(R.string.place_picker_popular_in, city),
+      if (city == null) stringResource(Res.string.place_picker_popular)
+      else stringResource(Res.string.place_picker_popular_in, city),
       style = MaterialTheme.typography.titleMedium,
       modifier = Modifier.semantics { heading() },
   )
@@ -528,8 +549,8 @@ private fun PopularPlaces(
               style = MaterialTheme.typography.titleSmall,
               modifier = Modifier.weight(1f),
           )
-          AsyncImage(
-              model = popular.photo.imageUrl,
+          RemoteImage(
+              url = popular.photo.imageUrl,
               // Decorative: the button already says the name.
               contentDescription = null,
               contentScale = ContentScale.Crop,
@@ -539,7 +560,7 @@ private fun PopularPlaces(
       }
     }
     Text(
-        stringResource(R.string.place_picker_photo_credit),
+        stringResource(Res.string.place_picker_photo_credit),
         style = MaterialTheme.typography.bodySmall,
     )
   }
@@ -552,7 +573,7 @@ private fun SearchEverywhereButton(onClick: () -> Unit) {
       onClick = onClick,
       modifier = Modifier.testTag(PlacePickerTestTags.SEARCH_EVERYWHERE),
   ) {
-    Text(stringResource(R.string.place_picker_search_everywhere))
+    Text(stringResource(Res.string.place_picker_search_everywhere))
   }
 }
 

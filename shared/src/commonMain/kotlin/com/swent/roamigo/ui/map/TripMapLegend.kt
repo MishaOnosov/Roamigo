@@ -1,7 +1,7 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.map
 
-import androidx.annotation.StringRes
+import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.resources.C
@@ -27,9 +27,9 @@ import com.swent.roamigo.ui.theme.Spacing
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TripMapLegend(
-    @StringRes filled: Int,
-    @StringRes outlined: Int,
+fun TripMapLegend(
+    filled: StringResource,
+    outlined: StringResource,
     modifier: Modifier = Modifier,
 ) {
   Surface(
@@ -49,7 +49,7 @@ internal fun TripMapLegend(
 }
 
 @Composable
-private fun LegendEntry(@StringRes label: Int, isOutlined: Boolean) {
+private fun LegendEntry(label: StringResource, isOutlined: Boolean) {
   Row(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(LEGEND_PIN_GAP),

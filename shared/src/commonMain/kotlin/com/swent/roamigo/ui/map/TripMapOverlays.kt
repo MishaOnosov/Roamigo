@@ -1,6 +1,8 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.ui.map
 
+import com.swent.roamigo.shared.resources.ic_map_cloud_off
+import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -9,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -23,13 +23,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_map_offline
+import com.swent.roamigo.shared.resources.trip_map_photos_empty
+import com.swent.roamigo.shared.resources.trip_map_photos_error
+import com.swent.roamigo.shared.resources.trip_map_photos_loading
+import com.swent.roamigo.shared.resources.trip_map_retry
+import com.swent.roamigo.shared.resources.trip_map_trip_load_error
+import com.swent.roamigo.shared.resources.trip_map_trip_loading
+import com.swent.roamigo.shared.resources.trip_unavailable_offline
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.theme.Warning
@@ -42,7 +50,7 @@ import com.swent.roamigo.ui.theme.Warning
  * [tripMapOrnamentPadding] expects: zero when no banner is shown.
  */
 @Composable
-internal fun TripMapStatusBanners(
+fun TripMapStatusBanners(
     compact: Boolean,
     readOnly: Boolean,
     isSharing: Boolean,
@@ -95,14 +103,14 @@ internal fun TripMapStatusBanners(
  * is shown once photo markers are displayed, except a failure, which keeps them visible.
  */
 @Composable
-internal fun PhotosStatusPill(state: PhotosLoadState, hasMarkers: Boolean) {
+fun PhotosStatusPill(state: PhotosLoadState, hasMarkers: Boolean) {
   val (tag, text) =
       when (state) {
-        PhotosLoadState.LOADING -> C.Tag.trip_map_photos_loading to R.string.trip_map_photos_loading
-        PhotosLoadState.ERROR -> C.Tag.trip_map_photos_error to R.string.trip_map_photos_error
+        PhotosLoadState.LOADING -> C.Tag.trip_map_photos_loading to Res.string.trip_map_photos_loading
+        PhotosLoadState.ERROR -> C.Tag.trip_map_photos_error to Res.string.trip_map_photos_error
         PhotosLoadState.LOADED ->
             if (hasMarkers) return
-            else C.Tag.trip_map_photos_empty to R.string.trip_map_photos_empty
+            else C.Tag.trip_map_photos_empty to Res.string.trip_map_photos_empty
       }
   Surface(
       modifier = Modifier.testTag(tag).semantics { liveRegion = LiveRegionMode.Polite },
@@ -133,7 +141,7 @@ internal fun PhotosStatusPill(state: PhotosLoadState, hasMarkers: Boolean) {
 
 /** Tells the user that member locations cannot be refreshed while the device is offline. */
 @Composable
-internal fun OfflineBanner() {
+fun OfflineBanner() {
   Surface(
       modifier =
           Modifier.fillMaxWidth().testTag(C.Tag.trip_map_offline).semantics {
@@ -147,9 +155,9 @@ internal fun OfflineBanner() {
         horizontalArrangement = Arrangement.spacedBy(Spacing.small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-      Icon(imageVector = Icons.Outlined.CloudOff, contentDescription = null, tint = Warning)
+      Icon(imageVector = vectorResource(Res.drawable.ic_map_cloud_off), contentDescription = null, tint = Warning)
       Text(
-          text = stringResource(R.string.trip_map_offline),
+          text = stringResource(Res.string.trip_map_offline),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurface,
       )
@@ -158,14 +166,14 @@ internal fun OfflineBanner() {
 }
 
 @Composable
-internal fun TripStatusOverlay(uiState: TripMapUiState, onRetry: () -> Unit) {
+fun TripStatusOverlay(uiState: TripMapUiState, onRetry: () -> Unit) {
   val overlayModifier = Modifier.padding(Spacing.screenPadding)
   when (uiState) {
     TripMapUiState.Loading ->
         TripMapStatusCard(modifier = overlayModifier.testTag(C.Tag.trip_map_loading)) {
           CircularProgressIndicator()
           Text(
-              text = stringResource(R.string.trip_map_trip_loading),
+              text = stringResource(Res.string.trip_map_trip_loading),
               style = MaterialTheme.typography.bodyMedium,
               textAlign = TextAlign.Center,
           )
@@ -181,15 +189,15 @@ internal fun TripStatusOverlay(uiState: TripMapUiState, onRetry: () -> Unit) {
           Text(
               text =
                   stringResource(
-                      if (uiState.unavailableOffline) R.string.trip_unavailable_offline
-                      else R.string.trip_map_trip_load_error
+                      if (uiState.unavailableOffline) Res.string.trip_unavailable_offline
+                      else Res.string.trip_map_trip_load_error
                   ),
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.error,
               textAlign = TextAlign.Center,
           )
           Button(onClick = onRetry, modifier = Modifier.testTag(C.Tag.trip_map_retry)) {
-            Text(stringResource(R.string.trip_map_retry))
+            Text(stringResource(Res.string.trip_map_retry))
           }
         }
     is TripMapUiState.Loaded -> Unit
@@ -198,7 +206,7 @@ internal fun TripStatusOverlay(uiState: TripMapUiState, onRetry: () -> Unit) {
 
 /** Floating card drawn over the map, styled like the map's notification banner. */
 @Composable
-internal fun TripMapStatusCard(
+fun TripMapStatusCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {

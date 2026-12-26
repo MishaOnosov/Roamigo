@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
  * @param stop the card of the selected stop, or null while none is selected.
  */
 @Composable
-internal fun TripMapSheetLayout(
+fun TripMapSheetLayout(
     map: @Composable () -> Unit,
     stop: (@Composable () -> Unit)?,
     actions: @Composable () -> Unit,
