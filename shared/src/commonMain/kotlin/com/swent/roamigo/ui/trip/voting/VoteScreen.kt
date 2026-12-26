@@ -1,17 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.voting
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.vote_ballot_submission_error
-import com.swent.roamigo.shared.resources.vote_ballots_error
-import com.swent.roamigo.shared.resources.vote_final_results_cached
-import com.swent.roamigo.shared.resources.vote_final_results_unconfirmed
-import com.swent.roamigo.shared.resources.vote_load_error
-import com.swent.roamigo.shared.resources.vote_loading
-import com.swent.roamigo.shared.resources.vote_not_found
-import com.swent.roamigo.shared.resources.vote_result_inconsistent
-import com.swent.roamigo.shared.resources.vote_syncing
-import com.swent.roamigo.shared.resources.vote_visibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,13 +21,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.model.trip.voting.VoteSnapshotSource
 import com.swent.roamigo.model.users.UserRepository
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_ballot_submission_error
+import com.swent.roamigo.shared.resources.vote_ballots_error
+import com.swent.roamigo.shared.resources.vote_final_results_cached
+import com.swent.roamigo.shared.resources.vote_final_results_unconfirmed
+import com.swent.roamigo.shared.resources.vote_load_error
+import com.swent.roamigo.shared.resources.vote_loading
+import com.swent.roamigo.shared.resources.vote_not_found
+import com.swent.roamigo.shared.resources.vote_result_inconsistent
+import com.swent.roamigo.shared.resources.vote_syncing
+import com.swent.roamigo.shared.resources.vote_visibility
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.voting.components.OptionWithVoters
 import com.swent.roamigo.ui.trip.voting.components.VoteActions
@@ -46,6 +45,7 @@ import com.swent.roamigo.ui.trip.voting.components.VoteBar
 import com.swent.roamigo.ui.trip.voting.components.VoteErrorContent
 import com.swent.roamigo.ui.trip.voting.components.VoteOptionRow
 import com.swent.roamigo.ui.trip.voting.components.VoteResultContent
+import org.jetbrains.compose.resources.stringResource
 
 /** Connects [voteRepository] to [VoteScreen] for the selected trip, vote, and member. */
 @Composable
@@ -134,7 +134,8 @@ fun VoteScreen(
         is VoteUiState.LoadError ->
             VoteErrorContent(
                 message =
-                    if (state.reason == VoteLoadError.NOT_FOUND) stringResource(Res.string.vote_not_found)
+                    if (state.reason == VoteLoadError.NOT_FOUND)
+                        stringResource(Res.string.vote_not_found)
                     else stringResource(Res.string.vote_load_error),
                 onRetry = if (state.canRetry) onRetry else null,
             )

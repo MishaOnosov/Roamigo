@@ -1,11 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.creation.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.destination_search_clear
-import com.swent.roamigo.shared.resources.destination_search_description
-import com.swent.roamigo.shared.resources.destination_search_hint
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -32,13 +27,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.destination_search_clear
+import com.swent.roamigo.shared.resources.destination_search_description
+import com.swent.roamigo.shared.resources.destination_search_hint
+import com.swent.roamigo.ui.trip.TripIcons
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of the destination search bar. */
 object DestinationSearchBarTestTags {

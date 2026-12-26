@@ -1,22 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.voting
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.vote_ballots_error
-import com.swent.roamigo.shared.resources.vote_close
-import com.swent.roamigo.shared.resources.vote_close_confirmation
-import com.swent.roamigo.shared.resources.vote_close_error
-import com.swent.roamigo.shared.resources.vote_close_keep_open
-import com.swent.roamigo.shared.resources.vote_close_title
-import com.swent.roamigo.shared.resources.vote_close_title_named
-import com.swent.roamigo.shared.resources.vote_close_unavailable
-import com.swent.roamigo.shared.resources.vote_closed
-import com.swent.roamigo.shared.resources.vote_closing
-import com.swent.roamigo.shared.resources.vote_load_error
-import com.swent.roamigo.shared.resources.vote_loading
-import com.swent.roamigo.shared.resources.vote_missing_voters
-import com.swent.roamigo.shared.resources.vote_not_found
-import com.swent.roamigo.shared.resources.vote_syncing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,8 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.ViewModelStore
@@ -46,9 +28,27 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_ballots_error
+import com.swent.roamigo.shared.resources.vote_close
+import com.swent.roamigo.shared.resources.vote_close_confirmation
+import com.swent.roamigo.shared.resources.vote_close_error
+import com.swent.roamigo.shared.resources.vote_close_keep_open
+import com.swent.roamigo.shared.resources.vote_close_title
+import com.swent.roamigo.shared.resources.vote_close_title_named
+import com.swent.roamigo.shared.resources.vote_close_unavailable
+import com.swent.roamigo.shared.resources.vote_closed
+import com.swent.roamigo.shared.resources.vote_closing
+import com.swent.roamigo.shared.resources.vote_load_error
+import com.swent.roamigo.shared.resources.vote_loading
+import com.swent.roamigo.shared.resources.vote_missing_voters
+import com.swent.roamigo.shared.resources.vote_not_found
+import com.swent.roamigo.shared.resources.vote_syncing
 import com.swent.roamigo.ui.components.DestructiveTextButton
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.voting.components.VoteErrorContent
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A fresh ballot interaction scope per opening. Dismissal discards the draft. [onVoteSaved] is
@@ -160,7 +160,8 @@ fun VoteCloseConfirmation(
       onDismissRequest = cancel,
       title = {
         Text(
-            if (ready != null) stringResource(Res.string.vote_close_title_named, ready.vote.question)
+            if (ready != null)
+                stringResource(Res.string.vote_close_title_named, ready.vote.question)
             else stringResource(Res.string.vote_close_title)
         )
       },
@@ -177,7 +178,8 @@ fun VoteCloseConfirmation(
             is VoteUiState.Final -> Text(stringResource(Res.string.vote_closed))
             is VoteUiState.LoadError ->
                 VoteErrorContent(
-                    if (state.reason == VoteLoadError.NOT_FOUND) stringResource(Res.string.vote_not_found)
+                    if (state.reason == VoteLoadError.NOT_FOUND)
+                        stringResource(Res.string.vote_not_found)
                     else stringResource(Res.string.vote_load_error),
                     onRetry = if (state.canRetry) onRetry else null,
                 )

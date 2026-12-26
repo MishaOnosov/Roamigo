@@ -1,7 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
-import com.swent.roamigo.ui.trip.logWarning
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -24,6 +23,7 @@ import com.swent.roamigo.model.trip.TripReadResult
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.isCompletedOn
 import com.swent.roamigo.model.trip.isOrganizer
+import com.swent.roamigo.ui.trip.logWarning
 import com.swent.roamigo.ui.trip.members.TripDeletion
 import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException

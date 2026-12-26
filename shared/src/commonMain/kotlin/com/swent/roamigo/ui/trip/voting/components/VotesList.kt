@@ -1,19 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.voting.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.suggestions_link_invalid
-import com.swent.roamigo.shared.resources.suggestions_link_unavailable
-import com.swent.roamigo.shared.resources.suggestions_loading
-import com.swent.roamigo.shared.resources.suggestions_unavailable
-import com.swent.roamigo.shared.resources.vote_earlier_round
-import com.swent.roamigo.shared.resources.vote_not_found
-import com.swent.roamigo.shared.resources.vote_notification_unconfirmed
-import com.swent.roamigo.shared.resources.vote_syncing
-import com.swent.roamigo.shared.resources.votes_decided
-import com.swent.roamigo.shared.resources.votes_suggestions
-import com.swent.roamigo.shared.resources.votes_sync_error
-import com.swent.roamigo.shared.resources.votes_unresolved
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -35,6 +21,19 @@ import androidx.compose.ui.unit.dp
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteSnapshotSource
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.suggestions_link_invalid
+import com.swent.roamigo.shared.resources.suggestions_link_unavailable
+import com.swent.roamigo.shared.resources.suggestions_loading
+import com.swent.roamigo.shared.resources.suggestions_unavailable
+import com.swent.roamigo.shared.resources.vote_earlier_round
+import com.swent.roamigo.shared.resources.vote_not_found
+import com.swent.roamigo.shared.resources.vote_notification_unconfirmed
+import com.swent.roamigo.shared.resources.vote_syncing
+import com.swent.roamigo.shared.resources.votes_decided
+import com.swent.roamigo.shared.resources.votes_suggestions
+import com.swent.roamigo.shared.resources.votes_sync_error
+import com.swent.roamigo.shared.resources.votes_unresolved
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.TripActivityState
 import com.swent.roamigo.ui.trip.voting.SuggestionOutcome
@@ -45,6 +44,7 @@ import com.swent.roamigo.ui.trip.voting.VotesUiState
 import com.swent.roamigo.ui.trip.voting.allowsVoteAction
 import com.swent.roamigo.ui.trip.voting.confirmedTie
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.stringResource
 
 /** The list of the votes and suggestions of a trip. */
 @Composable
@@ -125,7 +125,8 @@ fun VotesList(
     when (state.syncState) {
       VotesSyncState.SYNCED -> Unit
       VotesSyncState.RETRYING -> item { Text(stringResource(Res.string.vote_syncing)) }
-      VotesSyncState.FAILED -> item { VoteErrorContent(stringResource(Res.string.votes_sync_error), onRetry) }
+      VotesSyncState.FAILED ->
+          item { VoteErrorContent(stringResource(Res.string.votes_sync_error), onRetry) }
     }
     when {
       highlightedSuggestion != null -> {
@@ -158,7 +159,8 @@ fun VotesList(
           when {
             state.voteSource == VoteSnapshotSource.SERVER_CONFIRMED ->
                 VoteErrorContent(stringResource(Res.string.vote_not_found))
-            else -> VoteErrorContent(stringResource(Res.string.vote_notification_unconfirmed), onRetry)
+            else ->
+                VoteErrorContent(stringResource(Res.string.vote_notification_unconfirmed), onRetry)
           }
         }
       }
@@ -220,7 +222,9 @@ private fun LazyListScope.suggestionSection(
   when (state.activityState) {
     is TripActivityState.Failed,
     is TripActivityState.Unavailable ->
-        item { VoteErrorContent(stringResource(Res.string.suggestions_unavailable), onRetryActivities) }
+        item {
+          VoteErrorContent(stringResource(Res.string.suggestions_unavailable), onRetryActivities)
+        }
     TripActivityState.Loading,
     is TripActivityState.Retrying -> item { Text(stringResource(Res.string.suggestions_loading)) }
     else ->

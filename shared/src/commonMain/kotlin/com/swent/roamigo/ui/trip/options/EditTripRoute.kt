@@ -1,11 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
-import org.jetbrains.compose.resources.stringResource
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.trip_edit_discard_message
-import com.swent.roamigo.shared.resources.trip_edit_discard_title
-import com.swent.roamigo.ui.trip.TripBackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,10 +17,15 @@ import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.TripDeletionService
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_edit_discard_message
+import com.swent.roamigo.shared.resources.trip_edit_discard_title
 import com.swent.roamigo.ui.components.DiscardChangesDialog
+import com.swent.roamigo.ui.trip.TripBackHandler
 import com.swent.roamigo.ui.trip.creation.CreateTripViewModel
 import com.swent.roamigo.ui.trip.members.TripDeletionDialog
 import com.swent.roamigo.ui.trip.members.TripDeletionUiState
+import org.jetbrains.compose.resources.stringResource
 
 /** The part of the form shown. The cities and the dates each get the whole screen. */
 enum class EditTripStep {

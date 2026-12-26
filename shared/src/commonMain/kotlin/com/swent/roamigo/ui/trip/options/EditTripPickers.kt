@@ -1,17 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.c2_select_end_date
-import com.swent.roamigo.shared.resources.destination_geonames_credit
-import com.swent.roamigo.shared.resources.destination_search_empty
-import com.swent.roamigo.shared.resources.destination_search_retry
-import com.swent.roamigo.shared.resources.trip_edit_cities
-import com.swent.roamigo.shared.resources.trip_edit_cities_subtitle
-import com.swent.roamigo.shared.resources.trip_edit_dates
-import com.swent.roamigo.shared.resources.trip_edit_dates_started
-import com.swent.roamigo.shared.resources.trip_edit_dates_subtitle
-import com.swent.roamigo.shared.resources.trip_edit_done
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,13 +20,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.ui.trip.TripTexts
-import com.swent.roamigo.ui.trip.stringResource
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.c2_select_end_date
+import com.swent.roamigo.shared.resources.destination_geonames_credit
+import com.swent.roamigo.shared.resources.destination_search_empty
+import com.swent.roamigo.shared.resources.destination_search_retry
+import com.swent.roamigo.shared.resources.trip_edit_cities
+import com.swent.roamigo.shared.resources.trip_edit_cities_subtitle
+import com.swent.roamigo.shared.resources.trip_edit_dates
+import com.swent.roamigo.shared.resources.trip_edit_dates_started
+import com.swent.roamigo.shared.resources.trip_edit_dates_subtitle
+import com.swent.roamigo.shared.resources.trip_edit_done
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripTexts
 import com.swent.roamigo.ui.trip.creation.CreateTripUiState
 import com.swent.roamigo.ui.trip.creation.DestinationSearchStatus
 import com.swent.roamigo.ui.trip.creation.components.CalendarCard
@@ -47,7 +45,9 @@ import com.swent.roamigo.ui.trip.creation.components.DestinationSearchBar
 import com.swent.roamigo.ui.trip.creation.components.SelectedDestinations
 import com.swent.roamigo.ui.trip.creation.components.destinationCards
 import com.swent.roamigo.ui.trip.creation.fullWidthItem
+import com.swent.roamigo.ui.trip.stringResource
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 // The only file that depends on the components of trip creation, which are used as they are.
 

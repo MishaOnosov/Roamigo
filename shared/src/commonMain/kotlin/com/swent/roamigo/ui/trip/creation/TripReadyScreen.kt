@@ -1,27 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.creation
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.close
-import com.swent.roamigo.shared.resources.destination_search_retry
-import com.swent.roamigo.shared.resources.trip_ready_back_to_trips
-import com.swent.roamigo.shared.resources.trip_ready_dates
-import com.swent.roamigo.shared.resources.trip_ready_days_to_go
-import com.swent.roamigo.shared.resources.trip_ready_error
-import com.swent.roamigo.shared.resources.trip_ready_invite
-import com.swent.roamigo.shared.resources.trip_ready_itinerary
-import com.swent.roamigo.shared.resources.trip_ready_location
-import com.swent.roamigo.shared.resources.trip_ready_location_detail
-import com.swent.roamigo.shared.resources.trip_ready_share
-import com.swent.roamigo.shared.resources.trip_ready_starts_today
-import com.swent.roamigo.shared.resources.trip_ready_suggest
-import com.swent.roamigo.shared.resources.trip_ready_suggest_detail
-import com.swent.roamigo.shared.resources.trip_ready_summary
-import com.swent.roamigo.shared.resources.trip_ready_title
-import com.swent.roamigo.shared.resources.trip_ready_under_way
-import com.swent.roamigo.shared.resources.trips_duration_days
-import com.swent.roamigo.shared.resources.trips_stop_count
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -54,8 +33,6 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
@@ -69,9 +46,30 @@ import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.time.currentDay
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.inviting.TripInvitationService
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.close
+import com.swent.roamigo.shared.resources.destination_search_retry
+import com.swent.roamigo.shared.resources.trip_ready_back_to_trips
+import com.swent.roamigo.shared.resources.trip_ready_dates
+import com.swent.roamigo.shared.resources.trip_ready_days_to_go
+import com.swent.roamigo.shared.resources.trip_ready_error
+import com.swent.roamigo.shared.resources.trip_ready_invite
+import com.swent.roamigo.shared.resources.trip_ready_itinerary
+import com.swent.roamigo.shared.resources.trip_ready_location
+import com.swent.roamigo.shared.resources.trip_ready_location_detail
+import com.swent.roamigo.shared.resources.trip_ready_share
+import com.swent.roamigo.shared.resources.trip_ready_starts_today
+import com.swent.roamigo.shared.resources.trip_ready_suggest
+import com.swent.roamigo.shared.resources.trip_ready_suggest_detail
+import com.swent.roamigo.shared.resources.trip_ready_summary
+import com.swent.roamigo.shared.resources.trip_ready_title
+import com.swent.roamigo.shared.resources.trip_ready_under_way
+import com.swent.roamigo.shared.resources.trips_duration_days
+import com.swent.roamigo.shared.resources.trips_stop_count
 import com.swent.roamigo.ui.components.PhotoCreditsDialogTestTags
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.theme.LightStatusBarContent
+import com.swent.roamigo.ui.trip.TripIcons
 import com.swent.roamigo.ui.trip.creation.components.Confetti
 import com.swent.roamigo.ui.trip.creation.components.PhotoAction
 import com.swent.roamigo.ui.trip.creation.components.TripButton
@@ -81,6 +79,8 @@ import com.swent.roamigo.ui.trip.creation.components.TripmateInvitationsCard
 import com.swent.roamigo.ui.trip.creation.components.glass
 import kotlin.time.Duration.Companion.days
 import kotlinx.datetime.daysUntil
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of the trip-ready screen. */
 object TripReadyTestTags {

@@ -1,8 +1,23 @@
 // Implemented with assistance from OpenAI Codex.
 package com.swent.roamigo.ui.trip.voting.components
 
-import org.jetbrains.compose.resources.StringResource
-import com.swent.roamigo.ui.trip.currentDateLocale
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
+import com.swent.roamigo.model.time.DateFormatter
+import com.swent.roamigo.model.time.DateStyle
+import com.swent.roamigo.model.toLocalDateTime
+import com.swent.roamigo.model.trip.voting.VoteSnapshotSource
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.suggestions_approved
 import com.swent.roamigo.shared.resources.suggestions_author
@@ -19,26 +34,9 @@ import com.swent.roamigo.shared.resources.vote_final_results_cached
 import com.swent.roamigo.shared.resources.vote_final_results_unconfirmed
 import com.swent.roamigo.shared.resources.vote_from_notification
 import com.swent.roamigo.shared.resources.vote_tie_unresolved
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.dp
-import com.swent.roamigo.model.time.DateFormatter
-import com.swent.roamigo.model.time.DateStyle
-import com.swent.roamigo.model.toLocalDateTime
-import com.swent.roamigo.model.trip.voting.VoteSnapshotSource
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.TripActivityState
+import com.swent.roamigo.ui.trip.currentDateLocale
 import com.swent.roamigo.ui.trip.voting.SuggestionOutcome
 import com.swent.roamigo.ui.trip.voting.SuggestionVoting
 import com.swent.roamigo.ui.trip.voting.VoteUiState
@@ -46,6 +44,8 @@ import com.swent.roamigo.ui.trip.voting.VotesUiState
 import com.swent.roamigo.ui.trip.voting.allowsVoteAction
 import com.swent.roamigo.ui.trip.voting.confirmedTie
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** A suggestion with its vote and the actions the user may take on it. */
 @Composable

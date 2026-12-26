@@ -1,21 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.voting.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.vote_closed_decided
-import com.swent.roamigo.shared.resources.vote_closed_no_votes
-import com.swent.roamigo.shared.resources.vote_count
-import com.swent.roamigo.shared.resources.vote_option_yours
-import com.swent.roamigo.shared.resources.vote_owner_decided
-import com.swent.roamigo.shared.resources.vote_owner_decides
-import com.swent.roamigo.shared.resources.vote_result_pending_count
-import com.swent.roamigo.shared.resources.vote_result_tied_option
-import com.swent.roamigo.shared.resources.vote_result_winner
-import com.swent.roamigo.shared.resources.vote_results_loading
-import com.swent.roamigo.shared.resources.vote_revote
-import com.swent.roamigo.shared.resources.vote_tie_description
-import com.swent.roamigo.shared.resources.vote_tie_title
-import com.swent.roamigo.shared.resources.vote_tie_unresolved
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,8 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,7 +30,24 @@ import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteResult
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_closed_decided
+import com.swent.roamigo.shared.resources.vote_closed_no_votes
+import com.swent.roamigo.shared.resources.vote_count
+import com.swent.roamigo.shared.resources.vote_option_yours
+import com.swent.roamigo.shared.resources.vote_owner_decided
+import com.swent.roamigo.shared.resources.vote_owner_decides
+import com.swent.roamigo.shared.resources.vote_result_pending_count
+import com.swent.roamigo.shared.resources.vote_result_tied_option
+import com.swent.roamigo.shared.resources.vote_result_winner
+import com.swent.roamigo.shared.resources.vote_results_loading
+import com.swent.roamigo.shared.resources.vote_revote
+import com.swent.roamigo.shared.resources.vote_tie_description
+import com.swent.roamigo.shared.resources.vote_tie_title
+import com.swent.roamigo.shared.resources.vote_tie_unresolved
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** S30 result card. Missing results mean loading, never an inferred zero-ballot outcome. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -101,7 +101,9 @@ fun ClosedVoteCard(
               horizontalArrangement = Arrangement.spacedBy(Spacing.small),
           ) {
             onRevote?.let { action ->
-              VoteCardPrimaryButton(onClick = action) { Text(stringResource(Res.string.vote_revote)) }
+              VoteCardPrimaryButton(onClick = action) {
+                Text(stringResource(Res.string.vote_revote))
+              }
             }
             onOwnerDecides?.let { action ->
               Button(
@@ -138,7 +140,10 @@ fun ClosedVoteCard(
             Modifier.padding(horizontal = Spacing.medium, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
         ) {
-          Text(stringResource(Res.string.vote_tie_title), style = MaterialTheme.typography.titleSmall)
+          Text(
+              stringResource(Res.string.vote_tie_title),
+              style = MaterialTheme.typography.titleSmall,
+          )
           Text(
               stringResource(Res.string.vote_tie_description),
               style = MaterialTheme.typography.bodySmall,

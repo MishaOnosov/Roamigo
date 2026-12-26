@@ -1,10 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.voting.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.votes_hint_got_it
-import com.swent.roamigo.shared.resources.votes_hint_steps
-import com.swent.roamigo.shared.resources.votes_hint_title
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,10 +14,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.votes_hint_got_it
+import com.swent.roamigo.shared.resources.votes_hint_steps
+import com.swent.roamigo.shared.resources.votes_hint_title
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 /** One-time explanation of how a group decides together, dismissed with "Got it". */
 @Composable

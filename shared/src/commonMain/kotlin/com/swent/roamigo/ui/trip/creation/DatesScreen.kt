@@ -3,14 +3,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.creation
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.c2_clear
-import com.swent.roamigo.shared.resources.c2_set_dates
-import com.swent.roamigo.shared.resources.c2_title
-import com.swent.roamigo.shared.resources.close
-import com.swent.roamigo.shared.resources.create_trip_back
-import com.swent.roamigo.shared.resources.create_trip_going_to
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -32,18 +24,24 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.c2_clear
+import com.swent.roamigo.shared.resources.c2_set_dates
+import com.swent.roamigo.shared.resources.c2_title
+import com.swent.roamigo.shared.resources.close
+import com.swent.roamigo.shared.resources.create_trip_back
+import com.swent.roamigo.shared.resources.create_trip_going_to
 import com.swent.roamigo.ui.theme.LightStatusBarContent
+import com.swent.roamigo.ui.trip.TripIcons
 import com.swent.roamigo.ui.trip.creation.components.CalendarCard
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.DateBoxes
@@ -52,6 +50,7 @@ import com.swent.roamigo.ui.trip.creation.components.PhotoAction
 import com.swent.roamigo.ui.trip.creation.components.TripButton
 import com.swent.roamigo.ui.trip.creation.components.TripPhoto
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Renders date selection from [uiState] over the photo of the first chosen city, and forwards user

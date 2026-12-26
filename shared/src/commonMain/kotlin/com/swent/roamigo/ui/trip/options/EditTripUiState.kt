@@ -1,13 +1,13 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
-import com.swent.roamigo.ui.trip.countryName
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.model.destination.DestinationKind
 import com.swent.roamigo.model.trip.MAX_DESTINATIONS
 import com.swent.roamigo.model.trip.MAX_TRIP_NAME_LENGTH
 import com.swent.roamigo.model.validCountryCodeOrNull
+import com.swent.roamigo.ui.trip.countryName
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.yearMonth
@@ -123,8 +123,7 @@ fun TripLocation.toDestination(): Destination =
         stableId = destinationId ?: "stored:$name:$latitude:$longitude",
         kind = DestinationKind.CITY,
         name = name,
-        countryName =
-            countryCode?.let { countryName(it) }.orEmpty(),
+        countryName = countryCode?.let { countryName(it) }.orEmpty(),
         countryCode = countryCode.orEmpty(),
         latitude = latitude,
         longitude = longitude,

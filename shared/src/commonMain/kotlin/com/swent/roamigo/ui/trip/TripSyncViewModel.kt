@@ -1,12 +1,11 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip
 
-import com.swent.roamigo.ui.trip.logWarning
-import com.swent.roamigo.model.SharedIOException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.swent.roamigo.model.SharedIOException
 import com.swent.roamigo.model.sync.TripSentWork
 import com.swent.roamigo.model.sync.TripSyncRepository
 import com.swent.roamigo.model.sync.TripSyncState

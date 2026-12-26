@@ -1,28 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.members
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.trip_delete_action
-import com.swent.roamigo.shared.resources.trip_details_back
-import com.swent.roamigo.shared.resources.trip_details_member_count
-import com.swent.roamigo.shared.resources.trip_map_retry
-import com.swent.roamigo.shared.resources.trip_members_invite
-import com.swent.roamigo.shared.resources.trip_members_load_error
-import com.swent.roamigo.shared.resources.trip_members_member
-import com.swent.roamigo.shared.resources.trip_members_organiser
-import com.swent.roamigo.shared.resources.trip_members_refresh
-import com.swent.roamigo.shared.resources.trip_members_remove
-import com.swent.roamigo.shared.resources.trip_members_remove_cancel
-import com.swent.roamigo.shared.resources.trip_members_remove_dismiss
-import com.swent.roamigo.shared.resources.trip_members_remove_error
-import com.swent.roamigo.shared.resources.trip_members_remove_message
-import com.swent.roamigo.shared.resources.trip_members_remove_named
-import com.swent.roamigo.shared.resources.trip_members_remove_title
-import com.swent.roamigo.shared.resources.trip_members_removing
-import com.swent.roamigo.shared.resources.trip_members_title
-import com.swent.roamigo.shared.resources.trip_members_unknown
-import com.swent.roamigo.shared.resources.trip_members_you
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,8 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -71,8 +47,32 @@ import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_delete_action
+import com.swent.roamigo.shared.resources.trip_details_back
+import com.swent.roamigo.shared.resources.trip_details_member_count
+import com.swent.roamigo.shared.resources.trip_map_retry
+import com.swent.roamigo.shared.resources.trip_members_invite
+import com.swent.roamigo.shared.resources.trip_members_load_error
+import com.swent.roamigo.shared.resources.trip_members_member
+import com.swent.roamigo.shared.resources.trip_members_organiser
+import com.swent.roamigo.shared.resources.trip_members_refresh
+import com.swent.roamigo.shared.resources.trip_members_remove
+import com.swent.roamigo.shared.resources.trip_members_remove_cancel
+import com.swent.roamigo.shared.resources.trip_members_remove_dismiss
+import com.swent.roamigo.shared.resources.trip_members_remove_error
+import com.swent.roamigo.shared.resources.trip_members_remove_message
+import com.swent.roamigo.shared.resources.trip_members_remove_named
+import com.swent.roamigo.shared.resources.trip_members_remove_title
+import com.swent.roamigo.shared.resources.trip_members_removing
+import com.swent.roamigo.shared.resources.trip_members_title
+import com.swent.roamigo.shared.resources.trip_members_unknown
+import com.swent.roamigo.shared.resources.trip_members_you
 import com.swent.roamigo.ui.components.DestructiveConfirmationDialog
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripIcons
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Creates the Members screen state for [tripId] and shows it.

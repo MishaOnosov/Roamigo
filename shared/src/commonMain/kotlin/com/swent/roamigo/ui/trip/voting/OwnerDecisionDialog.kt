@@ -1,12 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.voting
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.vote_cancel
-import com.swent.roamigo.shared.resources.vote_owner_decides
-import com.swent.roamigo.shared.resources.vote_resolution_confirm
-import com.swent.roamigo.shared.resources.vote_resolution_error
-import com.swent.roamigo.shared.resources.vote_resolution_waiting_results
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -17,8 +11,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_cancel
+import com.swent.roamigo.shared.resources.vote_owner_decides
+import com.swent.roamigo.shared.resources.vote_resolution_confirm
+import com.swent.roamigo.shared.resources.vote_resolution_error
+import com.swent.roamigo.shared.resources.vote_resolution_waiting_results
 import com.swent.roamigo.ui.trip.voting.components.VoteOptionRow
+import org.jetbrains.compose.resources.stringResource
 
 /** Retains drafts through unknown results; only positive invalidation closes the dialog. */
 @Composable

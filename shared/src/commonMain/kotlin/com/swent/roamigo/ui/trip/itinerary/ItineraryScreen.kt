@@ -1,51 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.itinerary
 
-import org.jetbrains.compose.resources.StringResource
-import com.swent.roamigo.ui.trip.TripPlaceSquare
-import com.swent.roamigo.ui.trip.rememberTripTimeFormatter
-import com.swent.roamigo.ui.trip.currentDateLocale
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.activity_edit
-import com.swent.roamigo.shared.resources.close
-import com.swent.roamigo.shared.resources.destination_photo_credits_title
-import com.swent.roamigo.shared.resources.itinerary_activity_removed
-import com.swent.roamigo.shared.resources.itinerary_add_square
-import com.swent.roamigo.shared.resources.itinerary_add_to_day
-import com.swent.roamigo.shared.resources.itinerary_empty_day
-import com.swent.roamigo.shared.resources.itinerary_empty_read_only
-import com.swent.roamigo.shared.resources.itinerary_empty_trip
-import com.swent.roamigo.shared.resources.itinerary_load_failed
-import com.swent.roamigo.shared.resources.itinerary_loading
-import com.swent.roamigo.shared.resources.itinerary_offline_banner
-import com.swent.roamigo.shared.resources.itinerary_open_map
-import com.swent.roamigo.shared.resources.itinerary_photo_credit
-import com.swent.roamigo.shared.resources.itinerary_photo_credits
-import com.swent.roamigo.shared.resources.itinerary_refresh_failed
-import com.swent.roamigo.shared.resources.itinerary_removal_failed
-import com.swent.roamigo.shared.resources.itinerary_retry
-import com.swent.roamigo.shared.resources.itinerary_status_refused
-import com.swent.roamigo.shared.resources.itinerary_status_waiting
-import com.swent.roamigo.shared.resources.itinerary_sync_failure_conflict
-import com.swent.roamigo.shared.resources.itinerary_sync_failure_dismiss
-import com.swent.roamigo.shared.resources.itinerary_sync_failure_dismiss_failed
-import com.swent.roamigo.shared.resources.itinerary_sync_failure_dismiss_label
-import com.swent.roamigo.shared.resources.itinerary_sync_failure_dismiss_unplaced
-import com.swent.roamigo.shared.resources.itinerary_sync_failure_invalid
-import com.swent.roamigo.shared.resources.itinerary_sync_failure_named
-import com.swent.roamigo.shared.resources.itinerary_sync_failure_not_found
-import com.swent.roamigo.shared.resources.itinerary_sync_failure_permission
-import com.swent.roamigo.shared.resources.itinerary_sync_failure_unknown
-import com.swent.roamigo.shared.resources.itinerary_sync_failures_unplaced
-import com.swent.roamigo.shared.resources.itinerary_trip_not_found
-import com.swent.roamigo.shared.resources.itinerary_unavailable_offline
-import com.swent.roamigo.shared.resources.itinerary_undo
-import com.swent.roamigo.shared.resources.itinerary_undo_failed
-import com.swent.roamigo.shared.resources.itinerary_waiting_suggestions
-import com.swent.roamigo.shared.resources.sort_day_button
-import com.swent.roamigo.shared.resources.trip_add_suggestion
-import com.swent.roamigo.shared.resources.trip_unavailable_offline
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -98,8 +53,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -116,17 +69,64 @@ import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.ActivitySyncFailure
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.activity_edit
+import com.swent.roamigo.shared.resources.close
+import com.swent.roamigo.shared.resources.destination_photo_credits_title
+import com.swent.roamigo.shared.resources.itinerary_activity_removed
+import com.swent.roamigo.shared.resources.itinerary_add_square
+import com.swent.roamigo.shared.resources.itinerary_add_to_day
+import com.swent.roamigo.shared.resources.itinerary_empty_day
+import com.swent.roamigo.shared.resources.itinerary_empty_read_only
+import com.swent.roamigo.shared.resources.itinerary_empty_trip
+import com.swent.roamigo.shared.resources.itinerary_load_failed
+import com.swent.roamigo.shared.resources.itinerary_loading
+import com.swent.roamigo.shared.resources.itinerary_offline_banner
+import com.swent.roamigo.shared.resources.itinerary_open_map
+import com.swent.roamigo.shared.resources.itinerary_photo_credit
+import com.swent.roamigo.shared.resources.itinerary_photo_credits
+import com.swent.roamigo.shared.resources.itinerary_refresh_failed
+import com.swent.roamigo.shared.resources.itinerary_removal_failed
+import com.swent.roamigo.shared.resources.itinerary_retry
+import com.swent.roamigo.shared.resources.itinerary_status_refused
+import com.swent.roamigo.shared.resources.itinerary_status_waiting
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_conflict
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_dismiss
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_dismiss_failed
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_dismiss_label
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_dismiss_unplaced
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_invalid
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_named
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_not_found
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_permission
+import com.swent.roamigo.shared.resources.itinerary_sync_failure_unknown
+import com.swent.roamigo.shared.resources.itinerary_sync_failures_unplaced
+import com.swent.roamigo.shared.resources.itinerary_trip_not_found
+import com.swent.roamigo.shared.resources.itinerary_unavailable_offline
+import com.swent.roamigo.shared.resources.itinerary_undo
+import com.swent.roamigo.shared.resources.itinerary_undo_failed
+import com.swent.roamigo.shared.resources.itinerary_waiting_suggestions
+import com.swent.roamigo.shared.resources.sort_day_button
+import com.swent.roamigo.shared.resources.trip_add_suggestion
+import com.swent.roamigo.shared.resources.trip_unavailable_offline
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.components.TripActionButtonPadding
 import com.swent.roamigo.ui.components.entrance
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.TripActivityObservation
+import com.swent.roamigo.ui.trip.TripIcons
+import com.swent.roamigo.ui.trip.TripPlaceSquare
+import com.swent.roamigo.ui.trip.currentDateLocale
 import com.swent.roamigo.ui.trip.details.ForecastUiState
 import com.swent.roamigo.ui.trip.details.TripForecastCard
 import com.swent.roamigo.ui.trip.details.TripForecastUi
+import com.swent.roamigo.ui.trip.rememberTripTimeFormatter
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Shows the live plan of [tripId].
@@ -744,7 +744,9 @@ private fun PlanPhotoCredits(activities: List<ItineraryActivity>, onDismiss: () 
           }
         }
       },
-      confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.close)) } },
+      confirmButton = {
+        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.close)) }
+      },
   )
 }
 

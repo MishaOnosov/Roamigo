@@ -1,17 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.voting.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.vote_count
-import com.swent.roamigo.shared.resources.vote_final_results
-import com.swent.roamigo.shared.resources.vote_option_yours
-import com.swent.roamigo.shared.resources.vote_owner_outcome
-import com.swent.roamigo.shared.resources.vote_result_no_votes
-import com.swent.roamigo.shared.resources.vote_result_pending_count
-import com.swent.roamigo.shared.resources.vote_result_tied_option
-import com.swent.roamigo.shared.resources.vote_result_winner
-import com.swent.roamigo.shared.resources.vote_revote_round
-import com.swent.roamigo.shared.resources.vote_tie_unresolved
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,14 +15,25 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteResult
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_count
+import com.swent.roamigo.shared.resources.vote_final_results
+import com.swent.roamigo.shared.resources.vote_option_yours
+import com.swent.roamigo.shared.resources.vote_owner_outcome
+import com.swent.roamigo.shared.resources.vote_result_no_votes
+import com.swent.roamigo.shared.resources.vote_result_pending_count
+import com.swent.roamigo.shared.resources.vote_result_tied_option
+import com.swent.roamigo.shared.resources.vote_result_winner
+import com.swent.roamigo.shared.resources.vote_revote_round
+import com.swent.roamigo.shared.resources.vote_tie_unresolved
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Read-only results, with text labels as well as color to identify leading options. */
 @Composable

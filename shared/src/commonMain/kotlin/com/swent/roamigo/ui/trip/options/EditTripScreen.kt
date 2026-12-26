@@ -1,9 +1,43 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
-import org.jetbrains.compose.resources.StringResource
-import com.swent.roamigo.ui.trip.rememberTripDayFormatter
-import com.swent.roamigo.ui.trip.currentScreenSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.swent.roamigo.resources.C
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.c2_trip_days
 import com.swent.roamigo.shared.resources.close
@@ -36,53 +70,19 @@ import com.swent.roamigo.shared.resources.trip_edit_saving
 import com.swent.roamigo.shared.resources.trip_edit_subtitle
 import com.swent.roamigo.shared.resources.trip_edit_title
 import com.swent.roamigo.shared.resources.trip_edit_unconfirmed
-import com.swent.roamigo.ui.trip.TripIcons
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.DestructiveTextButton
 import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.components.TripActionButtonMinHeight
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripIcons
 import com.swent.roamigo.ui.trip.activity.FormTextField
 import com.swent.roamigo.ui.trip.activity.PickerField
+import com.swent.roamigo.ui.trip.currentScreenSize
+import com.swent.roamigo.ui.trip.rememberTripDayFormatter
 import kotlinx.datetime.daysUntil
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Below this screen height, divided by the font scale, Delete scrolls with the fields. */
 private const val SHORT_HEIGHT_DP = 600
@@ -104,8 +104,7 @@ fun EditTripScreen(
     onClose: () -> Unit,
 ) {
   val enabled = !form.isSaving
-  val short =
-      currentScreenSize().heightDp / LocalDensity.current.fontScale < SHORT_HEIGHT_DP
+  val short = currentScreenSize().heightDp / LocalDensity.current.fontScale < SHORT_HEIGHT_DP
   val delete: @Composable () -> Unit = {
     DestructiveTextButton(
         label = stringResource(Res.string.trip_delete_action),

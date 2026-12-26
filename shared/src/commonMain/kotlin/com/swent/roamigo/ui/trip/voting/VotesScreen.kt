@@ -1,17 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.voting
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.vote_new
-import com.swent.roamigo.shared.resources.vote_not_found
-import com.swent.roamigo.shared.resources.vote_tie_action_unavailable
-import com.swent.roamigo.shared.resources.vote_write_unavailable
-import com.swent.roamigo.shared.resources.votes_empty_description
-import com.swent.roamigo.shared.resources.votes_empty_start
-import com.swent.roamigo.shared.resources.votes_empty_title
-import com.swent.roamigo.shared.resources.votes_load_error
-import com.swent.roamigo.shared.resources.votes_loading
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -52,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -68,12 +56,23 @@ import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.model.trip.voting.VoteSnapshotSource
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_new
+import com.swent.roamigo.shared.resources.vote_not_found
+import com.swent.roamigo.shared.resources.vote_tie_action_unavailable
+import com.swent.roamigo.shared.resources.vote_write_unavailable
+import com.swent.roamigo.shared.resources.votes_empty_description
+import com.swent.roamigo.shared.resources.votes_empty_start
+import com.swent.roamigo.shared.resources.votes_empty_title
+import com.swent.roamigo.shared.resources.votes_load_error
+import com.swent.roamigo.shared.resources.votes_loading
 import com.swent.roamigo.ui.components.IconTile
 import com.swent.roamigo.ui.components.IconTileDefaults
 import com.swent.roamigo.ui.map.TripMemberProfiles
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.TripActivityState
+import com.swent.roamigo.ui.trip.TripIcons
 import com.swent.roamigo.ui.trip.rememberLocalDate
 import com.swent.roamigo.ui.trip.voting.components.VoteErrorContent
 import com.swent.roamigo.ui.trip.voting.components.VotesActions
@@ -85,6 +84,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Connects [voteRepository] state and actions to [VotesScreen].
@@ -422,7 +422,8 @@ fun VotesScreen(
                   onCreateVote = onCreateVote,
                   onSuggestPlace = onSuggestPlace,
               )
-          VotesUiState.Error -> VoteErrorContent(stringResource(Res.string.votes_load_error), onRetry)
+          VotesUiState.Error ->
+              VoteErrorContent(stringResource(Res.string.votes_load_error), onRetry)
           is VotesUiState.Ready ->
               VotesList(
                   state,

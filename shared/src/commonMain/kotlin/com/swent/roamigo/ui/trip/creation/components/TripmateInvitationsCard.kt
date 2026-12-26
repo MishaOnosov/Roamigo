@@ -1,17 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.creation.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.create_trip_retry
-import com.swent.roamigo.shared.resources.trip_ready_invite_failed
-import com.swent.roamigo.shared.resources.trip_ready_invite_failed_detail
-import com.swent.roamigo.shared.resources.trip_ready_invite_failed_retry_only
-import com.swent.roamigo.shared.resources.trip_ready_invite_other_way
-import com.swent.roamigo.shared.resources.trip_ready_invited
-import com.swent.roamigo.shared.resources.trip_ready_invited_detail
-import com.swent.roamigo.shared.resources.trip_ready_inviting
-import com.swent.roamigo.shared.resources.trip_ready_inviting_detail
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,13 +20,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.create_trip_retry
+import com.swent.roamigo.shared.resources.trip_ready_invite_failed
+import com.swent.roamigo.shared.resources.trip_ready_invite_failed_detail
+import com.swent.roamigo.shared.resources.trip_ready_invite_failed_retry_only
+import com.swent.roamigo.shared.resources.trip_ready_invite_other_way
+import com.swent.roamigo.shared.resources.trip_ready_invited
+import com.swent.roamigo.shared.resources.trip_ready_invited_detail
+import com.swent.roamigo.shared.resources.trip_ready_inviting
+import com.swent.roamigo.shared.resources.trip_ready_inviting_detail
+import com.swent.roamigo.ui.trip.TripIcons
 import com.swent.roamigo.ui.trip.creation.Tripmate
 import com.swent.roamigo.ui.trip.creation.TripmateInvitationsUiState
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of [TripmateInvitationsCard]. */
 object TripmateInvitationsTestTags {

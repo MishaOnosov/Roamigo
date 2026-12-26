@@ -1,19 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.voting.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.vote_close
-import com.swent.roamigo.shared.resources.vote_count
-import com.swent.roamigo.shared.resources.vote_decided_turnout
-import com.swent.roamigo.shared.resources.vote_from_notification
-import com.swent.roamigo.shared.resources.vote_option_yours
-import com.swent.roamigo.shared.resources.vote_result_pending_count
-import com.swent.roamigo.shared.resources.vote_revote_round
-import com.swent.roamigo.shared.resources.vote_view
-import com.swent.roamigo.shared.resources.votes_cast_vote
-import com.swent.roamigo.shared.resources.votes_change_vote
-import com.swent.roamigo.shared.resources.votes_live_vote
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -45,8 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -57,9 +42,24 @@ import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteResult
 import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_close
+import com.swent.roamigo.shared.resources.vote_count
+import com.swent.roamigo.shared.resources.vote_decided_turnout
+import com.swent.roamigo.shared.resources.vote_from_notification
+import com.swent.roamigo.shared.resources.vote_option_yours
+import com.swent.roamigo.shared.resources.vote_result_pending_count
+import com.swent.roamigo.shared.resources.vote_revote_round
+import com.swent.roamigo.shared.resources.vote_view
+import com.swent.roamigo.shared.resources.votes_cast_vote
+import com.swent.roamigo.shared.resources.votes_change_vote
+import com.swent.roamigo.shared.resources.votes_live_vote
 import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripIcons
 import com.swent.roamigo.ui.trip.voting.LiveVoteSummary
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Renders the trip summary; ballot observation and interaction stay outside the card. */
 @Composable
@@ -287,7 +287,8 @@ private fun ClosedVoteRow(
   val winnerId = vote.resolvedOptionId ?: result.winningOptionIds.singleOrNull()
   val winner = vote.options.firstOrNull { it.uid == winnerId }
   val winnerName = winner?.let {
-    if (result.currentUserOptionId == winnerId) stringResource(Res.string.vote_option_yours, it.name)
+    if (result.currentUserOptionId == winnerId)
+        stringResource(Res.string.vote_option_yours, it.name)
     else it.name
   }
   Surface(

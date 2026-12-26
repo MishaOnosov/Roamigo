@@ -1,6 +1,10 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.members
 
+import androidx.compose.runtime.Composable
+import com.swent.roamigo.model.trip.TripDeletionException
+import com.swent.roamigo.model.trip.TripDeletionService
+import com.swent.roamigo.resources.C
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.trip_delete_cancel
 import com.swent.roamigo.shared.resources.trip_delete_confirm
@@ -9,17 +13,13 @@ import com.swent.roamigo.shared.resources.trip_delete_in_progress
 import com.swent.roamigo.shared.resources.trip_delete_message
 import com.swent.roamigo.shared.resources.trip_delete_not_allowed
 import com.swent.roamigo.shared.resources.trip_delete_title
-import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import com.swent.roamigo.model.trip.TripDeletionException
-import com.swent.roamigo.model.trip.TripDeletionService
-import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.DestructiveConfirmationDialog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 /** Where the owner's deletion of the trip stands. */
 sealed interface TripDeletionUiState {
@@ -104,7 +104,8 @@ fun TripDeletionDialog(
   DestructiveConfirmationDialog(
       title = stringResource(Res.string.trip_delete_title),
       message =
-          listOfNotNull(stringResource(Res.string.trip_delete_message), failure).joinToString("\n\n"),
+          listOfNotNull(stringResource(Res.string.trip_delete_message), failure)
+              .joinToString("\n\n"),
       confirmLabel =
           stringResource(
               if (deleting) Res.string.trip_delete_in_progress else Res.string.trip_delete_confirm

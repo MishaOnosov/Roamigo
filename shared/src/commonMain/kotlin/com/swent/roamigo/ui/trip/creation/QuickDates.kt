@@ -1,17 +1,17 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.creation
 
-import org.jetbrains.compose.resources.StringResource
+import com.swent.roamigo.model.time.isBefore
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.c2_next_weekend
 import com.swent.roamigo.shared.resources.c2_one_week
 import com.swent.roamigo.shared.resources.c2_this_weekend
-import com.swent.roamigo.model.time.isBefore
-import com.swent.roamigo.model.time.minusDays
-import com.swent.roamigo.model.time.plusDays
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.nextOrSame
+import org.jetbrains.compose.resources.StringResource
 
 /** The date ranges that can be chosen with one tap. */
 enum class QuickDates(val label: StringResource) {

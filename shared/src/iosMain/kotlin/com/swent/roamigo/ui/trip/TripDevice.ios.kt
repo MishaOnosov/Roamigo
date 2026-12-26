@@ -14,7 +14,11 @@ import platform.Foundation.dateWithTimeIntervalSince1970
 @Composable
 actual fun currentScreenSize(): TripScreenSize {
   val size = LocalWindowInfo.current.containerDpSize
-  return TripScreenSize(size.width.value.toInt(), size.height.value.toInt(), size.width > size.height)
+  return TripScreenSize(
+      size.width.value.toInt(),
+      size.height.value.toInt(),
+      size.width > size.height,
+  )
 }
 
 private fun Instant.toNSDate(): NSDate =

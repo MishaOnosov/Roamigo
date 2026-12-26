@@ -1,10 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.ic_trip_chevron_right
-import com.swent.roamigo.shared.resources.ic_trip_user
-import com.swent.roamigo.shared.resources.trip_details_members
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,18 +19,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_trip_chevron_right
+import com.swent.roamigo.shared.resources.ic_trip_user
+import com.swent.roamigo.shared.resources.trip_details_members
 import com.swent.roamigo.ui.map.MemberDisplayInfo
 import com.swent.roamigo.ui.theme.FriendAvatarBlue
 import com.swent.roamigo.ui.theme.FriendAvatarGreen
 import com.swent.roamigo.ui.theme.FriendAvatarRose
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private const val MAX_SHOWN_AVATARS = 3
 private val AvatarSize = 30.dp

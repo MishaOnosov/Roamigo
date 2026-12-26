@@ -1,10 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.creation.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.close
-import com.swent.roamigo.shared.resources.create_trip_back
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -41,7 +36,12 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.close
+import com.swent.roamigo.shared.resources.create_trip_back
 import com.swent.roamigo.ui.components.PrimaryButton
+import com.swent.roamigo.ui.trip.TripIcons
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of the trip-creation scaffold. */
 object CreateTripScaffoldTestTags {

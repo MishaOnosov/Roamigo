@@ -1,14 +1,14 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.details
 
-import com.swent.roamigo.model.time.isBefore
-import com.swent.roamigo.model.time.ZonedMoment
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.ZonedMoment
 import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.isBefore
 import com.swent.roamigo.model.time.moment
 import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toDomainInstant

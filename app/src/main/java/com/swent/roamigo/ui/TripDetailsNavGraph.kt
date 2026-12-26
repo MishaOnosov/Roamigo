@@ -1,18 +1,18 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.ui
 
-import androidx.compose.ui.platform.LocalContext
-import com.swent.roamigo.model.connectivity.DefaultConnectivityRepository
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.swent.roamigo.model.connectivity.DefaultConnectivityRepository
 import com.swent.roamigo.ui.components.LocalTripVisibilityScope
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.navigation.activityId

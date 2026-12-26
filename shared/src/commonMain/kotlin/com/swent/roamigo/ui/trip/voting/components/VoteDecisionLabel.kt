@@ -1,17 +1,17 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.voting.components
 
+import androidx.compose.runtime.Composable
+import com.swent.roamigo.model.trip.voting.Vote
+import com.swent.roamigo.model.trip.voting.VoteResult
+import com.swent.roamigo.model.trip.voting.VoteSummary
 import com.swent.roamigo.shared.resources.Res
 import com.swent.roamigo.shared.resources.vote_decided_after_revote
 import com.swent.roamigo.shared.resources.vote_owner_decided
 import com.swent.roamigo.shared.resources.vote_summary_agreed
 import com.swent.roamigo.shared.resources.vote_summary_majority
 import com.swent.roamigo.shared.resources.vote_summary_plurality
-import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
-import com.swent.roamigo.model.trip.voting.Vote
-import com.swent.roamigo.model.trip.voting.VoteResult
-import com.swent.roamigo.model.trip.voting.VoteSummary
 
 /** Says how the vote was decided, or returns `null` when it was not or the result is not clear. */
 @Composable

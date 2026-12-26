@@ -1,11 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.creation
 
-import com.swent.roamigo.ui.trip.TripBackHandler
-import org.jetbrains.compose.resources.stringResource
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.create_trip_discard_message
-import com.swent.roamigo.shared.resources.create_trip_discard_title
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,7 +16,12 @@ import com.swent.roamigo.model.friends.FriendRepository
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.create_trip_discard_message
+import com.swent.roamigo.shared.resources.create_trip_discard_title
 import com.swent.roamigo.ui.components.DiscardChangesDialog
+import com.swent.roamigo.ui.trip.TripBackHandler
+import org.jetbrains.compose.resources.stringResource
 
 /** The form, and the two choices that open as their own step and return to it. */
 private enum class PlanTripStep {

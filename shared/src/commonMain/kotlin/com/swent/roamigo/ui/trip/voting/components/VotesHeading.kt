@@ -1,12 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.voting.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.votes_heading_description
-import com.swent.roamigo.shared.resources.votes_hint_show
-import com.swent.roamigo.shared.resources.votes_open_count
-import com.swent.roamigo.shared.resources.votes_title
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,12 +12,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.votes_heading_description
+import com.swent.roamigo.shared.resources.votes_hint_show
+import com.swent.roamigo.shared.resources.votes_open_count
+import com.swent.roamigo.shared.resources.votes_title
+import com.swent.roamigo.ui.trip.TripIcons
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Names the tab and counts its open votes.

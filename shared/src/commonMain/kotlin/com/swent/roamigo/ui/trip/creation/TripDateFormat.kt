@@ -1,9 +1,9 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.creation
 
-import com.swent.roamigo.ui.trip.englishDateLocale
 import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.ui.trip.englishDateLocale
 import kotlinx.datetime.LocalDate
 
 /** "Sun 12 Oct", with the year only when [withYear] is set. */

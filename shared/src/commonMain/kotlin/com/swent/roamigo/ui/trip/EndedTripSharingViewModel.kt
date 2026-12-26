@@ -53,9 +53,8 @@ class EndedTripSharingViewModel(
   companion object {
     private const val TAG = "EndedTripSharing"
 
-    fun factory(tripId: String, locationRepository: () -> LocationRepository) =
-        viewModelFactory {
-          initializer { EndedTripSharingViewModel(tripId, locationRepository()) }
-        }
+    fun factory(tripId: String, locationRepository: () -> LocationRepository) = viewModelFactory {
+      initializer { EndedTripSharingViewModel(tripId, locationRepository()) }
+    }
   }
 }

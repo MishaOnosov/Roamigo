@@ -3,11 +3,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.creation.components
 
-import com.swent.roamigo.ui.trip.TripRemoteImage
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.destination_card_description
-import com.swent.roamigo.shared.resources.destination_card_description_selected
-import com.swent.roamigo.shared.resources.destination_photo_info_description
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
@@ -35,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,10 +41,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.model.destination.DestinationPhoto
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.destination_card_description
+import com.swent.roamigo.shared.resources.destination_card_description_selected
+import com.swent.roamigo.shared.resources.destination_photo_info_description
 import com.swent.roamigo.ui.components.PHOTO_FADE_IN_MILLIS
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
 import com.swent.roamigo.ui.components.PhotoShimmer
 import com.swent.roamigo.ui.theme.Lagoon
+import com.swent.roamigo.ui.trip.TripRemoteImage
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of the destination card. */
 object DestinationCardTestTags {

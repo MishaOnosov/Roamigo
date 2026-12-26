@@ -1,10 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.creation.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.c2_date_not_chosen
-import com.swent.roamigo.shared.resources.c2_from
-import com.swent.roamigo.shared.resources.c2_to
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,13 +20,17 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.c2_date_not_chosen
+import com.swent.roamigo.shared.resources.c2_from
+import com.swent.roamigo.shared.resources.c2_to
 import com.swent.roamigo.ui.trip.creation.needsYear
 import com.swent.roamigo.ui.trip.creation.tripDay
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of [DateBoxes]. */
 object DateBoxesTestTags {

@@ -1,27 +1,6 @@
 // Implemented with assistance from OpenAI Codex.
 package com.swent.roamigo.ui.trip
 
-import org.jetbrains.compose.resources.StringResource
-import com.swent.roamigo.ui.trip.currentDateLocale
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.trip_add_menu
-import com.swent.roamigo.shared.resources.trip_day_of
-import com.swent.roamigo.shared.resources.trip_details_back
-import com.swent.roamigo.shared.resources.trip_details_tab
-import com.swent.roamigo.shared.resources.trip_details_votes
-import com.swent.roamigo.shared.resources.trip_itinerary_tab
-import com.swent.roamigo.shared.resources.trip_map_pause_sharing
-import com.swent.roamigo.shared.resources.trip_options
-import com.swent.roamigo.shared.resources.trip_ready_photo_credit
-import com.swent.roamigo.shared.resources.trip_share
-import com.swent.roamigo.shared.resources.trip_sharing_stop_failed
-import com.swent.roamigo.shared.resources.trip_sharing_stop_retry
-import com.swent.roamigo.shared.resources.trip_sync_sent
-import com.swent.roamigo.shared.resources.trip_sync_sent_both
-import com.swent.roamigo.shared.resources.trip_sync_sent_changes
-import com.swent.roamigo.shared.resources.trip_sync_sent_photos
-import com.swent.roamigo.shared.resources.trips_nav_map
-import com.swent.roamigo.shared.resources.trips_nav_photos
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -70,8 +49,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextDecoration
@@ -82,6 +59,25 @@ import com.swent.roamigo.model.sync.TripSentWork
 import com.swent.roamigo.model.sync.TripSyncState
 import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_add_menu
+import com.swent.roamigo.shared.resources.trip_day_of
+import com.swent.roamigo.shared.resources.trip_details_back
+import com.swent.roamigo.shared.resources.trip_details_tab
+import com.swent.roamigo.shared.resources.trip_details_votes
+import com.swent.roamigo.shared.resources.trip_itinerary_tab
+import com.swent.roamigo.shared.resources.trip_map_pause_sharing
+import com.swent.roamigo.shared.resources.trip_options
+import com.swent.roamigo.shared.resources.trip_ready_photo_credit
+import com.swent.roamigo.shared.resources.trip_share
+import com.swent.roamigo.shared.resources.trip_sharing_stop_failed
+import com.swent.roamigo.shared.resources.trip_sharing_stop_retry
+import com.swent.roamigo.shared.resources.trip_sync_sent
+import com.swent.roamigo.shared.resources.trip_sync_sent_both
+import com.swent.roamigo.shared.resources.trip_sync_sent_changes
+import com.swent.roamigo.shared.resources.trip_sync_sent_photos
+import com.swent.roamigo.shared.resources.trips_nav_map
+import com.swent.roamigo.shared.resources.trips_nav_photos
 import com.swent.roamigo.ui.components.AppBottomBar
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
 import com.swent.roamigo.ui.map.MemberDisplayInfo
@@ -94,6 +90,9 @@ import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** What the header of a trip shows. */
 data class TripHeaderUiState(

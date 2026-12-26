@@ -1,27 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.voting
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.close
-import com.swent.roamigo.shared.resources.vote_add_option
-import com.swent.roamigo.shared.resources.vote_cancel
-import com.swent.roamigo.shared.resources.vote_creating
-import com.swent.roamigo.shared.resources.vote_discard_message
-import com.swent.roamigo.shared.resources.vote_discard_title
-import com.swent.roamigo.shared.resources.vote_invalid
-import com.swent.roamigo.shared.resources.vote_new
-import com.swent.roamigo.shared.resources.vote_new_subtitle
-import com.swent.roamigo.shared.resources.vote_option
-import com.swent.roamigo.shared.resources.vote_question
-import com.swent.roamigo.shared.resources.vote_remove_option
-import com.swent.roamigo.shared.resources.vote_revote
-import com.swent.roamigo.shared.resources.vote_revote_result_changed
-import com.swent.roamigo.shared.resources.vote_revote_result_unconfirmed
-import com.swent.roamigo.shared.resources.vote_start
-import com.swent.roamigo.shared.resources.vote_submission_error
-import com.swent.roamigo.shared.resources.vote_text_count
-import com.swent.roamigo.ui.trip.TripIcons
-import com.swent.roamigo.ui.trip.TripBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -69,13 +47,35 @@ import androidx.lifecycle.withResumed
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.close
+import com.swent.roamigo.shared.resources.vote_add_option
+import com.swent.roamigo.shared.resources.vote_cancel
+import com.swent.roamigo.shared.resources.vote_creating
+import com.swent.roamigo.shared.resources.vote_discard_message
+import com.swent.roamigo.shared.resources.vote_discard_title
+import com.swent.roamigo.shared.resources.vote_invalid
+import com.swent.roamigo.shared.resources.vote_new
+import com.swent.roamigo.shared.resources.vote_new_subtitle
+import com.swent.roamigo.shared.resources.vote_option
+import com.swent.roamigo.shared.resources.vote_question
+import com.swent.roamigo.shared.resources.vote_remove_option
+import com.swent.roamigo.shared.resources.vote_revote
+import com.swent.roamigo.shared.resources.vote_revote_result_changed
+import com.swent.roamigo.shared.resources.vote_revote_result_unconfirmed
+import com.swent.roamigo.shared.resources.vote_start
+import com.swent.roamigo.shared.resources.vote_submission_error
+import com.swent.roamigo.shared.resources.vote_text_count
 import com.swent.roamigo.ui.components.DiscardChangesDialog
 import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.components.TripActionButtonMinHeight
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripBackHandler
+import com.swent.roamigo.ui.trip.TripIcons
 import com.swent.roamigo.ui.trip.activity.LabeledField
 import com.swent.roamigo.ui.trip.activity.formFieldColors
+import org.jetbrains.compose.resources.stringResource
 
 /** Connects [voteRepository] to [CreateVoteScreen] for the current trip and member. */
 @Composable
@@ -207,7 +207,10 @@ fun CreateVoteScreen(
             modifier = Modifier.testTag(C.Tag.voteOption(index)),
             trailingIcon = {
               IconButton(onClick = { onRemoveOption(index) }, enabled = editable) {
-                Icon(TripIcons.FilledClose, stringResource(Res.string.vote_remove_option, index + 1))
+                Icon(
+                    TripIcons.FilledClose,
+                    stringResource(Res.string.vote_remove_option, index + 1),
+                )
               }
             },
         )
@@ -233,7 +236,8 @@ fun CreateVoteScreen(
               when (error) {
                 CreateVoteError.INVALID_INPUT -> Res.string.vote_invalid
                 CreateVoteError.SUBMISSION_FAILED -> Res.string.vote_submission_error
-                CreateVoteError.REVOTE_RESULT_UNCONFIRMED -> Res.string.vote_revote_result_unconfirmed
+                CreateVoteError.REVOTE_RESULT_UNCONFIRMED ->
+                    Res.string.vote_revote_result_unconfirmed
                 CreateVoteError.REVOTE_RESULT_CHANGED -> Res.string.vote_revote_result_changed
               }
           ),
@@ -256,7 +260,11 @@ fun CreateVoteScreen(
         CircularProgressIndicator(Modifier.size(Spacing.extraLarge), strokeWidth = 2.dp)
         Spacer(Modifier.width(Spacing.small))
       }
-      Text(stringResource(if (state.isSubmitting) Res.string.vote_creating else Res.string.vote_start))
+      Text(
+          stringResource(
+              if (state.isSubmitting) Res.string.vote_creating else Res.string.vote_start
+          )
+      )
     }
     TripActionButton(onClick = onBack, outlined = true, loading = state.isSubmitting) {
       Text(stringResource(Res.string.vote_cancel))

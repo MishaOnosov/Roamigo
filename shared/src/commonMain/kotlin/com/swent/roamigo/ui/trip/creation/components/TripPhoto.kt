@@ -1,10 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.creation.components
 
-import com.swent.roamigo.ui.trip.TripRemoteImage
-import com.swent.roamigo.model.destination.DestinationPhoto
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.trip_ready_photo_credit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,16 +39,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.swent.roamigo.model.destination.DestinationPhoto
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_ready_photo_credit
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
 import com.swent.roamigo.ui.theme.Lagoon
+import com.swent.roamigo.ui.trip.TripRemoteImage
 import com.swent.roamigo.ui.trip.creation.TripReadyTestTags
+import org.jetbrains.compose.resources.stringResource
 
 /** Each stop keeps white text readable even over a white photo. */
 val photoShadeStops = listOf(Color(0x9906171F), Color(0x9906171F), Color(0xE606171F))

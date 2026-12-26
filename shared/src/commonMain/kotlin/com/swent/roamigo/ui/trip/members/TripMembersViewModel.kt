@@ -1,11 +1,11 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.members
 
-import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.swent.roamigo.model.trip.TripDeletionService
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.inviting.InvitationException
@@ -196,19 +196,18 @@ class TripMembersViewModel(
         currentUserId: String? = null,
         currentUserName: String? = null,
         deletionService: TripDeletionService? = null,
-    ): ViewModelProvider.Factory =
-        viewModelFactory {
-          initializer {
-            TripMembersViewModel(
-                tripId,
-                tripRepository,
-                userRepository,
-                invitationService,
-                currentUserId,
-                currentUserName,
-                deletionService,
-            )
-          }
-        }
+    ): ViewModelProvider.Factory = viewModelFactory {
+      initializer {
+        TripMembersViewModel(
+            tripId,
+            tripRepository,
+            userRepository,
+            invitationService,
+            currentUserId,
+            currentUserName,
+            deletionService,
+        )
+      }
+    }
   }
 }

@@ -1,15 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.trip_leave_confirm
-import com.swent.roamigo.shared.resources.trip_leave_failed
-import com.swent.roamigo.shared.resources.trip_leave_in_progress
-import com.swent.roamigo.shared.resources.trip_leave_message
-import com.swent.roamigo.shared.resources.trip_leave_not_allowed
-import com.swent.roamigo.shared.resources.trip_leave_offline
-import com.swent.roamigo.shared.resources.trip_leave_stay
-import com.swent.roamigo.shared.resources.trip_leave_title
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,16 +23,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_leave_confirm
+import com.swent.roamigo.shared.resources.trip_leave_failed
+import com.swent.roamigo.shared.resources.trip_leave_in_progress
+import com.swent.roamigo.shared.resources.trip_leave_message
+import com.swent.roamigo.shared.resources.trip_leave_not_allowed
+import com.swent.roamigo.shared.resources.trip_leave_offline
+import com.swent.roamigo.shared.resources.trip_leave_stay
+import com.swent.roamigo.shared.resources.trip_leave_title
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.components.TripActionButtonMinHeight
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Shows the question of [viewModel] while it is asked, and calls [onLeft] once the user left.

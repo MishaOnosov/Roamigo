@@ -2,23 +2,23 @@
 // Co-author : ChatGPT-Codex
 package com.swent.roamigo.ui.trip.creation.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.c2_duration_summary
-import com.swent.roamigo.shared.resources.c2_select_end_date
-import com.swent.roamigo.shared.resources.c2_select_start_date
-import com.swent.roamigo.shared.resources.c2_trip_days
-import com.swent.roamigo.shared.resources.c2_trip_nights
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.c2_duration_summary
+import com.swent.roamigo.shared.resources.c2_select_end_date
+import com.swent.roamigo.shared.resources.c2_select_start_date
+import com.swent.roamigo.shared.resources.c2_trip_days
+import com.swent.roamigo.shared.resources.c2_trip_nights
 import com.swent.roamigo.ui.trip.creation.CreateTripUiState
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of [DateSummary]. */
 object DateSummaryTestTags {

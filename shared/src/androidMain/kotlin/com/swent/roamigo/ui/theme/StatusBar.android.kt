@@ -15,8 +15,7 @@ import androidx.core.view.WindowCompat
 private var photosBehindStatusBar = 0
 
 /** Whether the status bar icons should be dark, as the theme wants them without a photo. */
-fun darkStatusBarIcons(darkTheme: Boolean): Boolean =
-    !darkTheme && photosBehindStatusBar == 0
+fun darkStatusBarIcons(darkTheme: Boolean): Boolean = !darkTheme && photosBehindStatusBar == 0
 
 @Composable
 actual fun LightStatusBarContent() {

@@ -1,18 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.creation
 
-import org.jetbrains.compose.resources.StringResource
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.destination_search_retry
-import com.swent.roamigo.shared.resources.tripmates_done
-import com.swent.roamigo.shared.resources.tripmates_empty
-import com.swent.roamigo.shared.resources.tripmates_failed
-import com.swent.roamigo.shared.resources.tripmates_label
-import com.swent.roamigo.shared.resources.tripmates_limit
-import com.swent.roamigo.shared.resources.tripmates_loading
-import com.swent.roamigo.shared.resources.tripmates_partial
-import com.swent.roamigo.shared.resources.tripmates_subtitle
-import com.swent.roamigo.shared.resources.tripmates_title
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -33,17 +21,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.ui.trip.TripInitialAvatar
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.destination_search_retry
+import com.swent.roamigo.shared.resources.tripmates_done
+import com.swent.roamigo.shared.resources.tripmates_empty
+import com.swent.roamigo.shared.resources.tripmates_failed
+import com.swent.roamigo.shared.resources.tripmates_label
+import com.swent.roamigo.shared.resources.tripmates_limit
+import com.swent.roamigo.shared.resources.tripmates_loading
+import com.swent.roamigo.shared.resources.tripmates_partial
+import com.swent.roamigo.shared.resources.tripmates_subtitle
+import com.swent.roamigo.shared.resources.tripmates_title
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripInitialAvatar
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffold
 import com.swent.roamigo.ui.trip.creation.components.CreateTripTitle
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of [TripmatesScreen]. */
 object TripmatesTestTags {
@@ -183,7 +183,13 @@ private fun FriendRow(
   ) {
     // The name next to it already says who this is.
     Box(Modifier.clearAndSetSemantics {}) {
-      TripInitialAvatar(friend.name, friend.userId, friend.photoUrl, compact = true, size = avatarSize)
+      TripInitialAvatar(
+          friend.name,
+          friend.userId,
+          friend.photoUrl,
+          compact = true,
+          size = avatarSize,
+      )
     }
     Text(
         friend.name,

@@ -1,23 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.components
 
-import org.jetbrains.compose.resources.PluralStringResource
-import com.swent.roamigo.ui.trip.deviceDateText
-import com.swent.roamigo.ui.trip.deviceTimeText
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.trip_sync_date_and_time
-import com.swent.roamigo.shared.resources.trip_sync_last
-import com.swent.roamigo.shared.resources.trip_sync_last_accessibility
-import com.swent.roamigo.shared.resources.trip_sync_last_after_status
-import com.swent.roamigo.shared.resources.trip_sync_last_available_offline
-import com.swent.roamigo.shared.resources.trip_sync_last_offline_accessibility
-import com.swent.roamigo.shared.resources.trip_sync_not_sent
-import com.swent.roamigo.shared.resources.trip_sync_not_sent_accessibility
-import com.swent.roamigo.shared.resources.trip_sync_offline
-import com.swent.roamigo.shared.resources.trip_sync_offline_waiting
-import com.swent.roamigo.shared.resources.trip_sync_offline_waiting_accessibility
-import com.swent.roamigo.shared.resources.trip_sync_synced
-import com.swent.roamigo.shared.resources.trip_sync_syncing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,8 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -44,10 +25,29 @@ import androidx.compose.ui.unit.dp
 import com.swent.roamigo.model.sync.TripSyncState
 import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_sync_date_and_time
+import com.swent.roamigo.shared.resources.trip_sync_last
+import com.swent.roamigo.shared.resources.trip_sync_last_accessibility
+import com.swent.roamigo.shared.resources.trip_sync_last_after_status
+import com.swent.roamigo.shared.resources.trip_sync_last_available_offline
+import com.swent.roamigo.shared.resources.trip_sync_last_offline_accessibility
+import com.swent.roamigo.shared.resources.trip_sync_not_sent
+import com.swent.roamigo.shared.resources.trip_sync_not_sent_accessibility
+import com.swent.roamigo.shared.resources.trip_sync_offline
+import com.swent.roamigo.shared.resources.trip_sync_offline_waiting
+import com.swent.roamigo.shared.resources.trip_sync_offline_waiting_accessibility
+import com.swent.roamigo.shared.resources.trip_sync_synced
+import com.swent.roamigo.shared.resources.trip_sync_syncing
 import com.swent.roamigo.ui.theme.Success
+import com.swent.roamigo.ui.trip.deviceDateText
+import com.swent.roamigo.ui.trip.deviceTimeText
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.PluralStringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 // Material has no success role and the theme's Success token is too dark for text on dark surfaces.
 private val SuccessOnDark = Color(0xFF7CC4A0)
@@ -172,7 +172,8 @@ private fun syncTexts(state: TripSyncState): Pair<String, String> =
 private fun countedTexts(
     label: PluralStringResource,
     description: PluralStringResource,
-    count: Int): Pair<String, String> =
+    count: Int,
+): Pair<String, String> =
     pluralStringResource(label, count, count) to pluralStringResource(description, count, count)
 
 @Composable

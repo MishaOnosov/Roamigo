@@ -1,13 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.trip_private_back
-import com.swent.roamigo.shared.resources.trip_private_description
-import com.swent.roamigo.shared.resources.trip_private_members_only
-import com.swent.roamigo.shared.resources.trip_private_members_only_detail
-import com.swent.roamigo.shared.resources.trip_private_title
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,13 +24,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_private_back
+import com.swent.roamigo.shared.resources.trip_private_description
+import com.swent.roamigo.shared.resources.trip_private_members_only
+import com.swent.roamigo.shared.resources.trip_private_members_only_detail
+import com.swent.roamigo.shared.resources.trip_private_title
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripIcons
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Shown instead of a trip the signed-in user is not a member of. It takes nothing of the trip, so

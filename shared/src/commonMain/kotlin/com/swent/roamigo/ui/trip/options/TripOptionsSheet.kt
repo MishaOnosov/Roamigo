@@ -1,18 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.options
 
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.StringResource
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.ic_trip_edit
-import com.swent.roamigo.shared.resources.ic_trip_leave
-import com.swent.roamigo.shared.resources.ic_trip_users
-import com.swent.roamigo.shared.resources.trip_details_member_count
-import com.swent.roamigo.shared.resources.trip_options_edit
-import com.swent.roamigo.shared.resources.trip_options_edit_hint
-import com.swent.roamigo.shared.resources.trip_options_leave
-import com.swent.roamigo.shared.resources.trip_options_leave_hint
-import com.swent.roamigo.shared.resources.trip_options_members
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,16 +24,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_trip_edit
+import com.swent.roamigo.shared.resources.ic_trip_leave
+import com.swent.roamigo.shared.resources.ic_trip_users
+import com.swent.roamigo.shared.resources.trip_details_member_count
+import com.swent.roamigo.shared.resources.trip_options_edit
+import com.swent.roamigo.shared.resources.trip_options_edit_hint
+import com.swent.roamigo.shared.resources.trip_options_leave
+import com.swent.roamigo.shared.resources.trip_options_leave_hint
+import com.swent.roamigo.shared.resources.trip_options_members
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * What the user may do with the trip as a whole. Each choice closes the sheet first.

@@ -1,7 +1,6 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.trip.voting
 
-
 /** Remembers whether the user has dismissed the hint that explains how votes work. */
 interface VotesHintStore {
   /** Whether the user has already dismissed the hint. */

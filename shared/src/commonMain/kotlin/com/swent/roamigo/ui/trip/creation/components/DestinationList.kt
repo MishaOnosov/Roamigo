@@ -6,13 +6,13 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
-import com.swent.roamigo.ui.trip.TripText
-import com.swent.roamigo.ui.trip.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.swent.roamigo.model.destination.Destination
+import com.swent.roamigo.ui.trip.TripText
 import com.swent.roamigo.ui.trip.creation.CreateTripUiState
 import com.swent.roamigo.ui.trip.creation.fullWidthItem
+import com.swent.roamigo.ui.trip.stringResource
 
 /** A titled group of [destinations] as photo cards, used for popular cities and search results. */
 fun LazyGridScope.destinationCards(

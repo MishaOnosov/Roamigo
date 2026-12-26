@@ -1,47 +1,6 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.trip.details
 
-import com.swent.roamigo.shared.resources.weather_condition_snow
-import com.swent.roamigo.shared.resources.weather_condition_rain
-import com.swent.roamigo.shared.resources.weather_condition_cloudy
-import com.swent.roamigo.shared.resources.weather_condition_partly_cloudy
-import com.swent.roamigo.shared.resources.weather_condition_sunny
-import com.swent.roamigo.shared.resources.ic_trip_weather_snow
-import com.swent.roamigo.shared.resources.ic_trip_weather_rain
-import com.swent.roamigo.shared.resources.ic_trip_weather_cloudy
-import com.swent.roamigo.shared.resources.ic_trip_weather_partly_cloudy
-import com.swent.roamigo.shared.resources.ic_trip_weather_sunny
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.DrawableResource
-import kotlin.time.Duration.Companion.minutes
-import com.swent.roamigo.model.weather.WeatherCondition
-import com.swent.roamigo.model.time.DateLocale
-import com.swent.roamigo.ui.trip.formattedWith
-import com.swent.roamigo.ui.trip.currentDateLocale
-import com.swent.roamigo.ui.trip.currentFontScale
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.ic_trip_weather_drop
-import com.swent.roamigo.shared.resources.weather_busy_body
-import com.swent.roamigo.shared.resources.weather_busy_title
-import com.swent.roamigo.shared.resources.weather_degrees
-import com.swent.roamigo.shared.resources.weather_failed_body
-import com.swent.roamigo.shared.resources.weather_failed_title
-import com.swent.roamigo.shared.resources.weather_high_low_description
-import com.swent.roamigo.shared.resources.weather_just_now
-import com.swent.roamigo.shared.resources.weather_list_and
-import com.swent.roamigo.shared.resources.weather_loading
-import com.swent.roamigo.shared.resources.weather_rain_chance
-import com.swent.roamigo.shared.resources.weather_rain_chance_description
-import com.swent.roamigo.shared.resources.weather_retry
-import com.swent.roamigo.shared.resources.weather_source_saved
-import com.swent.roamigo.shared.resources.weather_source_updated
-import com.swent.roamigo.shared.resources.weather_stale_notice
-import com.swent.roamigo.shared.resources.weather_summary_dry
-import com.swent.roamigo.shared.resources.weather_summary_wet
-import com.swent.roamigo.shared.resources.weather_title
-import com.swent.roamigo.shared.resources.weather_too_far_body
-import com.swent.roamigo.shared.resources.weather_too_far_title
-import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -66,9 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -82,18 +38,62 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.DateLocale
 import com.swent.roamigo.model.weather.DailyForecast
 import com.swent.roamigo.model.weather.ForecastWindow
+import com.swent.roamigo.model.weather.WeatherCondition
 import com.swent.roamigo.model.weather.WeatherRepository
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_trip_weather_cloudy
+import com.swent.roamigo.shared.resources.ic_trip_weather_drop
+import com.swent.roamigo.shared.resources.ic_trip_weather_partly_cloudy
+import com.swent.roamigo.shared.resources.ic_trip_weather_rain
+import com.swent.roamigo.shared.resources.ic_trip_weather_snow
+import com.swent.roamigo.shared.resources.ic_trip_weather_sunny
+import com.swent.roamigo.shared.resources.weather_busy_body
+import com.swent.roamigo.shared.resources.weather_busy_title
+import com.swent.roamigo.shared.resources.weather_condition_cloudy
+import com.swent.roamigo.shared.resources.weather_condition_partly_cloudy
+import com.swent.roamigo.shared.resources.weather_condition_rain
+import com.swent.roamigo.shared.resources.weather_condition_snow
+import com.swent.roamigo.shared.resources.weather_condition_sunny
+import com.swent.roamigo.shared.resources.weather_degrees
+import com.swent.roamigo.shared.resources.weather_failed_body
+import com.swent.roamigo.shared.resources.weather_failed_title
+import com.swent.roamigo.shared.resources.weather_high_low_description
+import com.swent.roamigo.shared.resources.weather_just_now
+import com.swent.roamigo.shared.resources.weather_list_and
+import com.swent.roamigo.shared.resources.weather_loading
+import com.swent.roamigo.shared.resources.weather_rain_chance
+import com.swent.roamigo.shared.resources.weather_rain_chance_description
+import com.swent.roamigo.shared.resources.weather_retry
+import com.swent.roamigo.shared.resources.weather_source_saved
+import com.swent.roamigo.shared.resources.weather_source_updated
+import com.swent.roamigo.shared.resources.weather_stale_notice
+import com.swent.roamigo.shared.resources.weather_summary_dry
+import com.swent.roamigo.shared.resources.weather_summary_wet
+import com.swent.roamigo.shared.resources.weather_title
+import com.swent.roamigo.shared.resources.weather_too_far_body
+import com.swent.roamigo.shared.resources.weather_too_far_title
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.theme.Warning
+import com.swent.roamigo.ui.trip.TripIcons
+import com.swent.roamigo.ui.trip.currentDateLocale
+import com.swent.roamigo.ui.trip.currentFontScale
+import com.swent.roamigo.ui.trip.formattedWith
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** What the trip screen needs to draw the forecast card. */
 @Immutable
@@ -209,7 +209,8 @@ private fun ReadyBody(state: ForecastUiState.Ready, now: Instant) {
   }
   Text(
       stringResource(
-          if (state.fromCache) Res.string.weather_source_saved else Res.string.weather_source_updated,
+          if (state.fromCache) Res.string.weather_source_saved
+          else Res.string.weather_source_updated,
           age,
       ),
       style = MaterialTheme.typography.labelSmall,
@@ -377,8 +378,13 @@ private fun FailedBody(onRetry: () -> Unit, busy: Boolean = false) {
         )
       },
       title =
-          stringResource(if (busy) Res.string.weather_busy_title else Res.string.weather_failed_title),
-      body = stringResource(if (busy) Res.string.weather_busy_body else Res.string.weather_failed_body),
+          stringResource(
+              if (busy) Res.string.weather_busy_title else Res.string.weather_failed_title
+          ),
+      body =
+          stringResource(
+              if (busy) Res.string.weather_busy_body else Res.string.weather_failed_body
+          ),
   ) {
     TripActionButton(
         onClick = onRetry,

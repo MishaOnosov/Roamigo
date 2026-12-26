@@ -11,7 +11,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -33,7 +32,6 @@ import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.sync.TripSyncRepository
 import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.time.isAfter
-import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.ActivityType
@@ -58,10 +56,8 @@ import com.swent.roamigo.ui.trip.options.LeaveTripHost
 import com.swent.roamigo.ui.trip.options.LeaveTripViewModel
 import com.swent.roamigo.ui.trip.options.TripOptionsSheet
 import java.io.File
-import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
 
 /**
  * Coordinates a single trip: the selected section, the state its sections share, and the actions

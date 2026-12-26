@@ -2,12 +2,12 @@
 // Co-author : ChatGPT-Codex
 package com.swent.roamigo.ui.trip.creation
 
-import com.swent.roamigo.ui.trip.TripTexts
 import androidx.lifecycle.ViewModelStore
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.model.destination.DestinationConfigurationException
 import com.swent.roamigo.model.destination.DestinationKind
 import com.swent.roamigo.model.destination.FakeDestinationRepository
+import com.swent.roamigo.ui.trip.TripTexts
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

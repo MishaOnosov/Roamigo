@@ -3,14 +3,6 @@
 // Co-author : ChatGPT-Codex
 package com.swent.roamigo.ui.trip.creation.components
 
-import org.jetbrains.compose.resources.DrawableResource
-import com.swent.roamigo.ui.trip.englishDateLocale
-import com.swent.roamigo.ui.trip.currentDateLocale
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.c2_next_month
-import com.swent.roamigo.shared.resources.c2_previous_month
-import com.swent.roamigo.shared.resources.ic_trip_chevron_left
-import com.swent.roamigo.shared.resources.ic_trip_chevron_right
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,8 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -50,13 +40,23 @@ import com.swent.roamigo.model.time.firstDayOfWeek
 import com.swent.roamigo.model.time.isAfter
 import com.swent.roamigo.model.time.isBefore
 import com.swent.roamigo.model.time.narrowDayName
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.c2_next_month
+import com.swent.roamigo.shared.resources.c2_previous_month
+import com.swent.roamigo.shared.resources.ic_trip_chevron_left
+import com.swent.roamigo.shared.resources.ic_trip_chevron_right
 import com.swent.roamigo.ui.trip.creation.CreateTripUiState
+import com.swent.roamigo.ui.trip.currentDateLocale
+import com.swent.roamigo.ui.trip.englishDateLocale
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.onDay
 import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of the trip calendar. */
 object TripCalendarTestTags {

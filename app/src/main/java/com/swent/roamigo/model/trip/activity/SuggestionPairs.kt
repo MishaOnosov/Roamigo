@@ -7,7 +7,6 @@ import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.voting.Vote
-import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteStatus
 
 /** Whether the user who sent the request, [currentUserId], is the one who wrote the suggestion. */

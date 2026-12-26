@@ -1,12 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.voting.components
 
-import com.swent.roamigo.shared.resources.Res
-import com.swent.roamigo.shared.resources.close
-import com.swent.roamigo.shared.resources.friends_unknown_traveler
-import com.swent.roamigo.shared.resources.vote_show_voters
-import com.swent.roamigo.shared.resources.vote_voter_overflow
-import com.swent.roamigo.shared.resources.vote_voters_title
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,8 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -45,10 +37,18 @@ import androidx.compose.ui.unit.dp
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.resources.C
-import com.swent.roamigo.ui.trip.TripInitialAvatar
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.close
+import com.swent.roamigo.shared.resources.friends_unknown_traveler
+import com.swent.roamigo.shared.resources.vote_show_voters
+import com.swent.roamigo.shared.resources.vote_voter_overflow
+import com.swent.roamigo.shared.resources.vote_voters_title
 import com.swent.roamigo.ui.map.MemberDisplayInfo
 import com.swent.roamigo.ui.theme.Spacing
+import com.swent.roamigo.ui.trip.TripInitialAvatar
 import com.swent.roamigo.ui.trip.voting.LocalVoterProfiles
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** The room a row keeps for avatars, which fits three of them or two and a counter. */
 private val VoterSlotWidth = 72.dp
@@ -140,7 +140,13 @@ private fun VoterAvatar(
     size: Dp? = null,
 ) {
   val profile = profiles[id]
-  TripInitialAvatar(profile?.displayName.orEmpty(), id, profile?.avatarUrl, compact = true, size = size)
+  TripInitialAvatar(
+      profile?.displayName.orEmpty(),
+      id,
+      profile?.avatarUrl,
+      compact = true,
+      size = size,
+  )
 }
 
 @Composable
@@ -174,6 +180,8 @@ private fun VoterListDialog(
           }
         }
       },
-      confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.close)) } },
+      confirmButton = {
+        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.close)) }
+      },
   )
 }
