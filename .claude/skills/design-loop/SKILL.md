@@ -23,6 +23,8 @@ the relevant lines on. Trust command output, exit codes and screenshots over an 
    code. No review starts on a red gate.
 6. **Verify in the real app.** Run it, walk each acceptance criterion and compare screenshots
    with the Figma frames. Say which steps nobody tried.
+   Keep the walk as Maestro flows in `.maestro/` (`maestro test .maestro/<flow>.yaml`) and
+   rerun them after each fix.
 7. **Code review loop.** Run `code-reviewer` on the diff. Confirm each finding, fix the real ones
    with a test, review again. Stop when no high or medium finding is left, or after 3 rounds.
 8. **Security review loop.** Run `security-reviewer` on the diff. Fix confirmed findings. A fix
