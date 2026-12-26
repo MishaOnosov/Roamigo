@@ -1,6 +1,9 @@
 # Author : Constantin Dunoyer de Segonzac
 # Co-author : ChatGPT-Codex
 [versions]
+coilMultiplatform = "3.4.0"
+ktor = "3.3.0"
+jetbrainsNavigation = "2.9.2"
 agp = "9.3.0"
 kotlin = "2.3.0"
 composeMultiplatform = "1.11.1"
@@ -33,6 +36,12 @@ workManager = "2.10.1"
 kotlinxDatetime = "0.8.0"
 
 [libraries]
+coil3-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilMultiplatform" }
+coil3-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coilMultiplatform" }
+ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
+jetbrains-lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycleRuntimeKtx" }
+jetbrains-lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycleRuntimeKtx" }
+jetbrains-navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "jetbrainsNavigation" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 firebase-common = { module = "com.google.firebase:firebase-common" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

@@ -34,6 +34,7 @@ kotlin {
             implementation(libs.firebase.common)
             // SignInCredential is Credential Manager's own class on Android.
             api(libs.androidx.credentials)
+            implementation(libs.coil.compose)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -42,8 +43,17 @@ kotlin {
             implementation(compose.ui)
             implementation(compose.components.resources)
             api(libs.kotlinx.datetime)
+            api(libs.jetbrains.lifecycle.viewmodel.compose)
+            api(libs.jetbrains.lifecycle.runtime.compose)
+            api(libs.jetbrains.navigation.compose)
             // Repository interfaces expose flows; this is the version the app already locks.
             api("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.coroutines.get()}")
+        }
+        // Only iOS: the Android app keeps its own image loader, so none of its locked versions move.
+        iosMain.dependencies {
+            implementation(libs.coil3.compose)
+            implementation(libs.coil3.network.ktor)
+            implementation(libs.ktor.client.darwin)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
