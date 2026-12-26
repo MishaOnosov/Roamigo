@@ -209,7 +209,8 @@ private fun NavGraphBuilder.tripScreens(
 
   composable(IosRoute.TRIP) { entry ->
     val tripId = entry.arguments?.read { getString("tripId") }.orEmpty()
-    Box(background()) {
+    // The trip's header is drawn behind the status bar, as on Android.
+    Box {
       IosTripPage(
           tripId = tripId,
           dependencies = dependencies,
