@@ -3,6 +3,7 @@ package com.swent.roamigo.model.trip
 
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.hasValidCoordinates
+import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.min
@@ -146,12 +147,12 @@ class WalkingDaySorter : DaySorter {
   /** The great-circle distance in metres, or zero when a place has no usable coordinates. */
   private fun meters(from: TripLocation, to: TripLocation): Double {
     if (!from.hasValidCoordinates() || !to.hasValidCoordinates()) return 0.0
-    val latitudeDelta = Math.toRadians(to.latitude - from.latitude)
-    val longitudeDelta = Math.toRadians(to.longitude - from.longitude)
+    val latitudeDelta = (to.latitude - from.latitude) * (PI / 180)
+    val longitudeDelta = (to.longitude - from.longitude) * (PI / 180)
     val haversine =
         sin(latitudeDelta / 2).pow(2) +
-            cos(Math.toRadians(from.latitude)) *
-                cos(Math.toRadians(to.latitude)) *
+            cos(from.latitude * (PI / 180)) *
+                cos(to.latitude * (PI / 180)) *
                 sin(longitudeDelta / 2).pow(2)
     return 2 * EARTH_RADIUS_METERS * asin(sqrt(min(1.0, haversine)))
   }

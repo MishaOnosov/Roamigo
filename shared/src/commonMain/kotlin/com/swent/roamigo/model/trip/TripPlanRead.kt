@@ -16,7 +16,7 @@ data class TripPlanRead(
 )
 
 /** Whether the read holds a trip, confirmed or cached. */
-internal fun TripReadResult<Trip?>.hasTrip(): Boolean =
+fun TripReadResult<Trip?>.hasTrip(): Boolean =
     when (this) {
       is TripReadResult.ServerConfirmed -> value != null
       is TripReadResult.Cached -> value != null

@@ -92,9 +92,9 @@ class FakeActivityRepositoryTest {
         assertNull(unscheduled.activity.startTime)
         assertNull(unscheduled.activity.endTime)
         assertNull(unscheduled.activity.description)
-        assertEquals(draft.startTime.epochSeconds, startOnly.activity.startTime?.seconds)
+        assertEquals(draft.startTime!!.epochSeconds, startOnly.activity.startTime?.seconds)
         assertNull(startOnly.activity.endTime)
-        assertEquals(draft.startTime.epochSeconds, scheduled.activity.startTime?.seconds)
+        assertEquals(draft.startTime!!.epochSeconds, scheduled.activity.startTime?.seconds)
         assertEquals(end.epochSeconds, scheduled.activity.endTime?.seconds)
         assertEquals(
             listOf(itinerary, unscheduled.activity, startOnly.activity, scheduled.activity),

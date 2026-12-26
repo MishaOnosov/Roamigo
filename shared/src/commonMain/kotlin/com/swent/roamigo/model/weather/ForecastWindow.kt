@@ -15,7 +15,7 @@ object ForecastWindow {
   const val DAYS_AHEAD = 14L
 
   /** Extra days to consider on each side before the destination's date is known. */
-  internal const val DESTINATION_DATE_MARGIN_DAYS = 1L
+  const val DESTINATION_DATE_MARGIN_DAYS = 1L
 
   /** The last day that has a forecast when today is [today]. */
   fun lastDay(today: LocalDate): LocalDate = today.plusDays(DAYS_AHEAD)

@@ -504,24 +504,3 @@ private fun FirebaseFirestoreException.toActivityChangeException(): ActivityChan
       FirebaseFirestoreException.Code.DEADLINE_EXCEEDED -> ActivityChangeException.Network(this)
       else -> ActivityChangeException.Unknown(this)
     }
-
-/** The activity this draft describes, created by [authorId] at [createdAt]. */
-internal fun ActivityDraft.toActivity(
-    activityId: String,
-    tripId: String,
-    authorId: String,
-    createdAt: Timestamp,
-    type: ActivityType = ActivityType.ACCEPTED,
-): Activity =
-    Activity(
-        uid = activityId,
-        tripId = tripId,
-        activityType = type,
-        name = name,
-        description = description,
-        location = location,
-        startTime = startTime?.toFirebaseTimestamp(),
-        endTime = endTime?.toFirebaseTimestamp(),
-        createdByUserId = authorId,
-        creationTime = createdAt,
-    )
