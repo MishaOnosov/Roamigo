@@ -1,16 +1,16 @@
 // Voting repository implemented with assistance from Codex.
 package com.swent.roamigo.model.trip.voting
 
-import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 /**
- * Data access for trip votes and live ballots backed by Firestore. One-shot operations suspend
- * until completion and propagate failures to the caller. Authorization is enforced by Firestore
- * rules and trusted resolution callables. Document IDs must be non-blank, contain no slash, and
- * differ from "." and "..".
+ * Data access for trip votes and live ballots, backed by Firestore on Android. One-shot operations
+ * suspend until completion and propagate failures to the caller. Authorization is enforced by
+ * Firestore rules and trusted resolution callables. Document IDs must be non-blank, contain no
+ * slash, and differ from "." and "..". Backend failures are the backend's own exceptions, with
+ * Firestore a `FirebaseFirestoreException`.
  */
 interface VoteRepository {
   /**
@@ -22,8 +22,8 @@ interface VoteRepository {
    *
    * @param vote Vote to persist, including its trip and document IDs.
    * @throws IllegalArgumentException If the vote or trip ID is invalid.
-   * @throws FirebaseFirestoreException If creation fails, with code ALREADY_EXISTS for a
-   *   conflicting reused ID.
+   * @throws Exception If creation fails; Firestore reports a conflicting reused ID with code
+   *   ALREADY_EXISTS.
    */
   suspend fun createVote(vote: Vote)
 
@@ -45,7 +45,7 @@ interface VoteRepository {
    *
    * @return The vote, or null if the document does not exist.
    * @throws IllegalArgumentException If either ID or stored vote data is invalid.
-   * @throws FirebaseFirestoreException If the read fails.
+   * @throws Exception If the read fails.
    */
   suspend fun getVote(tripId: String, voteId: String): Vote?
 
@@ -57,7 +57,7 @@ interface VoteRepository {
    * creator. Online transactions reject missing or non-OPEN votes and fail offline.
    *
    * @throws IllegalArgumentException If either document ID is invalid.
-   * @throws FirebaseFirestoreException If closing fails.
+   * @throws Exception If closing fails.
    */
   suspend fun closeVote(tripId: String, voteId: String)
 
@@ -69,7 +69,7 @@ interface VoteRepository {
    * @param tripId ID of the trip whose vote subcollection is observed.
    * @return A cold flow of complete vote lists in unspecified order.
    * @throws IllegalArgumentException During collection if the trip ID or stored data is invalid.
-   * @throws FirebaseFirestoreException During collection if registration or observation fails.
+   * @throws Exception During collection if registration or observation fails.
    */
   fun observeVotes(tripId: String): Flow<List<Vote>>
 
@@ -85,7 +85,7 @@ interface VoteRepository {
    * @param tripId ID of the trip whose vote subcollection is observed.
    * @return A cold flow of complete vote snapshots with votes in unspecified order.
    * @throws IllegalArgumentException During collection if the trip ID or stored data is invalid.
-   * @throws FirebaseFirestoreException During collection if registration or observation fails.
+   * @throws Exception During collection if registration or observation fails.
    */
   fun observeVoteSnapshots(tripId: String): Flow<VoteSnapshot> =
       observeVotes(tripId).map { VoteSnapshot(it, VoteSnapshotSource.UNKNOWN) }
@@ -98,7 +98,7 @@ interface VoteRepository {
    * @param voteId ID of the vote within the trip.
    * @param ballot User ID, selected option ID, and update timestamp to persist.
    * @throws IllegalArgumentException If a trip, vote, or user document ID is invalid.
-   * @throws FirebaseFirestoreException If the write fails.
+   * @throws Exception If the write fails.
    */
   suspend fun submitBallot(tripId: String, voteId: String, ballot: VoteBallot)
 
@@ -111,8 +111,7 @@ interface VoteRepository {
    * @param voteId ID of the vote within the trip.
    * @return A cold flow of complete ballot lists in unspecified order.
    * @throws IllegalArgumentException During collection if IDs or stored ballot data are invalid.
-   * @throws FirebaseFirestoreException During collection if listener registration or observation
-   *   fails.
+   * @throws Exception During collection if listener registration or observation fails.
    */
   fun observeBallots(tripId: String, voteId: String): Flow<List<VoteBallot>>
 

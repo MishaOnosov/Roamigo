@@ -24,13 +24,16 @@ kotlin {
         }
     }
 
-    // Timestamp is an expected class: Firebase's own on Android, a plain one on iOS.
+    // Timestamp and SignInCredential are expected classes: the libraries' own on Android, plain ones
+    // on iOS.
     compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
 
     sourceSets {
         androidMain.dependencies {
             implementation(project.dependencies.platform(libs.firebase.bom))
             implementation(libs.firebase.common)
+            // SignInCredential is Credential Manager's own class on Android.
+            api(libs.androidx.credentials)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -38,8 +41,13 @@ kotlin {
             implementation(compose.material3)
             implementation(compose.ui)
             implementation(compose.components.resources)
+            // Repository interfaces expose flows; this is the version the app already locks.
+            api("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.coroutines.get()}")
         }
-        commonTest.dependencies { implementation(kotlin("test")) }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+        }
     }
 }
 

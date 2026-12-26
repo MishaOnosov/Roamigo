@@ -32,7 +32,7 @@ Three rules explain most of the design:
 
 ## Layers of the app
 
-Everything lives under `app/src/main/java/com/swent/roamigo`.
+The Android app lives under `app/src/main/java/com/swent/roamigo`. Code it shares with the iOS app is in the `shared` module, under the same package names: `commonMain` holds domain types and repository interfaces that need neither an Android library nor `java.time`, while their Firebase, HTTP and Android implementations stay in `app`. `iosMain/.../demo` has in-memory sample implementations for the iOS app until it talks to Firebase.
 
 | Package | Responsibility |
 |---|---|
