@@ -1,6 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.map
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -122,7 +123,8 @@ private fun WorldAppleMap(state: WorldMapViewState) {
               },
               onZoom = { zoom = (it * 4).roundToInt() / 4.0 },
           ),
-      modifier = Modifier,
+      // Without a size the native view is laid out empty.
+      modifier = Modifier.fillMaxSize(),
       topPadding = state.headerHeight.value.toDouble(),
   )
 }

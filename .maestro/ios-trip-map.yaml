@@ -1,0 +1,6 @@
+# The map of one trip, on Apple's map.
+appId: com.swent.roamigo.iosApp
+---
+- runFlow: ios-trip.yaml
+- tapOn: "Map"
+- takeScreenshot: trip-map
