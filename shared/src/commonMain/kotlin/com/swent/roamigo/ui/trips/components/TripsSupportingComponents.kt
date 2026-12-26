@@ -1,7 +1,5 @@
 package com.swent.roamigo.ui.trips.components
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -12,8 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -45,7 +41,7 @@ internal fun StatusPill(
 
 /** Displays a section heading on the Trips Home screen. */
 @Composable
-internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+fun SectionTitle(text: String, modifier: Modifier = Modifier) {
   Text(
       text = text,
       modifier = modifier.semantics { heading() },
@@ -56,23 +52,18 @@ internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * Displays a trip image or a theme-based placeholder when no image resource is available.
+ * Displays a trip image or a theme-based placeholder when no image is available.
  *
- * @param imageRes the optional drawable resource to display.
+ * @param image draws the optional image with the given modifier.
  * @param modifier the modifier applied to the image or placeholder.
  */
 @Composable
 internal fun TripImage(
-    @DrawableRes imageRes: Int?,
+    image: (@Composable (Modifier) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-  if (imageRes != null) {
-    Image(
-        painter = painterResource(imageRes),
-        contentDescription = null,
-        modifier = modifier,
-        contentScale = ContentScale.Crop,
-    )
+  if (image != null) {
+    image(modifier)
   } else {
     Box(
         modifier =

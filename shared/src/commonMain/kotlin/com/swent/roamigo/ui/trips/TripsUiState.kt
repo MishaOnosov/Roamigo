@@ -1,18 +1,22 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trips
 
-import androidx.annotation.StringRes
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.weather.WeatherCondition
 import kotlinx.datetime.LocalDate
+
+/** A failure to load the trips; the screen words it. */
+enum class TripsMessage {
+  LoadFailed,
+  RefreshFailed,
+}
 
 /**
  * Represents all presentation state required by the Trips Home screen.
  *
  * @property isLoading whether the initial trip data is being loaded.
  * @property isRefreshing whether previously loaded trip data is being refreshed.
- * @property refreshError the message resource shown alongside previously loaded data if refresh
- *   fails.
+ * @property refreshError the failure shown alongside previously loaded data if refresh fails.
  * @property errorMessage the user-facing loading error, or `null` when no error is present.
  * @property greeting the time-dependent greeting displayed in the header.
  * @property todayLabel today's date, written out, shown in the header.
@@ -26,8 +30,8 @@ import kotlinx.datetime.LocalDate
 data class TripsUiState(
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
-    @StringRes val refreshError: Int? = null,
-    @StringRes val errorMessage: Int? = null,
+    val refreshError: TripsMessage? = null,
+    val errorMessage: TripsMessage? = null,
     val greeting: String = "",
     val todayLabel: String = "",
     val currentUserName: String = "",

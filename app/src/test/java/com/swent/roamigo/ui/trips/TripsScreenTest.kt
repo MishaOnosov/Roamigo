@@ -459,7 +459,7 @@ class TripsScreenTest {
             uiState =
                 TripsUiState(
                     isLoading = false,
-                    errorMessage = R.string.trips_load_error,
+                    errorMessage = TripsMessage.LoadFailed,
                 )
         )
       }
@@ -513,7 +513,7 @@ class TripsScreenTest {
             uiState =
                 TripsUiState(
                     isLoading = false,
-                    errorMessage = R.string.trips_load_error,
+                    errorMessage = TripsMessage.LoadFailed,
                 ),
             onHistoryClick = { historyClicks++ },
         )
@@ -606,7 +606,7 @@ class TripsScreenTest {
     composeTestRule.setContent { MaterialTheme { TripsScreen(state) } }
     composeTestRule.onNodeWithTag(C.Tag.trips_empty).assertDoesNotExist()
     composeTestRule.runOnIdle {
-      state = TripsUiState(isLoading = false, errorMessage = R.string.trips_load_error)
+      state = TripsUiState(isLoading = false, errorMessage = TripsMessage.LoadFailed)
     }
     composeTestRule.onNodeWithText("Unable to load trips.").assertIsDisplayed()
     composeTestRule.onNodeWithTag(C.Tag.trips_empty).assertDoesNotExist()
@@ -731,7 +731,7 @@ class TripsScreenTest {
         TripsScreen(
             TripsUiState(
                 isLoading = false,
-                refreshError = R.string.trips_refresh_error,
+                refreshError = TripsMessage.RefreshFailed,
                 mainTrip = main,
             ),
             onRetryClick = { retryClicks++ },

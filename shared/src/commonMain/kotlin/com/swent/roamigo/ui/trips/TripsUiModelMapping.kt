@@ -1,7 +1,7 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trips
 
-import com.google.firebase.Timestamp
+import com.swent.roamigo.model.Timestamp
 import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.model.time.ZonedMoment
 import com.swent.roamigo.model.time.isAfter
@@ -14,8 +14,6 @@ import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripStatus
 import com.swent.roamigo.model.trip.isCompletedOn
 import com.swent.roamigo.model.trip.isOrganizer
-import com.swent.roamigo.ui.trip.formatTripDateRange
-import java.util.Locale
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 
@@ -29,7 +27,7 @@ import kotlinx.datetime.daysUntil
  * @return the presentation model for the highlighted trip.
  * @receiver the trip being converted.
  */
-internal fun Trip.toMainTripUiModel(
+fun Trip.toMainTripUiModel(
     activities: List<Activity>,
     memberInitials: List<String>,
     memberCount: Int,
@@ -64,7 +62,7 @@ internal fun Trip.toMainTripUiModel(
   return MainTripUiModel(
       id = uid,
       name = name,
-      dateRange = formatTripDateRange(start, end, TRIPS_HOME_LOCALE),
+      dateRange = formatHomeTripDateRange(start, end, TRIPS_HOME_LOCALE),
       durationDays = durationDays,
       stopCount = stopCount,
       memberInitials = memberInitials,
@@ -80,7 +78,7 @@ internal fun Trip.toMainTripUiModel(
  * Trips created before destinations stored their country need a network lookup, which the Trips
  * home does not make: the country count is then left out rather than shown too low.
  */
-internal fun List<Trip>.toExploredWorldUiModel(now: ZonedMoment): ExploredWorldUiModel {
+fun List<Trip>.toExploredWorldUiModel(now: ZonedMoment): ExploredWorldUiModel {
   val completed = filter { it.isCompletedOn(now.date, now.zone) }
   val countryCodes = completed.flatMap { trip -> trip.destinations.map { it.countryCode } }
   return ExploredWorldUiModel(
@@ -97,7 +95,7 @@ internal fun List<Trip>.toExploredWorldUiModel(now: ZonedMoment): ExploredWorldU
  * @return the presentation model for the secondary trip.
  * @receiver the trip being converted.
  */
-internal fun Trip.toOtherTripUiModel(
+fun Trip.toOtherTripUiModel(
     memberCount: Int,
     now: ZonedMoment,
 ): OtherTripUiModel {
@@ -108,7 +106,7 @@ internal fun Trip.toOtherTripUiModel(
   return OtherTripUiModel(
       id = uid,
       name = name,
-      dateRange = formatTripDateRange(start, end, TRIPS_HOME_LOCALE),
+      dateRange = formatHomeTripDateRange(start, end, TRIPS_HOME_LOCALE),
       memberCount = memberCount,
       isInProgress = status == TripStatus.ACTIVE || !start.isAfter(now.date),
   )
@@ -123,7 +121,7 @@ internal fun Trip.toOtherTripUiModel(
  * @return the presentation model for the activity.
  * @receiver the activity being converted.
  */
-internal fun Activity.toUiModel(
+fun Activity.toUiModel(
     trip: Trip,
     start: Timestamp,
     zoneId: TimeZone,
@@ -147,15 +145,8 @@ internal fun Activity.toUiModel(
   )
 }
 
-/**
- * Locale of the dates on the Trips home. The greeting and the "Day" label are written in English
- * here, so the dates match them.
- */
-internal val TRIPS_HOME_LOCALE: Locale = Locale.ENGLISH
-
 /** Today's date as the Trips home header writes it, for example "Thursday, 3 December". */
-internal val TODAY_FORMATTER: DateFormatter =
-    DateFormatter.ofPattern("EEEE, d MMMM", TRIPS_HOME_LOCALE)
+val TODAY_FORMATTER: DateFormatter = DateFormatter.ofPattern("EEEE, d MMMM", TRIPS_HOME_LOCALE)
 
 /**
  * Selects the greeting displayed in the screen header for the current time of day.
@@ -163,7 +154,7 @@ internal val TODAY_FORMATTER: DateFormatter =
  * @param now the current local date and time.
  * @return the greeting corresponding to the current time of day.
  */
-internal fun greetingFor(now: ZonedMoment): String =
+fun greetingFor(now: ZonedMoment): String =
     when (now.dateTime.hour) {
       in 5..11 -> "Good morning"
       in 12..17 -> "Good afternoon"

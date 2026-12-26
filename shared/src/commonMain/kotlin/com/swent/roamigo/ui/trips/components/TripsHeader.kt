@@ -19,16 +19,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trips_greeting
+import com.swent.roamigo.shared.resources.trips_open_profile
+import com.swent.roamigo.shared.resources.trips_title
 import com.swent.roamigo.ui.components.markNotImplemented
+import com.swent.roamigo.ui.image.RemoteImage
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Displays the Trips Home title and profile shortcut.
@@ -37,7 +40,7 @@ import com.swent.roamigo.ui.components.markNotImplemented
  * @param onPhoto whether the header is drawn over a photo, which needs light text.
  */
 @Composable
-internal fun TripsHeader(
+fun TripsHeader(
     greeting: String,
     todayLabel: String,
     userName: String,
@@ -58,7 +61,7 @@ internal fun TripsHeader(
         Text(
             text =
                 stringResource(
-                    R.string.trips_greeting,
+                    Res.string.trips_greeting,
                     greeting,
                     userName,
                 ),
@@ -70,7 +73,7 @@ internal fun TripsHeader(
       }
 
       Text(
-          text = stringResource(R.string.trips_title),
+          text = stringResource(Res.string.trips_title),
           style = MaterialTheme.typography.headlineLarge,
           fontWeight = FontWeight.Bold,
           color = strong,
@@ -88,7 +91,7 @@ internal fun TripsHeader(
     }
 
     if (userInitial.isNotBlank()) {
-      val openProfileLabel = stringResource(R.string.trips_open_profile)
+      val openProfileLabel = stringResource(Res.string.trips_open_profile)
       Surface(
           onClick = onProfileClick,
           modifier =
@@ -106,8 +109,8 @@ internal fun TripsHeader(
               color = MaterialTheme.colorScheme.onSecondary,
           )
           if (!photoUrl.isNullOrBlank()) {
-            AsyncImage(
-                model = photoUrl,
+            RemoteImage(
+                url = photoUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier =

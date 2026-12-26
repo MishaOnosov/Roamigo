@@ -1,6 +1,5 @@
 package com.swent.roamigo.ui.trips.components
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,8 +17,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,15 +38,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -61,25 +53,39 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
-import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.resources.C
-import com.swent.roamigo.ui.components.PHOTO_FADE_IN_MILLIS
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.home_ic_add
+import com.swent.roamigo.shared.resources.home_trip_ready_photo_credit
+import com.swent.roamigo.shared.resources.home_trips_invite
+import com.swent.roamigo.shared.resources.trips_duration_days
+import com.swent.roamigo.shared.resources.trips_in_progress
+import com.swent.roamigo.shared.resources.trips_more_members
+import com.swent.roamigo.shared.resources.trips_open_today
+import com.swent.roamigo.shared.resources.trips_open_trip
+import com.swent.roamigo.shared.resources.trips_starts_in_days
+import com.swent.roamigo.shared.resources.trips_starts_today
+import com.swent.roamigo.shared.resources.trips_stop_count
+import com.swent.roamigo.shared.resources.trips_traveler_count
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.components.sharedTripBounds
-import com.swent.roamigo.ui.trip.creation.components.TripButton
+import com.swent.roamigo.ui.trips.HomeHeroPhoto
 import com.swent.roamigo.ui.trips.MainTripBadge
 import com.swent.roamigo.ui.trips.MainTripUiModel
+import com.swent.roamigo.ui.trips.TripsPhotoButton
 import com.swent.roamigo.ui.trips.WeatherChipUiModel
+import com.swent.roamigo.ui.trips.homeScreenHeightDp
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /** Displays the featured trip, its details, and invite action. */
 @Composable
-internal fun MainTripCard(
+fun MainTripCard(
     trip: MainTripUiModel,
-    @DrawableRes imageRes: Int?,
+    image: (@Composable (Modifier) -> Unit)?,
     photo: DestinationPhoto? = null,
     onInviteClick: () -> Unit,
     onOpenTrip: () -> Unit,
@@ -107,18 +113,12 @@ internal fun MainTripCard(
                 .clickable(onClick = onOpenTrip)
                 .semantics { testTag = C.Tag.trips_main_trip_card }
     ) {
-      TripImage(imageRes = imageRes, modifier = Modifier.matchParentSize())
+      TripImage(image = image, modifier = Modifier.matchParentSize())
       if (photo != null) {
         key(photoAttempt) {
-          AsyncImage(
-              model =
-                  ImageRequest.Builder(LocalContext.current)
-                      .data(photo.imageUrl)
-                      .crossfade(PHOTO_FADE_IN_MILLIS)
-                      .build(),
-              contentDescription = null,
+          HomeHeroPhoto(
+              url = photo.imageUrl,
               modifier = Modifier.matchParentSize(),
-              contentScale = ContentScale.Crop,
               onSuccess = { imageLoaded = true },
               onError = {
                 imageLoaded = false
@@ -170,14 +170,14 @@ internal fun MainTripCard(
 
           val durationText =
               pluralStringResource(
-                  R.plurals.trips_duration_days,
+                  Res.plurals.trips_duration_days,
                   trip.durationDays,
                   trip.durationDays,
               )
 
           val stopsText =
               pluralStringResource(
-                  R.plurals.trips_stop_count,
+                  Res.plurals.trips_stop_count,
                   trip.stopCount,
                   trip.stopCount,
               )
@@ -218,7 +218,7 @@ internal fun MainTripCard(
                       verticalAlignment = Alignment.CenterVertically,
                   ) {
                     Icon(
-                        imageVector = Icons.Default.Add,
+                        imageVector = vectorResource(Res.drawable.home_ic_add),
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
                         tint = MaterialTheme.colorScheme.primary,
@@ -227,7 +227,7 @@ internal fun MainTripCard(
                     Spacer(modifier = Modifier.width(4.dp))
 
                     Text(
-                        text = stringResource(R.string.trips_invite),
+                        text = stringResource(Res.string.home_trips_invite),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -239,15 +239,15 @@ internal fun MainTripCard(
 
           if (hero) {
             Spacer(modifier = Modifier.height(14.dp))
-            TripButton(
+            TripsPhotoButton(
                 text =
                     stringResource(
                         if (
                             trip.badge == MainTripBadge.InProgress ||
                                 trip.badge == MainTripBadge.StartsToday
                         )
-                            R.string.trips_open_today
-                        else R.string.trips_open_trip
+                            Res.string.trips_open_today
+                        else Res.string.trips_open_trip
                     ),
                 onClick = onOpenTrip,
                 container = MaterialTheme.colorScheme.secondary,
@@ -291,7 +291,7 @@ internal fun MainTripCard(
 /** Most of a tall screen, and less on a short one so the next activity stays in view. */
 @Composable
 private fun heroHeight(edgeToEdge: Boolean): Dp {
-  val screen = LocalConfiguration.current.screenHeightDp
+  val screen = homeScreenHeightDp()
   return if (edgeToEdge) (screen * 0.68f).dp.coerceIn(320.dp, 620.dp)
   else (screen * 0.45f).dp.coerceIn(192.dp, 400.dp)
 }
@@ -306,10 +306,10 @@ private fun TripBadge(badge: MainTripBadge) {
     Text(
         text =
             when (badge) {
-              MainTripBadge.InProgress -> stringResource(R.string.trips_in_progress)
-              MainTripBadge.StartsToday -> stringResource(R.string.trips_starts_today)
+              MainTripBadge.InProgress -> stringResource(Res.string.trips_in_progress)
+              MainTripBadge.StartsToday -> stringResource(Res.string.trips_starts_today)
               is MainTripBadge.StartsIn ->
-                  pluralStringResource(R.plurals.trips_starts_in_days, badge.days, badge.days)
+                  pluralStringResource(Res.plurals.trips_starts_in_days, badge.days, badge.days)
             },
         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
         style = MaterialTheme.typography.labelSmall,
@@ -331,7 +331,7 @@ private fun PhotoCreditsButton(onClick: () -> Unit) {
               .padding(horizontal = 10.dp, vertical = 5.dp)
   ) {
     Text(
-        text = stringResource(R.string.trip_ready_photo_credit),
+        text = stringResource(Res.string.home_trip_ready_photo_credit),
         style = MaterialTheme.typography.labelSmall,
         color = PhotoTextColor,
     )
@@ -346,7 +346,7 @@ private fun PhotoCreditsButton(onClick: () -> Unit) {
 private fun MemberAvatars(initials: List<String>, memberCount: Int) {
   if (initials.isEmpty()) return
 
-  val travelers = pluralStringResource(R.plurals.trips_traveler_count, memberCount, memberCount)
+  val travelers = pluralStringResource(Res.plurals.trips_traveler_count, memberCount, memberCount)
   Row(
       modifier =
           Modifier.clearAndSetSemantics {
@@ -366,7 +366,7 @@ private fun MemberAvatars(initials: List<String>, memberCount: Int) {
     val others = memberCount - initials.size
     if (others > 0) {
       MemberCircle(
-          stringResource(R.string.trips_more_members, others),
+          stringResource(Res.string.trips_more_members, others),
           colors.surfaceVariant,
           colors.onSurfaceVariant,
       )
@@ -400,10 +400,10 @@ private fun MemberCircle(text: String, color: Color, contentColor: Color) {
  * Text over a photo is light in both schemes: the scrim under it is dark in both, while the "on"
  * roles of the dark scheme are dark.
  */
-internal val PhotoTextColor = Color.White
+val PhotoTextColor = Color.White
 
 /** Darkens even a white photo enough for [PhotoTextColor] to reach 4.5:1 on it. */
-internal const val PHOTO_TEXT_SCRIM_ALPHA = 0.6f
+const val PHOTO_TEXT_SCRIM_ALPHA = 0.6f
 
 /** The space kept above the text, by the end of which the scrim is at its full strength. */
 private val SCRIM_PADDING = 28.dp

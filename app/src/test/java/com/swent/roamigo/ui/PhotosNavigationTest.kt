@@ -33,6 +33,7 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.photos.TestPhotoRepository
 import com.swent.roamigo.ui.theme.RoamigoTheme
+import com.swent.roamigo.ui.trips.TripsMessage
 import com.swent.roamigo.ui.trips.TripsUiState
 import java.io.IOException
 import kotlin.time.Clock
@@ -143,9 +144,7 @@ class PhotosNavigationTest {
     )
     assertEquals(
         R.string.trips_photos_load_error,
-        noHomeTripMessage(
-            TripsUiState(isLoading = false, errorMessage = R.string.trips_load_error)
-        ),
+        noHomeTripMessage(TripsUiState(isLoading = false, errorMessage = TripsMessage.LoadFailed)),
     )
     assertEquals(R.string.trips_photos_no_trip, noHomeTripMessage(TripsUiState(isLoading = false)))
   }

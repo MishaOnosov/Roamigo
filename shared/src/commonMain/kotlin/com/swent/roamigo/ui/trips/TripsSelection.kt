@@ -24,7 +24,7 @@ import kotlin.time.Duration.Companion.seconds
  * @param now the current date and time used to determine trip eligibility.
  * @return the trip to highlight, or `null` when no eligible trip exists.
  */
-internal fun selectMainTrip(
+fun selectMainTrip(
     trips: List<Trip>,
     now: ZonedMoment,
 ): Trip? {
@@ -58,7 +58,7 @@ internal fun selectMainTrip(
  * @param now the current date and time used to determine whether an activity is upcoming.
  * @return the closest eligible activity, or `null` when none exists.
  */
-internal fun selectNextActivity(
+fun selectNextActivity(
     activities: List<Activity>,
     now: ZonedMoment,
 ): Activity? =
@@ -81,7 +81,7 @@ internal fun selectNextActivity(
  * @param now the current date and time used to determine trip eligibility.
  * @return the remaining eligible trips in chronological order.
  */
-internal fun selectOtherTrips(
+fun selectOtherTrips(
     trips: List<Trip>,
     mainTrip: Trip?,
     now: ZonedMoment,

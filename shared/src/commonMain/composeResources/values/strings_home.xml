@@ -44,4 +44,66 @@
     <string name="auth_monte" translatable="false">Senhora do Monte</string>
     <string name="auth_tram" translatable="false">Tram 28</string>
     <string name="auth_bridge" translatable="false">Dom Luís I Bridge</string>
+    <string name="trips_loading">Loading your trips…</string>
+    <string name="trips_retry">Retry</string>
+    <string name="trips_next_up">Next up</string>
+    <string name="trips_no_other_trips">No other trips planned yet.</string>
+    <string name="trips_new_trip">New trip</string>
+    <string name="trips_other_trips">Other trips</string>
+    <string name="trips_empty_title">No trips yet</string>
+    <string name="trips_empty">Plan your first trip with friends, or open an invite link a friend sent you.</string>
+    <string name="trips_load_error">Unable to load trips.</string>
+    <string name="trips_refresh_error">Unable to refresh trips.</string>
+    <string name="trips_history">History</string>
+    <string name="home_join_with_code">Join</string>
+    <plurals name="trips_duration_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="trips_stop_count">
+        <item quantity="one">%1$d stop</item>
+        <item quantity="other">%1$d stops</item>
+    </plurals>
+    <string name="home_trips_invite">Invite</string>
+    <string name="trips_open_today">Open today</string>
+    <string name="trips_open_trip">Open trip</string>
+    <string name="trips_in_progress">In progress</string>
+    <string name="trips_starts_today">Starts today</string>
+    <plurals name="trips_starts_in_days">
+        <item quantity="one">Starts in %1$d day</item>
+        <item quantity="other">Starts in %1$d days</item>
+    </plurals>
+    <string name="home_trip_ready_photo_credit">Photo credits</string>
+    <plurals name="trips_traveler_count">
+        <item quantity="one">%1$d traveler</item>
+        <item quantity="other">%1$d travelers</item>
+    </plurals>
+    <string name="trips_more_members">+%1$d</string>
+    <string name="trips_confirmed">Confirmed</string>
+    <string name="trips_shared">Shared</string>
+    <plurals name="home_heatmap_trip_count">
+        <item quantity="one">%1$d trip</item>
+        <item quantity="other">%1$d trips</item>
+    </plurals>
+    <string name="home_heatmap_empty">No visited countries to display yet</string>
+    <plurals name="home_heatmap_country_count">
+        <item quantity="one">%1$d country</item>
+        <item quantity="other">%1$d countries</item>
+    </plurals>
+    <string name="home_heatmap_title">Explored world</string>
+    <string name="trips_explored_view">View</string>
+    <string name="trips_greeting">%1$s, %2$s</string>
+    <string name="trips_title">Your trips</string>
+    <string name="trips_open_profile">Open profile</string>
+    <string name="home_weather_chip_today">Today</string>
+    <plurals name="home_weather_chip_description">
+        <item quantity="one">%1$s: %2$s, high of %3$d degree</item>
+        <item quantity="other">%1$s: %2$s, high of %3$d degrees</item>
+    </plurals>
+    <string name="home_weather_degrees">%1$d°</string>
+    <string name="home_weather_condition_sunny">Sunny</string>
+    <string name="home_weather_condition_partly_cloudy">Partly cloudy</string>
+    <string name="home_weather_condition_cloudy">Cloudy</string>
+    <string name="home_weather_condition_rain">Rain</string>
+    <string name="home_weather_condition_snow">Snow</string>
 </resources>

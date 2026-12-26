@@ -1,7 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trips
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,8 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -45,11 +42,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
@@ -57,7 +51,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
@@ -66,13 +59,23 @@ import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.model.weather.WeatherRepository
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.home_auth_lisbon
+import com.swent.roamigo.shared.resources.home_ic_add
+import com.swent.roamigo.shared.resources.trips_empty
+import com.swent.roamigo.shared.resources.trips_empty_title
+import com.swent.roamigo.shared.resources.trips_load_error
+import com.swent.roamigo.shared.resources.trips_loading
+import com.swent.roamigo.shared.resources.trips_new_trip
+import com.swent.roamigo.shared.resources.trips_next_up
+import com.swent.roamigo.shared.resources.trips_no_other_trips
+import com.swent.roamigo.shared.resources.trips_other_trips
+import com.swent.roamigo.shared.resources.trips_refresh_error
+import com.swent.roamigo.shared.resources.trips_retry
 import com.swent.roamigo.ui.components.AppBottomBar
 import com.swent.roamigo.ui.components.entrance
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
-import com.swent.roamigo.ui.theme.LightStatusBarContent
-import com.swent.roamigo.ui.trip.creation.components.TripButton
-import com.swent.roamigo.ui.trip.creation.components.photoShade
 import com.swent.roamigo.ui.trips.components.ExploredWorldCard
 import com.swent.roamigo.ui.trips.components.HistoryButton
 import com.swent.roamigo.ui.trips.components.JoinTripButton
@@ -82,6 +85,10 @@ import com.swent.roamigo.ui.trips.components.OtherTripCard
 import com.swent.roamigo.ui.trips.components.PhotoTextColor
 import com.swent.roamigo.ui.trips.components.SectionTitle
 import com.swent.roamigo.ui.trips.components.TripsHeader
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /**
  * Connects repository-backed trip data to the stateless [TripsScreen].
@@ -91,8 +98,8 @@ import com.swent.roamigo.ui.trips.components.TripsHeader
  *
  * @param tripRepository the repository providing trips, activities, and trip members.
  * @param userRepository the repository providing the current user and member profiles.
- * @param mainTripImageRes the optional image resource displayed for the highlighted trip.
- * @param nextActivityImageRes the optional image resource displayed for the next activity.
+ * @param mainTripImage the optional image displayed for the highlighted trip.
+ * @param nextActivityImage the optional image displayed for the next activity.
  * @param onInviteTrip invoked with the highlighted trip's ID when the user selects the invite
  *   action. Shows the "not implemented" feedback when it is not set.
  * @param onJoinClick invoked when the user wants to join a trip with a code. The action is only
@@ -117,8 +124,8 @@ fun TripsRoute(
     destinationRepository: DestinationRepository? = null,
     authRepository: AuthRepository? = null,
     weatherRepository: WeatherRepository? = null,
-    @DrawableRes mainTripImageRes: Int? = null,
-    @DrawableRes nextActivityImageRes: Int? = null,
+    mainTripImage: (@Composable (Modifier) -> Unit)? = null,
+    nextActivityImage: (@Composable (Modifier) -> Unit)? = null,
     onInviteTrip: ((tripId: String) -> Unit)? = null,
     onJoinClick: (() -> Unit)? = null,
     onNewTripClick: () -> Unit = rememberNotImplementedAction(),
@@ -165,8 +172,8 @@ fun TripsRoute(
 
   TripsScreen(
       uiState = uiState,
-      mainTripImageRes = mainTripImageRes,
-      nextActivityImageRes = nextActivityImageRes,
+      mainTripImage = mainTripImage,
+      nextActivityImage = nextActivityImage,
       onInviteClick = inviteMainTrip,
       onJoinClick = onJoinClick,
       onNewTripClick = onNewTripClick,
@@ -189,8 +196,8 @@ fun TripsRoute(
  * are exposed through callbacks so they can be handled outside the screen.
  *
  * @param uiState the state rendered by the screen.
- * @param mainTripImageRes the optional image resource displayed for the highlighted trip.
- * @param nextActivityImageRes the optional image resource displayed for the next activity.
+ * @param mainTripImage the optional image displayed for the highlighted trip.
+ * @param nextActivityImage the optional image displayed for the next activity.
  * @param onInviteClick invoked when the user selects the invite action.
  * @param onJoinClick invoked when the user wants to join a trip with a code, shown when set.
  * @param onNewTripClick invoked when the user selects the new-trip action.
@@ -208,8 +215,8 @@ fun TripsRoute(
 @Composable
 fun TripsScreen(
     uiState: TripsUiState,
-    @DrawableRes mainTripImageRes: Int? = null,
-    @DrawableRes nextActivityImageRes: Int? = null,
+    mainTripImage: (@Composable (Modifier) -> Unit)? = null,
+    nextActivityImage: (@Composable (Modifier) -> Unit)? = null,
     onInviteClick: () -> Unit = rememberNotImplementedAction(),
     onJoinClick: (() -> Unit)? = null,
     onNewTripClick: () -> Unit = rememberNotImplementedAction(),
@@ -230,7 +237,7 @@ fun TripsScreen(
   val listState = rememberLazyListState()
   val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
   val photoBehindStatusBar = atTop && (mainTrip != null || photoState)
-  if (photoBehindStatusBar) LightStatusBarContent()
+  if (photoBehindStatusBar) LocalPhotoStatusBar.current.invoke()
 
   @Composable
   fun Header() {
@@ -299,16 +306,16 @@ fun TripsScreen(
               when {
                 uiState.isLoading -> {
                   CircularProgressIndicator(color = PhotoTextColor)
-                  Text(stringResource(R.string.trips_loading), color = PhotoTextColor)
+                  Text(stringResource(Res.string.trips_loading), color = PhotoTextColor)
                 }
                 uiState.errorMessage != null -> {
                   Text(
-                      stringResource(uiState.errorMessage),
+                      stringResource(uiState.errorMessage.resource),
                       style = MaterialTheme.typography.headlineMedium,
                       color = PhotoTextColor,
                   )
                   PhotoButton(
-                      stringResource(R.string.trips_retry),
+                      stringResource(Res.string.trips_retry),
                       onRetryClick,
                       Modifier.testTag(C.Tag.trips_retry),
                   )
@@ -326,7 +333,7 @@ fun TripsScreen(
             Box(Modifier.entrance(0)) {
               MainTripCard(
                   trip = trip,
-                  imageRes = mainTripImageRes,
+                  image = mainTripImage,
                   photo = uiState.mainTripPhoto,
                   photoAttempt = uiState.mainTripPhotoAttempt,
                   onPhotoLoadError = onPhotoLoadError,
@@ -344,10 +351,10 @@ fun TripsScreen(
         }
 
         if (!uiState.isLoading && uiState.errorMessage == null) {
-          uiState.refreshError?.let { messageRes ->
+          uiState.refreshError?.let { failure ->
             item {
               TripsRefreshError(
-                  message = stringResource(messageRes),
+                  message = stringResource(failure.resource),
                   onRetryClick = onRetryClick,
               )
             }
@@ -356,13 +363,13 @@ fun TripsScreen(
           uiState.nextActivity?.let { activity ->
             item {
               Column(Modifier.padding(horizontal = 20.dp).entrance(1)) {
-                SectionTitle(stringResource(R.string.trips_next_up))
+                SectionTitle(stringResource(Res.string.trips_next_up))
 
                 Spacer(modifier = Modifier.height(12.dp))
 
                 NextActivityCard(
                     activity = activity,
-                    imageRes = nextActivityImageRes,
+                    image = nextActivityImage,
                 )
               }
             }
@@ -378,7 +385,7 @@ fun TripsScreen(
           if (uiState.mainTrip != null && uiState.otherTrips.isEmpty()) {
             item {
               Text(
-                  text = stringResource(R.string.trips_no_other_trips),
+                  text = stringResource(Res.string.trips_no_other_trips),
                   modifier = Modifier.padding(horizontal = 20.dp),
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -429,15 +436,15 @@ fun TripsScreen(
 private fun PhotoState(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
   Box(modifier) {
     Image(
-        painterResource(R.drawable.auth_lisbon),
+        painterResource(Res.drawable.home_auth_lisbon),
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = Modifier.matchParentSize(),
     )
-    Box(Modifier.matchParentSize().background(photoShade))
+    Box(Modifier.matchParentSize().background(tripsPhotoShade))
     Column(
         Modifier.fillMaxWidth()
-            .heightIn(min = LocalConfiguration.current.screenHeightDp.dp * 0.7f)
+            .heightIn(min = homeScreenHeightDp().dp * 0.7f)
             .statusBarsPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -447,7 +454,7 @@ private fun PhotoState(modifier: Modifier, content: @Composable ColumnScope.() -
 }
 
 /** The height a state without a trip takes: most of the screen. */
-@Composable private fun fillParentHeight() = LocalConfiguration.current.screenHeightDp.dp * 0.7f
+@Composable private fun fillParentHeight() = homeScreenHeightDp().dp * 0.7f
 
 /** The floating button that starts a new trip, always within reach while the list scrolls. */
 @Composable
@@ -459,13 +466,16 @@ private fun NewTripAction(onClick: () -> Unit) {
       contentColor = MaterialTheme.colorScheme.onSecondary,
       modifier = Modifier.markNotImplemented(onClick).testTag(C.Tag.trips_new_trip_button),
   ) {
-    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.trips_new_trip))
+    Icon(
+        vectorResource(Res.drawable.home_ic_add),
+        contentDescription = stringResource(Res.string.trips_new_trip),
+    )
   }
 }
 
 @Composable
 private fun PhotoButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-  TripButton(
+  TripsPhotoButton(
       text = text,
       onClick = onClick,
       container = MaterialTheme.colorScheme.secondary,
@@ -483,7 +493,7 @@ private fun OtherTripsHeading(onJoinClick: (() -> Unit)?, onHistoryClick: () -> 
       horizontalArrangement = Arrangement.SpaceBetween,
       itemVerticalAlignment = Alignment.CenterVertically,
   ) {
-    SectionTitle(stringResource(R.string.trips_other_trips))
+    SectionTitle(stringResource(Res.string.trips_other_trips))
     TripsActions(onJoinClick = onJoinClick, onHistoryClick = onHistoryClick)
   }
 }
@@ -519,17 +529,17 @@ private fun TripsEmptyState(
       verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     Text(
-        text = stringResource(R.string.trips_empty_title),
+        text = stringResource(Res.string.trips_empty_title),
         style = MaterialTheme.typography.displayMedium,
         color = PhotoTextColor,
     )
     Text(
-        text = stringResource(R.string.trips_empty),
+        text = stringResource(Res.string.trips_empty),
         style = MaterialTheme.typography.bodyLarge,
         color = PhotoTextColor,
     )
     PhotoButton(
-        stringResource(R.string.trips_new_trip),
+        stringResource(Res.string.trips_new_trip),
         onNewTripClick,
         Modifier.markNotImplemented(onNewTripClick).testTag(C.Tag.trips_new_trip_button),
     )
@@ -552,7 +562,14 @@ private fun TripsRefreshError(message: String, onRetryClick: () -> Unit) {
         onClick = onRetryClick,
         modifier = Modifier.semantics { testTag = C.Tag.trips_retry },
     ) {
-      Text(stringResource(R.string.trips_retry))
+      Text(stringResource(Res.string.trips_retry))
     }
   }
 }
+
+private val TripsMessage.resource: StringResource
+  get() =
+      when (this) {
+        TripsMessage.LoadFailed -> Res.string.trips_load_error
+        TripsMessage.RefreshFailed -> Res.string.trips_refresh_error
+      }

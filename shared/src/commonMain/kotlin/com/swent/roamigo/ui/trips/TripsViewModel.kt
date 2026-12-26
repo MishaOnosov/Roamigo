@@ -4,7 +4,7 @@ package com.swent.roamigo.ui.trips
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.swent.roamigo.R
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.destination.DestinationPhoto
@@ -20,6 +20,7 @@ import com.swent.roamigo.model.users.User
 import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.model.weather.ForecastWindow
 import com.swent.roamigo.model.weather.WeatherRepository
+import kotlin.reflect.KClass
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -135,10 +136,10 @@ class TripsViewModel(
             if (hasLoadedTrips) {
               _uiState.value.copy(
                   isRefreshing = false,
-                  refreshError = R.string.trips_refresh_error,
+                  refreshError = TripsMessage.RefreshFailed,
               )
             } else {
-              _uiState.value.copy(isLoading = false, errorMessage = R.string.trips_load_error)
+              _uiState.value.copy(isLoading = false, errorMessage = TripsMessage.LoadFailed)
             }
       }
     }
@@ -392,20 +393,19 @@ class TripsViewModel(
         object : ViewModelProvider.Factory {
 
           @Suppress("UNCHECKED_CAST")
-          override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            if (modelClass.isAssignableFrom(TripsViewModel::class.java)) {
-              return TripsViewModel(
-                  tripRepository = tripRepository,
-                  userRepository = userRepository,
-                  clock = clock,
-                  destinationRepository = destinationRepository,
-                  authRepository = authRepository,
-                  weatherRepository = weatherRepository,
-              )
-                  as T
+          override fun <T : ViewModel> create(modelClass: KClass<T>, extras: CreationExtras): T {
+            require(modelClass == TripsViewModel::class) {
+              "Unknown ViewModel class: ${modelClass.qualifiedName}"
             }
-
-            throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+            return TripsViewModel(
+                tripRepository = tripRepository,
+                userRepository = userRepository,
+                clock = clock,
+                destinationRepository = destinationRepository,
+                authRepository = authRepository,
+                weatherRepository = weatherRepository,
+            )
+                as T
           }
         }
   }

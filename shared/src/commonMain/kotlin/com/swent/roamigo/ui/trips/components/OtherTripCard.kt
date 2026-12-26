@@ -15,50 +15,58 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.home_heatmap_country_count
+import com.swent.roamigo.shared.resources.home_heatmap_empty
+import com.swent.roamigo.shared.resources.home_heatmap_title
+import com.swent.roamigo.shared.resources.home_heatmap_trip_count
+import com.swent.roamigo.shared.resources.trips_explored_view
+import com.swent.roamigo.shared.resources.trips_in_progress
+import com.swent.roamigo.shared.resources.trips_shared
+import com.swent.roamigo.shared.resources.trips_traveler_count
 import com.swent.roamigo.ui.trips.ExploredWorldUiModel
 import com.swent.roamigo.ui.trips.OtherTripUiModel
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Displays a secondary trip that can be opened. */
 @Composable
-internal fun OtherTripCard(trip: OtherTripUiModel, onClick: () -> Unit) {
+fun OtherTripCard(trip: OtherTripUiModel, onClick: () -> Unit) {
   val travelersText =
-      pluralStringResource(R.plurals.trips_traveler_count, trip.memberCount, trip.memberCount)
+      pluralStringResource(Res.plurals.trips_traveler_count, trip.memberCount, trip.memberCount)
   ListCard(
       title = trip.name,
       subtitle = "${trip.dateRange}, $travelersText",
       onClick = onClick,
-      status = if (trip.isInProgress) stringResource(R.string.trips_in_progress) else null,
-      tag = if (trip.memberCount > 1) stringResource(R.string.trips_shared) else null,
+      status = if (trip.isInProgress) stringResource(Res.string.trips_in_progress) else null,
+      tag = if (trip.memberCount > 1) stringResource(Res.string.trips_shared) else null,
   )
 }
 
 /** Opens the explored-world map, and says what the completed trips add up to. */
 @Composable
-internal fun ExploredWorldCard(explored: ExploredWorldUiModel, onClick: () -> Unit) {
+fun ExploredWorldCard(explored: ExploredWorldUiModel, onClick: () -> Unit) {
   val trips = explored.completedTripCount
-  val tripsText = pluralStringResource(R.plurals.heatmap_trip_count, trips, trips)
+  val tripsText = pluralStringResource(Res.plurals.home_heatmap_trip_count, trips, trips)
   val subtitle =
       when {
-        trips == 0 -> stringResource(R.string.heatmap_empty)
+        trips == 0 -> stringResource(Res.string.home_heatmap_empty)
         explored.countryCount == null -> tripsText
         else -> {
           val countries = explored.countryCount
-          pluralStringResource(R.plurals.heatmap_country_count, countries, countries) +
+          pluralStringResource(Res.plurals.home_heatmap_country_count, countries, countries) +
               ", $tripsText"
         }
       }
   ListCard(
-      title = stringResource(R.string.heatmap_title),
+      title = stringResource(Res.string.home_heatmap_title),
       subtitle = subtitle,
       onClick = onClick,
       modifier = Modifier.testTag(C.Tag.trips_explored_world),
-      tag = stringResource(R.string.trips_explored_view),
+      tag = stringResource(Res.string.trips_explored_view),
   )
 }
 

@@ -3,8 +3,8 @@
 package com.swent.roamigo.ui.trips
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.google.firebase.Timestamp
-import com.swent.roamigo.R
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.authentication.AuthenticatedUser
 import com.swent.roamigo.model.authentication.FakeAuthRepository
@@ -1286,7 +1286,7 @@ class TripsViewModelTest {
     result.completeExceptionally(IllegalStateException("offline"))
     advanceUntilIdle()
     assertEquals("lisbon", vm.uiState.value.mainTrip?.id)
-    assertEquals(R.string.trips_refresh_error, vm.uiState.value.refreshError)
+    assertEquals(TripsMessage.RefreshFailed, vm.uiState.value.refreshError)
     assertNull(vm.uiState.value.errorMessage)
     assertEquals(false, vm.uiState.value.isRefreshing)
     result = CompletableDeferred<List<Trip>>().apply { complete(emptyList()) }
@@ -1323,7 +1323,7 @@ class TripsViewModelTest {
             authRepository = FakeAuthRepository(account, initiallySignedIn = true),
         )
     advanceUntilIdle()
-    assertEquals(R.string.trips_load_error, vm.uiState.value.errorMessage)
+    assertEquals(TripsMessage.LoadFailed, vm.uiState.value.errorMessage)
     assertEquals("Marie", vm.uiState.value.currentUserName)
     assertEquals("M", vm.uiState.value.currentUserInitial)
     assertEquals(account.photoUrl, vm.uiState.value.currentUserPhotoUrl)
@@ -1525,7 +1525,7 @@ class TripsViewModelTest {
     val state = viewModel.uiState.value
 
     assertEquals(false, state.isLoading)
-    assertEquals(R.string.trips_load_error, state.errorMessage)
+    assertEquals(TripsMessage.LoadFailed, state.errorMessage)
   }
 
   @Test
@@ -1537,7 +1537,7 @@ class TripsViewModelTest {
         )
 
     assertThrows(IllegalArgumentException::class.java) {
-      factory.create(OtherViewModel::class.java)
+      factory.create(OtherViewModel::class, CreationExtras.Empty)
     }
   }
 

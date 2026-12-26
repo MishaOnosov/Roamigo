@@ -10,40 +10,6 @@
     <string name="discard_changes_confirm">Discard</string>
     <string name="discard_changes_keep_editing">Keep editing</string>
 
-    <string name="auth_tagline">Plan together. Travel together.</string>
-    <string name="auth_brand">roamigo</string>
-    <string name="auth_signing_in">Signing in with Google</string>
-    <string name="auth_heading">Decide together. Stay together.</string>
-    <string name="auth_benefit_plan_title">Plan with your friends</string>
-    <string name="auth_benefit_plan">One shared itinerary, edited together</string>
-    <string name="auth_benefit_vote_title">Decide together</string>
-    <string name="auth_benefit_vote">Live votes on where to go</string>
-    <string name="auth_benefit_find_title">Find each other</string>
-    <string name="auth_benefit_find">Share location only when you choose</string>
-    <string name="auth_google_sign_in">Continue with Google</string>
-    <string name="auth_sign_in_failed">Sign-in failed. Try again.</string>
-    <string name="auth_sign_in_cancelled">Sign-in cancelled</string>
-    <string name="auth_no_credentials">No Google credentials available. Try signing in again.</string>
-    <string name="auth_credentials_failed">Unable to access your Google account. Please try again.</string>
-    <string name="auth_network_error">We couldn’t sign you in with Google. Check your connection and try again.</string>
-    <string name="auth_invalid_credential">We couldn’t verify your Google sign-in. Please sign in again.</string>
-    <string name="auth_terms">By continuing you agree to the Terms and Privacy Policy.</string>
-    <string name="auth_error_title">Sign-in didn’t work</string>
-    <string name="auth_error_description">We couldn’t sign you in with Google. Check your connection and try again.</string>
-    <string name="auth_cancelled_description">No problem. Continue with Google when you’re ready.</string>
-    <string name="auth_try_again">Try again</string>
-    <string name="auth_lisbon" translatable="false">Lisbon</string>
-    <string name="auth_porto" translatable="false">Porto</string>
-    <string name="auth_barcelona" translatable="false">Barcelona</string>
-    <string name="auth_prague" translatable="false">Prague</string>
-    <string name="auth_rome" translatable="false">Rome</string>
-    <string name="auth_amsterdam" translatable="false">Amsterdam</string>
-    <string name="auth_belem" translatable="false">Belém Tower</string>
-    <string name="auth_market" translatable="false">Time Out Market</string>
-    <string name="auth_lx_factory" translatable="false">LX Factory</string>
-    <string name="auth_monte" translatable="false">Senhora do Monte</string>
-    <string name="auth_tram" translatable="false">Tram 28</string>
-    <string name="auth_bridge" translatable="false">Dom Luís I Bridge</string>
 
     <!-- Shared trip creation -->
     <string name="create_trip_back">Back</string>
@@ -124,37 +90,13 @@
 
 
     <!-- Trips Home -->
-    <string name="trips_title">Your trips</string>
-    <string name="trips_next_up">Next up</string>
     <string name="trip_overview_add_place">Add a place</string>
     <string name="trip_day_of">Day %1$d of %2$d in</string>
     <string name="trip_overview_next_stop">Next up, %1$s</string>
     <string name="trip_overview_nothing_ahead">Nothing planned next</string>
     <string name="trip_overview_nothing_ahead_detail">Open the plan to add a place.</string>
     <string name="trip_overview_vote_action">Vote (%1$d)</string>
-    <string name="trips_open_today">Open today</string>
-    <string name="trips_open_trip">Open trip</string>
-    <string name="trips_loading">Loading your trips…</string>
-    <string name="trips_other_trips">Other trips</string>
-    <string name="trips_no_other_trips">No other trips planned yet.</string>
-    <string name="trips_explored_view">View</string>
-    <!-- Members of the main trip beyond the initials shown, as in "+2". -->
-    <string name="trips_more_members">+%1$d</string>
-    <string name="trips_in_progress">In progress</string>
-    <string name="trips_starts_today">Starts today</string>
-    <plurals name="trips_starts_in_days">
-        <item quantity="one">Starts in %1$d day</item>
-        <item quantity="other">Starts in %1$d days</item>
-    </plurals>
-    <string name="trips_new_trip">New trip</string>
-    <string name="trips_retry">Retry</string>
-    <string name="trips_load_error">Unable to load trips.</string>
-    <string name="trips_refresh_error">Unable to refresh trips.</string>
-    <string name="trips_empty_title">No trips yet</string>
-    <string name="trips_empty">Plan your first trip with friends, or open an invite link a friend sent you.</string>
     <string name="trips_invite">Invite</string>
-    <string name="trips_confirmed">Confirmed</string>
-    <string name="trips_shared">Shared</string>
 
     <string name="trips_nav_trips">Trips</string>
     <string name="trips_nav_map">Map</string>
@@ -164,8 +106,6 @@
     <string name="trips_photos_no_trip">You have no current or upcoming trip. Photos of past trips are in your trip history.</string>
     <string name="trips_photos_choose_trip">Choose a trip to see its photos.</string>
 
-    <string name="trips_greeting">%1$s, %2$s</string>
-    <string name="trips_open_profile">Open profile</string>
 
     <plurals name="trips_duration_days">
         <item quantity="one">%d day</item>
@@ -292,7 +232,6 @@
         <item quantity="other">Completed trips: %1$d</item>
     </plurals>
 
-    <string name="trips_history">History</string>
     <string name="trip_history_load_error">Unable to load trip history.</string>
     <string name="trip_history_retry">Retry</string>
 
@@ -457,19 +396,6 @@
     <string name="create_trip_network_error">Could not connect. Check your connection and retry.</string>
     <string name="create_trip_unknown_error">Could not save your trip. Please retry.</string>
     <string name="create_trip_draft_restore_error">Your trip draft could not be restored. Please choose your destinations again.</string>
-
-    <!-- Permissions explainer -->
-    <string name="permissions_location_title">Location sharing</string>
-    <string name="permissions_location_description">Off until you turn it on, only trip members see it</string>
-    <string name="permissions_camera_title">Camera</string>
-    <string name="permissions_camera_description">Asked when you take a trip photo</string>
-    <string name="permissions_notifications_title">Notifications</string>
-    <string name="permissions_notifications_description">Asked when you turn on vote alerts</string>
-    <string name="permissions_members_title">Trip members only</string>
-    <string name="permissions_members_description">Only invited friends can see or edit a trip</string>
-    <string name="permissions_title">We ask only when needed</string>
-    <string name="permissions_description">No permissions up front. Roamigo asks in the moment, and you can review them any time in Settings.</string>
-    <string name="permissions_continue">Continue</string>
 
     <!-- Profile -->
     <string name="profile_title">Profile</string>
@@ -656,7 +582,6 @@
     <string name="join_not_allowed">This invitation cannot be used with your account. Ask for a new link.</string>
     <string name="join_full">This trip is full, so you cannot join it.</string>
     <string name="join_back">Back</string>
-    <string name="join_with_code">Join</string>
     <string name="join_code_title">Join with a code</string>
     <string name="join_code_hint">Paste the invitation link or code you received.</string>
     <string name="join_code_label">Link or code</string>
@@ -1195,11 +1120,6 @@
     <string name="weather_busy_title">The weather service is busy.</string>
     <string name="weather_busy_body">It was asked too often for now. Try again in a minute.</string>
     <string name="weather_retry">Retry</string>
-    <string name="weather_chip_today">Today</string>
-    <plurals name="weather_chip_description">
-        <item quantity="one">%1$s: %2$s, high of %3$d degree</item>
-        <item quantity="other">%1$s: %2$s, high of %3$d degrees</item>
-    </plurals>
 
     <string name="suggestion_trip_context">For %1$s</string>
     <string name="suggestion_name">Name (required)</string>

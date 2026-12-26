@@ -1,6 +1,5 @@
 package com.swent.roamigo.ui.trips.components
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,20 +18,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trips_confirmed
 import com.swent.roamigo.ui.trips.ActivityCardUiModel
+import org.jetbrains.compose.resources.stringResource
 
 /** Displays the next upcoming activity. */
 @Composable
-internal fun NextActivityCard(
+fun NextActivityCard(
     activity: ActivityCardUiModel,
-    @DrawableRes imageRes: Int?,
+    image: (@Composable (Modifier) -> Unit)?,
 ) {
   Surface(
       modifier = Modifier.fillMaxWidth().semantics { testTag = C.Tag.trips_next_activity_card },
@@ -45,7 +45,7 @@ internal fun NextActivityCard(
     ) {
       Box(modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))) {
         TripImage(
-            imageRes = imageRes,
+            image = image,
             modifier = Modifier.fillMaxSize(),
         )
       }
@@ -72,7 +72,7 @@ internal fun NextActivityCard(
       Spacer(modifier = Modifier.width(8.dp))
 
       StatusPill(
-          stringResource(R.string.trips_confirmed),
+          stringResource(Res.string.trips_confirmed),
           // The default would not stand out from this card, which has the same colour.
           containerColor = MaterialTheme.colorScheme.primaryContainer,
           contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
