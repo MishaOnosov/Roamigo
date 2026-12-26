@@ -57,6 +57,12 @@ behind `expect` declarations in `ui/trip` (back handling, image loading, date pa
 logging) or a parameter (opening directions). The Material icons the screens use are drawn from
 `TripIcons`, because `material-icons-extended` is an Android dependency.
 
+The activity forms, suggestion form, add places grid, day sorting and add sheet are shared too, with
+their text in `strings_activity.xml`. The shared `ActivityFormHost` and `SuggestionFormHost` take
+their place picker as a `FormPlacePicker`: the app passes the Mapbox picker from `ActivityFormRoute`
+and `SuggestionFormRoute`, and iOS passes a search of sample places until it has a map picker. The
+offline activity queue and its synchronisation stay in `app`.
+
 ### Dates and times
 
 Dates and times are `kotlinx-datetime` and `kotlin.time` types, so that code using them can live in

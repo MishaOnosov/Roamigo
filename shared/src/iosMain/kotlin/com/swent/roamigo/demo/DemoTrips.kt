@@ -4,6 +4,26 @@
 package com.swent.roamigo.demo
 
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.place.MAX_PLACE_RESULTS
+import com.swent.roamigo.model.place.MAX_POPULAR_PLACES
+import com.swent.roamigo.model.place.Place
+import com.swent.roamigo.model.place.PlaceCandidate
+import com.swent.roamigo.model.place.PlacePhoto
+import com.swent.roamigo.model.place.PlaceProximity
+import com.swent.roamigo.model.place.PlaceRepository
+import com.swent.roamigo.model.place.PlaceSearchException
+import com.swent.roamigo.model.place.PopularPlace
+import com.swent.roamigo.model.place.PopularPlaceRepository
+import com.swent.roamigo.model.trip.activity.ActivityCreationException
+import com.swent.roamigo.model.trip.activity.ActivitySnapshot
+import com.swent.roamigo.model.trip.activity.ActivitySnapshotSource
+import com.swent.roamigo.model.trip.activity.SuggestionVoteRepository
+import com.swent.roamigo.model.trip.activity.SuggestionWithVote
+import com.swent.roamigo.model.trip.activity.initialSuggestionVoteId
+import com.swent.roamigo.model.trip.activity.suggestionOptions
+import com.swent.roamigo.model.trip.voting.Vote
+import com.swent.roamigo.model.trip.voting.VoteRepository
+import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.toFirebaseTimestamp
 import com.swent.roamigo.model.trip.Activity
@@ -220,6 +240,16 @@ class DemoActivityRepository(private val store: DemoTripStore) : ActivityReposit
   override suspend fun getAcceptedActivity(tripId: String, activityId: String): Activity? =
       find(tripId, activityId)?.takeIf { it.activityType == ActivityType.ACCEPTED }
 
+  // Everything counts as server-confirmed, so suggestions show their vote outcome.
+  override fun observeActivitySnapshots(
+      tripId: String
+  ): Flow<TripReadResult<ActivitySnapshot>> =
+      observeActivities(tripId).map {
+        TripReadResult.ServerConfirmed(
+            ActivitySnapshot(it, ActivitySnapshotSource.SERVER_CONFIRMED)
+        )
+      }
+
   override fun observeActivities(tripId: String): Flow<List<Activity>> =
       store.activities
           .map { all ->
@@ -229,4 +259,118 @@ class DemoActivityRepository(private val store: DemoTripStore) : ActivityReposit
 
   private fun find(tripId: String, activityId: String): Activity? =
       store.activities.value.firstOrNull { it.tripId == tripId && it.uid == activityId }
+}
+
+/** Adds a suggestion to [store] together with its vote in [votes]. It checks no permissions. */
+class DemoSuggestionVoteRepository(
+    private val store: DemoTripStore,
+    private val votes: VoteRepository,
+) : SuggestionVoteRepository {
+  override suspend fun createSuggestionWithVote(
+      tripId: String,
+      suggestionId: String,
+      draft: ActivityDraft,
+      expectedAuthorId: String,
+  ): SuggestionWithVote {
+    val errors = draft.validate(startRequired = false)
+    if (errors.isNotEmpty()) throw ActivityCreationException.Validation(errors)
+    val voteId = initialSuggestionVoteId(suggestionId)
+    // Repeating a creation returns the stored pair, as the real repository does.
+    store.activities.value
+        .firstOrNull { it.tripId == tripId && it.uid == suggestionId }
+        ?.let { stored ->
+          return SuggestionWithVote(stored, checkNotNull(votes.getVote(tripId, voteId)))
+        }
+    val createdAt = Clock.System.now().toFirebaseTimestamp()
+    val activity =
+        draft
+            .toActivity(suggestionId, tripId, expectedAuthorId, createdAt, ActivityType.SUGGESTION)
+            .copy(linkedVoteId = voteId)
+    val vote =
+        Vote(
+            uid = voteId,
+            tripId = tripId,
+            question = activity.name,
+            options = suggestionOptions,
+            createdByUserId = expectedAuthorId,
+            status = VoteStatus.OPEN,
+            creationTime = createdAt,
+            closingTime = null,
+            winningOptionId = null,
+            suggestionId = suggestionId,
+        )
+    votes.createVote(vote)
+    store.activities.update { it + activity }
+    return SuggestionWithVote(activity, vote)
+  }
+}
+
+private class SamplePlace(val place: Place, val description: String)
+
+private fun sample(
+    city: TripLocation,
+    name: String,
+    description: String,
+    latitude: Double,
+    longitude: Double,
+) =
+    SamplePlace(
+        Place(name, city.name, latitude, longitude, city.countryCode),
+        "$description in ${city.name}",
+    )
+
+private val SamplePlaces =
+    listOf(
+        sample(Lisbon, "Belem Tower", "Tower", 38.6916, -9.2160),
+        sample(Lisbon, "Jeronimos Monastery", "Monument", 38.6979, -9.2068),
+        sample(Lisbon, "Gulbenkian Museum", "Art museum", 38.7372, -9.1540),
+        sample(Lisbon, "Time Out Market", "Food hall", 38.7068, -9.1459),
+        sample(Lisbon, "Eduardo VII Park", "Park", 38.7283, -9.1527),
+        sample(Lisbon, "Pink Street Bar", "Bar", 38.7067, -9.1430),
+        sample(Prague, "Charles Bridge", "Bridge", 50.0865, 14.4114),
+        sample(Prague, "Prague Castle", "Castle", 50.0909, 14.4005),
+        sample(Prague, "National Museum", "Museum", 50.0790, 14.4308),
+        sample(Prague, "Cafe Louvre", "Cafe", 50.0820, 14.4188),
+        sample(Prague, "Petrin Gardens", "Gardens", 50.0833, 14.3950),
+        sample(Rome, "Colosseum", "Monument", 41.8902, 12.4922),
+        sample(Rome, "Trevi Fountain", "Landmark", 41.9009, 12.4833),
+        sample(Rome, "Vatican Museums", "Museum", 41.9065, 12.4536),
+        sample(Rome, "Villa Borghese Gardens", "Gardens", 41.9142, 12.4922),
+        sample(Rome, "Testaccio Market", "Market", 41.8765, 12.4750),
+    )
+
+// A rough distance, only to list the nearer places first.
+private fun Place.distanceTo(point: PlaceProximity): Double =
+    (latitude - point.latitude) * (latitude - point.latitude) +
+        (longitude - point.longitude) * (longitude - point.longitude)
+
+/** Searches the sample places by name. An empty query lists them all. */
+class DemoActivityPlaceRepository : PlaceRepository {
+  override suspend fun searchPlaces(
+      query: String,
+      proximity: PlaceProximity?,
+      countryCodes: Set<String>,
+  ): List<PlaceCandidate> =
+      SamplePlaces.map { it.place }
+          .filter { it.name.contains(query.trim(), ignoreCase = true) }
+          .filter { countryCodes.isEmpty() || it.countryCode in countryCodes }
+          .sortedBy { place -> proximity?.let(place::distanceTo) ?: 0.0 }
+          .take(MAX_PLACE_RESULTS)
+          .map { PlaceCandidate(it.name, it.name, it.address) }
+
+  override suspend fun resolvePlace(candidate: PlaceCandidate): Place =
+      SamplePlaces.firstOrNull { it.place.name == candidate.id }?.place
+          ?: throw PlaceSearchException.InvalidPlace()
+}
+
+/** The sample places of a city, without photos. */
+class DemoActivityPopularPlaceRepository : PopularPlaceRepository {
+  override suspend fun popularPlaces(
+      city: String,
+      countryCode: String?,
+      near: PlaceProximity?,
+  ): List<PopularPlace> =
+      SamplePlaces.filter { it.place.address == city }
+          .take(MAX_POPULAR_PLACES)
+          .map { PopularPlace(it.place, PlacePhoto("", ""), it.description) }
 }

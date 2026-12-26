@@ -85,7 +85,7 @@ import org.jetbrains.compose.resources.stringResource
  * later take their repositories from here.
  */
 internal class IosDependencies {
-  private val tripStore = DemoTripStore()
+  val tripStore = DemoTripStore()
   val authRepository = DemoAuthRepository(initialUser = null)
   val tripRepository = DemoTripRepository(tripStore)
   val activityRepository = DemoActivityRepository(tripStore)
@@ -99,6 +99,7 @@ internal class IosDependencies {
   val photoRepository = DemoPhotoRepository()
   val accountDeletionService = DemoAccountDeletionService()
   val voteRepository = DemoVoteRepository()
+  val activityForms by lazy { IosActivityForms(this) }
 }
 
 /** The destinations of the iOS app. */
@@ -178,6 +179,7 @@ private fun IosNavHost(navController: NavHostController, dependencies: IosDepend
     }
     composable(IosRoute.TRIPS) { TripsHome(navController, dependencies) }
     tripScreens(navController, dependencies)
+    activityScreens(navController, dependencies)
 
     // Tabs and screens that are not ported yet: replace a placeholder with the real screen here.
     composable(IosRoute.MAP) { TabPlaceholder(navController, IosRoute.MAP) }
@@ -221,6 +223,7 @@ private fun NavGraphBuilder.tripScreens(
           onFriendsClick = { navController.openTab(IosRoute.FRIENDS) },
           onOpenVote = { navController.navigate("trip/$tripId/vote/$it") },
           onCreateVote = { navController.navigate("trip/$tripId/new_vote") },
+          onOpenForm = { navController.navigate(it) { launchSingleTop = true } },
       )
     }
   }
