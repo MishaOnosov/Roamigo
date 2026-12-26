@@ -1,7 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.friends
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,8 +10,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -28,8 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
@@ -37,10 +32,33 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.swent.roamigo.R
-import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.friends_count
+import com.swent.roamigo.shared.resources.friends_empty_description
+import com.swent.roamigo.shared.resources.friends_empty_title
+import com.swent.roamigo.shared.resources.friends_established_title
+import com.swent.roamigo.shared.resources.friends_incoming_title
+import com.swent.roamigo.shared.resources.friends_load_failed
+import com.swent.roamigo.shared.resources.friends_loading
+import com.swent.roamigo.shared.resources.friends_no_matches
+import com.swent.roamigo.shared.resources.friends_no_matches_loaded
+import com.swent.roamigo.shared.resources.friends_outgoing_title
+import com.swent.roamigo.shared.resources.friends_profiles_failed
+import com.swent.roamigo.shared.resources.friends_retry
+import com.swent.roamigo.shared.resources.friends_search
+import com.swent.roamigo.shared.resources.friends_search_loaded_only
+import com.swent.roamigo.shared.resources.friends_session_ended
+import com.swent.roamigo.shared.resources.friends_show_more
+import com.swent.roamigo.shared.resources.friends_show_more_loading
+import com.swent.roamigo.shared.resources.friends_title
+import com.swent.roamigo.shared.resources.friends_total_unavailable
+import com.swent.roamigo.shared.resources.ic_social_search
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 private val friendCountFontSize = 13.sp
 private val friendCountLineHeight = 18.sp
@@ -64,7 +82,7 @@ private fun FriendsHeader(friendCount: Int?, totalUnavailable: Boolean) {
       verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
   ) {
     Text(
-        text = stringResource(R.string.friends_title),
+        text = stringResource(Res.string.friends_title),
         style = MaterialTheme.typography.headlineLarge,
         fontWeight = FontWeight.Bold,
     )
@@ -73,9 +91,9 @@ private fun FriendsHeader(friendCount: Int?, totalUnavailable: Boolean) {
       Text(
           text =
               if (friendCount != null) {
-                pluralStringResource(R.plurals.friends_count, friendCount, friendCount)
+                pluralStringResource(Res.plurals.friends_count, friendCount, friendCount)
               } else {
-                stringResource(R.string.friends_total_unavailable)
+                stringResource(Res.string.friends_total_unavailable)
               },
           style =
               MaterialTheme.typography.bodySmall.copy(
@@ -105,7 +123,7 @@ internal fun FriendsList(
 ) {
   val filtered = uiState.matching(query)
   LazyColumn(
-      modifier = modifier.testTag(C.Tag.friends_list),
+      modifier = modifier.testTag(FriendsTestTags.friends_list),
       contentPadding =
           PaddingValues(
               top = Spacing.medium,
@@ -124,11 +142,11 @@ internal fun FriendsList(
       item(key = "search_scope") {
         Text(
             pluralStringResource(
-                R.plurals.friends_search_loaded_only,
+                Res.plurals.friends_search_loaded_only,
                 uiState.friends.size,
                 uiState.friends.size,
             ),
-            modifier = Modifier.testTag(C.Tag.friends_search_scope),
+            modifier = Modifier.testTag(FriendsTestTags.friends_search_scope),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -146,12 +164,12 @@ internal fun FriendsList(
         OutlinedButton(
             onClick = onShowMoreFriends,
             enabled = !uiState.isLoadingMoreFriends,
-            modifier = Modifier.fillMaxWidth().testTag(C.Tag.friends_show_more),
+            modifier = Modifier.fillMaxWidth().testTag(FriendsTestTags.friends_show_more),
         ) {
           Text(
               stringResource(
-                  if (uiState.isLoadingMoreFriends) R.string.friends_show_more_loading
-                  else R.string.friends_show_more
+                  if (uiState.isLoadingMoreFriends) Res.string.friends_show_more_loading
+                  else Res.string.friends_show_more
               )
           )
         }
@@ -162,8 +180,8 @@ internal fun FriendsList(
       item(key = "no_matches") {
         Text(
             stringResource(
-                if (uiState.hasMoreFriends) R.string.friends_no_matches_loaded
-                else R.string.friends_no_matches
+                if (uiState.hasMoreFriends) Res.string.friends_no_matches_loaded
+                else Res.string.friends_no_matches
             )
         )
       }
@@ -178,10 +196,10 @@ private fun LazyListScope.statusItems(
 ) {
   if (uiState.isLoading) {
     item(key = "loading") {
-      val loadingDescription = stringResource(R.string.friends_loading)
+      val loadingDescription = stringResource(Res.string.friends_loading)
       LinearProgressIndicator(
           modifier =
-              Modifier.fillMaxWidth().testTag(C.Tag.friends_loading).semantics {
+              Modifier.fillMaxWidth().testTag(FriendsTestTags.friends_loading).semantics {
                 contentDescription = loadingDescription
               },
       )
@@ -192,16 +210,16 @@ private fun LazyListScope.statusItems(
       Text(
           stringResource(
               when (error) {
-                FriendsLoadError.RELATIONSHIPS -> R.string.friends_load_failed
-                FriendsLoadError.PROFILES -> R.string.friends_profiles_failed
-                FriendsLoadError.SESSION -> R.string.friends_session_ended
+                FriendsLoadError.RELATIONSHIPS -> Res.string.friends_load_failed
+                FriendsLoadError.PROFILES -> Res.string.friends_profiles_failed
+                FriendsLoadError.SESSION -> Res.string.friends_session_ended
               }
           ),
-          modifier = Modifier.testTag(C.Tag.friends_load_error),
+          modifier = Modifier.testTag(FriendsTestTags.friends_load_error),
       )
       if (error != FriendsLoadError.SESSION) {
-        TextButton(onClick = onRetry, modifier = Modifier.testTag(C.Tag.friends_retry)) {
-          Text(stringResource(R.string.friends_retry))
+        TextButton(onClick = onRetry, modifier = Modifier.testTag(FriendsTestTags.friends_retry)) {
+          Text(stringResource(Res.string.friends_retry))
         }
       }
     }
@@ -226,7 +244,7 @@ private fun LazyListScope.incomingSection(
     onDeclineRequest: ((String) -> Unit)?,
 ) {
   if (requests.isNotEmpty()) {
-    item(key = "incoming_title") { RelationshipSectionTitle(R.string.friends_incoming_title) }
+    item(key = "incoming_title") { RelationshipSectionTitle(Res.string.friends_incoming_title) }
   }
   items(items = requests, key = { "incoming:${it.requestId}" }) { request ->
     IncomingRequestRow(
@@ -246,7 +264,7 @@ private fun LazyListScope.friendsSection(
     showTitle: Boolean,
 ) {
   if (friends.isNotEmpty() && showTitle) {
-    item(key = "friends_title") { RelationshipSectionTitle(R.string.friends_established_title) }
+    item(key = "friends_title") { RelationshipSectionTitle(Res.string.friends_established_title) }
   }
   items(items = friends, key = { friend -> "friend:${friend.userId}" }) { friend ->
     FriendRow(
@@ -266,7 +284,7 @@ private fun LazyListScope.outgoingSection(
     onCancelRequest: ((String) -> Unit)?,
 ) {
   if (requests.isNotEmpty()) {
-    item(key = "outgoing_title") { RelationshipSectionTitle(R.string.friends_outgoing_title) }
+    item(key = "outgoing_title") { RelationshipSectionTitle(Res.string.friends_outgoing_title) }
   }
 
   items(
@@ -288,17 +306,17 @@ private fun LazyListScope.outgoingSection(
 
 @Composable
 private fun FriendsSearch(query: String, onQueryChange: (String) -> Unit) {
-  val label = stringResource(R.string.friends_search)
+  val label = stringResource(Res.string.friends_search)
   TextField(
       value = query,
       onValueChange = onQueryChange,
-      modifier = Modifier.fillMaxWidth().testTag(C.Tag.friends_search),
+      modifier = Modifier.fillMaxWidth().testTag(FriendsTestTags.friends_search),
       singleLine = true,
       textStyle = MaterialTheme.typography.bodyLarge,
       label = { Text(label) },
       leadingIcon = {
         Icon(
-            imageVector = Icons.Outlined.Search,
+            imageVector = vectorResource(Res.drawable.ic_social_search),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(compactIconSize),
@@ -315,7 +333,7 @@ private fun FriendsSearch(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-private fun RelationshipSectionTitle(@StringRes title: Int) {
+private fun RelationshipSectionTitle(title: StringResource) {
   Text(
       stringResource(title),
       style = MaterialTheme.typography.titleSmall,
@@ -326,17 +344,17 @@ private fun RelationshipSectionTitle(@StringRes title: Int) {
 @Composable
 internal fun EmptyFriendsState(modifier: Modifier = Modifier) {
   Column(
-      modifier = modifier.fillMaxWidth().testTag(C.Tag.friends_empty_state),
+      modifier = modifier.fillMaxWidth().testTag(FriendsTestTags.friends_empty_state),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.Center,
   ) {
     Text(
-        text = stringResource(R.string.friends_empty_title),
+        text = stringResource(Res.string.friends_empty_title),
         style = MaterialTheme.typography.titleLarge,
     )
 
     Text(
-        text = stringResource(R.string.friends_empty_description),
+        text = stringResource(Res.string.friends_empty_description),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

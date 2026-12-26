@@ -1,7 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.authentication
 
-import android.util.Log
+import com.swent.roamigo.model.socialLogWarning
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -18,7 +18,7 @@ private const val TAG = "AccountObservation"
  * [defaultValue] when the account scope changes or an observer fails.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal fun <T> AuthRepository.observeForAccount(
+fun <T> AuthRepository.observeForAccount(
     defaultValue: T,
     requiredUserId: String? = null,
     observe: (String) -> Flow<T>,
@@ -39,11 +39,11 @@ internal fun <T> AuthRepository.observeForAccount(
             }
           }
               .catch { error ->
-                Log.w(TAG, "Account data observation failed", error)
+                socialLogWarning(TAG, "Account data observation failed", error)
                 emit(defaultValue)
               }
         }
         .catch { error ->
-          Log.w(TAG, "Auth state observation failed", error)
+          socialLogWarning(TAG, "Auth state observation failed", error)
           emit(defaultValue)
         }

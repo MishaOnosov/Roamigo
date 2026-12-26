@@ -1,6 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.resources
 
+import com.swent.roamigo.ui.friends.FriendsTestTags
 import kotlinx.datetime.LocalDate
 
 // Like R, but C
@@ -101,31 +102,31 @@ object C {
     const val trips_explored_world = "trips_explored_world"
     const val trips_profile_photo = "trips_profile_photo"
 
-    const val friends_screen = "friends_screen"
+    const val friends_screen = FriendsTestTags.friends_screen
     const val notifications_screen = "notifications_screen"
     const val notifications_list = "notifications_list"
     const val notifications_row_prefix = "notifications_row_"
     const val notifications_mark_read_prefix = "notifications_mark_read_"
-    const val friends_list = "friends_list"
-    const val friends_show_more = "friends_show_more"
-    const val friends_search_scope = "friends_search_scope"
-    const val friends_loading = "friends_loading"
-    const val friends_load_error = "friends_load_error"
-    const val friends_retry = "friends_retry"
-    const val friends_photo_prefix = "friends_photo_"
-    const val friends_incoming_request_prefix = "friends_incoming_request_"
-    const val friends_accept_prefix = "friends_accept_"
-    const val friends_decline_prefix = "friends_decline_"
-    const val friends_remove_prefix = "friends_remove_"
-    const val friends_action_error = "friends_action_error"
-    const val friends_friend_row = "friends_friend_row"
-    const val friends_pending_request_row = "friends_pending_request_row"
-    const val friends_cancel_request_prefix = "friends_cancel_request_"
-    const val friends_remove_confirm_dialog = "friends_remove_confirm_dialog"
-    const val friends_remove_confirm_action = "friends_remove_confirm_action"
-    const val friends_remove_dismiss_action = "friends_remove_dismiss_action"
-    const val friends_empty_state = "friends_empty_state"
-    const val friends_add_friend = "friends_add_friend"
+    const val friends_list = FriendsTestTags.friends_list
+    const val friends_show_more = FriendsTestTags.friends_show_more
+    const val friends_search_scope = FriendsTestTags.friends_search_scope
+    const val friends_loading = FriendsTestTags.friends_loading
+    const val friends_load_error = FriendsTestTags.friends_load_error
+    const val friends_retry = FriendsTestTags.friends_retry
+    const val friends_photo_prefix = FriendsTestTags.friends_photo_prefix
+    const val friends_incoming_request_prefix = FriendsTestTags.friends_incoming_request_prefix
+    const val friends_accept_prefix = FriendsTestTags.friends_accept_prefix
+    const val friends_decline_prefix = FriendsTestTags.friends_decline_prefix
+    const val friends_remove_prefix = FriendsTestTags.friends_remove_prefix
+    const val friends_action_error = FriendsTestTags.friends_action_error
+    const val friends_friend_row = FriendsTestTags.friends_friend_row
+    const val friends_pending_request_row = FriendsTestTags.friends_pending_request_row
+    const val friends_cancel_request_prefix = FriendsTestTags.friends_cancel_request_prefix
+    const val friends_remove_confirm_dialog = FriendsTestTags.friends_remove_confirm_dialog
+    const val friends_remove_confirm_action = FriendsTestTags.friends_remove_confirm_action
+    const val friends_remove_dismiss_action = FriendsTestTags.friends_remove_dismiss_action
+    const val friends_empty_state = FriendsTestTags.friends_empty_state
+    const val friends_add_friend = FriendsTestTags.friends_add_friend
     const val trip_overview_members = "trip_overview_members"
     const val trip_overview_invite = "trip_overview_invite"
     const val trip_overview_places = "trip_overview_places"
@@ -177,17 +178,18 @@ object C {
     const val trip_members_removing = "trip_members_removing"
     const val create_trip_discard_confirm = "create_trip_discard_confirm"
     const val vote_discard_confirm = "vote_discard_confirm"
-    const val friends_search = "friends_search"
-    const val friends_search_back = "friends_search_back"
-    const val friends_directory_query = "friends_directory_query"
-    const val friends_directory_results = "friends_directory_results"
-    const val friends_directory_loading = "friends_directory_loading"
-    const val friends_directory_retry = "friends_directory_retry"
-    const val friends_directory_relationship_retry = "friends_directory_relationship_retry"
-    const val friends_directory_send_prefix = "friends_directory_send_"
-    const val friends_directory_user_prefix = "friends_directory_user_"
-    const val friends_directory_send_error = "friends_directory_send_error"
-    const val friends_directory_dismiss_error = "friends_directory_dismiss_error"
+    const val friends_search = FriendsTestTags.friends_search
+    const val friends_search_back = FriendsTestTags.friends_search_back
+    const val friends_directory_query = FriendsTestTags.friends_directory_query
+    const val friends_directory_results = FriendsTestTags.friends_directory_results
+    const val friends_directory_loading = FriendsTestTags.friends_directory_loading
+    const val friends_directory_retry = FriendsTestTags.friends_directory_retry
+    const val friends_directory_relationship_retry =
+        FriendsTestTags.friends_directory_relationship_retry
+    const val friends_directory_send_prefix = FriendsTestTags.friends_directory_send_prefix
+    const val friends_directory_user_prefix = FriendsTestTags.friends_directory_user_prefix
+    const val friends_directory_send_error = FriendsTestTags.friends_directory_send_error
+    const val friends_directory_dismiss_error = FriendsTestTags.friends_directory_dismiss_error
     const val profile_log_out_confirm = "profile_screen_log_out_confirm"
     const val profile_delete_account = "profile_screen_delete_account"
     const val delete_account_screen = "delete_account_screen"
@@ -197,9 +199,9 @@ object C {
     const val delete_account_confirm = "delete_account_confirm"
     const val delete_account_progress = "delete_account_progress"
     const val delete_account_error = "delete_account_error"
-    const val friends_avatar_prefix = "friends_avatar_"
-    const val friends_view_map_prefix = "friends_view_map_"
-    const val friends_shared_trip_prefix = "friends_shared_trip_"
+    const val friends_avatar_prefix = FriendsTestTags.friends_avatar_prefix
+    const val friends_view_map_prefix = FriendsTestTags.friends_view_map_prefix
+    const val friends_shared_trip_prefix = FriendsTestTags.friends_shared_trip_prefix
 
     const val trip_history_screen = "trip_history_screen"
     const val trip_history_card_prefix = "trip_history_card_"

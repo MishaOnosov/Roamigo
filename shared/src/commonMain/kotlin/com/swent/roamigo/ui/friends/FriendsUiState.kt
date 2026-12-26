@@ -95,7 +95,7 @@ internal val FriendsUiState.hasRelationships: Boolean
   get() = friends.isNotEmpty() || incomingRequests.isNotEmpty() || outgoingRequests.isNotEmpty()
 
 /** Missing profiles retain their rows; unavailable travel statistics are left absent. */
-internal fun FriendsState.toUiState(
+fun FriendsState.toUiState(
     currentUserId: String,
     unknownTraveler: String,
 ): FriendsUiState =
@@ -162,7 +162,7 @@ data class SharedTrip(val name: String, val timing: SharedTripTiming)
  * way today, else the latest that started, else the next to start. A friend with no shared trip has
  * no entry.
  */
-internal fun sharedTrips(
+fun sharedTrips(
     trips: List<Trip>,
     friendIds: Set<String>,
     today: LocalDate,

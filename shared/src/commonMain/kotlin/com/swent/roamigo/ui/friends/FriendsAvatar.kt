@@ -21,8 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
-import com.swent.roamigo.resources.C
+import com.swent.roamigo.ui.image.RemoteImage
 import com.swent.roamigo.ui.theme.FriendAvatarBlue
 import com.swent.roamigo.ui.theme.FriendAvatarGreen
 import com.swent.roamigo.ui.theme.FriendAvatarRose
@@ -40,7 +39,7 @@ private val friendAvatarColors = listOf(FriendAvatarBlue, FriendAvatarRose, Frie
  * [compact] opts into Friends-list styling; other callers retain the original avatar appearance.
  */
 @Composable
-internal fun InitialAvatar(
+fun InitialAvatar(
     displayName: String,
     userId: String,
     profilePictureUrl: String? = null,
@@ -63,7 +62,7 @@ internal fun InitialAvatar(
                   shape = CircleShape,
               )
               .then(border)
-              .testTag(C.Tag.friends_avatar_prefix + userId),
+              .testTag(FriendsTestTags.friends_avatar_prefix + userId),
       contentAlignment = Alignment.Center,
   ) {
     Text(
@@ -78,13 +77,13 @@ internal fun InitialAvatar(
         color = Paper,
     )
     if (profilePictureUrl != null) {
-      AsyncImage(
-          model = profilePictureUrl,
+      RemoteImage(
+          url = profilePictureUrl,
           contentDescription = null,
           modifier =
               Modifier.matchParentSize()
                   .clip(CircleShape)
-                  .testTag(C.Tag.friends_photo_prefix + userId),
+                  .testTag(FriendsTestTags.friends_photo_prefix + userId),
           contentScale = ContentScale.Crop,
       )
     }

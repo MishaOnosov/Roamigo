@@ -1,7 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.friends
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -30,16 +29,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
-import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.friends_accept_failed
+import com.swent.roamigo.shared.resources.friends_add_friend
+import com.swent.roamigo.shared.resources.friends_cancel_request_conflict
+import com.swent.roamigo.shared.resources.friends_cancel_request_failed
+import com.swent.roamigo.shared.resources.friends_cancel_request_network
+import com.swent.roamigo.shared.resources.friends_cancel_request_permission
+import com.swent.roamigo.shared.resources.friends_decline_failed
+import com.swent.roamigo.shared.resources.friends_remove
+import com.swent.roamigo.shared.resources.friends_remove_confirm_cancel
+import com.swent.roamigo.shared.resources.friends_remove_confirm_message
+import com.swent.roamigo.shared.resources.friends_remove_confirm_title
+import com.swent.roamigo.shared.resources.friends_remove_failed
+import com.swent.roamigo.shared.resources.friends_remove_unknown_message
+import com.swent.roamigo.shared.resources.friends_unknown_traveler
 import com.swent.roamigo.ui.components.AppBottomBar
 import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 private val addFriendMinimumHeight = 50.dp
 private val addFriendVerticalPadding = 15.dp
@@ -94,7 +106,7 @@ fun FriendsScreen(
       pendingRemoval = null
     }
   }
-  val activity = LocalActivity.current
+  val isChangingConfigurations = rememberIsChangingConfigurations()
   val snackbarHostState = remember { SnackbarHostState() }
   val actionFailure = uiState.actionFailure
   val currentOnDismissActionFailure by rememberUpdatedState(onDismissActionFailure)
@@ -102,17 +114,18 @@ fun FriendsScreen(
     val actionMessage =
         stringResource(
             when (actionFailure.action) {
-              FriendsAction.ACCEPT -> R.string.friends_accept_failed
-              FriendsAction.DECLINE -> R.string.friends_decline_failed
+              FriendsAction.ACCEPT -> Res.string.friends_accept_failed
+              FriendsAction.DECLINE -> Res.string.friends_decline_failed
               FriendsAction.CANCEL ->
                   when (actionFailure.reason) {
-                    FriendsActionFailureReason.NETWORK -> R.string.friends_cancel_request_network
-                    FriendsActionFailureReason.CONFLICT -> R.string.friends_cancel_request_conflict
+                    FriendsActionFailureReason.NETWORK -> Res.string.friends_cancel_request_network
+                    FriendsActionFailureReason.CONFLICT ->
+                        Res.string.friends_cancel_request_conflict
                     FriendsActionFailureReason.PERMISSION ->
-                        R.string.friends_cancel_request_permission
-                    FriendsActionFailureReason.OTHER -> R.string.friends_cancel_request_failed
+                        Res.string.friends_cancel_request_permission
+                    FriendsActionFailureReason.OTHER -> Res.string.friends_cancel_request_failed
                   }
-              FriendsAction.REMOVE -> R.string.friends_remove_failed
+              FriendsAction.REMOVE -> Res.string.friends_remove_failed
             }
         )
     LaunchedEffect(actionFailure) {
@@ -124,7 +137,7 @@ fun FriendsScreen(
         )
       } finally {
         // Recreation retains the ViewModel, so the next screen must still show this failure.
-        if (activity?.isChangingConfigurations != true) {
+        if (!isChangingConfigurations()) {
           currentOnDismissActionFailure(actionFailure)
         }
       }
@@ -133,18 +146,18 @@ fun FriendsScreen(
   if (confirmableFriend != null) {
     AlertDialog(
         onDismissRequest = { pendingRemoval = null },
-        modifier = Modifier.testTag(C.Tag.friends_remove_confirm_dialog),
-        title = { Text(stringResource(R.string.friends_remove_confirm_title)) },
+        modifier = Modifier.testTag(FriendsTestTags.friends_remove_confirm_dialog),
+        title = { Text(stringResource(Res.string.friends_remove_confirm_title)) },
         text = {
-          val unknown = stringResource(R.string.friends_unknown_traveler)
+          val unknown = stringResource(Res.string.friends_unknown_traveler)
 
           Text(
               text =
                   if (confirmableFriend.displayName == unknown) {
-                    stringResource(R.string.friends_remove_unknown_message)
+                    stringResource(Res.string.friends_remove_unknown_message)
                   } else {
                     stringResource(
-                        R.string.friends_remove_confirm_message,
+                        Res.string.friends_remove_confirm_message,
                         confirmableFriend.displayName,
                     )
                   }
@@ -160,26 +173,26 @@ fun FriendsScreen(
                   onRemoveFriend?.invoke(target)
                 }
               },
-              modifier = Modifier.testTag(C.Tag.friends_remove_confirm_action),
+              modifier = Modifier.testTag(FriendsTestTags.friends_remove_confirm_action),
           ) {
-            Text(stringResource(R.string.friends_remove))
+            Text(stringResource(Res.string.friends_remove))
           }
         },
         dismissButton = {
           TextButton(
               onClick = { pendingRemoval = null },
-              modifier = Modifier.testTag(C.Tag.friends_remove_dismiss_action),
+              modifier = Modifier.testTag(FriendsTestTags.friends_remove_dismiss_action),
           ) {
-            Text(stringResource(R.string.friends_remove_confirm_cancel))
+            Text(stringResource(Res.string.friends_remove_confirm_cancel))
           }
         },
     )
   }
 
   Scaffold(
-      modifier = modifier.fillMaxSize().testTag(C.Tag.friends_screen),
+      modifier = modifier.fillMaxSize().testTag(FriendsTestTags.friends_screen),
       snackbarHost = {
-        SnackbarHost(snackbarHostState, Modifier.testTag(C.Tag.friends_action_error))
+        SnackbarHost(snackbarHostState, Modifier.testTag(FriendsTestTags.friends_action_error))
       },
       bottomBar = {
         AppBottomBar(
@@ -244,7 +257,7 @@ fun FriendsScreen(
               Modifier.fillMaxWidth()
                   .padding(bottom = Spacing.large)
                   .heightIn(min = addFriendMinimumHeight)
-                  .testTag(C.Tag.friends_add_friend)
+                  .testTag(FriendsTestTags.friends_add_friend)
                   .markNotImplemented(onAddFriendClick),
           shape = MaterialTheme.shapes.small,
           contentPadding =
@@ -253,7 +266,7 @@ fun FriendsScreen(
                   vertical = addFriendVerticalPadding,
               ),
       ) {
-        Text(stringResource(R.string.friends_add_friend))
+        Text(stringResource(Res.string.friends_add_friend))
       }
     }
   }

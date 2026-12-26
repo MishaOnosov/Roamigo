@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /** Exposes whether the signed-in account has pending incoming friend requests. */
-internal class PendingFriendRequestsViewModel(
+class PendingFriendRequestsViewModel(
     authRepository: AuthRepository,
     friendRepository: FriendRepository,
 ) : ViewModel() {
