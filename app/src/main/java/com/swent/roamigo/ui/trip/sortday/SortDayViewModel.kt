@@ -6,9 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.swent.roamigo.model.atZone
 import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.toDomainInstant
+import com.swent.roamigo.model.toLocalDateTime
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.DaySorter
@@ -18,10 +18,6 @@ import com.swent.roamigo.model.trip.WalkingDaySorter
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.ActivitySnapshot
 import com.swent.roamigo.model.trip.activity.toDraft
-import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +26,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 
 /** One activity of the proposed order: its new [time], and [was] when that differs. */
 data class SortRow(
@@ -75,7 +76,7 @@ class SortDayViewModel(
     private val activityRepository: ActivityRepository,
     private val sorter: DaySorter = WalkingDaySorter(),
     private val placePhotos: PlacePhotoRepository? = null,
-    private val zone: ZoneId = ZoneId.systemDefault(),
+    private val zone: TimeZone = TimeZone.currentSystemDefault(),
 ) : ViewModel() {
   private val _uiState = MutableStateFlow<SortDayUiState>(SortDayUiState.Loading)
   val uiState: StateFlow<SortDayUiState> = _uiState.asStateFlow()
@@ -122,10 +123,9 @@ class SortDayViewModel(
         snapshot.activities
             .filter { it.activityType == ActivityType.ACCEPTED }
             .mapNotNull { activity ->
-              val start = activity.startTime?.atZone(zone) ?: return@mapNotNull null
-              if (start.toLocalDate() != day) return@mapNotNull null
-              activity to
-                  DayStop(activity.uid, activity.name, activity.location, start.toLocalTime())
+              val start = activity.startTime?.toLocalDateTime(zone) ?: return@mapNotNull null
+              if (start.date != day) return@mapNotNull null
+              activity to DayStop(activity.uid, activity.name, activity.location, start.time)
             }
     activities = stops.associate { it.first.uid to it.first }
     val before = stops.associate { it.second.id to it.second.start }
@@ -200,10 +200,10 @@ class SortDayViewModel(
   // Only the times differ from the original, so another member's other edits are kept.
   private suspend fun move(activity: Activity, time: LocalTime) {
     val original = activity.toDraft()
-    val start = day.atTime(time).atZone(zone).toInstant()
+    val start = day.atTime(time).toInstant(zone)
     val length =
         activity.endTime?.let { end ->
-          activity.startTime?.let { Duration.between(it.toDomainInstant(), end.toDomainInstant()) }
+          activity.startTime?.let { (end.toDomainInstant() - it.toDomainInstant()) }
         }
     val draft = original.copy(startTime = start, endTime = length?.let { start + it })
     activityRepository.updateActivity(

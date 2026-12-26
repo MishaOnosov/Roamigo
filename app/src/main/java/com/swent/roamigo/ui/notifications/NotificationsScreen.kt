@@ -54,11 +54,12 @@ import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.notification.Notification
 import com.swent.roamigo.model.notification.NotificationEvent
+import com.swent.roamigo.model.time.DateFormatter
+import com.swent.roamigo.model.time.DateStyle
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.Spacing
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 private val backButtonSize = 48.dp
 private val backChevronSize = 24.dp
@@ -77,14 +78,12 @@ internal fun NotificationsScreen(
     onOpenNotification: (Notification) -> Unit,
     onMarkAsRead: (String) -> Unit,
     modifier: Modifier = Modifier,
-    zoneId: ZoneId = ZoneId.systemDefault(),
+    zoneId: TimeZone = TimeZone.currentSystemDefault(),
 ) {
   val locale = LocalConfiguration.current.locales[0]
   val timestamps =
       remember(locale, zoneId) {
-        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-            .withLocale(locale)
-            .withZone(zoneId)
+        DateFormatter.ofLocalizedDateTime(DateStyle.MEDIUM, DateStyle.SHORT, locale)
       }
   val loadingLabel = stringResource(R.string.notifications_loading)
 
@@ -142,7 +141,7 @@ internal fun NotificationsScreen(
       items(uiState.notifications, key = { "notification/${it.uid}" }) { entry ->
         NotificationRow(
             entry = entry,
-            timestamp = timestamps.format(entry.createdAt),
+            timestamp = timestamps.format(entry.createdAt.toLocalDateTime(zoneId)),
             markingRead = entry.uid in uiState.markingReadIds,
             readFailed = entry.uid in uiState.failedReadIds,
             onOpen = { onOpenNotification(entry) },

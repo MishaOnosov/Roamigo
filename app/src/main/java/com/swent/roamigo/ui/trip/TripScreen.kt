@@ -67,6 +67,7 @@ import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.sync.TripSentWork
 import com.swent.roamigo.model.sync.TripSyncState
+import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.AppBottomBar
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
@@ -77,11 +78,10 @@ import com.swent.roamigo.ui.trip.components.EndedTripBanner
 import com.swent.roamigo.ui.trip.components.TripMemberAvatars
 import com.swent.roamigo.ui.trip.components.TripSyncLine
 import com.swent.roamigo.ui.trips.components.PhotoTextColor
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
 
 /** What the header of a trip shows. */
 internal data class TripHeaderUiState(
@@ -123,7 +123,7 @@ internal fun TripScreen(
     syncState: TripSyncState?,
     lastConfirmedAt: Instant?,
     today: LocalDate,
-    zone: ZoneId,
+    zone: TimeZone,
     onBack: () -> Unit,
     onTabSelected: (TripSection) -> Unit,
     onPauseSharing: () -> Unit,
@@ -381,8 +381,8 @@ private fun TripHeader(
                 Text(
                     stringResource(
                         R.string.trip_day_of,
-                        ChronoUnit.DAYS.between(trip.startDate, today).toInt() + 1,
-                        ChronoUnit.DAYS.between(trip.startDate, trip.endDate).toInt() + 1,
+                        trip.startDate.daysUntil(today) + 1,
+                        trip.startDate.daysUntil(trip.endDate) + 1,
                     ),
                     style = MaterialTheme.typography.titleMedium,
                 )
@@ -501,7 +501,7 @@ private const val NARROW_WIDTH_DP = 360
 @Composable
 private fun TripDates(trip: TripHeaderUiState, modifier: Modifier) {
   val locale = LocalConfiguration.current.locales[0]
-  val formatter = DateTimeFormatter.ofPattern("EEE d MMM", locale)
+  val formatter = DateFormatter.ofPattern("EEE d MMM", locale)
   Text(
       "${formatter.format(trip.startDate)} – ${formatter.format(trip.endDate)}",
       modifier = modifier,

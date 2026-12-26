@@ -3,12 +3,12 @@ package com.swent.roamigo.ui.map
 
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.validCountryCodeOrNull
-import java.time.LocalDate
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlinx.datetime.LocalDate
 
 /** Where a trip stands, in the words the world map shows. */
 internal enum class TripStage {

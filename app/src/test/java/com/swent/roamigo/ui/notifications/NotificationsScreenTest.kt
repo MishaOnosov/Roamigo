@@ -25,9 +25,8 @@ import com.swent.roamigo.model.notification.Notification
 import com.swent.roamigo.model.notification.NotificationEvent
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -79,7 +78,7 @@ class NotificationsScreenTest {
   @Config(qualifiers = "en-rUS")
   @Test
   fun entriesDisplayTimestampsAndAccessibleReadStatesInOrder() {
-    show(zoneId = ZoneOffset.ofHours(-11)) { ready(vote, olderVote) }
+    show(zoneId = TimeZone.of("-11:00")) { ready(vote, olderVote) }
 
     val first = row(vote)
     val second = row(olderVote)
@@ -249,7 +248,7 @@ class NotificationsScreenTest {
       onRetry: () -> Unit = {},
       onOpen: (Notification) -> Unit = {},
       onMarkRead: (String) -> Unit = {},
-      zoneId: ZoneId = ZoneId.systemDefault(),
+      zoneId: TimeZone = TimeZone.currentSystemDefault(),
       state: () -> NotificationsUiState,
   ) {
     composeRule.setContent {

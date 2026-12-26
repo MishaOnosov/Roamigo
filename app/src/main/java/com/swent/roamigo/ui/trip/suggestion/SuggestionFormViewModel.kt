@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.swent.roamigo.model.authentication.AuthRepository
+import com.swent.roamigo.model.time.truncatedToMicros
 import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.activity.ActivityCreationException
@@ -24,10 +25,8 @@ import com.swent.roamigo.ui.trip.activity.proposedStart
 import com.swent.roamigo.ui.trip.activity.restoreDraft
 import com.swent.roamigo.ui.trip.activity.storeDraft
 import com.swent.roamigo.ui.trip.activity.toFormErrors
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 import java.util.UUID
+import kotlin.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
@@ -38,6 +37,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 
 /**
  * Binds a form instance to its opening account and any explicit read-only restriction.
@@ -52,7 +54,7 @@ internal class SuggestionFormSession(
     val readOnly: Boolean = false,
 )
 
-private fun SuggestionFields.draft(zone: ZoneId): ActivityDraft =
+private fun SuggestionFields.draft(zone: TimeZone): ActivityDraft =
     formDraft(name, description, place ?: NO_PLACE, proposedStart(date, time, zone))
 
 /**
@@ -64,8 +66,8 @@ internal class SuggestionFormViewModel(
     trip: ActivityFormTrip,
     private val savedState: SavedStateHandle,
     private val session: SuggestionFormSession,
-    private val zone: ZoneId = ZoneId.systemDefault(),
-    private val today: () -> LocalDate = { LocalDate.now(zone) },
+    private val zone: TimeZone = TimeZone.currentSystemDefault(),
+    private val today: () -> LocalDate = { Clock.System.todayIn(zone) },
 ) : ViewModel() {
   private val id =
       savedState.get<String>("id") ?: UUID.randomUUID().toString().also { savedState["id"] = it }
@@ -270,8 +272,8 @@ internal class SuggestionFormViewModel(
           activity.description == draft.description &&
           activity.location == draft.location &&
           activity.endTime == null &&
-          activity.startTime?.toDomainInstant()?.truncatedTo(ChronoUnit.MICROS) ==
-              draft.startTime?.truncatedTo(ChronoUnit.MICROS)
+          activity.startTime?.toDomainInstant()?.truncatedToMicros() ==
+              draft.startTime?.truncatedToMicros()
 
   private fun restore(trip: ActivityFormTrip): SuggestionFormUiState {
     // Early builds stored sign-in failures as terminal. Keep their draft and ID retryable.

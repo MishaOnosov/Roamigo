@@ -53,6 +53,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
+import com.swent.roamigo.model.time.currentDay
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.ui.components.PhotoCreditsDialogTestTags
@@ -65,8 +66,8 @@ import com.swent.roamigo.ui.trip.creation.components.TripPhoto
 import com.swent.roamigo.ui.trip.creation.components.TripReadyCard
 import com.swent.roamigo.ui.trip.creation.components.TripmateInvitationsCard
 import com.swent.roamigo.ui.trip.creation.components.glass
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import kotlin.time.Duration.Companion.days
+import kotlinx.datetime.daysUntil
 
 /** Test tags of the trip-ready screen. */
 internal object TripReadyTestTags {
@@ -234,7 +235,7 @@ private fun TripReadySuccessContent(
   val durationText =
       pluralStringResource(R.plurals.trips_duration_days, state.days.toInt(), state.days)
   val dates = tripDateRange(state.startDate, state.endDate, withWeekday = false)
-  val daysToGo = ChronoUnit.DAYS.between(LocalDate.now(), state.startDate).toInt()
+  val daysToGo = currentDay().daysUntil(state.startDate)
   val invite = onInviteClick.takeIf { state.canInvite }
   LightStatusBarContent()
 

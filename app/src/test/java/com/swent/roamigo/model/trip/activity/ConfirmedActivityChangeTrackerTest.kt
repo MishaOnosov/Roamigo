@@ -4,7 +4,7 @@ package com.swent.roamigo.model.trip.activity
 import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.trip.Activity
-import java.time.Instant
+import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

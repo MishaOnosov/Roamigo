@@ -16,15 +16,18 @@ import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.destination.MAX_DESTINATION_RESULTS
 import com.swent.roamigo.model.destination.MIN_DESTINATION_QUERY_LENGTH
 import com.swent.roamigo.model.destination.PopularDestinations
+import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.isBefore
+import com.swent.roamigo.model.time.minusMonths
+import com.swent.roamigo.model.time.plusMonths
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.TripCreationException
 import com.swent.roamigo.model.trip.TripDraft
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.validCountryCodeOrNull
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.ZoneId
 import java.util.UUID
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -37,6 +40,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.todayIn
+import kotlinx.datetime.yearMonth
 
 /**
  * Everything the trip-creation flow shows: the destination search, the dates, the friends to invite
@@ -53,7 +62,7 @@ data class CreateTripUiState(
     val destinationIdsWithoutPhoto: Set<String> = emptySet(),
     /** Cities offered before the user types anything. */
     val popularDestinations: List<Destination> = PopularDestinations.all,
-    val visibleMonth: YearMonth = YearMonth.now(),
+    val visibleMonth: YearMonth = currentDay().yearMonth,
     /** `null` until the user picks it: no date is chosen for them. */
     val startDate: LocalDate? = null,
     /** Set together with [startDate]; equal to it while the end is still being picked. */
@@ -77,7 +86,7 @@ data class CreateTripUiState(
   val tripNights: Long
     get() =
         if (startDate == null || endDate == null) 0
-        else endDate.toEpochDay() - startDate.toEpochDay()
+        else endDate.toEpochDays() - startDate.toEpochDays()
 
   /** Whether a results list, a message or the progress of a search is shown. */
   val isSearchingDestinations: Boolean
@@ -92,7 +101,7 @@ data class CreateTripUiState(
         startDate != null &&
             endDate != null &&
             !isSelectingEndDate &&
-            !startDate.isBefore(LocalDate.now()) &&
+            !startDate.isBefore(currentDay()) &&
             !endDate.isBefore(startDate)
 
   val canCreateTrip: Boolean
@@ -118,7 +127,7 @@ enum class DestinationSearchStatus {
 /** Holds the draft shared by the steps of the trip-creation flow. */
 class CreateTripViewModel(
     private val repository: TripRepository,
-    private val zoneId: ZoneId = ZoneId.systemDefault(),
+    private val zoneId: TimeZone = TimeZone.currentSystemDefault(),
     private val destinationRepository: DestinationRepository,
     private val requestDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val savedStateHandle: SavedStateHandle,
@@ -132,14 +141,16 @@ class CreateTripViewModel(
   // Keep the submitted draft separate from subsequent edits so retries retain the right ID.
   private var submittedDraft: TripDraft? = submissionId?.let {
     val submittedZone = runCatching {
-      ZoneId.of(savedStateHandle.get<String>(CreateTripSavedStateKeys.SUBMISSION_ZONE) ?: zoneId.id)
+      TimeZone.of(
+          savedStateHandle.get<String>(CreateTripSavedStateKeys.SUBMISSION_ZONE) ?: zoneId.id
+      )
     }
         .getOrDefault(zoneId)
     _uiState.value.toTripDraft(submittedZone)
   }
 
   private fun restoreDraft(): CreateTripUiState =
-      when (val saved = savedStateHandle.restoreTripDraft(LocalDate.now(zoneId))) {
+      when (val saved = savedStateHandle.restoreTripDraft(Clock.System.todayIn(zoneId))) {
         SavedTripDraft.None -> {
           // A submission saved without its draft cannot be matched to one, so it is dropped.
           clearSubmission()
@@ -209,7 +220,7 @@ class CreateTripViewModel(
   }
 
   /** The trip described by this state, or `null` while its dates are not chosen. */
-  private fun CreateTripUiState.toTripDraft(zone: ZoneId): TripDraft? {
+  private fun CreateTripUiState.toTripDraft(zone: TimeZone): TripDraft? {
     val start = startDate ?: return null
     val end = endDate ?: return null
     return TripDraft(
@@ -224,8 +235,8 @@ class CreateTripViewModel(
                   destinationId = destination.stableId,
               )
             },
-        startDate = start.atStartOfDay(zone).toInstant(),
-        endDate = end.atStartOfDay(zone).toInstant(),
+        startDate = start.atStartOfDayIn(zone),
+        endDate = end.atStartOfDayIn(zone),
         flexibleDates = false,
         travelMode = TravelMode.GROUP,
         travelerCount = DEFAULT_GROUP_SIZE,
@@ -398,7 +409,7 @@ class CreateTripViewModel(
 
   /** Shows the previous month, never one before the current month. */
   fun showPreviousMonth() {
-    val currentMonth = YearMonth.now()
+    val currentMonth = currentDay().yearMonth
     edit { state ->
       if (state.visibleMonth.isAfter(currentMonth)) {
         state.copy(visibleMonth = state.visibleMonth.minusMonths(1))
@@ -415,7 +426,7 @@ class CreateTripViewModel(
 
   /** Chooses [date] as the start or the end of the trip; days in the past are ignored. */
   fun selectDate(date: LocalDate) {
-    if (date.isBefore(LocalDate.now())) return
+    if (date.isBefore(currentDay())) return
     edit { state ->
       when {
         !state.isSelectingEndDate || state.startDate == null ->
@@ -432,13 +443,13 @@ class CreateTripViewModel(
 
   /** Chooses both ends at once and shows the month of the first day; past ranges are ignored. */
   fun selectRange(start: LocalDate, end: LocalDate) {
-    if (start.isBefore(LocalDate.now()) || end.isBefore(start)) return
+    if (start.isBefore(currentDay()) || end.isBefore(start)) return
     edit {
       it.copy(
           startDate = start,
           endDate = end,
           isSelectingEndDate = false,
-          visibleMonth = YearMonth.from(start),
+          visibleMonth = start.yearMonth,
       )
     }
   }

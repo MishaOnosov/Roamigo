@@ -7,20 +7,25 @@ import com.swent.roamigo.model.MIN_LATITUDE
 import com.swent.roamigo.model.MIN_LONGITUDE
 import com.swent.roamigo.model.network.ROAMIGO_USER_AGENT
 import com.swent.roamigo.model.network.await
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
+import com.swent.roamigo.model.time.toLocalDate
 import java.io.IOException
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneOffset
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -37,7 +42,7 @@ import org.json.JSONObject
  */
 class OpenMeteoWeatherRepository(
     private val client: OkHttpClient = DEFAULT_CLIENT,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: ZonedClock = ZonedClock.systemDefaultZone(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : WeatherRepository {
 
@@ -51,9 +56,9 @@ class OpenMeteoWeatherRepository(
     require(latitude in MIN_LATITUDE..MAX_LATITUDE && longitude in MIN_LONGITUDE..MAX_LONGITUDE) {
       "Invalid coordinates: $latitude, $longitude"
     }
-    val fetchedAt = clock.instant()
-    val today = fetchedAt.atZone(clock.zone).toLocalDate()
-    val utcToday = fetchedAt.atZone(ZoneOffset.UTC).toLocalDate()
+    val fetchedAt = clock.now()
+    val today = fetchedAt.toLocalDate(clock.zone)
+    val utcToday = fetchedAt.toLocalDate(TimeZone.UTC)
     // The device and the destination can be a day apart, so ask for one day more on each side and
     // cut the answer to the destination's own window once its time zone is known.
     val margin = ForecastWindow.DESTINATION_DATE_MARGIN_DAYS
@@ -89,13 +94,8 @@ class OpenMeteoWeatherRepository(
       BigDecimal(degrees).setScale(COORDINATE_DECIMALS, RoundingMode.HALF_UP).toPlainString()
 
   private fun dateAt(instant: Instant, utcOffsetSeconds: Int): LocalDate =
-      LocalDateTime.ofInstant(
-              instant,
-              ZoneOffset.ofTotalSeconds(
-                  utcOffsetSeconds.coerceIn(-MAX_OFFSET_SECONDS, MAX_OFFSET_SECONDS)
-              ),
-          )
-          .toLocalDate()
+      (instant + utcOffsetSeconds.coerceIn(-MAX_OFFSET_SECONDS, MAX_OFFSET_SECONDS).seconds)
+          .toLocalDate(TimeZone.UTC)
 
   /** Tries once more after a short pause when the network or the provider failed for a moment. */
   private suspend fun read(request: Request): Answer {
@@ -183,7 +183,7 @@ class OpenMeteoWeatherRepository(
     val date =
         try {
           LocalDate.parse(times.optString(index))
-        } catch (_: java.time.format.DateTimeParseException) {
+        } catch (_: IllegalArgumentException) {
           return null
         }
     if (codes.isNull(index)) return null

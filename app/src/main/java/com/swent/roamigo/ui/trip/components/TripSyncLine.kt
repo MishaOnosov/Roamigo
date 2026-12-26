@@ -28,12 +28,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.sync.TripSyncState
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.Success
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import java.util.Date
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 // Material has no success role and the theme's Success token is too dark for text on dark surfaces.
 private val SuccessOnDark = Color(0xFF7CC4A0)
@@ -52,7 +53,7 @@ internal fun TripSyncLine(
     syncState: TripSyncState?,
     lastConfirmedAt: Instant?,
     today: LocalDate,
-    zone: ZoneId,
+    zone: TimeZone,
     modifier: Modifier = Modifier,
     singleLine: Boolean = false,
 ) {
@@ -172,11 +173,11 @@ private fun syncColor(state: TripSyncState?): Color {
 
 /** The time of [confirmed], with its date when it was not [today]. */
 @Composable
-private fun confirmedTime(confirmed: Instant, today: LocalDate, zone: ZoneId): String {
+private fun confirmedTime(confirmed: Instant, today: LocalDate, zone: TimeZone): String {
   val context = LocalContext.current
-  val date = Date.from(confirmed)
+  val date = Date(confirmed.toEpochMilliseconds())
   val time = DateFormat.getTimeFormat(context).format(date)
-  if (confirmed.atZone(zone).toLocalDate() == today) return time
+  if (confirmed.toLocalDate(zone) == today) return time
   return stringResource(
       R.string.trip_sync_date_and_time,
       DateFormat.getMediumDateFormat(context).format(date),

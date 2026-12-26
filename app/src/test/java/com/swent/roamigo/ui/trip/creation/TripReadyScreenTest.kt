@@ -11,14 +11,20 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.firebase.Timestamp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.*
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
 import com.swent.roamigo.ui.isNotImplemented
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.daysUntil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -33,22 +39,22 @@ class TripReadyScreenTest {
   @get:Rule val rule = createComposeRule()
 
   private fun trip(): Trip {
-    val start = LocalDate.of(2027, 1, 10).atStartOfDay(ZoneId.systemDefault()).toInstant()
-    val end = LocalDate.of(2027, 1, 17).atStartOfDay(ZoneId.systemDefault()).toInstant()
+    val start = LocalDate(2027, 1, 10).atStartOfDayIn(TimeZone.currentSystemDefault())
+    val end = LocalDate(2027, 1, 17).atStartOfDayIn(TimeZone.currentSystemDefault())
     return Trip(
         "trip",
         "Lisbon → Porto",
         null,
         listOf(TripLocation(1.0, 2.0, "Lisbon"), TripLocation(3.0, 4.0, "Porto")),
-        Timestamp(start.epochSecond, 0),
-        Timestamp(end.epochSecond, 0),
+        Timestamp(start.epochSeconds, 0),
+        Timestamp(end.epochSeconds, 0),
         false,
         TravelMode.SOLO,
         1,
         "owner",
         listOf("owner"),
         TripStatus.PLANNED,
-        Timestamp(start.epochSecond, 0),
+        Timestamp(start.epochSeconds, 0),
     )
   }
 
@@ -56,13 +62,13 @@ class TripReadyScreenTest {
       trip: Trip,
       canInvite: Boolean = true,
   ): TripReadyState.Ready {
-    val start = trip.startDate.toLocalDate(ZoneId.systemDefault())
-    val end = trip.endDate.toLocalDate(ZoneId.systemDefault())
+    val start = trip.startDate.toLocalDate(TimeZone.currentSystemDefault())
+    val end = trip.endDate.toLocalDate(TimeZone.currentSystemDefault())
     return TripReadyState.Ready(
         trip,
         start,
         end,
-        java.time.temporal.ChronoUnit.DAYS.between(start, end) + 1,
+        start.daysUntil(end) + 1L,
         canInvite = canInvite,
     )
   }
@@ -96,7 +102,7 @@ class TripReadyScreenTest {
 
   @Test
   fun countdownCountsDaysAndSaysWhenTheTripStartsOrIsUnderWay() {
-    val today = LocalDate.now()
+    val today = currentDay()
     fun starting(date: LocalDate): TripReadyState.Ready =
         ready(trip()).copy(startDate = date, endDate = date.plusDays(1))
     val state = mutableStateOf(starting(today.plusDays(5)))

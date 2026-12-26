@@ -1,7 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.trip.inviting
 
-import java.time.Instant
+import kotlin.time.Instant
 
 /** A preview of an invitation to a trip, for tests; override only what the test is about. */
 fun samplePreview(

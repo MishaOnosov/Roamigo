@@ -3,7 +3,7 @@ package com.swent.roamigo.model.trip
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

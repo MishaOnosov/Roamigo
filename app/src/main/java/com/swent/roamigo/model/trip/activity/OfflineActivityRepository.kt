@@ -2,6 +2,7 @@
 package com.swent.roamigo.model.trip.activity
 
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.Trip
@@ -10,9 +11,8 @@ import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.map
 import com.swent.roamigo.model.trip.validDocumentId
 import java.io.IOException
-import java.time.Clock
-import java.time.Instant
 import java.util.UUID
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
@@ -32,7 +32,7 @@ internal class OfflineActivityRepository(
     private val connectivity: ConnectivityRepository,
     private val currentUserId: () -> String?,
     private val scheduleSync: suspend (String) -> Unit,
-    private val clock: Clock = Clock.systemUTC(),
+    private val clock: ZonedClock = ZonedClock.systemUTC(),
 ) : ActivityRepository by remote {
 
   override suspend fun createActivity(
@@ -59,7 +59,7 @@ internal class OfflineActivityRepository(
             ?: run {
               val errors = draft.validate(startRequired = true)
               if (errors.isNotEmpty()) throw ActivityCreationException.Validation(errors)
-              queue.enqueue(QueuedActivityCreation(key, draft, clock.instant()))
+              queue.enqueue(QueuedActivityCreation(key, draft, clock.now()))
             }
     requireOwner(userId)
     when (saved.status) {
@@ -112,7 +112,7 @@ internal class OfflineActivityRepository(
     val changes = waitingChanges(key)
     val held = changes.lastOrNull { it.change is ActivityChange.Removal }
     val deadline = (held?.change as? ActivityChange.Removal)?.deadline
-    if (deadline != null && clock.instant() < deadline) return scheduleSync(userId)
+    if (deadline != null && clock.now() < deadline) return scheduleSync(userId)
     val earlierWork = changes.any { it != held } || waitingCreation(key)
     if (!earlierWork && connectivity.isOnline.first()) {
       try {
@@ -137,7 +137,7 @@ internal class OfflineActivityRepository(
       queue.enqueueChange(
           key,
           UUID.randomUUID().toString(),
-          ActivityChange.Removal(name, clock.instant()),
+          ActivityChange.Removal(name, clock.now()),
       )
     }
     scheduleSync(userId)
@@ -177,7 +177,7 @@ internal class OfflineActivityRepository(
   override suspend fun undoRemoval(tripId: String, activityId: String): Boolean {
     val userId = currentUserId() ?: return false
     val key = QueuedActivityKey(userId, validDocumentId(tripId), validDocumentId(activityId))
-    return queue.undoRemoval(key, clock::instant)
+    return queue.undoRemoval(key, clock::now)
   }
 
   override fun observeHeldRemovals(): Flow<List<HeldActivityRemoval>> =

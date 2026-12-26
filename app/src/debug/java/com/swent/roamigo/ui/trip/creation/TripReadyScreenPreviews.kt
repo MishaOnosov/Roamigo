@@ -5,12 +5,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripStatus
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.Instant
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
 
 @Preview(name = "Trip ready", showBackground = true, widthDp = 390, heightDp = 844)
 @Preview(name = "Trip ready landscape", showBackground = true, widthDp = 800, heightDp = 360)
@@ -38,8 +39,8 @@ private fun TripReadyPreview() {
         state =
             TripReadyState.Ready(
                 trip,
-                Instant.ofEpochSecond(1791763200).atZone(ZoneId.systemDefault()).toLocalDate(),
-                Instant.ofEpochSecond(1791763200).atZone(ZoneId.systemDefault()).toLocalDate(),
+                Instant.fromEpochSeconds(1791763200).toLocalDate(TimeZone.currentSystemDefault()),
+                Instant.fromEpochSeconds(1791763200).toLocalDate(TimeZone.currentSystemDefault()),
                 1,
                 canInvite = true,
             ),

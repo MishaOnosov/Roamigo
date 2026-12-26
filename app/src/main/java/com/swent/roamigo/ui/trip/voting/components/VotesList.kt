@@ -32,7 +32,7 @@ import com.swent.roamigo.ui.trip.voting.VotesSyncState
 import com.swent.roamigo.ui.trip.voting.VotesUiState
 import com.swent.roamigo.ui.trip.voting.allowsVoteAction
 import com.swent.roamigo.ui.trip.voting.confirmedTie
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
 
 /** The list of the votes and suggestions of a trip. */
 @Composable
@@ -48,7 +48,7 @@ fun VotesList(
     highlightedVoteId: String? = null,
     extraBottomPadding: Dp = 0.dp,
     authorNames: Map<String, String> = emptyMap(),
-    zone: ZoneId = ZoneId.systemDefault(),
+    zone: TimeZone = TimeZone.currentSystemDefault(),
     onRetryActivities: () -> Unit = {},
     readOnly: Boolean = false,
     memberIds: Set<String>? = null,

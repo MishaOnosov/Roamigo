@@ -65,7 +65,10 @@ import com.swent.roamigo.ui.components.rememberTimeFormatter
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.grouping.CategoryFilterChips
 import com.swent.roamigo.ui.trip.grouping.labelRes
-import java.time.LocalDate
+import kotlin.time.Duration.Companion.days
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toJavaLocalTime
 
 /** Test tags of [AddPlacesScreen]. */
 internal object AddPlacesTestTags {
@@ -136,17 +139,20 @@ internal fun AddPlacesScreen(
                   )
                 }
                 Text(
-                    stringResource(R.string.add_places_title, dayFormatter.format(state.day)),
+                    stringResource(
+                        R.string.add_places_title,
+                        dayFormatter.format(state.day.toJavaLocalDate()),
+                    ),
                     Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineSmall,
                 )
               }
               LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
-                items(state.days, key = { it.toEpochDay() }) { day ->
+                items(state.days, key = { it.toEpochDays() }) { day ->
                   FilterChip(
                       selected = day == state.day,
                       onClick = { onDaySelected(day) },
-                      label = { Text(dayFormatter.format(day)) },
+                      label = { Text(dayFormatter.format(day.toJavaLocalDate())) },
                       modifier = Modifier.testTag(AddPlacesTestTags.day(day)),
                   )
                 }
@@ -197,8 +203,8 @@ internal fun AddPlacesScreen(
                           stringResource(
                               if (it.status == PickStatus.ADDED) R.string.add_places_added_at
                               else R.string.add_places_picked_at,
-                              dayFormatter.format(it.day),
-                              timeFormatter.format(it.time),
+                              dayFormatter.format(it.day.toJavaLocalDate()),
+                              timeFormatter.format(it.time.toJavaLocalTime()),
                           )
                         } ?: tile.detail,
                     photoUrl = tile.photoUrl,
@@ -228,7 +234,7 @@ internal fun AddPlacesScreen(
                         stringResource(
                             if (pick.status == PickStatus.FAILED) R.string.add_places_not_added
                             else R.string.add_places_change_time,
-                            timeFormatter.format(pick.time),
+                            timeFormatter.format(pick.time.toJavaLocalTime()),
                         ),
                         color =
                             if (pick.status == PickStatus.FAILED) MaterialTheme.colorScheme.error

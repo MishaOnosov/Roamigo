@@ -1,12 +1,14 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.trip.activity
 
+import com.swent.roamigo.model.Timestamp
 import com.swent.roamigo.model.toDomainInstant
+import com.swent.roamigo.model.toFirebaseTimestamp
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.TripReadResult
 import com.swent.roamigo.model.trip.TripRepository
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -250,7 +252,7 @@ enum class ActivitySyncFailure {
 }
 
 /** The details of this activity, as a draft an edit starts from. */
-internal fun Activity.toDraft(): ActivityDraft =
+fun Activity.toDraft(): ActivityDraft =
     ActivityDraft(
         name,
         description,
@@ -263,7 +265,7 @@ internal fun Activity.toDraft(): ActivityDraft =
  * Applies the fields of [draft] that differ from [original] onto [current], or all of them without
  * an [original].
  */
-internal fun patch(current: ActivityDraft, draft: ActivityDraft, original: ActivityDraft?) =
+fun patch(current: ActivityDraft, draft: ActivityDraft, original: ActivityDraft?) =
     if (original == null) draft
     else
         ActivityDraft(
@@ -282,14 +284,14 @@ internal fun patch(current: ActivityDraft, draft: ActivityDraft, original: Activ
  * Returns this activity if [authorId] created it and it is of [type]; otherwise throws, since the
  * document cannot be the one that was asked for.
  */
-internal fun Activity.requireCreationMatch(authorId: String, type: ActivityType): Activity {
+fun Activity.requireCreationMatch(authorId: String, type: ActivityType): Activity {
   if (createdByUserId != authorId) throw ActivityCreationException.PermissionDenied()
   if (activityType != type) throw ActivityCreationException.TypeConflict(type, activityType)
   return this
 }
 
 /** Returns this activity with the details of [draft], keeping its type, author and creation. */
-internal fun Activity.withDetailsOf(draft: ActivityDraft): Activity {
+fun Activity.withDetailsOf(draft: ActivityDraft): Activity {
   if (activityType != ActivityType.ACCEPTED) {
     throw ActivityChangeException.NotAccepted(activityType)
   }
@@ -300,3 +302,24 @@ internal fun Activity.withDetailsOf(draft: ActivityDraft): Activity {
       .toActivity(uid, tripId, createdByUserId, creationTime, activityType)
       .copy(linkedVoteId = linkedVoteId)
 }
+
+/** The activity this draft describes, created by [authorId] at [createdAt]. */
+fun ActivityDraft.toActivity(
+    activityId: String,
+    tripId: String,
+    authorId: String,
+    createdAt: Timestamp,
+    type: ActivityType = ActivityType.ACCEPTED,
+): Activity =
+    Activity(
+        uid = activityId,
+        tripId = tripId,
+        activityType = type,
+        name = name,
+        description = description,
+        location = location,
+        startTime = startTime?.toFirebaseTimestamp(),
+        endTime = endTime?.toFirebaseTimestamp(),
+        createdByUserId = authorId,
+        creationTime = createdAt,
+    )

@@ -18,12 +18,13 @@ import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.place.PlaceRepository
 import com.swent.roamigo.model.place.PopularPlaceRepository
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.ui.components.DiscardChangesDialog
 import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
 import com.swent.roamigo.ui.trip.activity.ActivityTimeDialog
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * Connects the grid for adding several places to its repositories.

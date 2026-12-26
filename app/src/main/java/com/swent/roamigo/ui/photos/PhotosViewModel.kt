@@ -16,8 +16,6 @@ import com.swent.roamigo.model.photo.PhotoTooLargeException
 import com.swent.roamigo.model.photo.PhotoUploadStatus
 import com.swent.roamigo.model.photo.TripPhoto
 import java.io.File
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
@@ -37,6 +35,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /**
  * Takes photos for one trip or adds them from the gallery, shows the ones waiting to be uploaded,
@@ -64,7 +64,7 @@ class PhotosViewModel(
     private val currentUserId: String? = null,
     private val savedStateHandle: SavedStateHandle,
     private val clock: () -> Long = System::currentTimeMillis,
-    private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) : ViewModel() {
 
   private data class Local(
@@ -92,7 +92,9 @@ class PhotosViewModel(
   )
 
   private val local =
-      MutableStateFlow(Local(day = savedStateHandle.get<Long>(DAY_KEY)?.let(LocalDate::ofEpochDay)))
+      MutableStateFlow(
+          Local(day = savedStateHandle.get<Long>(DAY_KEY)?.let(LocalDate::fromEpochDays))
+      )
   private val gallery = MutableStateFlow(Gallery())
   private var galleryJob: Job? = null
   private val waiting = MutableStateFlow(Waiting())
@@ -186,7 +188,7 @@ class PhotosViewModel(
 
   /** Shows only the photos taken on [day], or all of them when it is null. */
   fun onDaySelected(day: LocalDate?) {
-    savedStateHandle[DAY_KEY] = day?.toEpochDay()
+    savedStateHandle[DAY_KEY] = day?.toEpochDays()
     local.update { it.copy(day = day) }
   }
 

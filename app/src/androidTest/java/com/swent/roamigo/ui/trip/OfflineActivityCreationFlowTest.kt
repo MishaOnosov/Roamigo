@@ -27,6 +27,7 @@ import com.swent.roamigo.model.authentication.FakeAuthRepository
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.photo.FakePhotoRepository
 import com.swent.roamigo.model.place.FakePlaceRepository
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
@@ -47,14 +48,16 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormRoute
 import com.swent.roamigo.ui.trip.activity.ActivityFormTestTags
 import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
 import com.swent.roamigo.ui.trip.activity.ActivityFormViewModel
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
 import java.util.Date
 import java.util.UUID
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.todayIn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -67,10 +70,10 @@ class OfflineActivityCreationFlowTest {
 
   @Test
   fun choosingASavedPlaceAndSavingOfflineAddsAnActivityToThePlan() {
-    val zone = ZoneId.systemDefault()
-    val day = LocalDate.now(zone)
-    val timestamp = Timestamp(Date.from(day.atStartOfDay(zone).toInstant()))
-    val end = Timestamp(Date.from(day.plusDays(2).atStartOfDay(zone).toInstant()))
+    val zone = TimeZone.currentSystemDefault()
+    val day = Clock.System.todayIn(zone)
+    val timestamp = Timestamp(Date(day.atStartOfDayIn(zone).toEpochMilliseconds()))
+    val end = Timestamp(Date(day.plusDays(2).atStartOfDayIn(zone).toEpochMilliseconds()))
     val castle = TripLocation(38.71, -9.13, "Lisbon Castle", "PT")
     val trip =
         Trip(
@@ -124,7 +127,7 @@ class OfflineActivityCreationFlowTest {
       initializer {
         ActivityFormViewModel(activities, tripRepo, mode, formTrip, SavedStateHandle()).apply {
           updateName("Explore the castle")
-          updateTime(LocalTime.of(11, 30))
+          updateTime(LocalTime(11, 30))
         }
       }
     }

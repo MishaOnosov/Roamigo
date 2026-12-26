@@ -4,18 +4,17 @@ package com.swent.roamigo.ui.trip
 import com.swent.roamigo.ui.map.MemberDisplayInfo
 import com.swent.roamigo.ui.map.TripMapUiState
 import com.swent.roamigo.ui.trip.itinerary.TripLoadError
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TripSharedStateTest {
-  private val zurich = ZoneId.of("Europe/Zurich")
-  private val today = LocalDate.of(2026, 12, 15)
+  private val zurich = TimeZone.of("Europe/Zurich")
+  private val today = LocalDate(2026, 12, 15)
 
   @Test
   fun aTripStaysReadOnlyUntilItHasLoaded() {
@@ -34,7 +33,7 @@ class TripSharedStateTest {
     val end = Instant.parse("2026-12-14T23:30:00Z")
 
     assertFalse(isTripReadOnly(sharedStateTrip(end), fromHistory = false, today, zurich))
-    assertTrue(isTripReadOnly(sharedStateTrip(end), fromHistory = false, today, ZoneOffset.UTC))
+    assertTrue(isTripReadOnly(sharedStateTrip(end), fromHistory = false, today, TimeZone.UTC))
   }
 
   @Test
@@ -58,8 +57,8 @@ class TripSharedStateTest {
         sharedStateTrip(memberIds = listOf("me", "friend", "friend"))
             .toHeader(mapOf("friend" to friend), zurich)
 
-    assertEquals(LocalDate.of(2026, 12, 11), header.startDate)
-    assertEquals(LocalDate.of(2026, 12, 20), header.endDate)
+    assertEquals(LocalDate(2026, 12, 11), header.startDate)
+    assertEquals(LocalDate(2026, 12, 20), header.endDate)
     assertEquals(2, header.memberCount)
     // A member whose profile has not loaded is counted but not shown.
     assertEquals(listOf(friend), header.members)

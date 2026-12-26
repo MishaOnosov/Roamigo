@@ -14,8 +14,8 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.LocalDate
-import java.time.LocalTime
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -27,11 +27,11 @@ import org.robolectric.annotation.Config
 class AddPlacesScreenTest {
   @get:Rule val composeRule = createComposeRule()
 
-  private val day = LocalDate.of(2027, 3, 1)
+  private val day = LocalDate(2027, 3, 1)
   private val tile =
       PlaceTile("popular:Louvre", "Louvre", location = TripLocation(48.86, 2.33, "Louvre"))
   private val pick =
-      PlacePick(tile.id, "id", tile.location!!, day, LocalTime.of(9, 0), status = PickStatus.FAILED)
+      PlacePick(tile.id, "id", tile.location!!, day, LocalTime(9, 0), status = PickStatus.FAILED)
 
   private fun show(state: AddPlacesUiState, edited: MutableList<PlacePick> = mutableListOf()) {
     composeRule.setContent {

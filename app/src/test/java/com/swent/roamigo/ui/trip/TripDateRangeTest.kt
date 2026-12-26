@@ -1,8 +1,9 @@
 // Implemented with assistance from OpenAI Codex.
 package com.swent.roamigo.ui.trip
 
-import java.time.LocalDate
+import com.swent.roamigo.model.time.DateFormatter
 import java.util.Locale
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -12,8 +13,8 @@ class TripDateRangeTest {
     assertEquals(
         "12 – 19 Oct",
         formatTripDateRange(
-            LocalDate.of(2026, 10, 12),
-            LocalDate.of(2026, 10, 19),
+            LocalDate(2026, 10, 12),
+            LocalDate(2026, 10, 19),
             Locale.ENGLISH,
         ),
     )
@@ -24,8 +25,8 @@ class TripDateRangeTest {
     assertEquals(
         "30 Oct – 2 Nov",
         formatTripDateRange(
-            LocalDate.of(2026, 10, 30),
-            LocalDate.of(2026, 11, 2),
+            LocalDate(2026, 10, 30),
+            LocalDate(2026, 11, 2),
             Locale.ENGLISH,
         ),
     )
@@ -36,8 +37,8 @@ class TripDateRangeTest {
     assertEquals(
         "30 Dec 2026 – 2 Jan 2027",
         formatTripDateRange(
-            LocalDate.of(2026, 12, 30),
-            LocalDate.of(2027, 1, 2),
+            LocalDate(2026, 12, 30),
+            LocalDate(2027, 1, 2),
             Locale.ENGLISH,
         ),
     )
@@ -45,9 +46,9 @@ class TripDateRangeTest {
 
   @Test
   fun monthNamesFollowTheDisplayLocale() {
-    val start = LocalDate.of(2026, 10, 12)
-    val end = LocalDate.of(2026, 10, 19)
-    val month = end.format(java.time.format.DateTimeFormatter.ofPattern("MMM", Locale.FRENCH))
+    val start = LocalDate(2026, 10, 12)
+    val end = LocalDate(2026, 10, 19)
+    val month = DateFormatter.ofPattern("MMM", Locale.FRENCH).format(end)
     assertEquals("12 – 19 $month", formatTripDateRange(start, end, Locale.FRENCH))
   }
 }

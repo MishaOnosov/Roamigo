@@ -3,7 +3,8 @@ package com.swent.roamigo.ui.notifications
 
 import com.swent.roamigo.model.notification.Notification
 import com.swent.roamigo.model.notification.NotificationEvent
-import java.time.Instant
+import com.swent.roamigo.model.time.EPOCH
+import kotlin.time.Instant
 
 internal fun notificationFixture(
     uid: String,

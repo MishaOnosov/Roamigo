@@ -3,13 +3,14 @@ package com.swent.roamigo.model.trip
 
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.hasValidCoordinates
-import java.time.LocalTime
+import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlinx.datetime.LocalTime
 
 /** An activity of one day, as far as ordering the day is concerned. */
 data class DayStop(
@@ -74,7 +75,7 @@ class WalkingDaySorter : DaySorter {
     return meals.any { slot >= it.start && slot <= it.endInclusive }
   }
 
-  private val ANY_TIME = listOf(LocalTime.MIN..LocalTime.MAX)
+  private val ANY_TIME = listOf(LocalTime(0, 0)..LocalTime(23, 59, 59, 999_999_999))
 
   // The meals a stop can stand for, or null when its name is not about eating.
   private fun mealsOf(stop: DayStop): List<ClosedRange<LocalTime>>? =
@@ -146,12 +147,12 @@ class WalkingDaySorter : DaySorter {
   /** The great-circle distance in metres, or zero when a place has no usable coordinates. */
   private fun meters(from: TripLocation, to: TripLocation): Double {
     if (!from.hasValidCoordinates() || !to.hasValidCoordinates()) return 0.0
-    val latitudeDelta = Math.toRadians(to.latitude - from.latitude)
-    val longitudeDelta = Math.toRadians(to.longitude - from.longitude)
+    val latitudeDelta = (to.latitude - from.latitude) * (PI / 180)
+    val longitudeDelta = (to.longitude - from.longitude) * (PI / 180)
     val haversine =
         sin(latitudeDelta / 2).pow(2) +
-            cos(Math.toRadians(from.latitude)) *
-                cos(Math.toRadians(to.latitude)) *
+            cos(from.latitude * (PI / 180)) *
+                cos(to.latitude * (PI / 180)) *
                 sin(longitudeDelta / 2).pow(2)
     return 2 * EARTH_RADIUS_METERS * asin(sqrt(min(1.0, haversine)))
   }
@@ -160,9 +161,9 @@ class WalkingDaySorter : DaySorter {
     const val MAX_EXHAUSTIVE = 9
     const val WORTH_METERS = 100.0
     const val EARTH_RADIUS_METERS = 6_371_000.0
-    val BREAKFAST = LocalTime.of(7, 0)..LocalTime.of(10, 30)
-    val LUNCH = LocalTime.of(11, 30)..LocalTime.of(14, 30)
-    val DINNER = LocalTime.of(18, 0)..LocalTime.of(22, 0)
+    val BREAKFAST = LocalTime(7, 0)..LocalTime(10, 30)
+    val LUNCH = LocalTime(11, 30)..LocalTime(14, 30)
+    val DINNER = LocalTime(18, 0)..LocalTime(22, 0)
 
     fun words(pattern: String) = Regex("\\b($pattern)\\b", RegexOption.IGNORE_CASE)
 

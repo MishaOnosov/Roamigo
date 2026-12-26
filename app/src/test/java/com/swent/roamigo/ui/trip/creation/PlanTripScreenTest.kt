@@ -43,6 +43,8 @@ import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.destination.FakeDestinationRepository
 import com.swent.roamigo.model.destination.PopularDestinations
 import com.swent.roamigo.model.friends.FakeFriendRepository
+import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.TripCreationException
 import com.swent.roamigo.model.users.FakeUserRepository
@@ -55,7 +57,6 @@ import com.swent.roamigo.ui.trip.creation.components.DestinationCardTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationScreenTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationSearchBarTestTags
 import com.swent.roamigo.ui.trip.creation.components.SelectedDestinationsTestTags
-import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
@@ -428,7 +429,7 @@ class PlanTripScreenTest {
     var signIns = 0
     var starts = 0
     showScreen(onSignIn = { signIns++ }, onStartPlanning = { starts++ }) {
-      val day = LocalDate.now().plusDays(1)
+      val day = currentDay().plusDays(1)
       CreateTripUiState(
           selectedDestinations = listOf(lisbon),
           startDate = day,
@@ -481,7 +482,7 @@ class PlanTripScreenTest {
 
   @Test
   fun datesFieldShowsTheRangeAndAsksForAMissingEndDate() {
-    val start = LocalDate.now().plusDays(1)
+    val start = currentDay().plusDays(1)
     val lisbon = destination("lisbon-pt", "Lisbon", "Portugal", "PT", 2267057)
     var state by
         mutableStateOf(

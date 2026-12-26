@@ -3,6 +3,8 @@ package com.swent.roamigo.ui.trip.suggestion
 
 import androidx.lifecycle.SavedStateHandle
 import com.swent.roamigo.R
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.ui.trip.activity.ActivityFormError
 import com.swent.roamigo.ui.trip.activity.ActivityFormField
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.day
@@ -10,7 +12,7 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.place
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.trip
 import com.swent.roamigo.ui.trip.activity.restoreDraft
 import com.swent.roamigo.ui.trip.activity.storeDraft
-import java.time.LocalTime
+import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -22,7 +24,7 @@ class SuggestionFormFoundationTest {
   fun absentDraftAndSavedUnscheduledOrPartialDraftsRestoreSeparately() {
     assertNull(SavedStateHandle().restoreDraft())
     val draft = SuggestionFields(name = "Market", place = place.copy(countryCode = "PT"))
-    for (fields in listOf(draft, draft.copy(date = day), draft.copy(time = LocalTime.NOON))) {
+    for (fields in listOf(draft, draft.copy(date = day), draft.copy(time = LocalTime(12, 0)))) {
       val handle = SavedStateHandle()
       handle.storeDraft(fields)
       val restored = SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) })

@@ -22,6 +22,8 @@ import com.swent.roamigo.model.authentication.FakeAuthRepository
 import com.swent.roamigo.model.destination.sampleDestinationRepository
 import com.swent.roamigo.model.friends.FakeFriendRepository
 import com.swent.roamigo.model.location.FakeLocationRepository
+import com.swent.roamigo.model.time.minusSeconds
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
@@ -37,7 +39,8 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.creation.TripReadyTestTags
-import java.time.Instant
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -68,10 +71,10 @@ class RoamigoAppInvitationTest {
           initiallySignedIn = true,
       )
   // The app reads the real clock, so the trip must be running now.
-  private val now = Instant.now()
+  private val now = Clock.System.now()
   private lateinit var navController: NavHostController
 
-  private fun timestamp(instant: Instant) = Timestamp(instant.epochSecond, 0)
+  private fun timestamp(instant: Instant) = Timestamp(instant.epochSeconds, 0)
 
   private val trip =
       Trip(

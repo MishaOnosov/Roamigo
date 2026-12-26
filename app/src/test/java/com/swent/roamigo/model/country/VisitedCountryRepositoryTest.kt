@@ -3,26 +3,26 @@ package com.swent.roamigo.model.country
 
 import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.minusSeconds
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripStatus
 import java.io.IOException
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.Test
 
 class VisitedCountryRepositoryTest {
   private val clock =
-      Clock.fixed(
+      ZonedClock.fixed(
           Instant.parse("2026-10-26T12:00:00Z"),
-          ZoneOffset.UTC,
+          TimeZone.UTC,
       )
 
   @Test
@@ -93,7 +93,7 @@ class VisitedCountryRepositoryTest {
         VisitedCountryRepository(
             repository,
             storedResolver(),
-            clock.withZone(ZoneId.of("Asia/Tokyo")),
+            ZonedClock.fixed(clock.now(), TimeZone.of("Asia/Tokyo")),
         )
 
     assertEquals(mapOf("PT" to 1), utc.visitCounts())
@@ -286,5 +286,6 @@ class VisitedCountryRepositoryTest {
     )
   }
 
-  private fun timestamp(instant: Instant) = Timestamp(instant.epochSecond, instant.nano)
+  private fun timestamp(instant: Instant) =
+      Timestamp(instant.epochSeconds, instant.nanosecondsOfSecond)
 }

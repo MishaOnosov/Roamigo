@@ -29,6 +29,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.firebase.Timestamp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.minusSeconds
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.FakeTripRepository
@@ -43,9 +46,8 @@ import com.swent.roamigo.model.users.User
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.isNotImplemented
 import com.swent.roamigo.ui.trips.components.OtherTripCard
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -69,7 +71,7 @@ class TripsScreenTest {
   @Test
   fun tripsRouteDisplaysRepositoryContentAndInviteAction() {
     val now = Instant.parse("2026-10-08T12:00:00Z")
-    val clock = Clock.fixed(now, ZoneOffset.UTC)
+    val clock = ZonedClock.fixed(now, TimeZone.UTC)
 
     val alex =
         User(
@@ -214,7 +216,7 @@ class TripsScreenTest {
                 ),
             userRepository = FakeUserRepository(currentUser = User("alex", "Alex", null)),
             onInviteTrip = onInviteTrip,
-            clock = Clock.fixed(inviteNow, ZoneOffset.UTC),
+            clock = ZonedClock.fixed(inviteNow, TimeZone.UTC),
         )
       }
     }
@@ -635,7 +637,7 @@ class TripsScreenTest {
         TripsRoute(
             repository,
             FakeUserRepository(User("alex", "Alex", null)),
-            clock = Clock.fixed(Instant.parse("2026-10-08T12:00:00Z"), ZoneOffset.UTC),
+            clock = ZonedClock.fixed(Instant.parse("2026-10-08T12:00:00Z"), TimeZone.UTC),
         )
       }
     }
@@ -699,7 +701,7 @@ class TripsScreenTest {
         TripsRoute(
             repository,
             FakeUserRepository(User("alex", "Alex", null)),
-            clock = Clock.fixed(Instant.parse("2026-10-08T12:00:00Z"), ZoneOffset.UTC),
+            clock = ZonedClock.fixed(Instant.parse("2026-10-08T12:00:00Z"), TimeZone.UTC),
         )
       }
     }
@@ -778,7 +780,7 @@ class TripsScreenTest {
 
   private fun timestamp(instant: Instant): Timestamp =
       Timestamp(
-          instant.epochSecond,
-          instant.nano,
+          instant.epochSeconds,
+          instant.nanosecondsOfSecond,
       )
 }

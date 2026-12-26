@@ -6,6 +6,9 @@ import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.place.PlacePhoto
 import com.swent.roamigo.model.place.PlacePhotoRepository
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.activity.ActivityChangeKind
@@ -25,12 +28,7 @@ import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.TripActivityState
 import java.io.IOException
-import java.time.Clock
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -48,6 +46,12 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -108,7 +112,7 @@ class ItineraryViewModelTest {
       photos: PlacePhotoRepository? = null,
       activities: ActivityRepository? = null,
   ) {
-    val clock = Clock.fixed(today.atTime(12, 0).atZone(ZONE).toInstant(), ZONE)
+    val clock = ZonedClock.fixed(today.atTime(12, 0).toInstant(ZONE), ZONE)
     viewModel = ItineraryViewModel(TRIP_ID, observation, votes, clock, hidden, photos, activities)
     subscribers.launch { viewModel.uiState.collect() }
     store.put("itinerary", viewModel)
@@ -418,7 +422,7 @@ class ItineraryViewModelTest {
         val state = ready()
         assertEquals(DAY_1, state.selectedDay)
         assertEquals(listOf("early", "late"), state.activities.map { it.id })
-        assertEquals(LocalTime.of(9, 30), state.activities.first().startTime)
+        assertEquals(LocalTime(9, 30), state.activities.first().startTime)
         assertEquals("Lisbon", state.activities.first().locationName)
       }
 
@@ -666,7 +670,7 @@ class ItineraryViewModelTest {
   fun groupsByLocalDayInTheClockZone() =
       runTest(dispatcher) {
         // 23:30 UTC on day 1 is already 00:30 on day 2 in Lisbon summer time (UTC+1).
-        val lateUtc = DAY_1.atTime(23, 30).toInstant(ZoneOffset.UTC)
+        val lateUtc = DAY_1.atTime(23, 30).toInstant(TimeZone.UTC)
         observation.activities =
             listOf(sampleActivity("night", tripId = TRIP_ID, startTime = lateUtc))
         createViewModel()
@@ -675,7 +679,7 @@ class ItineraryViewModelTest {
         runCurrent()
 
         assertEquals(listOf("night"), ready().activities.map { it.id })
-        assertEquals(LocalTime.of(0, 30), ready().activities.single().startTime)
+        assertEquals(LocalTime(0, 30), ready().activities.single().startTime)
       }
 
   @Test
@@ -844,10 +848,10 @@ class ItineraryViewModelTest {
         observation.activities =
             observation.activities.map {
               if (it.uid == "open") {
-                val start = DAY_1.atTime(9, 0).toInstant(ZoneOffset.UTC)
+                val start = DAY_1.atTime(9, 0).toInstant(TimeZone.UTC)
                 it.copy(
                     activityType = ActivityType.ACCEPTED,
-                    startTime = Timestamp(start.epochSecond, start.nano),
+                    startTime = Timestamp(start.epochSeconds, start.nanosecondsOfSecond),
                 )
               } else it
             }
@@ -972,7 +976,7 @@ class ItineraryViewModelTest {
       id: String,
       start: LocalDateTime,
       type: ActivityType = ActivityType.ACCEPTED,
-  ) = sampleActivity(id, tripId = TRIP_ID, startTime = start.atZone(ZONE).toInstant(), type = type)
+  ) = sampleActivity(id, tripId = TRIP_ID, startTime = start.toInstant(ZONE), type = type)
 
   /** A suggestion and its initial vote, built exactly as suggestion creation stores them. */
   private fun suggestionPair(id: String) =
@@ -1022,8 +1026,8 @@ class ItineraryViewModelTest {
   private companion object {
     const val TRIP_ID = "trip"
     const val CYCLE_TIMEOUT_MILLIS = 10_000L
-    val ZONE: ZoneId = ZoneId.of("Europe/Lisbon")
-    val DAY_1: LocalDate = LocalDate.of(2026, 7, 11)
+    val ZONE: TimeZone = TimeZone.of("Europe/Lisbon")
+    val DAY_1: LocalDate = LocalDate(2026, 7, 11)
     val DAY_2: LocalDate = DAY_1.plusDays(1)
   }
 }

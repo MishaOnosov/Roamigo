@@ -34,11 +34,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.TripLocation
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneOffset
+import com.swent.roamigo.model.time.toLocalDate
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 
 /** A time picker opened on an activity without a time starts at this hour. */
 private const val DEFAULT_PICKER_HOUR = 9
@@ -89,15 +94,14 @@ internal fun ActivityDateDialog(
     modifier: Modifier = Modifier,
 ) {
   // The Material date picker works with midnight UTC for each day.
-  val pickerState =
-      rememberDatePickerState(date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+  val pickerState = rememberDatePickerState(date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds())
   DatePickerDialog(
       onDismissRequest = onDismiss,
       confirmButton = {
         TextButton(
             onClick = {
               pickerState.selectedDateMillis?.let {
-                onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
+                onPick(Instant.fromEpochMilliseconds(it).toLocalDate(TimeZone.UTC))
               }
               onDismiss()
             },
@@ -156,7 +160,7 @@ internal fun ActivityTimeDialog(
       confirmButton = {
         TextButton(
             onClick = {
-              onPick(LocalTime.of(pickerState.hour, pickerState.minute))
+              onPick(LocalTime(pickerState.hour, pickerState.minute))
               onDismiss()
             }
         ) {
@@ -175,10 +179,10 @@ internal fun ActivityTimeDialog(
 }
 
 /** A custom duration picker without a duration starts at one hour. */
-private val DEFAULT_CUSTOM_DURATION: Duration = Duration.ofHours(1)
+private val DEFAULT_CUSTOM_DURATION: Duration = 1.hours
 
 /** The longest duration the time input can show: 23 h 59. */
-private val MAX_CUSTOM_DURATION: Duration = Duration.ofDays(1).minusMinutes(1)
+private val MAX_CUSTOM_DURATION: Duration = 1.days - 1.minutes
 
 /**
  * Lets the user type how long the activity lasts, in hours and minutes, starting on [duration] or
@@ -205,7 +209,7 @@ internal fun ActivityDurationDialog(
           initialMinute = initialMinutes,
           is24Hour = true,
       )
-  val picked = Duration.ofHours(pickerState.hour.toLong()).plusMinutes(pickerState.minute.toLong())
+  val picked = pickerState.hour.hours + pickerState.minute.minutes
   TimePickerDialog(
       onDismissRequest = onDismiss,
       title = { Text(stringResource(R.string.activity_form_duration_dialog_title)) },
@@ -215,7 +219,7 @@ internal fun ActivityDurationDialog(
               onPick(picked)
               onDismiss()
             },
-            enabled = !picked.isZero,
+            enabled = picked != Duration.ZERO,
         ) {
           Text(stringResource(R.string.activity_form_dialog_confirm))
         }

@@ -2,8 +2,10 @@
 package com.swent.roamigo.model.friends
 
 import com.google.firebase.Timestamp
-import java.time.Instant
 import java.util.Locale
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows

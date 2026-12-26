@@ -1,7 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.friends
 
-import java.time.Instant
+import kotlin.time.Instant
 
 /**
  * A mutual friendship established by accepting a request.

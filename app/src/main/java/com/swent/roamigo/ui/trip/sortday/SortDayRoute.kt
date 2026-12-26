@@ -12,7 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.trip.activity.ActivityRepository
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * Connects the preview of a sorted [day] to its repositories.

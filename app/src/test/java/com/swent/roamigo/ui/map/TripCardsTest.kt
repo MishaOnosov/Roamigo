@@ -15,9 +15,11 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.DestinationPhoto
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -38,7 +40,7 @@ class TripCardsTest {
           longitude = 0.0,
       )
 
-  private val today = LocalDate.of(2026, 10, 9)
+  private val today = LocalDate(2026, 10, 9)
 
   private fun show(
       vararg markers: TripMarkerUiState,
@@ -86,7 +88,7 @@ class TripCardsTest {
 
   @Test
   fun anUpcomingTripSaysSoAndHowSoonItStarts() {
-    show(dated(LocalDate.of(2026, 10, 12), LocalDate.of(2026, 10, 19)))
+    show(dated(LocalDate(2026, 10, 12), LocalDate(2026, 10, 19)))
 
     composeRule.onNodeWithText("12 Oct – 19 Oct").assertIsDisplayed()
     composeRule.onNodeWithText("Upcoming, in 3 days").assertIsDisplayed()
@@ -108,7 +110,7 @@ class TripCardsTest {
 
   @Test
   fun aTripOfAnotherYearIsPastAndShowsTheYear() {
-    show(dated(LocalDate.of(2025, 5, 1), LocalDate.of(2025, 5, 1)))
+    show(dated(LocalDate(2025, 5, 1), LocalDate(2025, 5, 1)))
 
     composeRule.onNodeWithText("1 May 2025").assertIsDisplayed()
     composeRule.onNodeWithText("Past").assertIsDisplayed()

@@ -4,7 +4,7 @@ package com.swent.roamigo.ui.trips
 import androidx.annotation.StringRes
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.weather.WeatherCondition
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * Represents all presentation state required by the Trips Home screen.

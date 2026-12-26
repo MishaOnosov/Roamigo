@@ -3,6 +3,9 @@ package com.swent.roamigo.ui.trip.options
 
 import com.swent.roamigo.model.connectivity.FakeConnectivityRepository
 import com.swent.roamigo.model.destination.PopularDestinations
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
@@ -13,11 +16,7 @@ import com.swent.roamigo.model.trip.TripEdit
 import com.swent.roamigo.model.trip.TripReadResult
 import com.swent.roamigo.model.trip.TripRepository
 import java.io.IOException
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.ZoneId
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,6 +26,9 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.YearMonth
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -38,13 +40,13 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditTripViewModelTest {
   private val dispatcher = StandardTestDispatcher()
-  private val zone = ZoneId.of("Europe/Zurich")
-  private val today = LocalDate.of(2026, 9, 20)
-  private val clock = Clock.fixed(Instant.parse("2026-09-20T12:00:00Z"), zone)
+  private val zone = TimeZone.of("Europe/Zurich")
+  private val today = LocalDate(2026, 9, 20)
+  private val clock = ZonedClock.fixed(Instant.parse("2026-09-20T12:00:00Z"), zone)
   private val connectivity = FakeConnectivityRepository()
   private val trip = lisbonAndPorto(day(12), day(19), zone)
 
-  private fun day(dayOfOctober: Int) = LocalDate.of(2026, 10, dayOfOctober)
+  private fun day(dayOfOctober: Int) = LocalDate(2026, 10, dayOfOctober)
 
   @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
@@ -94,7 +96,7 @@ class EditTripViewModelTest {
   fun aNameChangeKeepsTheExactDatesAndCitiesOfTheTrip() =
       runTest(dispatcher) {
         // Stored by an organiser in Lisbon, so the days do not start at midnight in Zurich.
-        val stored = lisbonAndPorto(day(12), day(19), ZoneId.of("Europe/Lisbon"))
+        val stored = lisbonAndPorto(day(12), day(19), TimeZone.of("Europe/Lisbon"))
         val trips = repository(stored)
         val model = open(trips)
 
@@ -241,11 +243,11 @@ class EditTripViewModelTest {
   fun theCalendarStartsAtTheTripAndNeverGoesBeforeThisMonth() =
       runTest(dispatcher) {
         val model = open(repository())
-        assertEquals(YearMonth.of(2026, 10), model.form.visibleMonth)
+        assertEquals(YearMonth(2026, 10), model.form.visibleMonth)
         repeat(3) { model.showPreviousMonth() }
-        assertEquals(YearMonth.of(2026, 9), model.form.visibleMonth)
+        assertEquals(YearMonth(2026, 9), model.form.visibleMonth)
         model.showNextMonth()
-        assertEquals(YearMonth.of(2026, 10), model.form.visibleMonth)
+        assertEquals(YearMonth(2026, 10), model.form.visibleMonth)
         assertFalse(model.form.isChanged)
       }
 

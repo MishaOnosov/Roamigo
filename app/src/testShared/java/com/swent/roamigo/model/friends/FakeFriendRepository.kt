@@ -1,7 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.friends
 
-import java.time.Clock
+import com.swent.roamigo.model.time.ZonedClock
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -26,7 +26,7 @@ import kotlinx.coroutines.sync.withLock
 class FakeFriendRepository(
     initialUserId: String? = null,
     private val store: Store = Store(),
-    private val clock: Clock = Clock.systemUTC(),
+    private val clock: ZonedClock = ZonedClock.systemUTC(),
 ) : FriendRepository {
 
   /** Shared storage; operations use one lock and observations receive immutable snapshots. */
@@ -119,14 +119,14 @@ class FakeFriendRepository(
                   senderUserId = userId,
                   recipientUserId = otherUserId,
                   status = FriendRequestStatus.PENDING,
-                  createdAt = clock.instant(),
+                  createdAt = clock.now(),
               )
           FriendRequestStatus.PENDING ->
               if (existing.senderUserId == userId) existing
               else
                   existing.copy(
                       status = FriendRequestStatus.ACCEPTED,
-                      respondedAt = maxOf(clock.instant(), existing.createdAt),
+                      respondedAt = maxOf(clock.now(), existing.createdAt),
                   )
           FriendRequestStatus.ACCEPTED -> existing
         }
@@ -195,7 +195,7 @@ class FakeFriendRepository(
     }
     val updated =
         if (request.status == status) request
-        else request.copy(status = status, respondedAt = maxOf(clock.instant(), request.createdAt))
+        else request.copy(status = status, respondedAt = maxOf(clock.now(), request.createdAt))
     store.requests.value = store.requests.value + (pair to updated)
     updated
   }

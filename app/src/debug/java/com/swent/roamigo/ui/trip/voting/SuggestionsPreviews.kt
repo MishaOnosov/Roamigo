@@ -12,15 +12,15 @@ import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteResult
 import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.Instant
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
 
 private val market =
     ActivityDraft(
             "Time Out Market",
             "Lunch near the river",
             TripLocation(38.708, -9.145, "Lisbon"),
-            Instant.ofEpochSecond(1797163200),
+            Instant.fromEpochSeconds(1797163200),
             null,
         )
         .newSuggestionPair(
@@ -96,7 +96,7 @@ private fun SuggestionsPreview(state: VotesUiState.Ready) {
         {},
         {},
         authorNames = mapOf("sam" to "Sam"),
-        zone = ZoneId.of("Europe/Lisbon"),
+        zone = TimeZone.of("Europe/Lisbon"),
     )
   }
 }

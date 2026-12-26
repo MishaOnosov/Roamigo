@@ -10,15 +10,17 @@ import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.destination.findPhotoOf
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.ZonedMoment
+import com.swent.roamigo.model.time.moment
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.users.User
 import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.model.weather.ForecastWindow
 import com.swent.roamigo.model.weather.WeatherRepository
-import java.time.Clock
-import java.time.LocalDate
-import java.time.ZonedDateTime
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -27,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /**
  * Provides the presentation state and selection logic for the Trips Home screen.
@@ -43,7 +46,7 @@ import kotlinx.coroutines.launch
 class TripsViewModel(
     private val tripRepository: TripRepository,
     private val userRepository: UserRepository,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: ZonedClock = ZonedClock.systemDefaultZone(),
     private val destinationRepository: DestinationRepository? = null,
     private val authRepository: AuthRepository? = null,
     private val weatherRepository: WeatherRepository? = null,
@@ -74,7 +77,7 @@ class TripsViewModel(
    * midnight or comes back from the background the next day. Nothing is asked otherwise.
    */
   fun refreshIfNewDay() {
-    if (loadedDay != null && loadedDay != LocalDate.now(clock)) refresh()
+    if (loadedDay != null && loadedDay != clock.today()) refresh()
   }
 
   /**
@@ -97,13 +100,13 @@ class TripsViewModel(
 
       try {
         val currentUser = loadCurrentUser()
-        val now = ZonedDateTime.now(clock)
-        loadedDay = now.toLocalDate()
+        val now = clock.moment()
+        loadedDay = now.date
         val firstName = currentUser.displayName.trim().substringBefore(" ").ifBlank { "Traveler" }
         _uiState.value =
             _uiState.value.copy(
                 greeting = greetingFor(now),
-                todayLabel = now.format(TODAY_FORMATTER),
+                todayLabel = TODAY_FORMATTER.format(now.date),
                 currentUserName = firstName,
                 currentUserInitial = firstName.take(1).uppercase(),
                 currentUserPhotoUrl = currentUser.profilePictureUrl?.takeIf { it.isNotBlank() },
@@ -122,7 +125,7 @@ class TripsViewModel(
             )
         // Each lookup applies its own result, so whichever is ready first shows first.
         coroutineScope {
-          launch { applyWeather(lookUpWeather(key, days, now.toLocalDate()), key) }
+          launch { applyWeather(lookUpWeather(key, days, now.date), key) }
           launch { loadFeaturedPhoto(photoKey, previousPhoto) }
         }
       } catch (exception: CancellationException) {
@@ -167,9 +170,9 @@ class TripsViewModel(
       tripId: String?,
       location: TripLocation?,
       days: ClosedRange<LocalDate>?,
-      now: ZonedDateTime,
+      now: ZonedMoment,
   ): WeatherKey? {
-    val today = now.toLocalDate()
+    val today = now.date
     if (
         weatherRepository == null ||
             tripId == null ||
@@ -276,7 +279,7 @@ class TripsViewModel(
    * @throws Exception if one of the repository operations fails.
    */
   private suspend fun loadTripsState(
-      now: ZonedDateTime,
+      now: ZonedMoment,
       currentUserId: String,
   ): Triple<TripsUiState, TripLocation?, ClosedRange<LocalDate>?> {
     val trips = tripRepository.getTrips()
@@ -381,7 +384,7 @@ class TripsViewModel(
     fun factory(
         tripRepository: TripRepository,
         userRepository: UserRepository,
-        clock: Clock = Clock.systemDefaultZone(),
+        clock: ZonedClock = ZonedClock.systemDefaultZone(),
         destinationRepository: DestinationRepository? = null,
         authRepository: AuthRepository? = null,
         weatherRepository: WeatherRepository? = null,

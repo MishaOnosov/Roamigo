@@ -3,16 +3,16 @@ package com.swent.roamigo.ui.trip.voting
 
 import androidx.lifecycle.SavedStateHandle
 import com.google.firebase.Timestamp
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.trip.voting.BallotSnapshot
 import com.swent.roamigo.model.trip.voting.InMemoryVoteRepository
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteBallot
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.model.trip.voting.VoteStatus
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 import java.util.UUID
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,6 +23,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.TimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -67,7 +68,7 @@ class CreateVoteViewModelTest {
             backend,
             "trip",
             "member",
-            Clock.fixed(now, ZoneOffset.UTC),
+            ZonedClock.fixed(now, TimeZone.UTC),
             original,
             savedStateHandle = null,
         )
@@ -90,7 +91,7 @@ class CreateVoteViewModelTest {
     assertEquals(2, next.round)
     assertEquals(VoteStatus.OPEN, next.status)
     assertEquals("member", next.createdByUserId)
-    assertEquals(Timestamp(now.epochSecond, now.nano), next.creationTime)
+    assertEquals(Timestamp(now.epochSeconds, now.nanosecondsOfSecond), next.creationTime)
     assertEquals(VoteStatus.CLOSED, original.status)
   }
 
@@ -304,7 +305,7 @@ class CreateVoteViewModelTest {
           repository,
           "trip",
           "member",
-          Clock.fixed(time, ZoneOffset.UTC),
+          ZonedClock.fixed(time, TimeZone.UTC),
           savedStateHandle = saved,
       )
 
@@ -386,7 +387,7 @@ class CreateVoteViewModelTest {
     assertEquals("Dinner?", vote.question)
     assertEquals(listOf("Market", "Restaurant"), vote.options.map { it.name })
     assertEquals(VoteStatus.OPEN, vote.status)
-    assertEquals(Timestamp(now.epochSecond, now.nano), vote.creationTime)
+    assertEquals(Timestamp(now.epochSeconds, now.nanosecondsOfSecond), vote.creationTime)
     assertNull(vote.closingTime)
     assertNull(vote.winningOptionId)
     assertEquals(vote.uid, viewModel.uiState.value.createdVoteId)

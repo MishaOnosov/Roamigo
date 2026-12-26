@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.itinerary.TripLoadError
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -129,7 +129,7 @@ class TripDetailsTest {
           "Montmartre",
           48.8867,
           2.3431,
-          LocalDateTime.of(2026, 12, 24, 11, 30),
+          LocalDateTime(2026, 12, 24, 11, 30),
       )
 
   private fun tap(tag: String) = composeRule.onNodeWithTag(tag).performScrollTo().performClick()

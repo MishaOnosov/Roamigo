@@ -26,6 +26,7 @@ import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.sync.TripSyncState
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.isWritableBy
@@ -45,9 +46,8 @@ import com.swent.roamigo.ui.trip.voting.VotesRoute
 import com.swent.roamigo.ui.trip.voting.VotesUiState
 import com.swent.roamigo.ui.trip.voting.components.VoteErrorContent
 import com.swent.roamigo.ui.trip.voting.invalidatesBallotDraft
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /**
  * Hosts the [selected] section of the trip whose models live in [owner], and keeps each section's
@@ -160,12 +160,12 @@ internal fun hasVoteWriteAccess(
     auth: AuthRepository,
     userId: String,
     fromHistory: Boolean,
-    clock: Clock,
+    clock: ZonedClock,
 ): Boolean {
   val trip = (state as? TripMapUiState.Loaded)?.trip ?: return false
   return !fromHistory &&
       auth.getCurrentUser()?.uid == userId &&
-      trip.isWritableBy(userId, LocalDate.now(clock), clock.zone)
+      trip.isWritableBy(userId, clock.today(), clock.zone)
 }
 
 /** The trip's votes, with the ballot and close dialogs they open. */
@@ -185,7 +185,7 @@ internal fun TripVotes(
     onSuggestPlace: (() -> Unit)?,
     highlightedVoteId: String?,
     onHighlightedVoteVisible: (() -> Unit)?,
-    clock: Clock,
+    clock: ZonedClock,
     modifier: Modifier = Modifier,
 ) {
   var selectedVoteId by rememberSaveable { mutableStateOf<String?>(null) }

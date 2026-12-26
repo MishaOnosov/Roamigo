@@ -1,7 +1,9 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.map
 
-import java.time.LocalDate
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WorldMapModelTest {
-  private val today = LocalDate.of(2026, 12, 6)
+  private val today = LocalDate(2026, 12, 6)
 
   private fun marker(id: String, latitude: Double = 48.85, longitude: Double = 2.35) =
       TripMarkerUiState(

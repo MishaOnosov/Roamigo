@@ -30,8 +30,10 @@ mapbox = "11.32.1"
 okhttp = "4.12.0"
 coil = "2.7.0"
 workManager = "2.10.1"
+kotlinxDatetime = "0.8.0"
 
 [libraries]
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 firebase-common = { module = "com.google.firebase:firebase-common" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

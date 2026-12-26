@@ -8,8 +8,8 @@ import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripStatus
-import java.time.LocalDateTime
-import java.time.ZoneId
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -139,12 +139,12 @@ class TripMarkerUiStateTest {
         activity()
             .copy(activityType = ActivityType.SUGGESTION, startTime = Timestamp(1_767_268_800, 0))
 
-    val marker = suggestion.toTripMarkerUiState(zone = ZoneId.of("Europe/Lisbon"))
+    val marker = suggestion.toTripMarkerUiState(zone = TimeZone.of("Europe/Lisbon"))
 
-    assertEquals(LocalDateTime.of(2026, 1, 1, 12, 0), marker.start)
+    assertEquals(LocalDateTime(2026, 1, 1, 12, 0), marker.start)
     assertEquals(
-        LocalDateTime.of(2026, 1, 1, 13, 0),
-        suggestion.toTripMarkerUiState(zone = ZoneId.of("Europe/Zurich")).start,
+        LocalDateTime(2026, 1, 1, 13, 0),
+        suggestion.toTripMarkerUiState(zone = TimeZone.of("Europe/Zurich")).start,
     )
   }
 
@@ -155,9 +155,9 @@ class TripMarkerUiStateTest {
         activity()
             .copy(startTime = Timestamp(1_767_268_800, 0), endTime = Timestamp(1_767_276_000, 0))
 
-    val marker = activity.toTripMarkerUiState(zone = ZoneId.of("Asia/Kathmandu"))
+    val marker = activity.toTripMarkerUiState(zone = TimeZone.of("Asia/Kathmandu"))
 
-    assertEquals(LocalDateTime.of(2026, 1, 1, 19, 45), marker.end)
+    assertEquals(LocalDateTime(2026, 1, 1, 19, 45), marker.end)
   }
 
   @Test

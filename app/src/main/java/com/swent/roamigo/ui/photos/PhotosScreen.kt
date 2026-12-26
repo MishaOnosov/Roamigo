@@ -72,6 +72,7 @@ import com.swent.roamigo.R
 import com.swent.roamigo.model.photo.PendingPhoto
 import com.swent.roamigo.model.photo.PhotoUploadStatus
 import com.swent.roamigo.model.photo.TripPhoto
+import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.theme.Spacing
@@ -80,9 +81,9 @@ import com.swent.roamigo.ui.theme.SuccessSurface
 import com.swent.roamigo.ui.theme.Warning
 import java.io.File
 import java.text.DateFormat
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Date
+import kotlin.time.Duration.Companion.days
+import kotlinx.datetime.LocalDate
 
 /**
  * The photos of a trip: the ones saved on this device and not uploaded yet, then the ones the trip
@@ -281,7 +282,7 @@ private fun DayFilters(
   val formatter =
       remember(locale, severalYears) {
         val skeleton = if (severalYears) "yMMMd" else "EEEMMMd"
-        DateTimeFormatter.ofPattern(
+        DateFormatter.ofPattern(
             AndroidDateFormat.getBestDateTimePattern(locale, skeleton),
             locale,
         )
@@ -307,7 +308,7 @@ private fun DayFilters(
         onSelect(null)
       }
     }
-    items(days, key = { it.toEpochDay() }) { day ->
+    items(days, key = { it.toEpochDays() }) { day ->
       FilterChoice(
           formatter.format(day),
           day == selected,

@@ -1,12 +1,12 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.creation
 
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class TripDateFormatTest {
-  private val today = LocalDate.of(2026, 9, 1)
+  private val today = LocalDate(2026, 9, 1)
 
   private fun range(start: String, end: String, withWeekday: Boolean = true) =
       tripDateRange(LocalDate.parse(start), LocalDate.parse(end), today, withWeekday)

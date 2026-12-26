@@ -2,7 +2,10 @@
 // Destination-date handling updated with assistance from OpenAI Codex.
 package com.swent.roamigo.model.weather
 
-import java.time.LocalDate
+import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
+import kotlinx.datetime.LocalDate
 
 /**
  * How far ahead a forecast can be trusted. Beyond about two weeks it is little better than the
@@ -12,7 +15,7 @@ object ForecastWindow {
   const val DAYS_AHEAD = 14L
 
   /** Extra days to consider on each side before the destination's date is known. */
-  internal const val DESTINATION_DATE_MARGIN_DAYS = 1L
+  const val DESTINATION_DATE_MARGIN_DAYS = 1L
 
   /** The last day that has a forecast when today is [today]. */
   fun lastDay(today: LocalDate): LocalDate = today.plusDays(DAYS_AHEAD)

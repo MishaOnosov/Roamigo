@@ -24,12 +24,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
+import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.history.TripHistoryItemUiModel
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.datetime.LocalDate
 
 /** Displays a clickable completed trip with its destinations, dates, and travelers. */
 @Composable
@@ -94,10 +94,10 @@ internal fun TripHistoryCard(
   }
 }
 
-private val dateFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
+private val dateFormatter = DateFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
 
 /** Formats the start and end dates of a completed trip for display. */
 internal fun formatTripHistoryDateRange(
     startDate: LocalDate,
     endDate: LocalDate,
-): String = "${startDate.format(dateFormatter)} – ${endDate.format(dateFormatter)}"
+): String = "${dateFormatter.format(startDate)} – ${dateFormatter.format(endDate)}"

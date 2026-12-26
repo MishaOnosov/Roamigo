@@ -2,8 +2,9 @@
 package com.swent.roamigo.model.weather
 
 import java.io.IOException
-import java.time.LocalDate
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

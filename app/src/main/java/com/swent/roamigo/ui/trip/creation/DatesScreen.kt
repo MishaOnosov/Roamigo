@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
+import com.swent.roamigo.model.time.currentDay
 import com.swent.roamigo.ui.theme.LightStatusBarContent
 import com.swent.roamigo.ui.trip.creation.components.CalendarCard
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
@@ -46,7 +47,7 @@ import com.swent.roamigo.ui.trip.creation.components.DateSummary
 import com.swent.roamigo.ui.trip.creation.components.PhotoAction
 import com.swent.roamigo.ui.trip.creation.components.TripButton
 import com.swent.roamigo.ui.trip.creation.components.TripPhoto
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * Renders date selection from [uiState] over the photo of the first chosen city, and forwards user
@@ -149,7 +150,7 @@ fun DatesScreen(
                 QuickDates.entries.forEach { choice ->
                   SuggestionChip(
                       onClick = {
-                        val (start, end) = choice.range(LocalDate.now(), uiState.startDate)
+                        val (start, end) = choice.range(currentDay(), uiState.startDate)
                         onSelectRange(start, end)
                       },
                       label = { Text(stringResource(choice.label)) },

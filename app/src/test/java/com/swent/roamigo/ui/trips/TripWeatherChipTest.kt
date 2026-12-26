@@ -19,7 +19,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.model.weather.WeatherCondition
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.trips.components.MainTripCard
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -52,7 +52,7 @@ class TripWeatherChipTest {
 
   @Test
   fun showsTheWeekdayAndTheHighOfTheFirstTripDay() {
-    show(WeatherChipUiModel(LocalDate.of(2026, 10, 12), false, WeatherCondition.SUNNY, 16))
+    show(WeatherChipUiModel(LocalDate(2026, 10, 12), false, WeatherCondition.SUNNY, 16))
 
     chip().assertIsDisplayed()
     chip().assertContentDescriptionEquals("Monday: Sunny, high of 16 degrees")
@@ -60,7 +60,7 @@ class TripWeatherChipTest {
 
   @Test
   fun saysTodayWhileTheTripIsInProgress() {
-    show(WeatherChipUiModel(LocalDate.of(2026, 10, 8), true, WeatherCondition.RAIN, 12))
+    show(WeatherChipUiModel(LocalDate(2026, 10, 8), true, WeatherCondition.RAIN, 12))
 
     chip().assertContentDescriptionEquals("Today: Rain, high of 12 degrees")
   }
@@ -76,7 +76,7 @@ class TripWeatherChipTest {
   @Test
   fun theCardStillOpensTheTrip() {
     var opened = 0
-    show(WeatherChipUiModel(LocalDate.of(2026, 10, 12), false, WeatherCondition.SUNNY, 16)) {
+    show(WeatherChipUiModel(LocalDate(2026, 10, 12), false, WeatherCondition.SUNNY, 16)) {
       opened++
     }
 
@@ -87,7 +87,7 @@ class TripWeatherChipTest {
 
   @Test
   fun aHighOfOneDegreeIsReadInTheSingular() {
-    show(WeatherChipUiModel(LocalDate.of(2026, 10, 12), false, WeatherCondition.SNOW, 1))
+    show(WeatherChipUiModel(LocalDate(2026, 10, 12), false, WeatherCondition.SNOW, 1))
 
     chip().assertContentDescriptionEquals("Monday: Snow, high of 1 degree")
   }
@@ -107,7 +107,7 @@ class TripWeatherChipTest {
                 {},
                 weather =
                     WeatherChipUiModel(
-                        LocalDate.of(2026, 10, 12),
+                        LocalDate(2026, 10, 12),
                         false,
                         WeatherCondition.SUNNY,
                         16,

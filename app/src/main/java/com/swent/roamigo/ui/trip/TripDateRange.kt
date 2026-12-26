@@ -1,9 +1,9 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip
 
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import com.swent.roamigo.model.time.DateFormatter
 import java.util.Locale
+import kotlinx.datetime.LocalDate
 
 /**
  * Formats a trip's first and last days as the compact Figma range, such as "12 – 19 Oct". Both
@@ -15,9 +15,9 @@ import java.util.Locale
  */
 internal fun formatTripDateRange(start: LocalDate, end: LocalDate, locale: Locale): String {
   val pattern = if (start.year == end.year) "d MMM" else "d MMM yyyy"
-  val formatter = DateTimeFormatter.ofPattern(pattern, locale)
+  val formatter = DateFormatter.ofPattern(pattern, locale)
   val startText =
-      if (start.year == end.year && start.month == end.month) start.dayOfMonth.toString()
-      else start.format(formatter)
-  return "$startText – ${end.format(formatter)}"
+      if (start.year == end.year && start.month == end.month) start.day.toString()
+      else formatter.format(start)
+  return "$startText – ${formatter.format(end)}"
 }

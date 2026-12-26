@@ -1,13 +1,13 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.model.weather
 
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DailyForecastTest {
   private fun day(condition: WeatherCondition, rain: Int?) =
-      DailyForecast(LocalDate.of(2026, 11, 28), condition, 10, 5, rain)
+      DailyForecast(LocalDate(2026, 11, 28), condition, 10, 5, rain)
 
   @Test
   fun aDayIsWetWhenRainOrSnowIsForecast() {

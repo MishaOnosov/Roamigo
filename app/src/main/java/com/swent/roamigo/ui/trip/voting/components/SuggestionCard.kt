@@ -18,6 +18,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
+import com.swent.roamigo.model.time.DateFormatter
+import com.swent.roamigo.model.time.DateStyle
+import com.swent.roamigo.model.toLocalDateTime
 import com.swent.roamigo.model.trip.voting.VoteSnapshotSource
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.TripActivityState
@@ -27,9 +30,7 @@ import com.swent.roamigo.ui.trip.voting.VoteUiState
 import com.swent.roamigo.ui.trip.voting.VotesUiState
 import com.swent.roamigo.ui.trip.voting.allowsVoteAction
 import com.swent.roamigo.ui.trip.voting.confirmedTie
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import kotlinx.datetime.TimeZone
 
 /** A suggestion with its vote and the actions the user may take on it. */
 @Composable
@@ -37,7 +38,7 @@ internal fun SuggestionCard(
     suggestion: SuggestionVoting,
     state: VotesUiState.Ready,
     authorName: String?,
-    zone: ZoneId,
+    zone: TimeZone,
     readOnly: Boolean,
     onOpenVote: (String) -> Unit,
     onCloseVote: ((String) -> Unit)?,
@@ -95,7 +96,7 @@ internal fun SuggestionCard(
 private fun SuggestionDetails(
     suggestion: SuggestionVoting,
     authorName: String?,
-    zone: ZoneId,
+    zone: TimeZone,
     source: VoteSnapshotSource?,
 ) {
   val activity = suggestion.activity
@@ -112,10 +113,13 @@ private fun SuggestionDetails(
     activity.description?.takeIf { it.isNotBlank() }?.let { Text(it) }
     activity.startTime?.let { start ->
       val format =
-          DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-              .withLocale(LocalConfiguration.current.locales[0])
-      val from = format.format(start.toDate().toInstant().atZone(zone))
-      val end = activity.endTime?.let { format.format(it.toDate().toInstant().atZone(zone)) }
+          DateFormatter.ofLocalizedDateTime(
+              DateStyle.MEDIUM,
+              DateStyle.SHORT,
+              LocalConfiguration.current.locales[0],
+          )
+      val from = format.format(start.toLocalDateTime(zone))
+      val end = activity.endTime?.let { format.format(it.toLocalDateTime(zone)) }
       Text(
           if (end == null) stringResource(R.string.suggestions_proposed, from)
           else stringResource(R.string.suggestions_proposed_range, from, end)

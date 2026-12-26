@@ -4,23 +4,26 @@ package com.swent.roamigo.ui.trip.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.isCompletedOn
-import java.time.Clock
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /** Loads the trips that are over and turns them into the items of the history. */
 class TripHistoryViewModel(
     private val tripRepository: TripRepository,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: ZonedClock = ZonedClock.systemDefaultZone(),
 ) : ViewModel() {
 
   private val _uiState = MutableStateFlow<TripHistoryUiState>(TripHistoryUiState.Loading)
@@ -39,7 +42,7 @@ class TripHistoryViewModel(
     refreshJob = viewModelScope.launch {
       try {
         val trips = tripRepository.getTrips()
-        val today = LocalDate.now(clock)
+        val today = clock.today()
 
         val items =
             selectCompletedTrips(trips, today, clock.zone).map { trip ->
@@ -70,7 +73,7 @@ class TripHistoryViewModel(
   companion object {
     fun factory(
         tripRepository: TripRepository,
-        clock: Clock = Clock.systemDefaultZone(),
+        clock: ZonedClock = ZonedClock.systemDefaultZone(),
     ): ViewModelProvider.Factory =
         object : ViewModelProvider.Factory {
           @Suppress("UNCHECKED_CAST")
@@ -88,7 +91,7 @@ class TripHistoryViewModel(
 internal fun selectCompletedTrips(
     trips: List<Trip>,
     today: LocalDate,
-    zone: ZoneId,
+    zone: TimeZone,
 ): List<Trip> =
     trips
         .filter { trip -> trip.isCompletedOn(today, zone) }

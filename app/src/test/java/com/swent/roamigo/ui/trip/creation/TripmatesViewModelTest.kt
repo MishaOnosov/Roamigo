@@ -4,9 +4,10 @@ package com.swent.roamigo.ui.trip.creation
 import com.swent.roamigo.model.friends.FakeFriendRepository
 import com.swent.roamigo.model.friends.FriendRepository
 import com.swent.roamigo.model.friends.Friendship
+import com.swent.roamigo.model.time.EPOCH
 import com.swent.roamigo.model.users.FakeUserRepository
 import com.swent.roamigo.model.users.User
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

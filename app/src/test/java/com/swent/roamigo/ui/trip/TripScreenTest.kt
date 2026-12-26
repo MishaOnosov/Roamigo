@@ -38,13 +38,18 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.model.sync.TripSentWork
 import com.swent.roamigo.model.sync.TripSyncState
 import com.swent.roamigo.model.sync.sentEdits
+import com.swent.roamigo.model.time.EPOCH
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
 import java.util.Date
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -58,8 +63,8 @@ class TripScreenTest {
   @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
   private var selectedTab by mutableStateOf(TripSection.Detail)
   private var syncState by mutableStateOf<TripSyncState?>(TripSyncState.Synced)
-  private var today by mutableStateOf(LocalDate.of(2026, 11, 5))
-  private val zone = ZoneId.systemDefault()
+  private var today by mutableStateOf(LocalDate(2026, 11, 5))
+  private val zone = TimeZone.currentSystemDefault()
   private var lastConfirmedAt by mutableStateOf<Instant?>(null)
   private var sentConfirmation by mutableStateOf<TripSentWork?>(null)
   private var confirmationsShown = 0
@@ -83,7 +88,7 @@ class TripScreenTest {
       withMoreButton: Boolean = false,
       sharingStopFailed: Boolean = false,
   ) {
-    val date = LocalDate.of(2026, 11, 5)
+    val date = LocalDate(2026, 11, 5)
     composeRule.setContent {
       RoamigoTheme {
         TripScreen(
@@ -137,8 +142,8 @@ class TripScreenTest {
   fun sameDaySyncShowsTheTimeWithoutTheDate() {
     val context = composeRule.activity
     Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "24")
-    val today = LocalDate.of(2026, 11, 5)
-    lastConfirmedAt = today.atTime(LocalTime.of(9, 15)).atZone(zone).toInstant()
+    val today = LocalDate(2026, 11, 5)
+    lastConfirmedAt = today.atTime(LocalTime(9, 15)).toInstant(zone)
     this.today = today
     show()
 
@@ -174,9 +179,9 @@ class TripScreenTest {
   fun offlineStatusAndOlderTimeStayVisibleAcrossTabsOnANarrowScreen() {
     val context = composeRule.activity
     Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "24")
-    val today = LocalDate.of(2026, 11, 5)
-    val earlier = today.minusDays(1).atTime(LocalTime.of(17, 5)).atZone(zone).toInstant()
-    val date = DateFormat.getMediumDateFormat(context).format(Date.from(earlier))
+    val today = LocalDate(2026, 11, 5)
+    val earlier = today.minusDays(1).atTime(LocalTime(17, 5)).toInstant(zone)
+    val date = DateFormat.getMediumDateFormat(context).format(Date(earlier.toEpochMilliseconds()))
     this.today = today
     show()
     composeRule.runOnIdle {
@@ -329,15 +334,17 @@ class TripScreenTest {
         Settings.System.TIME_12_24,
         "24",
     )
-    val firstDay = LocalDate.of(2026, 11, 5)
-    val refreshedAt = firstDay.atTime(LocalTime.of(9, 15)).atZone(zone).toInstant()
+    val firstDay = LocalDate(2026, 11, 5)
+    val refreshedAt = firstDay.atTime(LocalTime(9, 15)).toInstant(zone)
     lastConfirmedAt = refreshedAt
     today = firstDay
     show()
 
     composeRule.onNodeWithText("09:15, available offline").assertIsDisplayed()
 
-    val date = DateFormat.getMediumDateFormat(composeRule.activity).format(Date.from(refreshedAt))
+    val date =
+        DateFormat.getMediumDateFormat(composeRule.activity)
+            .format(Date(refreshedAt.toEpochMilliseconds()))
     composeRule.runOnIdle { today = firstDay.plusDays(1) }
     composeRule.onNodeWithText("$date, 09:15, available offline").assertIsDisplayed()
   }

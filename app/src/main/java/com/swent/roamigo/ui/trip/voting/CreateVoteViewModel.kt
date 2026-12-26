@@ -5,15 +5,17 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.Timestamp
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.voting.MAX_VOTE_OPTIONS
 import com.swent.roamigo.model.trip.voting.MIN_VOTE_OPTIONS
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.model.trip.voting.VoteStatus
-import java.time.Clock
-import java.time.Instant
 import java.util.UUID
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -73,7 +75,7 @@ class CreateVoteViewModel(
     private val voteRepository: VoteRepository,
     private val tripId: String,
     private val createdByUserId: String,
-    private val clock: Clock = Clock.systemUTC(),
+    private val clock: ZonedClock = ZonedClock.systemUTC(),
     private val revoteSource: Vote? = null,
     private val savedStateHandle: SavedStateHandle?,
     private val beforeSubmit: suspend (String?) -> RevoteCheck = { RevoteCheck.ALLOWED },
@@ -129,7 +131,7 @@ class CreateVoteViewModel(
     pendingVote = vote
     val savedStateHandle = savedStateHandle ?: return
     savedStateHandle[SUBMISSION_TIME] =
-        Instant.ofEpochSecond(vote.creationTime.seconds, vote.creationTime.nanoseconds.toLong())
+        Instant.fromEpochSeconds(vote.creationTime.seconds, vote.creationTime.nanoseconds.toLong())
             .toString()
     savedStateHandle[SUBMISSION_OPTIONS] = ArrayList(vote.options.map { it.uid })
     savedStateHandle[SUBMISSION_ID] = vote.uid
@@ -242,7 +244,7 @@ class CreateVoteViewModel(
   private fun buildVote(
       draft: CreateVoteUiState,
       id: String = UUID.randomUUID().toString(),
-      now: Instant = clock.instant(),
+      now: Instant = clock.now(),
       optionIds: List<String> = draft.options.map { UUID.randomUUID().toString() },
   ): Vote =
       Vote(
@@ -256,7 +258,7 @@ class CreateVoteViewModel(
                   },
           createdByUserId = createdByUserId,
           status = VoteStatus.OPEN,
-          creationTime = Timestamp(now.epochSecond, now.nano),
+          creationTime = Timestamp(now.epochSeconds, now.nanosecondsOfSecond),
           closingTime = null,
           winningOptionId = null,
           parentVoteId = revoteSource?.uid,

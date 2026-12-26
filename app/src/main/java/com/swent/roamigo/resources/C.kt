@@ -1,7 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.resources
 
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 // Like R, but C
 object C {

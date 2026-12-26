@@ -1,8 +1,10 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.map
 
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.isBefore
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 
 /** Where a trip stands relative to today, as a short status next to its dates. */
 internal sealed interface TripSchedule {
@@ -28,7 +30,7 @@ internal fun tripScheduleOf(start: LocalDate, end: LocalDate, today: LocalDate):
       end.isBefore(today) -> TripSchedule.Past
       !start.isAfter(today) -> TripSchedule.InProgress
       else -> {
-        val days = ChronoUnit.DAYS.between(today, start)
-        if (days <= SOON_DAYS) TripSchedule.StartsIn(days.toInt()) else TripSchedule.Planning
+        val days = today.daysUntil(start)
+        if (days <= SOON_DAYS) TripSchedule.StartsIn(days) else TripSchedule.Planning
       }
     }

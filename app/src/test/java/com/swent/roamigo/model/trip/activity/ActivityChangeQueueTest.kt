@@ -8,18 +8,22 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.sync.SentWorkLog
+import com.swent.roamigo.model.time.EPOCH
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.minusSeconds
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
-import java.time.ZoneOffset
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -447,9 +451,9 @@ class ActivityChangeQueueTest {
 
   @Test
   fun cleanupSurvivesRestartAndPreservesTheHighestLegacySequence() = runBlocking {
-    val heldRemoval = ActivityChange.Removal("Museum", settlementTime.plus(Duration.ofDays(10)))
+    val heldRemoval = ActivityChange.Removal("Museum", settlementTime.plus(10.days))
     withStore { store ->
-      val queue = ActivityCreationQueue(store, Clock.fixed(now, ZoneOffset.UTC))
+      val queue = ActivityCreationQueue(store, ZonedClock.fixed(now, TimeZone.UTC))
       queue.enqueue(QueuedActivityCreation(key("success"), draft, Instant.EPOCH))
       queue.enqueue(QueuedActivityCreation(key("failure"), draft, Instant.EPOCH))
       queue.enqueue(QueuedActivityCreation(key("success", "second"), draft, Instant.EPOCH))
@@ -519,7 +523,7 @@ class ActivityChangeQueueTest {
       queue.enqueueChange(key("park"), "waiting", ActivityChange.Edit(renamed, draft))
       queue.pruneExpired("owner", "trip") { true }
     }
-    now = settlementTime.plus(Duration.ofDays(7)).minusSeconds(1)
+    now = settlementTime.plus(7.days).minusSeconds(1)
     withQueue { queue ->
       queue.pruneExpired("owner", "trip") { true }
       assertEquals(1, queue.observe("owner").first().size)
@@ -539,7 +543,7 @@ class ActivityChangeQueueTest {
   fun legacyOutcomesStartTheirRetentionWindowOnTheFirstCleanup() = runBlocking {
     val legacyChangeKey = stringPreferencesKey("5:owner~4:triplegacy-edit")
     withStore { store ->
-      val queue = ActivityCreationQueue(store, Clock.fixed(settlementTime, ZoneOffset.UTC))
+      val queue = ActivityCreationQueue(store, ZonedClock.fixed(settlementTime, TimeZone.UTC))
       queue.enqueue(
           QueuedActivityCreation(
               key("museum"),
@@ -558,14 +562,14 @@ class ActivityChangeQueueTest {
       }
     }
 
-    now = settlementTime.plus(Duration.ofDays(30))
+    now = settlementTime.plus(30.days)
     withQueue { queue ->
       queue.pruneExpired("owner", "another-trip") { true }
       assertEquals(now, queue.observe("owner").first().single().finishedAt)
       assertEquals(now, queue.observeChanges("owner").first().single().finishedAt)
     }
 
-    now = now.plus(Duration.ofDays(7))
+    now = now.plus(7.days)
     withQueue { queue ->
       queue.pruneExpired("owner", "another-trip") { true }
       assertTrue(queue.observe("owner").first().isEmpty())
@@ -582,7 +586,7 @@ class ActivityChangeQueueTest {
       val edit = queue.enqueueChange(activity, "refused", ActivityChange.Edit(renamed, draft))
       queue.setChangeStatus(edit, ActivityCreationStatus.AccessRejected)
     }
-    now = now.plus(Duration.ofDays(8))
+    now = now.plus(8.days)
     withQueue { queue ->
       queue.pruneExpired("owner", "another-trip") { true }
       assertEquals(null, queue.observe("owner").first().single().finishedAt)
@@ -591,7 +595,7 @@ class ActivityChangeQueueTest {
       assertEquals(now, queue.observe("owner").first().single().finishedAt)
       assertEquals(now, queue.observeChanges("owner").first().single().finishedAt)
     }
-    now = now.plus(Duration.ofDays(7))
+    now = now.plus(7.days)
     withQueue { queue ->
       queue.pruneExpired("owner", "another-trip") { true }
       assertTrue(queue.observe("owner").first().isEmpty())
@@ -605,7 +609,7 @@ class ActivityChangeQueueTest {
       val edit = queue.enqueueChange(key("museum"), "edit", ActivityChange.Edit(renamed, draft))
       queue.setChangeStatus(edit, ActivityCreationStatus.Confirmed)
     }
-    now = now.plus(Duration.ofDays(7))
+    now = now.plus(7.days)
     withQueue { queue ->
       queue.markServerObserved("owner", queue.observeChanges("owner").first()) { true }
       assertTrue(queue.observeChanges("owner").first().isEmpty())
@@ -734,7 +738,7 @@ class ActivityChangeQueueTest {
       ActivityCreationSync(queue, { remote }, { user }, SentWorkLog())
 
   private suspend fun withQueue(test: suspend (ActivityCreationQueue) -> Unit) = withStore {
-    test(ActivityCreationQueue(it, Clock.fixed(now, ZoneOffset.UTC)))
+    test(ActivityCreationQueue(it, ZonedClock.fixed(now, TimeZone.UTC)))
   }
 
   private suspend fun withStore(test: suspend (DataStore<Preferences>) -> Unit) {

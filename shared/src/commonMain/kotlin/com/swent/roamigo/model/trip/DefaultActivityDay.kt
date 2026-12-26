@@ -1,7 +1,8 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.trip
 
-import java.time.LocalDate
+import com.swent.roamigo.model.time.plusDays
+import kotlinx.datetime.LocalDate
 
 /**
  * The day a new activity is offered on, for a trip from [start] to [end].

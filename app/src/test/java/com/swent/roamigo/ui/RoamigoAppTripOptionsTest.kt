@@ -18,6 +18,8 @@ import com.swent.roamigo.model.connectivity.FakeConnectivityRepository
 import com.swent.roamigo.model.destination.sampleDestinationRepository
 import com.swent.roamigo.model.friends.FakeFriendRepository
 import com.swent.roamigo.model.location.FakeLocationRepository
+import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.trip.FakeTripDeletionService
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.TripChangeException
@@ -29,8 +31,7 @@ import com.swent.roamigo.ui.trip.creation.components.SelectedDestinationsTestTag
 import com.swent.roamigo.ui.trip.creation.components.TripCalendarTestTags
 import com.swent.roamigo.ui.trip.options.lisbon
 import com.swent.roamigo.ui.trip.options.lisbonAndPorto
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -46,8 +47,8 @@ class RoamigoAppTripOptionsTest {
   @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
 
   private lateinit var navController: NavHostController
-  private val today = LocalDate.now()
-  private val trip = lisbonAndPorto(today, today.plusDays(4), ZoneId.systemDefault())
+  private val today = currentDay()
+  private val trip = lisbonAndPorto(today, today.plusDays(4), TimeZone.currentSystemDefault())
   private val location = FakeLocationRepository()
   private lateinit var trips: FakeTripRepository
   private val deletion = FakeTripDeletionService(onDeleted = { trips.removeTrip(it) })

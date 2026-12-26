@@ -4,26 +4,28 @@ package com.swent.roamigo.ui.trip.creation
 import androidx.lifecycle.SavedStateHandle
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.model.destination.sampleDestination
-import java.time.LocalDate
-import java.time.YearMonth
+import com.swent.roamigo.model.time.plusDays
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.yearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SavedTripDraftTest {
-  private val today = LocalDate.of(2026, 12, 3)
+  private val today = LocalDate(2026, 12, 3)
 
   @Test
   fun restoredCalendarOpensOnTheStartMonth() {
-    val restored = restore(startDate = LocalDate.of(2027, 2, 10))
+    val restored = restore(startDate = LocalDate(2027, 2, 10))
 
-    assertEquals(YearMonth.of(2027, 2), restored.visibleMonth)
+    assertEquals(YearMonth(2027, 2), restored.visibleMonth)
   }
 
   @Test
   fun pastDatesAreDroppedSoTheUserChoosesAgain() {
-    val handle = savedDraft(startDate = LocalDate.of(2026, 10, 10))
+    val handle = savedDraft(startDate = LocalDate(2026, 10, 10))
     handle[CreateTripSavedStateKeys.SELECTING_END_DATE] = true
 
     val restored = (handle.restoreTripDraft(today) as SavedTripDraft.Restored).state
@@ -31,7 +33,7 @@ class SavedTripDraftTest {
     assertNull(restored.startDate)
     assertNull(restored.endDate)
     assertFalse(restored.isSelectingEndDate)
-    assertEquals(YearMonth.from(today), restored.visibleMonth)
+    assertEquals(today.yearMonth, restored.visibleMonth)
     assertEquals(listOf(sampleDestination("Lisbon")), restored.selectedDestinations)
   }
 
@@ -133,7 +135,7 @@ class SavedTripDraftTest {
 
   private fun savedDraft(
       destinations: List<Destination> = listOf(sampleDestination("Lisbon")),
-      startDate: LocalDate = LocalDate.of(2027, 2, 10),
+      startDate: LocalDate = LocalDate(2027, 2, 10),
   ): SavedStateHandle =
       SavedStateHandle().apply {
         saveTripDraft(

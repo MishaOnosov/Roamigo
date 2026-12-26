@@ -7,11 +7,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.swent.roamigo.model.authentication.AuthRepository
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.plusMillis
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.HeldActivityRemoval
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -98,7 +98,7 @@ sealed interface RemovalMessage {
 class ActivityRemovalViewModel(
     private val repository: ActivityRepository,
     private val auth: AuthRepository? = null,
-    private val clock: Clock = Clock.systemUTC(),
+    private val clock: ZonedClock = ZonedClock.systemUTC(),
 ) : ViewModel() {
   private val _uiState = MutableStateFlow(ActivityRemovalUiState())
   /** The removals the plan hides and offers to undo. */
@@ -134,7 +134,7 @@ class ActivityRemovalViewModel(
     viewModelScope.launch {
       // Removals whose deadline has passed can no longer be undone: the sync completes them.
       heldRemovals()
-          .filter { clock.instant() < it.deadline }
+          .filter { clock.now() < it.deadline }
           .forEach { start(PendingActivityRemoval(it.tripId, it.activityId, it.name), it.deadline) }
     }
   }
@@ -151,7 +151,7 @@ class ActivityRemovalViewModel(
    * [undo] is called first. Removing an activity already pending does nothing.
    */
   fun remove(removal: PendingActivityRemoval, undoWindowMillis: Long = UNDO_WINDOW_MILLIS) {
-    val deadline = clock.instant().plusMillis(undoWindowMillis)
+    val deadline = clock.now().plusMillis(undoWindowMillis)
     start(removal, deadline) {
       repository.holdRemoval(removal.tripId, removal.activityId, removal.name, deadline)
     }
@@ -171,7 +171,7 @@ class ActivityRemovalViewModel(
         withContext(NonCancellable) { hold() }
         // The window ends at the saved deadline however long saving took, so Undo is not offered
         // once the repository refuses it.
-        delay(Duration.between(clock.instant(), deadline).toMillis())
+        delay((deadline - clock.now()).inWholeMilliseconds)
         if (!isCurrentAccount()) return@launch
         _uiState.update { it.copy(pending = it.pending - removal, storing = it.storing + removal) }
         repository.deleteActivity(removal.tripId, removal.activityId)

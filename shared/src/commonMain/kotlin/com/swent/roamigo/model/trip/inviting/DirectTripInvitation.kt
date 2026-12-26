@@ -1,7 +1,7 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.model.trip.inviting
 
-import java.time.Instant
+import kotlin.time.Instant
 
 /** Identifies a specific generation of a direct invitation. */
 data class DirectInvitationKey(

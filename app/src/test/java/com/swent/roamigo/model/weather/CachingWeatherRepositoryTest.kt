@@ -1,15 +1,18 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.model.weather
 
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -17,11 +20,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CachingWeatherRepositoryTest {
-  private val saturday = LocalDate.of(2026, 11, 28)
-  private val sunday = LocalDate.of(2026, 11, 29)
+  private val saturday = LocalDate(2026, 11, 28)
+  private val sunday = LocalDate(2026, 11, 29)
   private val fresh = Instant.parse("2026-11-23T10:00:00Z")
   private val saved = Instant.parse("2026-11-22T08:00:00Z")
-  private val clock = Clock.fixed(fresh, ZoneOffset.UTC)
+  private val clock = ZonedClock.fixed(fresh, TimeZone.UTC)
 
   // Runs a write at once, so a test can look at the cache right after the forecast.
   private val writes = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -218,7 +221,7 @@ class CachingWeatherRepositoryTest {
   @Test
   fun leavesOutTheDaysThatArePastOrBeyondTheForecastWindowWhenOffline() = runTest {
     val cache = MemoryCache()
-    val today = LocalDate.of(2026, 11, 23)
+    val today = LocalDate(2026, 11, 23)
     val stale = listOf(-3L, -1L, 0L, 15L, 16L).map { day(today.plusDays(it)) }
     cache.entries[38.7 to -9.1] = Forecast(stale, saved)
 
@@ -258,7 +261,7 @@ class CachingWeatherRepositoryTest {
             return cache.get(latitude, longitude, from, to)
           }
         }
-    val farAway = LocalDate.of(2027, 3, 1)
+    val farAway = LocalDate(2027, 3, 1)
 
     expectFailure<WeatherUnavailableException> {
       offline(spy).forecast(38.7, -9.1, farAway, farAway.plusDays(2))

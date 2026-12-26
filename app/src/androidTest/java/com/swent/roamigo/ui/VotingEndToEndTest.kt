@@ -36,13 +36,14 @@ import com.swent.roamigo.model.trip.TripRepositoryFirestore
 import com.swent.roamigo.model.trip.voting.VoteRepositoryFirestore
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.Instant
-import java.time.temporal.ChronoUnit
 import java.util.UUID
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.plus
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -72,14 +73,14 @@ class VotingEndToEndTest {
       ownerId = requireNotNull(auth.signInAnonymously().await().user).uid
       authRepository = AuthRepositoryFirebase(auth)
       tripRepository = TripRepositoryFirestore(db) { authRepository.getCurrentUser()?.uid }
-      val start = Instant.now().plus(1, ChronoUnit.DAYS)
+      val start = Clock.System.now().plus(1.days)
       tripRepository.createTrip(
           tripId,
           TripDraft(
               name = "Lisbon with friends",
               destinations = listOf(TripLocation(38.7223, -9.1393, "Lisbon", "PT")),
               startDate = start,
-              endDate = start.plus(3, ChronoUnit.DAYS),
+              endDate = start.plus(3.days),
               flexibleDates = false,
               travelMode = TravelMode.GROUP,
               travelerCount = 3,

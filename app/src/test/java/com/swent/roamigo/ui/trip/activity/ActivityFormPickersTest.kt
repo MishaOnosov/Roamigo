@@ -17,9 +17,10 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextReplacement
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.day
-import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalTime
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -45,7 +46,7 @@ class ActivityFormPickersTest {
   private fun showTimeDialog() {
     compose.setContent {
       RoamigoTheme {
-        ActivityTimeDialog(LocalTime.of(19, 30), { picked += it }, { dismissed++ }, host)
+        ActivityTimeDialog(LocalTime(19, 30), { picked += it }, { dismissed++ }, host)
       }
     }
   }
@@ -72,7 +73,7 @@ class ActivityFormPickersTest {
     compose.onNode(hasSetTextAction()).performTextReplacement("10152026")
     compose.onNodeWithText("OK").assertIsEnabled().performClick()
     compose.runOnIdle {
-      assertEquals(listOf<Any>(LocalDate.of(2026, 10, 15)), picked)
+      assertEquals(listOf<Any>(LocalDate(2026, 10, 15)), picked)
       assertEquals(1, dismissed)
     }
   }
@@ -90,7 +91,7 @@ class ActivityFormPickersTest {
   fun timeDialogCanBeConfirmedInLandscape() {
     showTimeDialog()
     compose.onNodeWithText("OK").assertIsDisplayed().performClick()
-    compose.runOnIdle { assertEquals(listOf<Any>(LocalTime.of(19, 30)), picked) }
+    compose.runOnIdle { assertEquals(listOf<Any>(LocalTime(19, 30)), picked) }
   }
 
   @Test
@@ -100,15 +101,13 @@ class ActivityFormPickersTest {
     compose.onAllNodes(hasSetTextAction())[0].performTextReplacement("8")
     compose.onNodeWithText("OK").performClick()
     // The dialog opened at 7:30 PM in 12-hour mode, so the typed hour stays in the evening.
-    compose.runOnIdle { assertEquals(listOf<Any>(LocalTime.of(20, 30)), picked) }
+    compose.runOnIdle { assertEquals(listOf<Any>(LocalTime(20, 30)), picked) }
   }
 
   @Test
   fun durationDialogStartsAtTheGivenLengthAndCannotConfirmZero() {
     compose.setContent {
-      RoamigoTheme {
-        ActivityDurationDialog(Duration.ofMinutes(90), { picked += it }, { dismissed++ }, host)
-      }
+      RoamigoTheme { ActivityDurationDialog(90.minutes, { picked += it }, { dismissed++ }, host) }
     }
     compose.onNodeWithContentDescription(HOST).assertExists()
     compose.onNodeWithText("Choose a duration").assertExists()
@@ -119,7 +118,7 @@ class ActivityFormPickersTest {
     hours.performTextReplacement("3")
     compose.onNodeWithText("OK").assertIsEnabled().performClick()
     compose.runOnIdle {
-      assertEquals(listOf<Any>(Duration.ofHours(3)), picked)
+      assertEquals(listOf<Any>(3.hours), picked)
       assertEquals(1, dismissed)
     }
   }
@@ -131,18 +130,16 @@ class ActivityFormPickersTest {
       RoamigoTheme { ActivityDurationDialog(null, { picked += it }, { dismissed++ }) }
     }
     compose.onNodeWithText("OK").assertIsDisplayed().performClick()
-    compose.runOnIdle { assertEquals(listOf<Any>(Duration.ofHours(1)), picked) }
+    compose.runOnIdle { assertEquals(listOf<Any>(1.hours), picked) }
   }
 
   @Test
   fun durationDialogStartsAtItsLongestValueForALongerDuration() {
     compose.setContent {
-      RoamigoTheme {
-        ActivityDurationDialog(Duration.ofHours(30), { picked += it }, { dismissed++ })
-      }
+      RoamigoTheme { ActivityDurationDialog(30.hours, { picked += it }, { dismissed++ }) }
     }
     compose.onNodeWithText("OK").performClick()
-    compose.runOnIdle { assertEquals(listOf<Any>(Duration.ofHours(23).plusMinutes(59)), picked) }
+    compose.runOnIdle { assertEquals(listOf<Any>(23.hours + 59.minutes), picked) }
   }
 
   private companion object {

@@ -1,7 +1,9 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.trip
 
-import java.time.LocalTime
+import com.swent.roamigo.model.time.plusMinutes
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.datetime.LocalTime
 
 /** Something already on a day: when it starts, and when it ends if that is known. */
 data class BusyTime(val start: LocalTime, val end: LocalTime? = null)
@@ -28,9 +30,9 @@ private fun LocalTime.minutes() = hour * 60L + minute
 
 private const val ROOM_MINUTES = 90L
 private const val HALF_HOUR = 30L
-private val DAY_START = LocalTime.of(8, 0)
-private val DAY_END = LocalTime.of(22, 0)
-private val FALLBACK = LocalTime.NOON
+private val DAY_START = LocalTime(8, 0)
+private val DAY_END = LocalTime(22, 0)
+private val FALLBACK = LocalTime(12, 0)
 private val USUAL_TIMES =
     listOf("09:00", "11:30", "15:00", "17:30", "20:00", "10:00", "13:00", "14:00", "16:00")
         .map(LocalTime::parse)

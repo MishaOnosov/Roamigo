@@ -3,14 +3,15 @@
 package com.swent.roamigo.ui.trip.details
 
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.weather.DailyForecast
 import com.swent.roamigo.model.weather.FakeWeatherRepository
 import com.swent.roamigo.model.weather.WeatherCondition
 import com.swent.roamigo.model.weather.WeatherUnavailableException
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,6 +21,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -29,20 +32,18 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class TripForecastViewModelTest {
   private val dispatcher = StandardTestDispatcher()
-  private val clock = Clock.fixed(Instant.parse("2026-11-23T10:00:00Z"), ZoneOffset.UTC)
+  private val clock = ZonedClock.fixed(Instant.parse("2026-11-23T10:00:00Z"), TimeZone.UTC)
 
   /** A clock the test moves forward by hand. */
-  private class MovableClock(var now: Instant) : Clock() {
-    override fun getZone(): ZoneOffset = ZoneOffset.UTC
+  private class MovableClock(var now: Instant) : ZonedClock {
+    override val zone = TimeZone.UTC
 
-    override fun withZone(zone: java.time.ZoneId): Clock = this
-
-    override fun instant(): Instant = now
+    override fun now(): Instant = now
   }
 
   private val lisbon = TripLocation(38.72, -9.14, "Lisbon", "PT")
-  private val saturday = LocalDate.of(2026, 11, 28)
-  private val sunday = LocalDate.of(2026, 11, 29)
+  private val saturday = LocalDate(2026, 11, 28)
+  private val sunday = LocalDate(2026, 11, 29)
 
   @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
@@ -73,18 +74,18 @@ class TripForecastViewModelTest {
   @Test
   fun saysWhenTheForecastWillComeForATripTooFarAhead() = runTest {
     val repository = FakeWeatherRepository(listOf(day(saturday)))
-    val model = viewModel(repository, LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 27))
+    val model = viewModel(repository, LocalDate(2026, 12, 20), LocalDate(2026, 12, 27))
 
     advanceUntilIdle()
 
-    assertEquals(ForecastUiState.TooFar(LocalDate.of(2026, 12, 6)), model.state.value)
+    assertEquals(ForecastUiState.TooFar(LocalDate(2026, 12, 6)), model.state.value)
     assertTrue(repository.requests.isEmpty())
   }
 
   @Test
   fun showsNothingForATripThatIsOver() = runTest {
     val repository = FakeWeatherRepository(listOf(day(saturday)))
-    val model = viewModel(repository, LocalDate.of(2026, 11, 10), LocalDate.of(2026, 11, 20))
+    val model = viewModel(repository, LocalDate(2026, 11, 10), LocalDate(2026, 11, 20))
 
     advanceUntilIdle()
 
@@ -170,7 +171,7 @@ class TripForecastViewModelTest {
 
   @Test
   fun aTripStartingExactlyAtTheEndOfTheWindowHasAForecastAndOneDayLaterNone() = runTest {
-    val today = LocalDate.of(2026, 11, 23)
+    val today = LocalDate(2026, 11, 23)
     val inside = FakeWeatherRepository(listOf(day(today.plusDays(14))))
     val insideModel = viewModel(inside, today.plusDays(14), today.plusDays(16))
     val beyond = FakeWeatherRepository()
@@ -185,7 +186,7 @@ class TripForecastViewModelTest {
 
   @Test
   fun aDestinationOneDayBehindCanStillBeTooFarAhead() = runTest {
-    val deviceToday = LocalDate.now(clock)
+    val deviceToday = clock.today()
     val start = deviceToday.plusDays(14)
     val repository =
         FakeWeatherRepository(listOf(day(start)), destinationToday = deviceToday.minusDays(1))
@@ -199,7 +200,7 @@ class TripForecastViewModelTest {
 
   @Test
   fun aDestinationOneDayAheadCanAlreadyHaveAForecast() = runTest {
-    val deviceToday = LocalDate.now(clock)
+    val deviceToday = clock.today()
     val start = deviceToday.plusDays(15)
     val repository =
         FakeWeatherRepository(listOf(day(start)), destinationToday = deviceToday.plusDays(1))
@@ -212,7 +213,7 @@ class TripForecastViewModelTest {
 
   @Test
   fun theTripCanStillBeUnderwayAtADestinationOneDayBehind() = runTest {
-    val destinationToday = LocalDate.now(clock).minusDays(1)
+    val destinationToday = clock.today().minusDays(1)
     val repository =
         FakeWeatherRepository(listOf(day(destinationToday)), destinationToday = destinationToday)
     val model = viewModel(repository, destinationToday.minusDays(1), destinationToday)
@@ -224,7 +225,7 @@ class TripForecastViewModelTest {
 
   @Test
   fun theTripCanAlreadyBeOverAtADestinationOneDayAhead() = runTest {
-    val deviceToday = LocalDate.now(clock)
+    val deviceToday = clock.today()
     val repository =
         FakeWeatherRepository(listOf(day(deviceToday)), destinationToday = deviceToday.plusDays(1))
     val model = viewModel(repository, deviceToday.minusDays(1), deviceToday)
@@ -237,7 +238,7 @@ class TripForecastViewModelTest {
 
   @Test
   fun savedDaysWithoutADestinationDateStillShowAtTheEdgeOfTheWindow() = runTest {
-    val start = LocalDate.now(clock).plusDays(15)
+    val start = clock.today().plusDays(15)
     val repository = FlakyNetwork(offline = true, days = listOf(day(start)))
     val model = TripForecastViewModel(lisbon, start, start.plusDays(1), repository, clock)
 
@@ -250,7 +251,7 @@ class TripForecastViewModelTest {
 
   @Test
   fun aSavedForecastWithoutADestinationDateIsHiddenWhenTheTripEndedYesterday() = runTest {
-    val yesterday = LocalDate.now(clock).minusDays(1)
+    val yesterday = clock.today().minusDays(1)
     val repository = FlakyNetwork(offline = true, days = listOf(day(yesterday)))
     val model = TripForecastViewModel(lisbon, yesterday.minusDays(1), yesterday, repository, clock)
 
@@ -262,7 +263,7 @@ class TripForecastViewModelTest {
 
   @Test
   fun aFailedForecastHidesTheCardWhenTheTripEndedYesterdayOnTheDevice() = runTest {
-    val yesterday = LocalDate.now(clock).minusDays(1)
+    val yesterday = clock.today().minusDays(1)
     val repository = FakeWeatherRepository(failure = WeatherUnavailableException("offline"))
     val model = viewModel(repository, yesterday.minusDays(1), yesterday)
 
@@ -274,7 +275,7 @@ class TripForecastViewModelTest {
 
   @Test
   fun aFailedForecastShowsTheAvailabilityDateForATripBeyondTheDevicesWindow() = runTest {
-    val today = LocalDate.now(clock)
+    val today = clock.today()
     val start = today.plusDays(15)
     val failure = WeatherUnavailableException("offline")
     val busy = WeatherUnavailableException("busy", rateLimited = true)
@@ -292,7 +293,7 @@ class TripForecastViewModelTest {
 
   @Test
   fun anEmptyForecastWithoutADestinationDateUsesTheDeviceWindow() = runTest {
-    val today = LocalDate.now(clock)
+    val today = clock.today()
     val start = today.plusDays(15)
     val repository = FlakyNetwork(offline = true, days = emptyList())
     val model = TripForecastViewModel(lisbon, start, start.plusDays(1), repository, clock)
@@ -306,10 +307,10 @@ class TripForecastViewModelTest {
   fun aTripUnderwayAsksForItsWholeRangeAndKeepsTheDaysThatAreLeft() = runTest {
     val repository = FakeWeatherRepository(listOf(day(sunday)))
 
-    val model = viewModel(repository, LocalDate.of(2026, 11, 21), sunday)
+    val model = viewModel(repository, LocalDate(2026, 11, 21), sunday)
     advanceUntilIdle()
 
-    assertEquals(listOf(LocalDate.of(2026, 11, 21) to sunday), repository.requests)
+    assertEquals(listOf(LocalDate(2026, 11, 21) to sunday), repository.requests)
     assertEquals(listOf(sunday), (model.state.value as ForecastUiState.Ready).days.map { it.date })
   }
 
@@ -467,17 +468,17 @@ class TripForecastViewModelTest {
   @Test
   fun aFailedRefreshDoesNotBringBackATooFarMessageThatIsOutOfDate() = runTest {
     val movable = MovableClock(Instant.parse("2026-11-23T10:00:00Z"))
-    val repository = FakeWeatherRepository(listOf(day(LocalDate.of(2026, 12, 8))))
+    val repository = FakeWeatherRepository(listOf(day(LocalDate(2026, 12, 8))))
     val model =
         TripForecastViewModel(
             lisbon,
-            LocalDate.of(2026, 12, 8),
-            LocalDate.of(2026, 12, 9),
+            LocalDate(2026, 12, 8),
+            LocalDate(2026, 12, 9),
             repository,
             movable,
         )
     advanceUntilIdle()
-    assertEquals(ForecastUiState.TooFar(LocalDate.of(2026, 11, 24)), model.state.value)
+    assertEquals(ForecastUiState.TooFar(LocalDate(2026, 11, 24)), model.state.value)
 
     // On the 24th the forecast is due, but this time there is no connection and nothing saved.
     repository.failure = WeatherUnavailableException("offline")

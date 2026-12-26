@@ -11,8 +11,7 @@ import com.swent.roamigo.model.photo.FakePhotoLocator
 import com.swent.roamigo.model.photo.PhotoTooLargeException
 import com.swent.roamigo.model.photo.tripPhoto
 import java.io.IOException
-import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +21,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -68,7 +69,7 @@ class PhotosViewModelGalleryTest {
               importer,
               savedStateHandle = handle,
               clock = { NOW },
-              zone = { ZoneOffset.UTC },
+              zone = { TimeZone.UTC },
           )
           .also { model ->
             model.effects.onEach { effects += it }.launchIn(CoroutineScope(dispatcher))

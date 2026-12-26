@@ -1,7 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.notification
 
-import java.time.Instant
+import kotlin.time.Instant
 
 /**
  * An entry of a user's notification inbox: [event] happened and [recipientUserId] is told about it.

@@ -17,6 +17,7 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormTimeField
 import com.swent.roamigo.ui.trip.activity.FormTextField
 import com.swent.roamigo.ui.trip.activity.OutsideTripWarning
 import com.swent.roamigo.ui.trip.activity.PickerField
+import kotlinx.datetime.toJavaLocalDate
 
 /** Renders one suggestion draft and forwards actions to the caller. */
 @Composable
@@ -80,8 +81,8 @@ internal fun SuggestionFormScreen(
       OutsideTripWarning(
           stringResource(
               R.string.activity_form_outside_trip,
-              state.trip.startDate.format(dayFormat),
-              state.trip.endDate.format(dayFormat),
+              state.trip.startDate.toJavaLocalDate().format(dayFormat),
+              state.trip.endDate.toJavaLocalDate().format(dayFormat),
           )
       )
     }

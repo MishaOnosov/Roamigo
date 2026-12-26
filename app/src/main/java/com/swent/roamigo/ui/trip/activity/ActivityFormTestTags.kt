@@ -1,8 +1,8 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.activity
 
-import java.time.Duration
-import java.time.LocalTime
+import kotlin.time.Duration
+import kotlinx.datetime.LocalTime
 
 /**
  * Stable semantics for the activity form and the screen that loads an activity to edit, shared by
@@ -37,7 +37,7 @@ internal object ActivityFormTestTags {
   const val DELETE_CONFIRM = "activity_form_delete_confirm"
 
   /** The preset chip that sets [duration]. */
-  fun durationChip(duration: Duration) = "activity_form_duration_${duration.toMinutes()}"
+  fun durationChip(duration: Duration) = "activity_form_duration_${duration.inWholeMinutes}"
 
   /** The tag of the saved place at [index]. */
   fun savedPlace(index: Int) = "activity_form_saved_place_$index"

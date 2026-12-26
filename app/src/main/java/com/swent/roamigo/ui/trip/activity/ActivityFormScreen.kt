@@ -64,10 +64,13 @@ import com.swent.roamigo.ui.components.rememberDayFormatter
 import com.swent.roamigo.ui.components.rememberTimeFormatter
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.theme.Warning
-import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
+import kotlin.time.Duration
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toJavaLocalDateTime
+import kotlinx.datetime.toJavaLocalTime
 
 /** Minimum height of a form field: 13dp of padding around a 15sp line. */
 private val FIELD_MIN_HEIGHT = 48.dp
@@ -120,7 +123,7 @@ fun ActivityFormScreen(
           stringResource(
               R.string.activity_form_subtitle,
               state.trip.name,
-              fields.date.format(dayFormat),
+              fields.date.toJavaLocalDate().format(dayFormat),
           ),
       submitLabel =
           stringResource(
@@ -163,8 +166,8 @@ fun ActivityFormScreen(
       OutsideTripWarning(
           stringResource(
               R.string.activity_form_outside_trip,
-              state.trip.startDate.format(dayFormat),
-              state.trip.endDate.format(dayFormat),
+              state.trip.startDate.toJavaLocalDate().format(dayFormat),
+              state.trip.endDate.toJavaLocalDate().format(dayFormat),
           )
       )
     }
@@ -296,7 +299,9 @@ internal fun ActivityFormDateField(
   var pickingDate by rememberSaveable { mutableStateOf(false) }
   PickerField(
       label = stringResource(label),
-      value = date?.format(dayFormat) ?: stringResource(R.string.suggestion_date_hint),
+      value =
+          date?.toJavaLocalDate()?.format(dayFormat)
+              ?: stringResource(R.string.suggestion_date_hint),
       isPlaceholder = date == null,
       icon = null,
       onClick = { pickingDate = true },
@@ -346,11 +351,14 @@ internal fun ActivityFormDurationField(
               if (endsOnAnotherDay) {
                 stringResource(
                     R.string.activity_form_duration_ends_on,
-                    it.format(dayFormat),
-                    it.format(timeFormat),
+                    it.toJavaLocalDateTime().format(dayFormat),
+                    it.toJavaLocalDateTime().format(timeFormat),
                 )
               } else {
-                stringResource(R.string.activity_form_duration_ends_at, it.format(timeFormat))
+                stringResource(
+                    R.string.activity_form_duration_ends_at,
+                    it.toJavaLocalDateTime().format(timeFormat),
+                )
               }
             },
         onDurationChange = onDurationChange,
@@ -373,7 +381,9 @@ internal fun ActivityFormTimeField(
   Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
     PickerField(
         label = stringResource(label),
-        value = time?.format(timeFormat) ?: stringResource(R.string.activity_form_time_placeholder),
+        value =
+            time?.toJavaLocalTime()?.format(timeFormat)
+                ?: stringResource(R.string.activity_form_time_placeholder),
         isPlaceholder = time == null,
         icon = null,
         onClick = { pickingTime = true },
@@ -403,7 +413,7 @@ internal fun ActivityFormTimeField(
         SUGGESTED_START_TIMES.forEach { suggestion ->
           SuggestionChip(
               onClick = { onTimeChange(suggestion) },
-              label = { Text(suggestion.format(timeFormat)) },
+              label = { Text(suggestion.toJavaLocalTime().format(timeFormat)) },
               enabled = enabled,
               modifier = Modifier.testTag(ActivityFormTestTags.timeSuggestion(suggestion)),
           )
@@ -418,7 +428,7 @@ internal fun ActivityFormTimeField(
 
 /** Start times offered as one-tap choices while none is chosen: morning to evening. */
 private val SUGGESTED_START_TIMES: List<LocalTime> =
-    listOf(9, 10, 12, 15, 18).map { LocalTime.of(it, 0) }
+    listOf(9, 10, 12, 15, 18).map { LocalTime(it, 0) }
 
 @Composable
 private fun Header(title: String, subtitle: String, closeEnabled: Boolean, onClose: () -> Unit) {

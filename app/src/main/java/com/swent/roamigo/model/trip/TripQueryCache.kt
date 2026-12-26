@@ -11,7 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.io.IOException
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 
 /**
@@ -64,7 +64,7 @@ class TripQueryCache(
    */
   internal suspend fun lastConfirmedPlanRefresh(userId: String, tripId: String): Instant? =
       try {
-        store.data.first()[planRefreshKey(userId, tripId)]?.let(Instant::ofEpochMilli)
+        store.data.first()[planRefreshKey(userId, tripId)]?.let(Instant::fromEpochMilliseconds)
       } catch (error: IOException) {
         Log.w(TAG, "Could not read the last confirmed plan refresh", error)
         null
@@ -82,7 +82,7 @@ class TripQueryCache(
       isCurrentAccount: () -> Boolean = { true },
   ): Instant? {
     val key = planRefreshKey(userId, tripId)
-    val confirmedMillis = confirmedAt.toEpochMilli()
+    val confirmedMillis = confirmedAt.toEpochMilliseconds()
     return try {
       val updated = store.edit { preferences ->
         if (!isCurrentAccount() || !canRecord(userId)) return@edit
@@ -90,7 +90,7 @@ class TripQueryCache(
         preferences[key] = confirmedMillis
         preferences.recordEmptyResult(userId, TripReadQuery.Activities(tripId), itineraryEmpty)
       }
-      updated[key]?.let(Instant::ofEpochMilli)
+      updated[key]?.let(Instant::fromEpochMilliseconds)
     } catch (error: IOException) {
       Log.w(TAG, "Could not save the last confirmed plan refresh", error)
       lastConfirmedPlanRefresh(userId, tripId)

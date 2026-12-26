@@ -41,6 +41,7 @@ kotlin {
             implementation(compose.material3)
             implementation(compose.ui)
             implementation(compose.components.resources)
+            api(libs.kotlinx.datetime)
             // Repository interfaces expose flows; this is the version the app already locks.
             api("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.coroutines.get()}")
         }

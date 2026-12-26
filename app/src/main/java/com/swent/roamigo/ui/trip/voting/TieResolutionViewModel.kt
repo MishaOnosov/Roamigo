@@ -5,13 +5,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.isWritableBy
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteRepository
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
@@ -56,7 +55,7 @@ class TieResolutionViewModel(
     private val tripId: String,
     private val userId: String,
     private var readOnly: Boolean,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: ZonedClock = ZonedClock.systemDefaultZone(),
 ) : ViewModel() {
   private val _state = MutableStateFlow(TieResolutionState())
   val state = _state.asStateFlow()
@@ -97,8 +96,7 @@ class TieResolutionViewModel(
                                 restriction =
                                     when {
                                       readOnly -> ResolutionRestriction.READ_ONLY
-                                      trip.isWritableBy(userId, LocalDate.now(clock), clock.zone) ->
-                                          null
+                                      trip.isWritableBy(userId, clock.today(), clock.zone) -> null
                                       userId !in trip.memberIds -> ResolutionRestriction.NOT_MEMBER
                                       else -> ResolutionRestriction.ENDED
                                     },
@@ -287,7 +285,7 @@ class TieResolutionViewModel(
         tripId: String,
         userId: String,
         readOnly: Boolean,
-        clock: Clock,
+        clock: ZonedClock,
     ) = viewModelFactory {
       initializer { TieResolutionViewModel(repository, trips, tripId, userId, readOnly, clock) }
     }

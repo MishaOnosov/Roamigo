@@ -3,7 +3,7 @@ package com.swent.roamigo.model.trip
 
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.hasValidCoordinates
-import java.time.Instant
+import kotlin.time.Instant
 
 /**
  * Details chosen by the user when creating a trip, before it is persisted.

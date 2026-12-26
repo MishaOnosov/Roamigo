@@ -5,8 +5,8 @@ import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 
 /** Shared test data for the activity form, matching the Figma UX-26 example. */
 internal object ActivityFormFixtures {
@@ -14,11 +14,10 @@ internal object ActivityFormFixtures {
   const val TRIP_ID = "trip"
 
   /** A trip from 10 to 15 October 2026. */
-  val trip =
-      ActivityFormTrip("Lisbon → Porto", LocalDate.of(2026, 10, 10), LocalDate.of(2026, 10, 15))
+  val trip = ActivityFormTrip("Lisbon → Porto", LocalDate(2026, 10, 10), LocalDate(2026, 10, 15))
 
   /** A day inside [trip]. */
-  val day: LocalDate = LocalDate.of(2026, 10, 13)
+  val day: LocalDate = LocalDate(2026, 10, 13)
 
   /** A valid place in Lisbon. */
   val place = TripLocation(38.7071, -9.1456, "Time Out Market")
@@ -42,5 +41,5 @@ internal object ActivityFormFixtures {
           creationTime = Timestamp(0, 0),
       )
 
-  private fun Instant.toTimestamp() = Timestamp(epochSecond, nano)
+  private fun Instant.toTimestamp() = Timestamp(epochSeconds, nanosecondsOfSecond)
 }

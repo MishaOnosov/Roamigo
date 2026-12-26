@@ -2,21 +2,25 @@
 package com.swent.roamigo.ui.friends
 
 import com.google.firebase.Timestamp
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripStatus
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SharedTripsTest {
-  private val zone: ZoneId = ZoneOffset.UTC
-  private val today = LocalDate.of(2026, 12, 13)
+  private val zone: TimeZone = TimeZone.UTC
+  private val today = LocalDate(2026, 12, 13)
 
   private fun trip(name: String, start: LocalDate, end: LocalDate, vararg members: String): Trip {
-    fun LocalDate.stamp() = Timestamp(atStartOfDay(zone).toInstant().epochSecond, 0)
+    fun LocalDate.stamp() = Timestamp(atStartOfDayIn(zone).epochSeconds, 0)
     return Trip(
         uid = name,
         name = name,
@@ -38,7 +42,7 @@ class SharedTripsTest {
       trips: List<Trip>,
       friends: Set<String>,
       today: LocalDate,
-      zone: ZoneId,
+      zone: TimeZone,
   ) = sharedTrips(trips, friends, today, zone).mapValues { it.value.name }
 
   private fun names(vararg trips: Trip, friends: Set<String> = setOf("bob")) =
@@ -93,10 +97,10 @@ class SharedTripsTest {
 
   @Test
   fun theTripDayFollowsTheZoneSoATripStartingTomorrowAtNightIsNotUnderWay() {
-    val tokyo = ZoneId.of("Asia/Tokyo")
+    val tokyo = TimeZone.of("Asia/Tokyo")
     // 16:00 UTC on 13 Dec is already 14 Dec in Tokyo, so this trip has not started there.
-    val start = Timestamp(today.atTime(16, 0).toEpochSecond(ZoneOffset.UTC), 0)
-    val end = Timestamp(today.plusDays(2).atTime(16, 0).toEpochSecond(ZoneOffset.UTC), 0)
+    val start = Timestamp(today.atTime(16, 0).toInstant(TimeZone.UTC).epochSeconds, 0)
+    val end = Timestamp(today.plusDays(2).atTime(16, 0).toInstant(TimeZone.UTC).epochSeconds, 0)
     val tomorrowInTokyo =
         trip("Tomorrow", today, today.plusDays(2), "bob").copy(startDate = start, endDate = end)
     // Under way in either zone, so it only loses if the conversion wrongly counts the first trip.
@@ -106,7 +110,7 @@ class SharedTripsTest {
     // latest past trip is shown instead.
     assertEquals(
         mapOf("bob" to "Tomorrow"),
-        sharedTripNamesOf(listOf(tomorrowInTokyo, past), setOf("bob"), today, ZoneOffset.UTC),
+        sharedTripNamesOf(listOf(tomorrowInTokyo, past), setOf("bob"), today, TimeZone.UTC),
     )
     assertEquals(
         mapOf("bob" to "Past"),

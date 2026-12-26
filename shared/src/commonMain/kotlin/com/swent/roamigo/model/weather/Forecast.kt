@@ -1,8 +1,8 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.model.weather
 
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 
 /** What the sky does on a day, in the few words a traveller needs to pack and plan. */
 enum class WeatherCondition {

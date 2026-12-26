@@ -31,9 +31,9 @@ import com.swent.roamigo.model.trip.activity.ActivityCreationWorker
 import com.swent.roamigo.model.trip.activity.ActivityDraft
 import com.swent.roamigo.model.trip.activity.QueuedActivityCreation
 import com.swent.roamigo.model.trip.activity.QueuedActivityKey
-import java.time.Instant
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor

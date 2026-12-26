@@ -2,7 +2,7 @@
 package com.swent.roamigo.model.weather
 
 import java.io.IOException
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Source of the daily weather forecast of a place. */
 fun interface WeatherRepository {

@@ -77,14 +77,14 @@ import com.swent.roamigo.R
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.ui.components.AppBottomBar
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.rememberLocalDate
-import java.time.Clock
-import java.time.LocalDate
 import kotlin.math.roundToInt
+import kotlinx.datetime.LocalDate
 
 /** Connects [tripRepository] to [TripOverviewMapScreen] through its ViewModel. */
 @Composable
@@ -138,7 +138,7 @@ fun TripOverviewMapScreen(
     onTripsClick: () -> Unit = {},
     onMapClick: () -> Unit = {},
     onFriendsClick: () -> Unit = rememberNotImplementedAction(),
-    clock: Clock = Clock.systemDefaultZone(),
+    clock: ZonedClock = ZonedClock.systemDefaultZone(),
 ) {
   // One date for the pins and the cards, refreshed at midnight, so they never disagree.
   val today by rememberLocalDate(clock)

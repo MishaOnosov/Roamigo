@@ -47,6 +47,14 @@ The Android app lives under `app/src/main/java/com/swent/roamigo`. Code it share
 
 `shared/src/commonMain` holds what the Android app and the iOS app both use, under the same package names: model types, the theme's colours, shapes and spacing, and the reusable components in `ui/components`, with their text and images in `composeResources`. What remains in the app's `ui/components` is Android specific: wrappers that take Android resource ids or load a photo with Coil, and the `java.time` formatters. Test tags of shared components are declared beside them with the same values as in `C.kt`.
 
+### Dates and times
+
+Dates and times are `kotlinx-datetime` and `kotlin.time` types, so that code using them can live in
+the `shared` module. `com.swent.roamigo.model.time` holds the short arithmetic forms, `ZonedClock`
+(a clock that knows its time zone) and `DateFormatter`, which writes localised text with the
+platform's own formatter. Parsing failures are `IllegalArgumentException`s. The components under
+`ui/components` still format with `java.time`, so their callers convert at the call site.
+
 ### Route, Screen and ViewModel
 
 Each feature follows the same shape, described in detail in [AGENTS.md](../AGENTS.md#compose-routes-and-screens):

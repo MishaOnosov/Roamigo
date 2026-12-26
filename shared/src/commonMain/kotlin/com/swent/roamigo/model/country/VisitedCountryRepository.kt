@@ -1,11 +1,10 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.model.country
 
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.isCompletedOn
 import com.swent.roamigo.model.validCountryCodeOrNull
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
@@ -17,7 +16,7 @@ import kotlinx.coroutines.sync.withPermit
 class VisitedCountryRepository(
     private val tripRepository: TripRepository,
     private val resolver: CountryCodeResolver,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: ZonedClock = ZonedClock.systemDefaultZone(),
 ) {
 
   /**
@@ -26,7 +25,7 @@ class VisitedCountryRepository(
    * propagate; individual failed lookups do not hide other countries.
    */
   suspend fun visitCounts(): Map<String, Int> {
-    val today = LocalDate.now(clock)
+    val today = clock.today()
 
     val completed =
         tripRepository

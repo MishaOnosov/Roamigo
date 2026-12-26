@@ -4,7 +4,7 @@ package com.swent.roamigo.ui.trip.creation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 @Preview(showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
@@ -13,8 +13,8 @@ private fun DatesScreenPreview() {
     DatesScreen(
         uiState =
             CreateTripUiState(
-                startDate = LocalDate.of(2026, 10, 12),
-                endDate = LocalDate.of(2026, 10, 19),
+                startDate = LocalDate(2026, 10, 12),
+                endDate = LocalDate(2026, 10, 19),
             ),
         onBack = {},
         onClose = {},

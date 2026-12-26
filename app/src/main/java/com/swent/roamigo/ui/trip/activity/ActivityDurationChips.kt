@@ -28,11 +28,11 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.swent.roamigo.R
 import com.swent.roamigo.ui.theme.Spacing
-import java.time.Duration
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
 /** The lengths offered as chips; any other length is chosen with the custom chip. */
-internal val ACTIVITY_DURATION_PRESETS: List<Duration> =
-    listOf(30L, 60L, 120L).map(Duration::ofMinutes)
+internal val ACTIVITY_DURATION_PRESETS: List<Duration> = listOf(30.minutes, 60.minutes, 120.minutes)
 
 /**
  * Lets the user pick how long the activity lasts among [ACTIVITY_DURATION_PRESETS], or type another
@@ -158,6 +158,6 @@ private fun durationDescription(duration: Duration): String {
  * minutes, but only from API 31.
  */
 internal fun Duration.toHoursAndMinutes(): Pair<Int, Int> =
-    toHours().toInt() to (toMinutes() % MINUTES_PER_HOUR).toInt()
+    inWholeHours.toInt() to (inWholeMinutes % MINUTES_PER_HOUR).toInt()
 
 private const val MINUTES_PER_HOUR = 60L

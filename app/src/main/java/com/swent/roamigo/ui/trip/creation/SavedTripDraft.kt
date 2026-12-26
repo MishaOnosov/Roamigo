@@ -4,6 +4,7 @@ package com.swent.roamigo.ui.trip.creation
 import androidx.lifecycle.SavedStateHandle
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.model.destination.DestinationKind
+import com.swent.roamigo.model.time.isBefore
 import com.swent.roamigo.ui.trip.creation.CreateTripSavedStateKeys.DESTINATION_COUNTRY_CODES
 import com.swent.roamigo.ui.trip.creation.CreateTripSavedStateKeys.DESTINATION_COUNTRY_NAMES
 import com.swent.roamigo.ui.trip.creation.CreateTripSavedStateKeys.DESTINATION_GEONAME_IDS
@@ -15,9 +16,8 @@ import com.swent.roamigo.ui.trip.creation.CreateTripSavedStateKeys.DESTINATION_N
 import com.swent.roamigo.ui.trip.creation.CreateTripSavedStateKeys.END_DATE
 import com.swent.roamigo.ui.trip.creation.CreateTripSavedStateKeys.SELECTING_END_DATE
 import com.swent.roamigo.ui.trip.creation.CreateTripSavedStateKeys.START_DATE
-import java.time.DateTimeException
-import java.time.LocalDate
-import java.time.YearMonth
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.yearMonth
 
 /** What [restoreTripDraft] found in a [SavedStateHandle]. */
 internal sealed interface SavedTripDraft {
@@ -107,8 +107,6 @@ internal fun SavedStateHandle.restoreTripDraft(today: LocalDate): SavedTripDraft
     SavedTripDraft.Unreadable
   } catch (_: ClassCastException) {
     SavedTripDraft.Unreadable
-  } catch (_: DateTimeException) {
-    SavedTripDraft.Unreadable
   }
 }
 
@@ -167,7 +165,7 @@ private fun SavedStateHandle.readTripDraft(today: LocalDate): CreateTripUiState 
   val kept = dates?.takeUnless { it.start.isBefore(today) }
   return CreateTripUiState(
       selectedDestinations = destinations,
-      visibleMonth = YearMonth.from(kept?.start ?: today),
+      visibleMonth = (kept?.start ?: today).yearMonth,
       startDate = kept?.start,
       endDate = kept?.endInclusive,
       isSelectingEndDate = kept != null && value(SELECTING_END_DATE),
