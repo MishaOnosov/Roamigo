@@ -1,7 +1,27 @@
 // Implemented with assistance from OpenAI Codex.
 package com.swent.roamigo.ui.trip
 
-import android.content.res.Configuration
+import org.jetbrains.compose.resources.StringResource
+import com.swent.roamigo.ui.trip.currentDateLocale
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_add_menu
+import com.swent.roamigo.shared.resources.trip_day_of
+import com.swent.roamigo.shared.resources.trip_details_back
+import com.swent.roamigo.shared.resources.trip_details_tab
+import com.swent.roamigo.shared.resources.trip_details_votes
+import com.swent.roamigo.shared.resources.trip_itinerary_tab
+import com.swent.roamigo.shared.resources.trip_map_pause_sharing
+import com.swent.roamigo.shared.resources.trip_options
+import com.swent.roamigo.shared.resources.trip_ready_photo_credit
+import com.swent.roamigo.shared.resources.trip_share
+import com.swent.roamigo.shared.resources.trip_sharing_stop_failed
+import com.swent.roamigo.shared.resources.trip_sharing_stop_retry
+import com.swent.roamigo.shared.resources.trip_sync_sent
+import com.swent.roamigo.shared.resources.trip_sync_sent_both
+import com.swent.roamigo.shared.resources.trip_sync_sent_changes
+import com.swent.roamigo.shared.resources.trip_sync_sent_photos
+import com.swent.roamigo.shared.resources.trips_nav_map
+import com.swent.roamigo.shared.resources.trips_nav_photos
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,11 +37,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
@@ -53,17 +68,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.sync.TripSentWork
 import com.swent.roamigo.model.sync.TripSyncState
@@ -77,14 +90,13 @@ import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.components.EndedTripBanner
 import com.swent.roamigo.ui.trip.components.TripMemberAvatars
 import com.swent.roamigo.ui.trip.components.TripSyncLine
-import com.swent.roamigo.ui.trips.components.PhotoTextColor
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 
 /** What the header of a trip shows. */
-internal data class TripHeaderUiState(
+data class TripHeaderUiState(
     val name: String,
     val startDate: LocalDate,
     val endDate: LocalDate,
@@ -96,12 +108,12 @@ internal data class TripHeaderUiState(
  * The sections of the trip screen, with the string resource of each one's title. Sections with
  * [isTab] have a tab; the others are opened from the Details tab and left with Back.
  */
-internal enum class TripSection(val label: Int, val isTab: Boolean = true) {
-  Detail(R.string.trip_details_tab),
-  Itinerary(R.string.trip_itinerary_tab),
-  Votes(R.string.trip_details_votes),
-  Map(R.string.trips_nav_map, isTab = false),
-  Photos(R.string.trips_nav_photos, isTab = false),
+enum class TripSection(val label: StringResource, val isTab: Boolean = true) {
+  Detail(Res.string.trip_details_tab),
+  Itinerary(Res.string.trip_itinerary_tab),
+  Votes(Res.string.trip_details_votes),
+  Map(Res.string.trips_nav_map, isTab = false),
+  Photos(Res.string.trips_nav_photos, isTab = false),
 }
 
 /**
@@ -116,7 +128,7 @@ internal enum class TripSection(val label: Int, val isTab: Boolean = true) {
  *   [onConfirmationShown] is called; `null` when there is nothing to confirm.
  */
 @Composable
-internal fun TripScreen(
+fun TripScreen(
     trip: TripHeaderUiState?,
     selectedTab: TripSection,
     isSharing: Boolean,
@@ -152,10 +164,11 @@ internal fun TripScreen(
     onConfirmationShown(sentConfirmation)
   }
   val compact = !selectedTab.isTab
-  val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+  val screenSize = currentScreenSize()
+  val landscape = screenSize.landscape
   // Large text on a short screen would leave no room for the content under the full header.
-  val textHeight = LocalConfiguration.current.screenHeightDp / LocalDensity.current.fontScale
-  val textWidth = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale
+  val textHeight = screenSize.heightDp / LocalDensity.current.fontScale
+  val textWidth = screenSize.widthDp / LocalDensity.current.fontScale
   val cramped = textHeight < CRAMPED_HEIGHT_DP
   // Beside the name or the dates where there is room, and under the tabs otherwise.
   val syncInHeader = !cramped && (compact || (landscape && trip != null))
@@ -380,7 +393,7 @@ private fun TripHeader(
               if (overBackdrop && today >= trip.startDate && today <= trip.endDate) {
                 Text(
                     stringResource(
-                        R.string.trip_day_of,
+                        Res.string.trip_day_of,
                         trip.startDate.daysUntil(today) + 1,
                         trip.startDate.daysUntil(trip.endDate) + 1,
                     ),
@@ -430,7 +443,7 @@ private fun TripHeader(
 @Composable
 private fun PhotoCreditButton(onClick: () -> Unit) {
   Text(
-      stringResource(R.string.trip_ready_photo_credit),
+      stringResource(Res.string.trip_ready_photo_credit),
       modifier =
           Modifier.minimumInteractiveComponentSize()
               .clickable(role = Role.Button, onClick = onClick),
@@ -500,7 +513,7 @@ private const val NARROW_WIDTH_DP = 360
 
 @Composable
 private fun TripDates(trip: TripHeaderUiState, modifier: Modifier) {
-  val locale = LocalConfiguration.current.locales[0]
+  val locale = currentDateLocale()
   val formatter = DateFormatter.ofPattern("EEE d MMM", locale)
   Text(
       "${formatter.format(trip.startDate)} – ${formatter.format(trip.endDate)}",
@@ -513,8 +526,8 @@ private fun TripDates(trip: TripHeaderUiState, modifier: Modifier) {
 private fun BackButton(onClick: () -> Unit) {
   IconButton(onClick = onClick) {
     Icon(
-        Icons.AutoMirrored.Filled.ArrowBack,
-        contentDescription = stringResource(R.string.trip_details_back),
+        TripIcons.AutoMirroredFilledArrowBack,
+        contentDescription = stringResource(Res.string.trip_details_back),
     )
   }
 }
@@ -522,14 +535,14 @@ private fun BackButton(onClick: () -> Unit) {
 @Composable
 private fun AddButton(onClick: () -> Unit) {
   IconButton(onClick = onClick, modifier = Modifier.testTag(C.Tag.trip_add_button)) {
-    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.trip_add_menu))
+    Icon(TripIcons.FilledAdd, contentDescription = stringResource(Res.string.trip_add_menu))
   }
 }
 
 @Composable
 private fun MoreButton(onClick: () -> Unit) {
   IconButton(onClick = onClick, modifier = Modifier.testTag(C.Tag.trip_more_button)) {
-    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.trip_options))
+    Icon(TripIcons.FilledMoreVert, contentDescription = stringResource(Res.string.trip_options))
   }
 }
 
@@ -545,8 +558,8 @@ private fun ShareButton(onClick: () -> Unit) {
           ),
   ) {
     Icon(
-        Icons.Outlined.Share,
-        contentDescription = stringResource(R.string.trip_share),
+        TripIcons.OutlinedShare,
+        contentDescription = stringResource(Res.string.trip_share),
         modifier = Modifier.size(20.dp),
     )
   }
@@ -560,7 +573,7 @@ private fun PauseSharingButton(onClick: () -> Unit, modifier: Modifier = Modifie
       modifier = modifier,
       colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
   ) {
-    Text(stringResource(R.string.trip_map_pause_sharing))
+    Text(stringResource(Res.string.trip_map_pause_sharing))
   }
 }
 
@@ -627,13 +640,13 @@ private fun TabIndicatorScope.SelectedTabMark(
 private fun sentWorkMessage(sent: TripSentWork): String? {
   val changes = sent.activityChanges
   val photos = sent.photos
-  val changesText = pluralStringResource(R.plurals.trip_sync_sent_changes, changes, changes)
-  val photosText = pluralStringResource(R.plurals.trip_sync_sent_photos, photos, photos)
+  val changesText = pluralStringResource(Res.plurals.trip_sync_sent_changes, changes, changes)
+  val photosText = pluralStringResource(Res.plurals.trip_sync_sent_photos, photos, photos)
   return when {
     changes > 0 && photos > 0 ->
-        stringResource(R.string.trip_sync_sent_both, changesText, photosText)
-    changes > 0 -> stringResource(R.string.trip_sync_sent, changesText)
-    photos > 0 -> stringResource(R.string.trip_sync_sent, photosText)
+        stringResource(Res.string.trip_sync_sent_both, changesText, photosText)
+    changes > 0 -> stringResource(Res.string.trip_sync_sent, changesText)
+    photos > 0 -> stringResource(Res.string.trip_sync_sent, photosText)
     else -> null
   }
 }
@@ -646,13 +659,13 @@ private fun SharingStopError(onRetry: () -> Unit) {
       verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(
-        stringResource(R.string.trip_sharing_stop_failed),
+        stringResource(Res.string.trip_sharing_stop_failed),
         modifier = Modifier.weight(1f).testTag(C.Tag.trip_sharing_stop_error),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.error,
     )
     TextButton(onClick = onRetry, modifier = Modifier.testTag(C.Tag.trip_sharing_stop_retry)) {
-      Text(stringResource(R.string.trip_sharing_stop_retry))
+      Text(stringResource(Res.string.trip_sharing_stop_retry))
     }
   }
 }

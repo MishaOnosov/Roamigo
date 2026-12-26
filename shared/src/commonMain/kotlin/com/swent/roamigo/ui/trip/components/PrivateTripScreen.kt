@@ -1,6 +1,13 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.components
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_private_back
+import com.swent.roamigo.shared.resources.trip_private_description
+import com.swent.roamigo.shared.resources.trip_private_members_only
+import com.swent.roamigo.shared.resources.trip_private_members_only_detail
+import com.swent.roamigo.shared.resources.trip_private_title
+import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,8 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,11 +31,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.theme.Spacing
@@ -40,7 +44,7 @@ import com.swent.roamigo.ui.theme.Spacing
  * it cannot reveal its name.
  */
 @Composable
-internal fun PrivateTripScreen(onBackToTrips: () -> Unit, modifier: Modifier = Modifier) {
+fun PrivateTripScreen(onBackToTrips: () -> Unit, modifier: Modifier = Modifier) {
   BoxWithConstraints(
       modifier.fillMaxSize().safeDrawingPadding().testTag(C.Tag.trip_private_screen)
   ) {
@@ -57,12 +61,12 @@ internal fun PrivateTripScreen(onBackToTrips: () -> Unit, modifier: Modifier = M
           verticalArrangement = Arrangement.spacedBy(Spacing.large),
       ) {
         Text(
-            stringResource(R.string.trip_private_title),
+            stringResource(Res.string.trip_private_title),
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineMedium,
         )
         Text(
-            stringResource(R.string.trip_private_description),
+            stringResource(Res.string.trip_private_description),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -72,7 +76,7 @@ internal fun PrivateTripScreen(onBackToTrips: () -> Unit, modifier: Modifier = M
           onClick = onBackToTrips,
           modifier = Modifier.testTag(C.Tag.trip_private_back),
       ) {
-        Text(stringResource(R.string.trip_private_back))
+        Text(stringResource(Res.string.trip_private_back))
       }
     }
   }
@@ -98,16 +102,16 @@ private fun MembersOnlyCard() {
           contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
       ) {
         Box(contentAlignment = Alignment.Center) {
-          Icon(Icons.Outlined.Lock, contentDescription = null, Modifier.size(22.dp))
+          Icon(TripIcons.OutlinedLock, contentDescription = null, Modifier.size(22.dp))
         }
       }
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-            stringResource(R.string.trip_private_members_only),
+            stringResource(Res.string.trip_private_members_only),
             style = MaterialTheme.typography.titleSmall,
         )
         Text(
-            stringResource(R.string.trip_private_members_only_detail),
+            stringResource(Res.string.trip_private_members_only_detail),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

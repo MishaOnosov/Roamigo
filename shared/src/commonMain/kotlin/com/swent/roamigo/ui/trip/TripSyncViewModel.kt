@@ -1,7 +1,8 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip
 
-import android.util.Log
+import com.swent.roamigo.ui.trip.logWarning
+import com.swent.roamigo.model.SharedIOException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -9,7 +10,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.swent.roamigo.model.sync.TripSentWork
 import com.swent.roamigo.model.sync.TripSyncRepository
 import com.swent.roamigo.model.sync.TripSyncState
-import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
  * following the trip across a rotation and in the background, so a sync that ends meanwhile is
  * still confirmed.
  */
-internal class TripSyncViewModel(
+class TripSyncViewModel(
     private val tripId: String,
     private val repository: TripSyncRepository,
 ) : ViewModel() {
@@ -65,8 +65,8 @@ internal class TripSyncViewModel(
     viewModelScope.launch {
       try {
         repository.acknowledgeConfirmation(tripId, shown)
-      } catch (error: IOException) {
-        Log.w("TripSyncViewModel", "Could not acknowledge activity sync confirmation", error)
+      } catch (error: SharedIOException) {
+        logWarning("TripSyncViewModel", "Could not acknowledge activity sync confirmation", error)
       }
     }
   }

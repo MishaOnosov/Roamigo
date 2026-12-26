@@ -306,4 +306,79 @@
     <string name="votes_suggestions">Suggestions</string>
     <string name="votes_sync_error">Unable to update votes. Showing the last available votes.</string>
     <string name="votes_unresolved">Unresolved</string>
+    <plurals name="trip_sync_not_sent">
+        <item quantity="one">%1$d not sent</item>
+        <item quantity="other">%1$d not sent</item>
+    </plurals>
+    <plurals name="trip_sync_not_sent_accessibility">
+        <item quantity="one">%1$d change or photo could not be sent, it will be tried again later</item>
+        <item quantity="other">%1$d changes or photos could not be sent, they will be tried again later</item>
+    </plurals>
+    <plurals name="trip_sync_offline_waiting">
+        <item quantity="one">Offline, %1$d waiting</item>
+        <item quantity="other">Offline, %1$d waiting</item>
+    </plurals>
+    <plurals name="trip_sync_offline_waiting_accessibility">
+        <item quantity="one">Offline, %1$d change or photo waiting to be sent</item>
+        <item quantity="other">Offline, %1$d changes or photos waiting to be sent</item>
+    </plurals>
+    <string name="trip_sync_date_and_time">%1$s, %2$s</string>
+    <string name="trip_sync_last">Last synced %1$s</string>
+    <string name="trip_sync_last_accessibility">Trip plan last updated at %1$s</string>
+    <string name="trip_sync_last_after_status">last synced %1$s</string>
+    <string name="trip_sync_last_available_offline">%1$s, available offline</string>
+    <string name="trip_sync_last_offline_accessibility">Trip plan last updated at %1$s, available offline</string>
+    <string name="trip_sync_offline">Offline</string>
+    <string name="trip_sync_synced">Synced</string>
+    <string name="trip_sync_syncing">Syncing…</string>
+    <string name="trip_details_members">Members</string>
+    <string name="trip_private_back">Back to my trips</string>
+    <string name="trip_private_description">You are not on this trip yet. Ask the organiser to send you an invitation link.</string>
+    <string name="trip_private_members_only">Members only</string>
+    <string name="trip_private_members_only_detail">Plans, votes, photos and locations are visible only to invited members</string>
+    <string name="trip_private_title">This trip is private</string>
+    <plurals name="trip_sync_sent_changes">
+        <item quantity="one">%1$d plan change</item>
+        <item quantity="other">%1$d plan changes</item>
+    </plurals>
+    <plurals name="trip_sync_sent_photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <string name="trip_add_menu">Add to this trip</string>
+    <string name="trip_day_of">Day %1$d of %2$d in</string>
+    <string name="trip_details_back">Back</string>
+    <string name="trip_details_tab">Details</string>
+    <string name="trip_details_votes">Votes</string>
+    <string name="trip_itinerary_tab">Itinerary</string>
+    <string name="trip_map_pause_sharing">Pause sharing</string>
+    <string name="trip_options">Trip options</string>
+    <string name="trip_share">Invite people to this trip</string>
+    <string name="trip_sharing_stop_failed">Couldn’t confirm that your location sharing stopped. Check your connection.</string>
+    <string name="trip_sharing_stop_retry">Retry</string>
+    <string name="trip_sync_sent">Back online, sent %1$s</string>
+    <string name="trip_sync_sent_both">Back online, sent %1$s and %2$s</string>
+    <plurals name="trip_overview_travelers">
+        <item quantity="one">%1$d traveler</item>
+        <item quantity="other">%1$d travelers</item>
+    </plurals>
+    <string name="trip_map_activity_directions">Route</string>
+    <string name="trip_map_trip_load_error">Unable to load this trip. Please try again.</string>
+    <string name="trip_overview_add_place">Add a place</string>
+    <string name="trip_overview_invite">Invite</string>
+    <string name="trip_overview_members">Members</string>
+    <string name="trip_overview_next_stop">Next up, %1$s</string>
+    <string name="trip_overview_nothing_ahead">Nothing planned next</string>
+    <string name="trip_overview_nothing_ahead_detail">Open the plan to add a place.</string>
+    <string name="trip_overview_open_map">Open trip map</string>
+    <string name="trip_overview_photos">Trip photos</string>
+    <string name="trip_overview_photos_detail">Take photos and see the group’s</string>
+    <string name="trip_overview_places">Places to visit</string>
+    <string name="trip_overview_places_detail">%1$d suggested, %2$d waiting for votes</string>
+    <string name="trip_overview_unavailable">Not available right now</string>
+    <string name="trip_overview_vote_action">Vote (%1$d)</string>
+    <string name="trip_overview_votes">Live votes</string>
+    <string name="trip_overview_votes_closing">%1$d open, closes today</string>
+    <string name="trip_overview_votes_open">%1$d open</string>
+    <string name="trip_overview_you_share">%1$s, you’re sharing location</string>
 </resources>

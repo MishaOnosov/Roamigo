@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 /**
  * Owns the trip models for the life of its navigation entry, including while another page is open.
  */
-internal class TripScopeStore(auth: AuthRepository) : ViewModel() {
+class TripScopeStore(auth: AuthRepository) : ViewModel() {
   // Identity distinguishes a new session even if the same user signs out and back in.
   /** The account the store belongs to. Each sign-in is a new session, even for the same user. */
   class Session(val userId: String?)
@@ -71,7 +71,7 @@ internal class TripScopeStore(auth: AuthRepository) : ViewModel() {
 }
 
 /** Owns what is scoped to one trip screen and clears it when the screen's entry is removed. */
-internal class TripScopeOwner(
+class TripScopeOwner(
     val tripId: String,
     val saveKey: String,
     // Photo capture still uses the navigation entry's saved-state registry across process death.

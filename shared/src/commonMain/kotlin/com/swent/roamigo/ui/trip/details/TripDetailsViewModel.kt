@@ -1,6 +1,8 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.details
 
+import com.swent.roamigo.model.time.isBefore
+import com.swent.roamigo.model.time.ZonedMoment
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -18,7 +20,6 @@ import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.TripActivityState
-import com.swent.roamigo.ui.trips.selectNextActivity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -155,3 +156,14 @@ class TripDetailsViewModel(
     }
   }
 }
+
+// The trips home picks the next activity the same way; it stays in the Android app for now.
+private fun selectNextActivity(activities: List<Activity>, now: ZonedMoment): Activity? =
+    activities
+        .mapNotNull { activity -> activity.startTime?.let { start -> activity to start } }
+        .filter { (activity, start) ->
+          activity.activityType == ActivityType.ACCEPTED &&
+              !start.toDomainInstant().isBefore(now.instant)
+        }
+        .minByOrNull { (_, start) -> start }
+        ?.first

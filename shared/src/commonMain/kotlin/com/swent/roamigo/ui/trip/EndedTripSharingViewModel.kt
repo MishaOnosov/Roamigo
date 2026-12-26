@@ -1,7 +1,6 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.trip
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -45,7 +44,7 @@ class EndedTripSharingViewModel(
       try {
         locationRepository.stopSharing(tripId)
       } catch (e: LocationSharingException) {
-        Log.w(TAG, "Could not stop sharing for an ended trip", e)
+        logWarning(TAG, "Could not stop sharing for an ended trip", e)
         _stopFailed.value = true
       }
     }
@@ -54,7 +53,7 @@ class EndedTripSharingViewModel(
   companion object {
     private const val TAG = "EndedTripSharing"
 
-    internal fun factory(tripId: String, locationRepository: () -> LocationRepository) =
+    fun factory(tripId: String, locationRepository: () -> LocationRepository) =
         viewModelFactory {
           initializer { EndedTripSharingViewModel(tripId, locationRepository()) }
         }

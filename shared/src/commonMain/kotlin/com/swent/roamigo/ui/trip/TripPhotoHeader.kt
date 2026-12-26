@@ -25,16 +25,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.ui.components.PHOTO_FADE_IN_MILLIS
 import com.swent.roamigo.ui.components.sharedTripBounds
 import com.swent.roamigo.ui.trip.creation.components.photoShade
-import com.swent.roamigo.ui.trips.components.PHOTO_TEXT_SCRIM_ALPHA
-import com.swent.roamigo.ui.trips.components.PhotoTextColor
 
 /**
  * The background of the trip's header: the destination's [photo] with rounded bottom corners, on a
@@ -43,7 +39,7 @@ import com.swent.roamigo.ui.trips.components.PhotoTextColor
  * @param overBackdrop whether a full-screen photo is already behind, so none is drawn here.
  */
 @Composable
-internal fun TripPhotoHeader(
+fun TripPhotoHeader(
     tripId: String?,
     photo: DestinationPhoto?,
     onPhotoLoaded: (Boolean) -> Unit,
@@ -71,11 +67,10 @@ internal fun TripPhotoHeader(
           .background(HeaderFallbackColor)
   ) {
     if (photo != null) {
-      AsyncImage(
-          model = photo.imageUrl,
-          contentDescription = null,
+      TripRemoteImage(
+          url = photo.imageUrl,
           modifier = Modifier.matchParentSize().alpha(photoAlpha),
-          contentScale = ContentScale.Crop,
+          errorColor = Color.Transparent,
           onSuccess = {
             loaded = true
             onPhotoLoaded(true)
@@ -92,7 +87,7 @@ internal fun TripPhotoHeader(
 }
 
 /** How far the header has collapsed under the scrolling content. */
-internal class HeaderCollapse {
+class HeaderCollapse {
   private var offset by mutableFloatStateOf(0f)
 
   /** How far the header can collapse, known once it has been measured. */
@@ -142,14 +137,13 @@ private val HeaderFallbackColor = Color(0xFF0B5E7A)
  * glass cards on it stay readable.
  */
 @Composable
-internal fun TripPhotoBackdrop(photo: DestinationPhoto?, onPhotoLoaded: (Boolean) -> Unit) {
+fun TripPhotoBackdrop(photo: DestinationPhoto?, onPhotoLoaded: (Boolean) -> Unit) {
   Box(Modifier.fillMaxSize().background(HeaderFallbackColor)) {
     if (photo != null) {
-      AsyncImage(
-          model = photo.imageUrl,
-          contentDescription = null,
+      TripRemoteImage(
+          url = photo.imageUrl,
           modifier = Modifier.matchParentSize(),
-          contentScale = ContentScale.Crop,
+          errorColor = Color.Transparent,
           onSuccess = { onPhotoLoaded(true) },
           onError = { onPhotoLoaded(false) },
       )

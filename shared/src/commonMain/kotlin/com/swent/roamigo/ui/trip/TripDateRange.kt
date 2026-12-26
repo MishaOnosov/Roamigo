@@ -2,7 +2,7 @@
 package com.swent.roamigo.ui.trip
 
 import com.swent.roamigo.model.time.DateFormatter
-import java.util.Locale
+import com.swent.roamigo.model.time.DateLocale
 import kotlinx.datetime.LocalDate
 
 /**
@@ -13,7 +13,7 @@ import kotlinx.datetime.LocalDate
  * @param end the last calendar day of the trip.
  * @param locale the locale of the month names.
  */
-internal fun formatTripDateRange(start: LocalDate, end: LocalDate, locale: Locale): String {
+fun formatTripDateRange(start: LocalDate, end: LocalDate, locale: DateLocale): String {
   val pattern = if (start.year == end.year) "d MMM" else "d MMM yyyy"
   val formatter = DateFormatter.ofPattern(pattern, locale)
   val startText =

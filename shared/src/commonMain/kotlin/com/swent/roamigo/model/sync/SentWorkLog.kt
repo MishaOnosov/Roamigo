@@ -18,7 +18,7 @@ data class TripActivityConfirmation(
 /** What the background syncs sent of one trip since it was last confirmed to the user. */
 data class TripSentWork(
     val photos: Int = 0,
-    internal val activityConfirmation: TripActivityConfirmation? = null,
+    val activityConfirmation: TripActivityConfirmation? = null,
 ) {
   val activityChanges: Int
     get() = activityConfirmation?.operations?.size ?: 0

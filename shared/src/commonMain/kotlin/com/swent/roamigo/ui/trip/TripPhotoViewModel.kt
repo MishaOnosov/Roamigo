@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** The photo of the city a trip goes to, for the header of the trip screen. */
-internal class TripPhotoViewModel(private val destinations: DestinationRepository) : ViewModel() {
+class TripPhotoViewModel(private val destinations: DestinationRepository) : ViewModel() {
   private val mutablePhoto = MutableStateFlow<DestinationPhoto?>(null)
   val photo = mutablePhoto.asStateFlow()
 

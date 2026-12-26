@@ -52,6 +52,7 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
 import com.swent.roamigo.ui.trip.components.AddToTripSheet
 import com.swent.roamigo.ui.trip.components.PrivateTripScreen
 import com.swent.roamigo.ui.trip.details.TripDetailsRoute
+import com.swent.roamigo.ui.trip.details.rememberStopDirections
 import com.swent.roamigo.ui.trip.itinerary.ActivityRemovalViewModel
 import com.swent.roamigo.ui.trip.options.LeaveTripHost
 import com.swent.roamigo.ui.trip.options.LeaveTripViewModel
@@ -304,6 +305,7 @@ internal fun TripRoute(
       when (section) {
         TripSection.Detail ->
             TripDetailsRoute(
+                onOpenDirections = rememberStopDirections(),
                 tripId = tripId,
                 activityObservation = shared.model,
                 voteRepository = voteRepository,

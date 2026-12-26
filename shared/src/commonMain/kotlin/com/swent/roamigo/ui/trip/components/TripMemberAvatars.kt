@@ -1,6 +1,10 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.components
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_trip_chevron_right
+import com.swent.roamigo.shared.resources.ic_trip_user
+import com.swent.roamigo.shared.resources.trip_details_members
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,13 +23,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.map.MemberDisplayInfo
 import com.swent.roamigo.ui.theme.FriendAvatarBlue
@@ -50,13 +53,13 @@ private val AvatarColors = listOf(FriendAvatarBlue, FriendAvatarRose, FriendAvat
  * @param onClick called when the user opens the member list.
  */
 @Composable
-internal fun TripMemberAvatars(
+fun TripMemberAvatars(
     members: List<MemberDisplayInfo>,
     memberCount: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  val description = stringResource(R.string.trip_details_members)
+  val description = stringResource(Res.string.trip_details_members)
   Row(
       modifier =
           modifier
@@ -79,7 +82,7 @@ internal fun TripMemberAvatars(
       }
     }
     Icon(
-        painter = painterResource(R.drawable.ic_c2_chevron_right),
+        painter = painterResource(Res.drawable.ic_trip_chevron_right),
         contentDescription = null,
         modifier = Modifier.padding(start = Spacing.small).size(18.dp),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -102,7 +105,7 @@ private fun MemberAvatarCircle(color: Color, initial: String, overflowLabel: Str
         initial.isNotBlank() -> Text(initial, style = MaterialTheme.typography.labelLarge)
         else ->
             Icon(
-                painter = painterResource(R.drawable.ic_user),
+                painter = painterResource(Res.drawable.ic_trip_user),
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
             )

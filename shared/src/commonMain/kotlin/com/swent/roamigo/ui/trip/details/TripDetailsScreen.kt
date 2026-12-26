@@ -1,7 +1,33 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.details
 
-import androidx.annotation.StringRes
+import org.jetbrains.compose.resources.StringResource
+import com.swent.roamigo.ui.trip.currentDateLocale
+import com.swent.roamigo.ui.trip.PhotoTextColor
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.itinerary_trip_not_found
+import com.swent.roamigo.shared.resources.trip_map_activity_directions
+import com.swent.roamigo.shared.resources.trip_map_trip_load_error
+import com.swent.roamigo.shared.resources.trip_overview_add_place
+import com.swent.roamigo.shared.resources.trip_overview_invite
+import com.swent.roamigo.shared.resources.trip_overview_members
+import com.swent.roamigo.shared.resources.trip_overview_next_stop
+import com.swent.roamigo.shared.resources.trip_overview_nothing_ahead
+import com.swent.roamigo.shared.resources.trip_overview_nothing_ahead_detail
+import com.swent.roamigo.shared.resources.trip_overview_open_map
+import com.swent.roamigo.shared.resources.trip_overview_photos
+import com.swent.roamigo.shared.resources.trip_overview_photos_detail
+import com.swent.roamigo.shared.resources.trip_overview_places
+import com.swent.roamigo.shared.resources.trip_overview_places_detail
+import com.swent.roamigo.shared.resources.trip_overview_travelers
+import com.swent.roamigo.shared.resources.trip_overview_unavailable
+import com.swent.roamigo.shared.resources.trip_overview_vote_action
+import com.swent.roamigo.shared.resources.trip_overview_votes
+import com.swent.roamigo.shared.resources.trip_overview_votes_closing
+import com.swent.roamigo.shared.resources.trip_overview_votes_open
+import com.swent.roamigo.shared.resources.trip_overview_you_share
+import com.swent.roamigo.shared.resources.trip_unavailable_offline
+import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -20,11 +46,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,34 +56,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.R
 import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButton
-import com.swent.roamigo.ui.map.TripMarkerUiState
-import com.swent.roamigo.ui.map.UriNavigator
-import com.swent.roamigo.ui.map.openDirectionsOrTellUser
-import com.swent.roamigo.ui.map.rememberUriNavigator
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.LocalTripOnPhoto
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.creation.components.TripButton
 import com.swent.roamigo.ui.trip.itinerary.TripLoadError
 import com.swent.roamigo.ui.trip.voting.components.VoteErrorContent
-import com.swent.roamigo.ui.trips.components.PhotoTextColor
 
 @Composable
-internal fun TripDetailsRoute(
+fun TripDetailsRoute(
     tripId: String,
     activityObservation: TripActivityObservation,
     voteRepository: VoteRepository,
@@ -79,6 +92,7 @@ internal fun TripDetailsRoute(
     clock: ZonedClock,
     modifier: Modifier = Modifier,
     canPlan: Boolean = true,
+    onOpenDirections: (NextStop) -> Unit,
 ) {
   val viewModel: TripDetailsViewModel =
       viewModel(
@@ -101,12 +115,13 @@ internal fun TripDetailsRoute(
       onMapClick = onMapClick,
       modifier = modifier,
       canPlan = canPlan,
+      onOpenDirections = onOpenDirections,
   )
 }
 
 /** The trip at a glance: a card for each part of it, and the way to its map. */
 @Composable
-internal fun TripDetailsScreen(
+fun TripDetailsScreen(
     state: TripDetailsUiState,
     memberCount: Int?,
     tripError: TripLoadError?,
@@ -119,11 +134,11 @@ internal fun TripDetailsScreen(
     onPhotosClick: () -> Unit,
     onMapClick: () -> Unit,
     modifier: Modifier = Modifier,
-    uriNavigator: UriNavigator = rememberUriNavigator(),
+    onOpenDirections: (NextStop) -> Unit,
     canPlan: Boolean = true,
 ) {
   val unavailable =
-      if (state.loadFailed) stringResource(R.string.trip_overview_unavailable) else null
+      if (state.loadFailed) stringResource(Res.string.trip_overview_unavailable) else null
   BoxWithConstraints(modifier.fillMaxSize()) {
     // The map button sits at the bottom, and scrolls with the cards when they do not all fit.
     Column(
@@ -143,9 +158,9 @@ internal fun TripDetailsScreen(
             VoteErrorContent(
                 stringResource(
                     when (tripError) {
-                      TripLoadError.NOT_FOUND -> R.string.itinerary_trip_not_found
-                      TripLoadError.UNAVAILABLE_OFFLINE -> R.string.trip_unavailable_offline
-                      TripLoadError.FAILED -> R.string.trip_map_trip_load_error
+                      TripLoadError.NOT_FOUND -> Res.string.itinerary_trip_not_found
+                      TripLoadError.UNAVAILABLE_OFFLINE -> Res.string.trip_unavailable_offline
+                      TripLoadError.FAILED -> Res.string.trip_map_trip_load_error
                     }
                 ),
                 onRetryTrip,
@@ -153,18 +168,18 @@ internal fun TripDetailsScreen(
           }
         }
         val travelers = memberCount?.let {
-          pluralStringResource(R.plurals.trip_overview_travelers, it, it)
+          pluralStringResource(Res.plurals.trip_overview_travelers, it, it)
         }
-        state.nextStop?.let { NextStopCard(it, uriNavigator) }
+        state.nextStop?.let { NextStopCard(it, onOpenDirections) }
         // A trip that is over or read-only has nothing left to plan.
         if (canPlan && state.nothingAhead && tripError == null) NothingAheadCard(onPlacesClick)
         TileRow {
           SummaryCard(
-              icon = Icons.Outlined.Group,
-              title = R.string.trip_overview_members,
+              icon = TripIcons.OutlinedGroup,
+              title = Res.string.trip_overview_members,
               detail =
                   if (isSharing && travelers != null) {
-                    stringResource(R.string.trip_overview_you_share, travelers)
+                    stringResource(Res.string.trip_overview_you_share, travelers)
                   } else travelers,
               tag = C.Tag.trip_overview_members,
               onClick = onMembersClick,
@@ -176,18 +191,18 @@ internal fun TripDetailsScreen(
                   modifier = Modifier.testTag(C.Tag.trip_overview_invite),
                   contentPadding = PaddingValues(0.dp),
               ) {
-                Pill(stringResource(R.string.trip_overview_invite))
+                Pill(stringResource(Res.string.trip_overview_invite))
               }
             }
           }
           SummaryCard(
-              icon = Icons.Outlined.Check,
-              title = R.string.trip_overview_votes,
+              icon = TripIcons.OutlinedCheck,
+              title = Res.string.trip_overview_votes,
               detail =
                   state.openVotes?.let {
                     stringResource(
-                        if (state.voteClosesToday) R.string.trip_overview_votes_closing
-                        else R.string.trip_overview_votes_open,
+                        if (state.voteClosesToday) Res.string.trip_overview_votes_closing
+                        else Res.string.trip_overview_votes_open,
                         it,
                     )
                   } ?: unavailable,
@@ -201,12 +216,12 @@ internal fun TripDetailsScreen(
         }
         TileRow {
           SummaryCard(
-              icon = Icons.Outlined.LocationOn,
-              title = R.string.trip_overview_places,
+              icon = TripIcons.OutlinedLocationOn,
+              title = Res.string.trip_overview_places,
               detail =
                   state.suggestedPlaces?.let { suggested ->
                     state.placesAwaitingVotes?.let {
-                      stringResource(R.string.trip_overview_places_detail, suggested, it)
+                      stringResource(Res.string.trip_overview_places_detail, suggested, it)
                     }
                   } ?: unavailable,
               tag = C.Tag.trip_overview_places,
@@ -214,9 +229,9 @@ internal fun TripDetailsScreen(
               modifier = Modifier.weight(1f).fillMaxHeight(),
           )
           SummaryCard(
-              icon = Icons.Outlined.PhotoCamera,
-              title = R.string.trip_overview_photos,
-              detail = stringResource(R.string.trip_overview_photos_detail),
+              icon = TripIcons.OutlinedPhotoCamera,
+              title = Res.string.trip_overview_photos,
+              detail = stringResource(Res.string.trip_overview_photos_detail),
               tag = C.Tag.trip_overview_photos,
               onClick = onPhotosClick,
               modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -225,7 +240,7 @@ internal fun TripDetailsScreen(
       }
       if (LocalTripOnPhoto.current) {
         TripButton(
-            text = stringResource(R.string.trip_overview_open_map),
+            text = stringResource(Res.string.trip_overview_open_map),
             onClick = onMapClick,
             container = GlassColor,
             content = PhotoTextColor,
@@ -237,7 +252,7 @@ internal fun TripDetailsScreen(
             modifier = Modifier.testTag(C.Tag.trip_overview_map),
             outlined = true,
         ) {
-          Text(stringResource(R.string.trip_overview_open_map))
+          Text(stringResource(Res.string.trip_overview_open_map))
         }
       }
     }
@@ -246,9 +261,8 @@ internal fun TripDetailsScreen(
 
 /** The next stop of the trip, with the way to get there in a maps app. */
 @Composable
-private fun NextStopCard(stop: NextStop, uriNavigator: UriNavigator) {
-  val context = LocalContext.current
-  val locale = LocalConfiguration.current.locales[0]
+private fun NextStopCard(stop: NextStop, onOpenDirections: (NextStop) -> Unit) {
+  val locale = currentDateLocale()
   Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
     Surface(
         modifier = Modifier.fillMaxWidth().testTag(C.Tag.trip_overview_next_stop),
@@ -259,7 +273,7 @@ private fun NextStopCard(stop: NextStop, uriNavigator: UriNavigator) {
       Column(Modifier.padding(20.dp)) {
         Text(
             stringResource(
-                R.string.trip_overview_next_stop,
+                Res.string.trip_overview_next_stop,
                 DateFormatter.ofPattern("EEE d MMM", locale).format(stop.start),
             ),
             style = MaterialTheme.typography.labelMedium,
@@ -275,21 +289,8 @@ private fun NextStopCard(stop: NextStop, uriNavigator: UriNavigator) {
       }
     }
     TripButton(
-        text = stringResource(R.string.trip_map_activity_directions),
-        onClick = {
-          openDirectionsOrTellUser(
-              context,
-              uriNavigator,
-              TripMarkerUiState(
-                  id = stop.id,
-                  tripId = stop.tripId,
-                  title = stop.name,
-                  locationName = stop.placeName,
-                  latitude = stop.latitude,
-                  longitude = stop.longitude,
-              ),
-          )
-        },
+        text = stringResource(Res.string.trip_map_activity_directions),
+        onClick = { onOpenDirections(stop) },
         container = MaterialTheme.colorScheme.secondary,
         content = MaterialTheme.colorScheme.onSecondary,
         modifier = Modifier.testTag(C.Tag.trip_overview_directions),
@@ -310,17 +311,17 @@ private fun NothingAheadCard(onPlacesClick: () -> Unit) {
     ) {
       Column(Modifier.padding(20.dp)) {
         Text(
-            stringResource(R.string.trip_overview_nothing_ahead),
+            stringResource(Res.string.trip_overview_nothing_ahead),
             style = MaterialTheme.typography.headlineSmall,
         )
         Text(
-            stringResource(R.string.trip_overview_nothing_ahead_detail),
+            stringResource(Res.string.trip_overview_nothing_ahead_detail),
             style = MaterialTheme.typography.bodyMedium,
         )
       }
     }
     TripButton(
-        text = stringResource(R.string.trip_overview_add_place),
+        text = stringResource(Res.string.trip_overview_add_place),
         onClick = onPlacesClick,
         container = MaterialTheme.colorScheme.secondary,
         content = MaterialTheme.colorScheme.onSecondary,
@@ -336,7 +337,7 @@ private fun VotePill(open: Int) {
       shape = CircleShape,
   ) {
     Text(
-        stringResource(R.string.trip_overview_vote_action, open),
+        stringResource(Res.string.trip_overview_vote_action, open),
         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
         style = MaterialTheme.typography.labelLarge,
     )
@@ -381,7 +382,7 @@ private val GlassColor = Color(0x99101C24)
 @Composable
 private fun SummaryCard(
     icon: ImageVector,
-    @StringRes title: Int,
+    title: StringResource,
     detail: String?,
     tag: String,
     onClick: () -> Unit,

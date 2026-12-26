@@ -69,7 +69,7 @@ class ConnectivityTripSyncRepository(private val connectivity: ConnectivityRepos
  * @param workActive whether a job that sends this trip's waiting work is scheduled or running; a
  *   job busy with another trip's work does not count.
  */
-internal fun tripSyncState(
+fun tripSyncState(
     online: Boolean,
     waitingCount: Int,
     hasFailedUpload: Boolean,

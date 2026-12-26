@@ -1,7 +1,23 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.components
 
-import android.text.format.DateFormat
+import org.jetbrains.compose.resources.PluralStringResource
+import com.swent.roamigo.ui.trip.deviceDateText
+import com.swent.roamigo.ui.trip.deviceTimeText
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_sync_date_and_time
+import com.swent.roamigo.shared.resources.trip_sync_last
+import com.swent.roamigo.shared.resources.trip_sync_last_accessibility
+import com.swent.roamigo.shared.resources.trip_sync_last_after_status
+import com.swent.roamigo.shared.resources.trip_sync_last_available_offline
+import com.swent.roamigo.shared.resources.trip_sync_last_offline_accessibility
+import com.swent.roamigo.shared.resources.trip_sync_not_sent
+import com.swent.roamigo.shared.resources.trip_sync_not_sent_accessibility
+import com.swent.roamigo.shared.resources.trip_sync_offline
+import com.swent.roamigo.shared.resources.trip_sync_offline_waiting
+import com.swent.roamigo.shared.resources.trip_sync_offline_waiting_accessibility
+import com.swent.roamigo.shared.resources.trip_sync_synced
+import com.swent.roamigo.shared.resources.trip_sync_syncing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,22 +32,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.model.sync.TripSyncState
 import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.Success
-import java.util.Date
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -49,7 +62,7 @@ private val SuccessOnDark = Color(0xFF7CC4A0)
  * @param singleLine cuts the end of the time instead of wrapping, where height is scarce.
  */
 @Composable
-internal fun TripSyncLine(
+fun TripSyncLine(
     syncState: TripSyncState?,
     lastConfirmedAt: Instant?,
     today: LocalDate,
@@ -85,17 +98,17 @@ private fun SyncTime(
   val synced = syncState == TripSyncState.Synced
   val description =
       stringResource(
-          if (synced) R.string.trip_sync_last_offline_accessibility
-          else R.string.trip_sync_last_accessibility,
+          if (synced) Res.string.trip_sync_last_offline_accessibility
+          else Res.string.trip_sync_last_accessibility,
           time,
       )
   Text(
       text =
           stringResource(
               when {
-                synced -> R.string.trip_sync_last_available_offline
-                syncState != null -> R.string.trip_sync_last_after_status
-                else -> R.string.trip_sync_last
+                synced -> Res.string.trip_sync_last_available_offline
+                syncState != null -> Res.string.trip_sync_last_after_status
+                else -> Res.string.trip_sync_last
               },
               time,
           ),
@@ -137,26 +150,29 @@ private fun syncTexts(state: TripSyncState): Pair<String, String> =
     when (state) {
       is TripSyncState.Offline ->
           if (state.waitingCount == 0) {
-            stringResource(R.string.trip_sync_offline).let { it to it }
+            stringResource(Res.string.trip_sync_offline).let { it to it }
           } else {
             countedTexts(
-                R.plurals.trip_sync_offline_waiting,
-                R.plurals.trip_sync_offline_waiting_accessibility,
+                Res.plurals.trip_sync_offline_waiting,
+                Res.plurals.trip_sync_offline_waiting_accessibility,
                 state.waitingCount,
             )
           }
       is TripSyncState.NotSent ->
           countedTexts(
-              R.plurals.trip_sync_not_sent,
-              R.plurals.trip_sync_not_sent_accessibility,
+              Res.plurals.trip_sync_not_sent,
+              Res.plurals.trip_sync_not_sent_accessibility,
               state.waitingCount,
           )
-      TripSyncState.Syncing -> stringResource(R.string.trip_sync_syncing).let { it to it }
-      TripSyncState.Synced -> stringResource(R.string.trip_sync_synced).let { it to it }
+      TripSyncState.Syncing -> stringResource(Res.string.trip_sync_syncing).let { it to it }
+      TripSyncState.Synced -> stringResource(Res.string.trip_sync_synced).let { it to it }
     }
 
 @Composable
-private fun countedTexts(label: Int, description: Int, count: Int): Pair<String, String> =
+private fun countedTexts(
+    label: PluralStringResource,
+    description: PluralStringResource,
+    count: Int): Pair<String, String> =
     pluralStringResource(label, count, count) to pluralStringResource(description, count, count)
 
 @Composable
@@ -174,13 +190,11 @@ private fun syncColor(state: TripSyncState?): Color {
 /** The time of [confirmed], with its date when it was not [today]. */
 @Composable
 private fun confirmedTime(confirmed: Instant, today: LocalDate, zone: TimeZone): String {
-  val context = LocalContext.current
-  val date = Date(confirmed.toEpochMilliseconds())
-  val time = DateFormat.getTimeFormat(context).format(date)
+  val time = deviceTimeText(confirmed)
   if (confirmed.toLocalDate(zone) == today) return time
   return stringResource(
-      R.string.trip_sync_date_and_time,
-      DateFormat.getMediumDateFormat(context).format(date),
+      Res.string.trip_sync_date_and_time,
+      deviceDateText(confirmed),
       time,
   )
 }
