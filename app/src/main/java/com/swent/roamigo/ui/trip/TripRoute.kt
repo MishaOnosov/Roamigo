@@ -513,15 +513,3 @@ private fun ShowSuggestionResult(
     }
   }
 }
-
-/** Today's date in [clock]'s time zone, updated when the day changes. */
-@Composable
-internal fun rememberLocalDate(clock: ZonedClock) =
-    produceState(initialValue = clock.today(), key1 = clock) {
-      while (true) {
-        val nextDate = clock.today().plusDays(1).atStartOfDayIn(clock.zone)
-        val remainingMillis = (nextDate - clock.now()).inWholeMilliseconds.coerceAtLeast(1)
-        delay(remainingMillis)
-        value = clock.today()
-      }
-    }

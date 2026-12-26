@@ -118,7 +118,7 @@ class VotesViewModel(
   }
 
   /** Returns the current state for a displayed vote, ignoring stale or unknown selections. */
-  internal fun stateForVote(voteId: String): VotesUiState.Ready? {
+  fun stateForVote(voteId: String): VotesUiState.Ready? {
     if (activityObservation?.activityState?.value is TripActivityState.Invalidated) return null
     val state = _uiState.value as? VotesUiState.Ready ?: return null
     return state.takeIf {
@@ -390,7 +390,7 @@ class VotesViewModel(
   }
 
   companion object {
-    internal fun factory(
+    fun factory(
         repository: VoteRepository,
         tripId: String,
         userId: String,

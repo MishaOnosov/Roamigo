@@ -1,6 +1,8 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.voting.components
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_count
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,11 +21,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.ui.theme.Spacing
 
 /** A row of the vote form: an option the user can select. */
@@ -72,7 +73,7 @@ fun VoteOptionRow(
         )
         if (voteCount != null)
             Text(
-                pluralStringResource(R.plurals.vote_count, voteCount, voteCount),
+                pluralStringResource(Res.plurals.vote_count, voteCount, voteCount),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
                 color = contentColor,

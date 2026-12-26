@@ -1,6 +1,22 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.voting
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_ballots_error
+import com.swent.roamigo.shared.resources.vote_close
+import com.swent.roamigo.shared.resources.vote_close_confirmation
+import com.swent.roamigo.shared.resources.vote_close_error
+import com.swent.roamigo.shared.resources.vote_close_keep_open
+import com.swent.roamigo.shared.resources.vote_close_title
+import com.swent.roamigo.shared.resources.vote_close_title_named
+import com.swent.roamigo.shared.resources.vote_close_unavailable
+import com.swent.roamigo.shared.resources.vote_closed
+import com.swent.roamigo.shared.resources.vote_closing
+import com.swent.roamigo.shared.resources.vote_load_error
+import com.swent.roamigo.shared.resources.vote_loading
+import com.swent.roamigo.shared.resources.vote_missing_voters
+import com.swent.roamigo.shared.resources.vote_not_found
+import com.swent.roamigo.shared.resources.vote_syncing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,15 +37,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.DestructiveTextButton
 import com.swent.roamigo.ui.theme.Spacing
@@ -93,7 +108,7 @@ private fun rememberVoteViewModel(
 
 /** The content of the dialog in which the user casts a ballot. */
 @Composable
-internal fun VoteDialogContent(
+fun VoteDialogContent(
     state: VoteUiState,
     onSelectOption: (String) -> Unit,
     onSubmit: () -> Unit,
@@ -115,7 +130,7 @@ internal fun VoteDialogContent(
 
 /** The content of the dialog that asks to close a vote. */
 @Composable
-internal fun VoteCloseDialogContent(
+fun VoteCloseDialogContent(
     state: VoteUiState,
     onConfirm: () -> Unit,
     onRetry: () -> Unit,
@@ -130,7 +145,7 @@ internal fun VoteCloseDialogContent(
 
 /** Card-only confirmation presentation, including transaction recovery. */
 @Composable
-internal fun VoteCloseConfirmation(
+fun VoteCloseConfirmation(
     state: VoteUiState,
     onConfirm: () -> Unit,
     onRetry: () -> Unit,
@@ -145,8 +160,8 @@ internal fun VoteCloseConfirmation(
       onDismissRequest = cancel,
       title = {
         Text(
-            if (ready != null) stringResource(R.string.vote_close_title_named, ready.vote.question)
-            else stringResource(R.string.vote_close_title)
+            if (ready != null) stringResource(Res.string.vote_close_title_named, ready.vote.question)
+            else stringResource(Res.string.vote_close_title)
         )
       },
       text = {
@@ -157,33 +172,33 @@ internal fun VoteCloseConfirmation(
           when (state) {
             VoteUiState.Loading -> {
               CircularProgressIndicator()
-              Text(stringResource(R.string.vote_loading))
+              Text(stringResource(Res.string.vote_loading))
             }
-            is VoteUiState.Final -> Text(stringResource(R.string.vote_closed))
+            is VoteUiState.Final -> Text(stringResource(Res.string.vote_closed))
             is VoteUiState.LoadError ->
                 VoteErrorContent(
-                    if (state.reason == VoteLoadError.NOT_FOUND) R.string.vote_not_found
-                    else R.string.vote_load_error,
+                    if (state.reason == VoteLoadError.NOT_FOUND) stringResource(Res.string.vote_not_found)
+                    else stringResource(Res.string.vote_load_error),
                     onRetry = if (state.canRetry) onRetry else null,
                 )
             is VoteUiState.Ready -> {
               when {
-                state.isClosing -> Text(stringResource(R.string.vote_closing))
-                !state.isCreator -> Text(stringResource(R.string.vote_close_unavailable))
+                state.isClosing -> Text(stringResource(Res.string.vote_closing))
+                !state.isCreator -> Text(stringResource(Res.string.vote_close_unavailable))
                 else -> {
                   state.missingVoters?.let {
-                    Text(pluralStringResource(R.plurals.vote_missing_voters, it, it))
+                    Text(pluralStringResource(Res.plurals.vote_missing_voters, it, it))
                   }
-                  Text(stringResource(R.string.vote_close_confirmation))
+                  Text(stringResource(Res.string.vote_close_confirmation))
                   if (state.closingState == VoteSubmissionState.Failed) {
-                    VoteErrorContent(R.string.vote_close_error)
+                    VoteErrorContent(stringResource(Res.string.vote_close_error))
                   }
                   when (state.syncState) {
                     VoteSyncState.Synced -> Unit
-                    VoteSyncState.Retrying -> Text(stringResource(R.string.vote_syncing))
+                    VoteSyncState.Retrying -> Text(stringResource(Res.string.vote_syncing))
                     VoteSyncState.Failed ->
                         VoteErrorContent(
-                            R.string.vote_ballots_error,
+                            stringResource(Res.string.vote_ballots_error),
                             onRetry,
                             retryEnabled = !locked,
                         )
@@ -197,7 +212,7 @@ internal fun VoteCloseConfirmation(
       confirmButton = {
         if (ready?.isCreator == true && !ready.isClosing) {
           DestructiveTextButton(
-              label = stringResource(R.string.vote_close),
+              label = stringResource(Res.string.vote_close),
               onClick = onConfirm,
               modifier = Modifier.testTag(C.Tag.vote_close_confirm),
               enabled = ready.canClose,
@@ -206,7 +221,7 @@ internal fun VoteCloseConfirmation(
       },
       dismissButton = {
         TextButton(enabled = !locked, onClick = cancel) {
-          Text(stringResource(R.string.vote_close_keep_open))
+          Text(stringResource(Res.string.vote_close_keep_open))
         }
       },
   )

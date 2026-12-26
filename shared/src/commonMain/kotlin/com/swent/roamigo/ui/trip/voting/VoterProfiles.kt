@@ -23,9 +23,9 @@ import kotlinx.coroutines.flow.transformLatest
 /**
  * Null disables attribution, while an empty map allows anonymous placeholders for missing profiles.
  */
-internal val LocalVoterProfiles = compositionLocalOf<Map<String, MemberDisplayInfo>?> { null }
+val LocalVoterProfiles = compositionLocalOf<Map<String, MemberDisplayInfo>?> { null }
 
-internal fun interface VoterProfileSource {
+fun interface VoterProfileSource {
   fun profiles(ids: Set<String>): Flow<Map<String, MemberDisplayInfo>?>
 
   class Trip : VoterProfileSource {
@@ -61,7 +61,7 @@ internal fun interface VoterProfileSource {
 }
 
 /** One membership check per visible voting destination, shared by every option and its dialog. */
-internal class VoterProfilesViewModel<S : VoterProfileSource>(
+class VoterProfilesViewModel<S : VoterProfileSource>(
     votes: VoteRepository,
     tripId: String,
     userId: String,

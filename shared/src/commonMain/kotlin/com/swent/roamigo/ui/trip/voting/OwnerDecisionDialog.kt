@@ -1,6 +1,12 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.voting
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_cancel
+import com.swent.roamigo.shared.resources.vote_owner_decides
+import com.swent.roamigo.shared.resources.vote_resolution_confirm
+import com.swent.roamigo.shared.resources.vote_resolution_error
+import com.swent.roamigo.shared.resources.vote_resolution_waiting_results
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -11,13 +17,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import com.swent.roamigo.R
+import org.jetbrains.compose.resources.stringResource
 import com.swent.roamigo.ui.trip.voting.components.VoteOptionRow
 
 /** Retains drafts through unknown results; only positive invalidation closes the dialog. */
 @Composable
-internal fun OwnerDecisionHost(
+fun OwnerDecisionHost(
     votes: VotesUiState,
     state: TieResolutionState,
     onSelect: (String) -> Unit,
@@ -69,7 +74,7 @@ internal fun OwnerDecisionHost(
 
 /** Lets the trip owner break a tie by choosing one of the tied options. */
 @Composable
-internal fun OwnerDecisionDialog(
+fun OwnerDecisionDialog(
     state: TieResolutionState,
     onSelect: (String) -> Unit,
     onConfirm: () -> Unit,
@@ -79,7 +84,7 @@ internal fun OwnerDecisionDialog(
 ) {
   AlertDialog(
       onDismissRequest = { if (!state.submitting) onDismiss() },
-      title = { Text(stringResource(R.string.vote_owner_decides)) },
+      title = { Text(stringResource(Res.string.vote_owner_decides)) },
       text = {
         Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
           state.ownerOptions.forEach { option ->
@@ -93,8 +98,8 @@ internal fun OwnerDecisionDialog(
           }
           ResolutionEligibilityContent(state.eligibility, onRetryEligibility)
           if (!canConfirm && state.canResolve && !state.submitting)
-              Text(stringResource(R.string.vote_resolution_waiting_results))
-          if (state.failed) Text(stringResource(R.string.vote_resolution_error))
+              Text(stringResource(Res.string.vote_resolution_waiting_results))
+          if (state.failed) Text(stringResource(Res.string.vote_resolution_error))
         }
       },
       confirmButton = {
@@ -102,12 +107,12 @@ internal fun OwnerDecisionDialog(
             onClick = onConfirm,
             enabled = canConfirm && state.selectedOptionId != null && !state.submitting,
         ) {
-          Text(stringResource(R.string.vote_resolution_confirm))
+          Text(stringResource(Res.string.vote_resolution_confirm))
         }
       },
       dismissButton = {
         TextButton(onClick = onDismiss, enabled = !state.submitting) {
-          Text(stringResource(R.string.vote_cancel))
+          Text(stringResource(Res.string.vote_cancel))
         }
       },
   )

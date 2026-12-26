@@ -1,10 +1,12 @@
 // AI assistance was used for implementation support and code review.
+@file:OptIn(ExperimentalUuidApi::class)
+
 package com.swent.roamigo.ui.trip.voting
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.firebase.Timestamp
+import com.swent.roamigo.model.Timestamp
 import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.voting.MAX_VOTE_OPTIONS
 import com.swent.roamigo.model.trip.voting.MIN_VOTE_OPTIONS
@@ -12,7 +14,8 @@ import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.model.trip.voting.VoteStatus
-import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -243,9 +246,9 @@ class CreateVoteViewModel(
 
   private fun buildVote(
       draft: CreateVoteUiState,
-      id: String = UUID.randomUUID().toString(),
+      id: String = Uuid.random().toString(),
       now: Instant = clock.now(),
-      optionIds: List<String> = draft.options.map { UUID.randomUUID().toString() },
+      optionIds: List<String> = draft.options.map { Uuid.random().toString() },
   ): Vote =
       Vote(
           uid = id,
@@ -265,7 +268,7 @@ class CreateVoteViewModel(
           round = (revoteSource?.round ?: 0) + 1,
       )
 
-  internal companion object {
+  companion object {
     // Bound the text placed in the activity's saved-instance-state Bundle.
     const val MAX_NEW_VOTE_QUESTION_LENGTH = 500
     const val MAX_NEW_VOTE_OPTION_LENGTH = 256

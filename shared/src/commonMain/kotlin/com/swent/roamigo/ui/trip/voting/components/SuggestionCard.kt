@@ -1,7 +1,24 @@
 // Implemented with assistance from OpenAI Codex.
 package com.swent.roamigo.ui.trip.voting.components
 
-import androidx.annotation.StringRes
+import org.jetbrains.compose.resources.StringResource
+import com.swent.roamigo.ui.trip.currentDateLocale
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.suggestions_approved
+import com.swent.roamigo.shared.resources.suggestions_author
+import com.swent.roamigo.shared.resources.suggestions_author_unknown
+import com.swent.roamigo.shared.resources.suggestions_converted
+import com.swent.roamigo.shared.resources.suggestions_link_invalid
+import com.swent.roamigo.shared.resources.suggestions_proposed
+import com.swent.roamigo.shared.resources.suggestions_proposed_range
+import com.swent.roamigo.shared.resources.suggestions_rejected
+import com.swent.roamigo.shared.resources.suggestions_result_invalid
+import com.swent.roamigo.shared.resources.suggestions_unavailable
+import com.swent.roamigo.shared.resources.vote_closed_no_votes
+import com.swent.roamigo.shared.resources.vote_final_results_cached
+import com.swent.roamigo.shared.resources.vote_final_results_unconfirmed
+import com.swent.roamigo.shared.resources.vote_from_notification
+import com.swent.roamigo.shared.resources.vote_tie_unresolved
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,12 +29,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.model.time.DateStyle
 import com.swent.roamigo.model.toLocalDateTime
@@ -34,7 +49,7 @@ import kotlinx.datetime.TimeZone
 
 /** A suggestion with its vote and the actions the user may take on it. */
 @Composable
-internal fun SuggestionCard(
+fun SuggestionCard(
     suggestion: SuggestionVoting,
     state: VotesUiState.Ready,
     authorName: String?,
@@ -62,7 +77,7 @@ internal fun SuggestionCard(
           ?.takeUnless { state.activityState is TripActivityState.Invalidated }
           ?.let { displayed -> { onOpenVote(displayed.uid) } }
   if (vote == null || (outcome != SuggestionOutcome.OPEN && result == null)) {
-    val description = stringResource(R.string.vote_from_notification)
+    val description = stringResource(Res.string.vote_from_notification)
     val modifier =
         if (highlighted) Modifier.semantics { stateDescription = description } else Modifier
     val border = if (highlighted) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
@@ -106,8 +121,8 @@ private fun SuggestionDetails(
     Text(
         authorName
             ?.takeIf { it.isNotBlank() }
-            ?.let { stringResource(R.string.suggestions_author, it) }
-            ?: stringResource(R.string.suggestions_author_unknown),
+            ?.let { stringResource(Res.string.suggestions_author, it) }
+            ?: stringResource(Res.string.suggestions_author_unknown),
         style = MaterialTheme.typography.bodySmall,
     )
     activity.description?.takeIf { it.isNotBlank() }?.let { Text(it) }
@@ -116,13 +131,13 @@ private fun SuggestionDetails(
           DateFormatter.ofLocalizedDateTime(
               DateStyle.MEDIUM,
               DateStyle.SHORT,
-              LocalConfiguration.current.locales[0],
+              currentDateLocale(),
           )
       val from = format.format(start.toLocalDateTime(zone))
       val end = activity.endTime?.let { format.format(it.toLocalDateTime(zone)) }
       Text(
-          if (end == null) stringResource(R.string.suggestions_proposed, from)
-          else stringResource(R.string.suggestions_proposed_range, from, end)
+          if (end == null) stringResource(Res.string.suggestions_proposed, from)
+          else stringResource(Res.string.suggestions_proposed_range, from, end)
       )
     }
     outcomeLabel(suggestion.outcome, source)?.let { label ->
@@ -134,21 +149,23 @@ private fun SuggestionDetails(
   }
 }
 
-@StringRes
-private fun outcomeLabel(outcome: SuggestionOutcome, source: VoteSnapshotSource?): Int? =
+private fun outcomeLabel(
+    outcome: SuggestionOutcome,
+    source: VoteSnapshotSource?,
+): StringResource? =
     when (outcome) {
       SuggestionOutcome.OPEN -> null
       SuggestionOutcome.AWAITING_DATA ->
           when (source) {
-            VoteSnapshotSource.CACHED -> R.string.vote_final_results_cached
-            VoteSnapshotSource.PENDING_WRITES -> R.string.vote_final_results_unconfirmed
-            else -> R.string.suggestions_unavailable
+            VoteSnapshotSource.CACHED -> Res.string.vote_final_results_cached
+            VoteSnapshotSource.PENDING_WRITES -> Res.string.vote_final_results_unconfirmed
+            else -> Res.string.suggestions_unavailable
           }
-      SuggestionOutcome.UNRESOLVED_TIE -> R.string.vote_tie_unresolved
-      SuggestionOutcome.APPROVED -> R.string.suggestions_approved
-      SuggestionOutcome.REJECTED -> R.string.suggestions_rejected
-      SuggestionOutcome.NO_BALLOTS -> R.string.vote_closed_no_votes
-      SuggestionOutcome.INVALID_LINEAGE -> R.string.suggestions_link_invalid
-      SuggestionOutcome.INVALID_RESULT -> R.string.suggestions_result_invalid
-      SuggestionOutcome.CONVERTED -> R.string.suggestions_converted
+      SuggestionOutcome.UNRESOLVED_TIE -> Res.string.vote_tie_unresolved
+      SuggestionOutcome.APPROVED -> Res.string.suggestions_approved
+      SuggestionOutcome.REJECTED -> Res.string.suggestions_rejected
+      SuggestionOutcome.NO_BALLOTS -> Res.string.vote_closed_no_votes
+      SuggestionOutcome.INVALID_LINEAGE -> Res.string.suggestions_link_invalid
+      SuggestionOutcome.INVALID_RESULT -> Res.string.suggestions_result_invalid
+      SuggestionOutcome.CONVERTED -> Res.string.suggestions_converted
     }

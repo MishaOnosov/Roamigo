@@ -340,7 +340,7 @@ internal fun ActivityFormDurationField(
   val dayFormat = rememberDayFormatter()
   LabeledField(
       stringResource(R.string.activity_form_duration),
-      error,
+      error?.let { stringResource(it) },
       announceLabel = true,
       modifier = modifier,
   ) {
@@ -471,7 +471,7 @@ internal fun FormTextField(
 ) {
   // A content description would replace the typed text for TalkBack, so the label is read on its
   // own just before the field.
-  LabeledField(label, error, announceLabel = true) {
+  LabeledField(label, error?.let { stringResource(it) }, announceLabel = true) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -501,7 +501,7 @@ internal fun PickerField(
     trailing: (@Composable () -> Unit)? = null,
 ) {
   val colors = MaterialTheme.colorScheme
-  LabeledField(label, error) {
+  LabeledField(label, error?.let { stringResource(it) }) {
     Surface(
         onClick = onClick,
         enabled = enabled,
@@ -545,38 +545,6 @@ internal fun PickerField(
   }
 }
 
-/** Colours of a filled form field: a subtle fill with the default border, as in Figma. */
-@Composable
-internal fun formFieldColors() =
-    OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-    )
-
-@Composable
-internal fun LabeledField(
-    label: String,
-    @StringRes error: Int?,
-    modifier: Modifier = Modifier,
-    announceLabel: Boolean = false,
-    field: @Composable () -> Unit,
-) {
-  Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    Text(
-        label,
-        style = MaterialTheme.typography.labelLarge,
-        fontSize = 13.sp,
-        color = MaterialTheme.colorScheme.primary,
-        // Unless announced here, the field itself carries the label for accessibility services.
-        modifier = if (announceLabel) Modifier else Modifier.clearAndSetSemantics {},
-    )
-    field()
-    error?.let { ErrorText(stringResource(it)) }
-  }
-}
-
 /** Announces that the chosen day is outside the trip without blocking submission. */
 @Composable
 internal fun OutsideTripWarning(text: String) {
@@ -596,14 +564,4 @@ internal fun OutsideTripWarning(text: String) {
         modifier = Modifier.weight(1f),
     )
   }
-}
-
-@Composable
-private fun ErrorText(text: String, modifier: Modifier = Modifier) {
-  Text(
-      text,
-      color = MaterialTheme.colorScheme.error,
-      style = MaterialTheme.typography.bodyMedium,
-      modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
-  )
 }

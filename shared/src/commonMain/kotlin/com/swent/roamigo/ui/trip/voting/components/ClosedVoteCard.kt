@@ -1,6 +1,21 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.voting.components
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_closed_decided
+import com.swent.roamigo.shared.resources.vote_closed_no_votes
+import com.swent.roamigo.shared.resources.vote_count
+import com.swent.roamigo.shared.resources.vote_option_yours
+import com.swent.roamigo.shared.resources.vote_owner_decided
+import com.swent.roamigo.shared.resources.vote_owner_decides
+import com.swent.roamigo.shared.resources.vote_result_pending_count
+import com.swent.roamigo.shared.resources.vote_result_tied_option
+import com.swent.roamigo.shared.resources.vote_result_winner
+import com.swent.roamigo.shared.resources.vote_results_loading
+import com.swent.roamigo.shared.resources.vote_revote
+import com.swent.roamigo.shared.resources.vote_tie_description
+import com.swent.roamigo.shared.resources.vote_tie_title
+import com.swent.roamigo.shared.resources.vote_tie_unresolved
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,12 +38,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteResult
@@ -38,7 +52,7 @@ import com.swent.roamigo.ui.theme.Spacing
 /** S30 result card. Missing results mean loading, never an inferred zero-ballot outcome. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ClosedVoteCard(
+fun ClosedVoteCard(
     vote: Vote,
     result: VoteResult?,
     onClick: (() -> Unit)?,
@@ -64,11 +78,11 @@ internal fun ClosedVoteCard(
         Text(
             stringResource(
                 when {
-                  vote.resolvedOptionId != null -> R.string.vote_owner_decided
-                  result == null -> R.string.vote_results_loading
-                  result.hasNoVotes -> R.string.vote_closed_no_votes
-                  result.isTie -> R.string.vote_tie_unresolved
-                  else -> R.string.vote_closed_decided
+                  vote.resolvedOptionId != null -> Res.string.vote_owner_decided
+                  result == null -> Res.string.vote_results_loading
+                  result.hasNoVotes -> Res.string.vote_closed_no_votes
+                  result.isTie -> Res.string.vote_tie_unresolved
+                  else -> Res.string.vote_closed_decided
                 }
             ),
             style = MaterialTheme.typography.bodySmall,
@@ -87,7 +101,7 @@ internal fun ClosedVoteCard(
               horizontalArrangement = Arrangement.spacedBy(Spacing.small),
           ) {
             onRevote?.let { action ->
-              VoteCardPrimaryButton(onClick = action) { Text(stringResource(R.string.vote_revote)) }
+              VoteCardPrimaryButton(onClick = action) { Text(stringResource(Res.string.vote_revote)) }
             }
             onOwnerDecides?.let { action ->
               Button(
@@ -102,7 +116,7 @@ internal fun ClosedVoteCard(
                           contentColor = MaterialTheme.colorScheme.onPrimary,
                       ),
               ) {
-                Text(stringResource(R.string.vote_owner_decides), style = VoteCardButtonText)
+                Text(stringResource(Res.string.vote_owner_decides), style = VoteCardButtonText)
               }
             }
           }
@@ -124,9 +138,9 @@ internal fun ClosedVoteCard(
             Modifier.padding(horizontal = Spacing.medium, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
         ) {
-          Text(stringResource(R.string.vote_tie_title), style = MaterialTheme.typography.titleSmall)
+          Text(stringResource(Res.string.vote_tie_title), style = MaterialTheme.typography.titleSmall)
           Text(
-              stringResource(R.string.vote_tie_description),
+              stringResource(Res.string.vote_tie_description),
               style = MaterialTheme.typography.bodySmall,
           )
         }
@@ -163,22 +177,22 @@ private fun ClosedVoteOption(voteId: String, option: VoteOption, result: VoteRes
         Column(Modifier.weight(1f)) {
           Text(
               if (result?.currentUserOptionId == option.uid)
-                  stringResource(R.string.vote_option_yours, option.name)
+                  stringResource(Res.string.vote_option_yours, option.name)
               else option.name,
               style = MaterialTheme.typography.bodyMedium,
           )
           if (leading)
               Text(
                   stringResource(
-                      if (result.isTie) R.string.vote_result_tied_option
-                      else R.string.vote_result_winner
+                      if (result.isTie) Res.string.vote_result_tied_option
+                      else Res.string.vote_result_winner
                   ),
                   style = MaterialTheme.typography.labelSmall,
               )
         }
         Text(
-            if (count == null) stringResource(R.string.vote_result_pending_count)
-            else pluralStringResource(R.plurals.vote_count, count, count),
+            if (count == null) stringResource(Res.string.vote_result_pending_count)
+            else pluralStringResource(Res.plurals.vote_count, count, count),
             modifier = Modifier.testTag(C.Tag.voteCount(voteId, option.uid)),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,

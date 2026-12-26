@@ -1,6 +1,19 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.voting.components
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_close
+import com.swent.roamigo.shared.resources.vote_count
+import com.swent.roamigo.shared.resources.vote_decided_turnout
+import com.swent.roamigo.shared.resources.vote_from_notification
+import com.swent.roamigo.shared.resources.vote_option_yours
+import com.swent.roamigo.shared.resources.vote_result_pending_count
+import com.swent.roamigo.shared.resources.vote_revote_round
+import com.swent.roamigo.shared.resources.vote_view
+import com.swent.roamigo.shared.resources.votes_cast_vote
+import com.swent.roamigo.shared.resources.votes_change_vote
+import com.swent.roamigo.shared.resources.votes_live_vote
+import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,8 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -34,14 +45,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.swent.roamigo.R
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteResult
@@ -69,7 +79,7 @@ fun VoteCard(
 ) {
   val cardModifier =
       if (highlighted) {
-        val description = stringResource(R.string.vote_from_notification)
+        val description = stringResource(Res.string.vote_from_notification)
         modifier.semantics { stateDescription = description }
       } else modifier
   when (vote.status) {
@@ -121,8 +131,8 @@ private fun LiveVoteCard(
         MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
       } else MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp)
   val status =
-      if (vote.parentVoteId != null) stringResource(R.string.vote_revote_round, vote.round)
-      else stringResource(R.string.votes_live_vote)
+      if (vote.parentVoteId != null) stringResource(Res.string.vote_revote_round, vote.round)
+      else stringResource(Res.string.votes_live_vote)
   Surface(
       modifier = modifier.fillMaxWidth(),
       shape = if (highlighted) MaterialTheme.shapes.medium else RoundedCornerShape(22.dp),
@@ -175,9 +185,9 @@ private fun LiveVoteCard(
               Text(
                   stringResource(
                       when {
-                        !canVote -> R.string.vote_view
-                        summary?.hasPersistedBallot == true -> R.string.votes_change_vote
-                        else -> R.string.votes_cast_vote
+                        !canVote -> Res.string.vote_view
+                        summary?.hasPersistedBallot == true -> Res.string.votes_change_vote
+                        else -> Res.string.votes_cast_vote
                       }
                   ),
                   style = VoteCardButtonText,
@@ -195,7 +205,7 @@ private fun LiveVoteCard(
                       contentColor = foreground,
                   ),
           ) {
-            Text(stringResource(R.string.vote_close), style = VoteCardButtonText)
+            Text(stringResource(Res.string.vote_close), style = VoteCardButtonText)
           }
         }
       }
@@ -205,7 +215,7 @@ private fun LiveVoteCard(
 
 /** Shared primary action styling for live votes and unresolved tie cards. */
 @Composable
-internal fun VoteCardPrimaryButton(
+fun VoteCardPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.onPrimary,
@@ -227,11 +237,11 @@ internal fun VoteCardPrimaryButton(
  * How strongly a secondary button or a leading option is set off from the card. Slightly less than
  * Figma's 16%, which leaves the dark theme's text on it below 4.5:1.
  */
-internal const val VoteCardAccentAlpha = 0.12f
+const val VoteCardAccentAlpha = 0.12f
 
 /** Figma pill buttons on a vote card: 14dp by 8dp around 12sp semibold text. */
 private val VoteCardButtonPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-internal val VoteCardButtonText
+val VoteCardButtonText
   @Composable get() = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
 
 /** An option with its live count and share. Until the ballots have loaded there is no count. */
@@ -245,14 +255,14 @@ private fun LiveVoteOption(voteId: String, option: VoteOption, summary: LiveVote
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
       Text(
           if (summary?.currentUserOptionId == option.uid)
-              stringResource(R.string.vote_option_yours, option.name)
+              stringResource(Res.string.vote_option_yours, option.name)
           else option.name,
           modifier = Modifier.weight(1f),
           style = MaterialTheme.typography.bodyMedium,
       )
       Text(
-          if (count == null) stringResource(R.string.vote_result_pending_count)
-          else pluralStringResource(R.plurals.vote_count, count, count),
+          if (count == null) stringResource(Res.string.vote_result_pending_count)
+          else pluralStringResource(Res.plurals.vote_count, count, count),
           modifier = Modifier.testTag(C.Tag.voteCount(voteId, option.uid)),
           style = MaterialTheme.typography.bodyMedium,
           fontWeight = FontWeight.SemiBold,
@@ -277,7 +287,7 @@ private fun ClosedVoteRow(
   val winnerId = vote.resolvedOptionId ?: result.winningOptionIds.singleOrNull()
   val winner = vote.options.firstOrNull { it.uid == winnerId }
   val winnerName = winner?.let {
-    if (result.currentUserOptionId == winnerId) stringResource(R.string.vote_option_yours, it.name)
+    if (result.currentUserOptionId == winnerId) stringResource(Res.string.vote_option_yours, it.name)
     else it.name
   }
   Surface(
@@ -300,7 +310,7 @@ private fun ClosedVoteRow(
       ) {
         Box(contentAlignment = Alignment.Center) {
           Icon(
-              Icons.Default.Check,
+              TripIcons.FilledCheck,
               contentDescription = null,
               modifier = Modifier.size(20.dp).testTag(C.Tag.decidedCheck(vote.uid)),
           )
@@ -314,15 +324,15 @@ private fun ClosedVoteRow(
         ) {
           if (winnerName != null) Text(vote.question)
           voteTurnout(result, memberIds)?.let {
-            Text(stringResource(R.string.vote_decided_turnout, it.voted, it.members))
+            Text(stringResource(Res.string.vote_decided_turnout, it.voted, it.members))
           }
         }
       }
       val count = winner?.let { result.counts[it.uid] }
       Text(
           voteDecisionLabel(vote, result)
-              ?: if (count == null) stringResource(R.string.vote_result_pending_count)
-              else pluralStringResource(R.plurals.vote_count, count, count),
+              ?: if (count == null) stringResource(Res.string.vote_result_pending_count)
+              else pluralStringResource(Res.plurals.vote_count, count, count),
           modifier = Modifier.testTag(C.Tag.decidedVoteCount(vote.uid)),
           style = MaterialTheme.typography.bodySmall,
           fontWeight = FontWeight.SemiBold,

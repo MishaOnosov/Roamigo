@@ -1,6 +1,10 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.voting.components
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.votes_hint_got_it
+import com.swent.roamigo.shared.resources.votes_hint_steps
+import com.swent.roamigo.shared.resources.votes_hint_title
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,9 +18,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.Spacing
 
@@ -33,18 +36,18 @@ fun VotesHintCard(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
     ) {
       Text(
-          stringResource(R.string.votes_hint_title),
+          stringResource(Res.string.votes_hint_title),
           style = MaterialTheme.typography.titleSmall,
       )
       Text(
-          stringResource(R.string.votes_hint_steps),
+          stringResource(Res.string.votes_hint_steps),
           style = MaterialTheme.typography.bodySmall,
       )
       TextButton(
           onClick = onDismiss,
           modifier = Modifier.heightIn(min = 48.dp).testTag(C.Tag.votes_hint_dismiss),
       ) {
-        Text(stringResource(R.string.votes_hint_got_it))
+        Text(stringResource(Res.string.votes_hint_got_it))
       }
     }
   }

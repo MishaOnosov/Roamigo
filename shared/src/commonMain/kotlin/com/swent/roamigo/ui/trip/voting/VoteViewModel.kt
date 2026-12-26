@@ -3,7 +3,7 @@ package com.swent.roamigo.ui.trip.voting
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.firebase.Timestamp
+import com.swent.roamigo.model.Timestamp
 import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.voting.BallotSnapshot
 import com.swent.roamigo.model.trip.voting.Vote
@@ -335,7 +335,7 @@ private fun VoteUiState.Ready.withBallotSnapshot(
         syncState = VoteSyncState.Synced,
     )
 
-internal fun Flow<BallotSnapshot>.failOnBallotListenerCompletion(): Flow<BallotSnapshot> =
+fun Flow<BallotSnapshot>.failOnBallotListenerCompletion(): Flow<BallotSnapshot> =
     onCompletion { cause ->
       if (cause == null) error("Ballot listener ended")
     }

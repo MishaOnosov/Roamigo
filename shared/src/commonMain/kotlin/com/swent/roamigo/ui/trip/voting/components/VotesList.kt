@@ -1,6 +1,19 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.voting.components
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.suggestions_link_invalid
+import com.swent.roamigo.shared.resources.suggestions_link_unavailable
+import com.swent.roamigo.shared.resources.suggestions_loading
+import com.swent.roamigo.shared.resources.suggestions_unavailable
+import com.swent.roamigo.shared.resources.vote_earlier_round
+import com.swent.roamigo.shared.resources.vote_not_found
+import com.swent.roamigo.shared.resources.vote_notification_unconfirmed
+import com.swent.roamigo.shared.resources.vote_syncing
+import com.swent.roamigo.shared.resources.votes_decided
+import com.swent.roamigo.shared.resources.votes_suggestions
+import com.swent.roamigo.shared.resources.votes_sync_error
+import com.swent.roamigo.shared.resources.votes_unresolved
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,12 +27,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteSnapshotSource
 import com.swent.roamigo.resources.C
@@ -112,8 +124,8 @@ fun VotesList(
     header?.let { content -> item { content() } }
     when (state.syncState) {
       VotesSyncState.SYNCED -> Unit
-      VotesSyncState.RETRYING -> item { Text(stringResource(R.string.vote_syncing)) }
-      VotesSyncState.FAILED -> item { VoteErrorContent(R.string.votes_sync_error, onRetry) }
+      VotesSyncState.RETRYING -> item { Text(stringResource(Res.string.vote_syncing)) }
+      VotesSyncState.FAILED -> item { VoteErrorContent(stringResource(Res.string.votes_sync_error), onRetry) }
     }
     when {
       highlightedSuggestion != null -> {
@@ -123,7 +135,7 @@ fun VotesList(
         item(key = highlighted.uid) {
           when {
             state.activityState is TripActivityState.Invalidated ->
-                VoteErrorContent(R.string.suggestions_link_unavailable)
+                VoteErrorContent(stringResource(Res.string.suggestions_link_unavailable))
             highlighted.uid !in suggestions.suggestionVoteIds -> renderVote(highlighted)
             else ->
                 UnavailableSuggestionVote(
@@ -131,11 +143,11 @@ fun VotesList(
                     onOpenVote,
                     when {
                       highlighted.uid in suggestions.historicalVoteIds ->
-                          R.string.vote_earlier_round
+                          stringResource(Res.string.vote_earlier_round)
                       suggestions.linksConfirmed &&
                           highlighted.uid in suggestions.votesWithoutLinkedActivity ->
-                          R.string.suggestions_link_invalid
-                      else -> R.string.suggestions_link_unavailable
+                          stringResource(Res.string.suggestions_link_invalid)
+                      else -> stringResource(Res.string.suggestions_link_unavailable)
                     },
                 )
           }
@@ -145,8 +157,8 @@ fun VotesList(
         item {
           when {
             state.voteSource == VoteSnapshotSource.SERVER_CONFIRMED ->
-                VoteErrorContent(R.string.vote_not_found)
-            else -> VoteErrorContent(R.string.vote_notification_unconfirmed, onRetry)
+                VoteErrorContent(stringResource(Res.string.vote_not_found))
+            else -> VoteErrorContent(stringResource(Res.string.vote_notification_unconfirmed), onRetry)
           }
         }
       }
@@ -163,7 +175,7 @@ fun VotesList(
     if (unresolvedVotes.isNotEmpty()) {
       item {
         Text(
-            stringResource(R.string.votes_unresolved),
+            stringResource(Res.string.votes_unresolved),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.testTag(C.Tag.votes_unresolved_heading).semantics { heading() },
         )
@@ -173,7 +185,7 @@ fun VotesList(
     if (decidedVotes.isNotEmpty()) {
       item {
         Text(
-            stringResource(R.string.votes_decided),
+            stringResource(Res.string.votes_decided),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.testTag(C.Tag.votes_decided_heading).semantics { heading() },
         )
@@ -200,7 +212,7 @@ private fun LazyListScope.suggestionSection(
       return
   item {
     Text(
-        stringResource(R.string.votes_suggestions),
+        stringResource(Res.string.votes_suggestions),
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.testTag(C.Tag.votes_suggestions_heading).semantics { heading() },
     )
@@ -208,12 +220,12 @@ private fun LazyListScope.suggestionSection(
   when (state.activityState) {
     is TripActivityState.Failed,
     is TripActivityState.Unavailable ->
-        item { VoteErrorContent(R.string.suggestions_unavailable, onRetryActivities) }
+        item { VoteErrorContent(stringResource(Res.string.suggestions_unavailable), onRetryActivities) }
     TripActivityState.Loading,
-    is TripActivityState.Retrying -> item { Text(stringResource(R.string.suggestions_loading)) }
+    is TripActivityState.Retrying -> item { Text(stringResource(Res.string.suggestions_loading)) }
     else ->
         if (!suggestions.linksConfirmed && suggestions.suggestions.isEmpty()) {
-          item { Text(stringResource(R.string.suggestions_unavailable)) }
+          item { Text(stringResource(Res.string.suggestions_unavailable)) }
         }
   }
   items(
@@ -234,13 +246,13 @@ private fun LazyListScope.suggestionSection(
       key = { it.uid },
   ) {
     if (state.activityState is TripActivityState.Invalidated) {
-      VoteErrorContent(R.string.suggestions_link_unavailable)
+      VoteErrorContent(stringResource(Res.string.suggestions_link_unavailable))
     } else {
       UnavailableSuggestionVote(
           it,
           onOpenVote,
-          if (suggestions.linksConfirmed) R.string.suggestions_link_invalid
-          else R.string.suggestions_link_unavailable,
+          if (suggestions.linksConfirmed) stringResource(Res.string.suggestions_link_invalid)
+          else stringResource(Res.string.suggestions_link_unavailable),
       )
     }
   }

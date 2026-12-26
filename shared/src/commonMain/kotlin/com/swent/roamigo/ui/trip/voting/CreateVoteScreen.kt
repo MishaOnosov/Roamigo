@@ -1,7 +1,27 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.voting
 
-import androidx.activity.compose.BackHandler
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.close
+import com.swent.roamigo.shared.resources.vote_add_option
+import com.swent.roamigo.shared.resources.vote_cancel
+import com.swent.roamigo.shared.resources.vote_creating
+import com.swent.roamigo.shared.resources.vote_discard_message
+import com.swent.roamigo.shared.resources.vote_discard_title
+import com.swent.roamigo.shared.resources.vote_invalid
+import com.swent.roamigo.shared.resources.vote_new
+import com.swent.roamigo.shared.resources.vote_new_subtitle
+import com.swent.roamigo.shared.resources.vote_option
+import com.swent.roamigo.shared.resources.vote_question
+import com.swent.roamigo.shared.resources.vote_remove_option
+import com.swent.roamigo.shared.resources.vote_revote
+import com.swent.roamigo.shared.resources.vote_revote_result_changed
+import com.swent.roamigo.shared.resources.vote_revote_result_unconfirmed
+import com.swent.roamigo.shared.resources.vote_start
+import com.swent.roamigo.shared.resources.vote_submission_error
+import com.swent.roamigo.shared.resources.vote_text_count
+import com.swent.roamigo.ui.trip.TripIcons
+import com.swent.roamigo.ui.trip.TripBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,8 +38,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,7 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -48,7 +66,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.withResumed
-import com.swent.roamigo.R
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.resources.C
@@ -91,13 +108,13 @@ fun CreateVoteRoute(
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   var confirmingDiscard by rememberSaveable(tripId, currentUserId) { mutableStateOf(false) }
   val close = { if (state.hasUnsavedDraft) confirmingDiscard = true else onBack() }
-  BackHandler(enabled = state.isSubmitting || revoteSource != null || state.hasUnsavedDraft) {
+  TripBackHandler(enabled = state.isSubmitting || revoteSource != null || state.hasUnsavedDraft) {
     if (!state.isSubmitting) close()
   }
   if (confirmingDiscard && state.hasUnsavedDraft) {
     DiscardChangesDialog(
-        title = R.string.vote_discard_title,
-        message = R.string.vote_discard_message,
+        title = stringResource(Res.string.vote_discard_title),
+        message = stringResource(Res.string.vote_discard_message),
         onDiscard = {
           confirmingDiscard = false
           viewModel.discardDraft()
@@ -152,18 +169,18 @@ fun CreateVoteScreen(
     Row(verticalAlignment = Alignment.CenterVertically) {
       Column(Modifier.weight(1f)) {
         Text(
-            stringResource(if (state.isRevote) R.string.vote_revote else R.string.vote_new),
+            stringResource(if (state.isRevote) Res.string.vote_revote else Res.string.vote_new),
             style = MaterialTheme.typography.headlineLarge,
         )
         Text(
-            stringResource(R.string.vote_new_subtitle),
+            stringResource(Res.string.vote_new_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
       IconButton(onClick = onBack, enabled = !state.isSubmitting) {
-        Icon(Icons.Default.Close, stringResource(R.string.close))
+        Icon(TripIcons.FilledClose, stringResource(Res.string.close))
       }
     }
     Column(
@@ -173,7 +190,7 @@ fun CreateVoteScreen(
       VoteTextField(
           value = state.question,
           onValueChange = onQuestionChange,
-          label = stringResource(R.string.vote_question),
+          label = stringResource(Res.string.vote_question),
           enabled = editable,
           characterLimit =
               CreateVoteViewModel.MAX_NEW_VOTE_QUESTION_LENGTH.takeUnless { state.isRevote },
@@ -183,14 +200,14 @@ fun CreateVoteScreen(
         VoteTextField(
             value = option,
             onValueChange = { onOptionChange(index, it) },
-            label = stringResource(R.string.vote_option, index + 1),
+            label = stringResource(Res.string.vote_option, index + 1),
             enabled = editable,
             characterLimit =
                 CreateVoteViewModel.MAX_NEW_VOTE_OPTION_LENGTH.takeUnless { state.isRevote },
             modifier = Modifier.testTag(C.Tag.voteOption(index)),
             trailingIcon = {
               IconButton(onClick = { onRemoveOption(index) }, enabled = editable) {
-                Icon(Icons.Default.Close, stringResource(R.string.vote_remove_option, index + 1))
+                Icon(TripIcons.FilledClose, stringResource(Res.string.vote_remove_option, index + 1))
               }
             },
         )
@@ -203,7 +220,7 @@ fun CreateVoteScreen(
           contentColor = MaterialTheme.colorScheme.primary,
       ) {
         Text(
-            stringResource(R.string.vote_add_option),
+            stringResource(Res.string.vote_add_option),
             modifier = Modifier.padding(horizontal = Spacing.cardPadding, vertical = 9.dp),
             style = MaterialTheme.typography.labelLarge,
             fontSize = 13.sp,
@@ -214,10 +231,10 @@ fun CreateVoteScreen(
       Text(
           stringResource(
               when (error) {
-                CreateVoteError.INVALID_INPUT -> R.string.vote_invalid
-                CreateVoteError.SUBMISSION_FAILED -> R.string.vote_submission_error
-                CreateVoteError.REVOTE_RESULT_UNCONFIRMED -> R.string.vote_revote_result_unconfirmed
-                CreateVoteError.REVOTE_RESULT_CHANGED -> R.string.vote_revote_result_changed
+                CreateVoteError.INVALID_INPUT -> Res.string.vote_invalid
+                CreateVoteError.SUBMISSION_FAILED -> Res.string.vote_submission_error
+                CreateVoteError.REVOTE_RESULT_UNCONFIRMED -> Res.string.vote_revote_result_unconfirmed
+                CreateVoteError.REVOTE_RESULT_CHANGED -> Res.string.vote_revote_result_changed
               }
           ),
           color = MaterialTheme.colorScheme.error,
@@ -239,10 +256,10 @@ fun CreateVoteScreen(
         CircularProgressIndicator(Modifier.size(Spacing.extraLarge), strokeWidth = 2.dp)
         Spacer(Modifier.width(Spacing.small))
       }
-      Text(stringResource(if (state.isSubmitting) R.string.vote_creating else R.string.vote_start))
+      Text(stringResource(if (state.isSubmitting) Res.string.vote_creating else Res.string.vote_start))
     }
     TripActionButton(onClick = onBack, outlined = true, loading = state.isSubmitting) {
-      Text(stringResource(R.string.vote_cancel))
+      Text(stringResource(Res.string.vote_cancel))
     }
   }
 }
@@ -269,7 +286,7 @@ private fun VoteTextField(
         supportingText =
             if (characterLimit == null) null
             else {
-              { Text(stringResource(R.string.vote_text_count, value.length, characterLimit)) }
+              { Text(stringResource(Res.string.vote_text_count, value.length, characterLimit)) }
             },
         colors = formFieldColors(),
     )

@@ -461,21 +461,3 @@ private fun TripMapUiState.Loaded.withPhotoMarkers(
               markers.any { it.coordinate == selected }
             },
     )
-
-/**
- * Builds the display information of a trip member.
- *
- * @param userId identifier of the member.
- * @param user profile of the member, or null if it could not be found.
- * @return the member's name and avatar, falling back to their user ID's initial and the default
- *   avatar.
- */
-internal fun memberDisplayInfo(userId: String, user: User?): MemberDisplayInfo {
-  val displayName =
-      user?.displayName?.trim()?.takeIf { it.isNotEmpty() } ?: userId.take(1).uppercase()
-  return MemberDisplayInfo(
-      displayName = displayName,
-      initial = displayName.take(1).uppercase(),
-      avatarUrl = user?.profilePictureUrl?.takeIf { it.isNotBlank() },
-  )
-}

@@ -1,6 +1,17 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.voting
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_new
+import com.swent.roamigo.shared.resources.vote_not_found
+import com.swent.roamigo.shared.resources.vote_tie_action_unavailable
+import com.swent.roamigo.shared.resources.vote_write_unavailable
+import com.swent.roamigo.shared.resources.votes_empty_description
+import com.swent.roamigo.shared.resources.votes_empty_start
+import com.swent.roamigo.shared.resources.votes_empty_title
+import com.swent.roamigo.shared.resources.votes_load_error
+import com.swent.roamigo.shared.resources.votes_loading
+import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,9 +28,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -55,7 +63,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.R
 import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.voting.VoteRepository
@@ -158,9 +165,9 @@ fun VotesRoute(
     viewModel.refreshHint()
   }
   val scope = rememberCoroutineScope()
-  val unavailableMessage = stringResource(R.string.vote_tie_action_unavailable)
+  val unavailableMessage = stringResource(Res.string.vote_tie_action_unavailable)
   val currentCanWrite by rememberUpdatedState(canWrite)
-  val writeUnavailableMessage = stringResource(R.string.vote_write_unavailable)
+  val writeUnavailableMessage = stringResource(Res.string.vote_write_unavailable)
   fun canWriteNow() =
       currentCanWrite() &&
           activityObservation?.activityState?.value !is TripActivityState.Invalidated
@@ -405,7 +412,7 @@ fun VotesScreen(
                   verticalArrangement = Arrangement.spacedBy(Spacing.medium),
               ) {
                 CircularProgressIndicator()
-                Text(stringResource(R.string.votes_loading))
+                Text(stringResource(Res.string.votes_loading))
               }
           VotesUiState.Empty ->
               VotesEmptyContent(
@@ -415,7 +422,7 @@ fun VotesScreen(
                   onCreateVote = onCreateVote,
                   onSuggestPlace = onSuggestPlace,
               )
-          VotesUiState.Error -> VoteErrorContent(R.string.votes_load_error, onRetry)
+          VotesUiState.Error -> VoteErrorContent(stringResource(Res.string.votes_load_error), onRetry)
           is VotesUiState.Ready ->
               VotesList(
                   state,
@@ -455,11 +462,11 @@ fun VotesScreen(
                   it.suggestionVoting.suggestions.isEmpty()
             } == true
         VotesActions(onCreateVote, onSuggestPlace) {
-          Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+          Icon(TripIcons.FilledAdd, contentDescription = null, modifier = Modifier.size(20.dp))
           Spacer(Modifier.width(Spacing.small))
           Text(
               stringResource(
-                  if (canStartFirstVote) R.string.votes_empty_start else R.string.vote_new
+                  if (canStartFirstVote) Res.string.votes_empty_start else Res.string.vote_new
               )
           )
         }
@@ -488,15 +495,15 @@ private fun VotesEmptyContent(
       header()
       Spacer(Modifier.weight(1f))
       if (voteMissing) {
-        VoteErrorContent(R.string.vote_not_found)
+        VoteErrorContent(stringResource(Res.string.vote_not_found))
       } else {
-        IconTile(Icons.Outlined.CheckBox, tileSize = IconTileDefaults.EmptyStateSize)
+        IconTile(TripIcons.OutlinedCheckBox, tileSize = IconTileDefaults.EmptyStateSize)
         Text(
-            stringResource(R.string.votes_empty_title),
+            stringResource(Res.string.votes_empty_title),
             style = MaterialTheme.typography.titleLarge,
         )
         Text(
-            stringResource(R.string.votes_empty_description),
+            stringResource(Res.string.votes_empty_description),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -505,7 +512,7 @@ private fun VotesEmptyContent(
           // Right under the explanation, so nobody has to look for it.
           Spacer(Modifier.height(Spacing.small))
           VotesActions(onCreateVote, onSuggestPlace) {
-            Text(stringResource(R.string.votes_empty_start))
+            Text(stringResource(Res.string.votes_empty_start))
           }
         }
       }

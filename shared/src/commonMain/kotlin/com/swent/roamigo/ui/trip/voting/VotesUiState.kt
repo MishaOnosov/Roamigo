@@ -89,7 +89,7 @@ sealed interface VotesUiState {
  * require a synced observation with a matching current round. Retrying or failed observation can
  * still support read-only browsing while access remains valid.
  */
-internal fun VotesUiState.Ready.allowsVoteAction(
+fun VotesUiState.Ready.allowsVoteAction(
     id: String,
     outcome: SuggestionOutcome,
 ): Boolean {
@@ -103,7 +103,7 @@ internal fun VotesUiState.Ready.allowsVoteAction(
 }
 
 /** True only when observed data positively establishes that a ballot draft is obsolete. */
-internal fun VotesUiState.Ready.invalidatesBallotDraft(id: String): Boolean {
+fun VotesUiState.Ready.invalidatesBallotDraft(id: String): Boolean {
   if (activityState is TripActivityState.Invalidated) return true
   if (voteSource == VoteSnapshotSource.SERVER_CONFIRMED && liveVotes.none { it.uid == id })
       return true
@@ -114,7 +114,7 @@ internal fun VotesUiState.Ready.invalidatesBallotDraft(id: String): Boolean {
 }
 
 /** Whether a draft resolution of the vote [id] may be shown, which needs a confirmed state. */
-internal fun VotesUiState.Ready.allowsResolutionDraft(id: String): Boolean =
+fun VotesUiState.Ready.allowsResolutionDraft(id: String): Boolean =
     activityState !is TripActivityState.Invalidated &&
         (voteSource != VoteSnapshotSource.SERVER_CONFIRMED || closedVotes.any { it.uid == id }) &&
         (id !in suggestionVoting.suggestionVoteIds ||
@@ -129,7 +129,7 @@ internal fun VotesUiState.Ready.allowsResolutionDraft(id: String): Boolean =
 /**
  * The closed vote [voteId] if the server confirmed that it ended in a tie, and `null` otherwise.
  */
-internal fun VotesUiState.confirmedTie(voteId: String): VoteUiState.Closed? {
+fun VotesUiState.confirmedTie(voteId: String): VoteUiState.Closed? {
   val ready = this as? VotesUiState.Ready ?: return null
   if (!ready.allowsVoteAction(voteId, SuggestionOutcome.UNRESOLVED_TIE)) return null
   val vote = ready.closedVotes.firstOrNull { it.uid == voteId } ?: return null

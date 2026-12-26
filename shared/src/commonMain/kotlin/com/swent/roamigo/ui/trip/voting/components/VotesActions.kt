@@ -1,6 +1,8 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.voting.components
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.votes_suggest
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -14,9 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButton
 import com.swent.roamigo.ui.theme.Spacing
@@ -29,7 +30,7 @@ private val SideBySideWidth = 280.dp
  * their labels would not fit beside each other.
  */
 @Composable
-internal fun VotesActions(
+fun VotesActions(
     onCreateVote: () -> Unit,
     onSuggestPlace: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -45,7 +46,7 @@ internal fun VotesActions(
         modifier = suggestModifier.testTag(C.Tag.votes_suggest),
         outlined = true,
     ) {
-      Text(stringResource(R.string.votes_suggest))
+      Text(stringResource(Res.string.votes_suggest))
     }
   }
   BoxWithConstraints(modifier) {

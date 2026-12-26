@@ -60,7 +60,7 @@ enum class SuggestionOutcome {
  * Derives the voting state of a suggestion from its activity and its votes. Only data the server
  * confirmed can approve or reject it.
  */
-internal fun deriveSuggestionVoting(
+fun deriveSuggestionVoting(
     activityState: TripActivityState,
     voteSource: VoteSnapshotSource,
     lineage: SuggestionVoteLineage,
@@ -118,6 +118,6 @@ private fun finalOutcome(vote: Vote, result: VoteResult?): SuggestionOutcome {
  * Whether this result agrees with the stored [vote]: no invalid ballots, and an owner's decision
  * only where the result is a tie.
  */
-internal fun VoteResult.isConsistentWith(vote: Vote): Boolean =
+fun VoteResult.isConsistentWith(vote: Vote): Boolean =
     !hasInvalidBallots &&
         (vote.resolvedOptionId == null || (isTie && vote.resolvedOptionId in winningOptionIds))

@@ -141,11 +141,13 @@ internal fun TripDetailsScreen(
         if (tripError != null) {
           Surface(shape = MaterialTheme.shapes.medium) {
             VoteErrorContent(
-                when (tripError) {
-                  TripLoadError.NOT_FOUND -> R.string.itinerary_trip_not_found
-                  TripLoadError.UNAVAILABLE_OFFLINE -> R.string.trip_unavailable_offline
-                  TripLoadError.FAILED -> R.string.trip_map_trip_load_error
-                },
+                stringResource(
+                    when (tripError) {
+                      TripLoadError.NOT_FOUND -> R.string.itinerary_trip_not_found
+                      TripLoadError.UNAVAILABLE_OFFLINE -> R.string.trip_unavailable_offline
+                      TripLoadError.FAILED -> R.string.trip_map_trip_load_error
+                    }
+                ),
                 onRetryTrip,
             )
           }

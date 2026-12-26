@@ -1,6 +1,17 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.voting.components
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.vote_count
+import com.swent.roamigo.shared.resources.vote_final_results
+import com.swent.roamigo.shared.resources.vote_option_yours
+import com.swent.roamigo.shared.resources.vote_owner_outcome
+import com.swent.roamigo.shared.resources.vote_result_no_votes
+import com.swent.roamigo.shared.resources.vote_result_pending_count
+import com.swent.roamigo.shared.resources.vote_result_tied_option
+import com.swent.roamigo.shared.resources.vote_result_winner
+import com.swent.roamigo.shared.resources.vote_revote_round
+import com.swent.roamigo.shared.resources.vote_tie_unresolved
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,11 +26,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteResult
 import com.swent.roamigo.resources.C
@@ -36,11 +46,11 @@ fun VoteResultContent(vote: Vote, result: VoteResult, modifier: Modifier = Modif
     Text(
         stringResource(
             when {
-              result.hasNoVotes -> R.string.vote_result_no_votes
+              result.hasNoVotes -> Res.string.vote_result_no_votes
               result.isTie ->
-                  if (vote.resolvedOptionId == null) R.string.vote_tie_unresolved
-                  else R.string.vote_final_results
-              else -> R.string.vote_final_results
+                  if (vote.resolvedOptionId == null) Res.string.vote_tie_unresolved
+                  else Res.string.vote_final_results
+              else -> Res.string.vote_final_results
             }
         ),
         style = MaterialTheme.typography.titleMedium,
@@ -51,12 +61,12 @@ fun VoteResultContent(vote: Vote, result: VoteResult, modifier: Modifier = Modif
           .firstOrNull { it.uid == selected }
           ?.let { option ->
             Text(
-                stringResource(R.string.vote_owner_outcome, option.name),
+                stringResource(Res.string.vote_owner_outcome, option.name),
                 style = MaterialTheme.typography.titleMedium,
             )
           }
     }
-    if (vote.parentVoteId != null) Text(stringResource(R.string.vote_revote_round, vote.round))
+    if (vote.parentVoteId != null) Text(stringResource(Res.string.vote_revote_round, vote.round))
     vote.options.forEach { option ->
       val leading = option.uid in result.winningOptionIds
       OptionWithVoters(vote, option, result.optionByVoter) {
@@ -81,22 +91,22 @@ fun VoteResultContent(vote: Vote, result: VoteResult, modifier: Modifier = Modif
               Column(Modifier.weight(1f)) {
                 Text(
                     if (result.currentUserOptionId == option.uid)
-                        stringResource(R.string.vote_option_yours, option.name)
+                        stringResource(Res.string.vote_option_yours, option.name)
                     else option.name,
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 if (leading)
                     Text(
                         stringResource(
-                            if (result.isTie) R.string.vote_result_tied_option
-                            else R.string.vote_result_winner
+                            if (result.isTie) Res.string.vote_result_tied_option
+                            else Res.string.vote_result_winner
                         ),
                         style = MaterialTheme.typography.labelLarge,
                     )
               }
               Text(
-                  if (count == null) stringResource(R.string.vote_result_pending_count)
-                  else pluralStringResource(R.plurals.vote_count, count, count),
+                  if (count == null) stringResource(Res.string.vote_result_pending_count)
+                  else pluralStringResource(Res.plurals.vote_count, count, count),
                   style = MaterialTheme.typography.bodySmall,
               )
             }

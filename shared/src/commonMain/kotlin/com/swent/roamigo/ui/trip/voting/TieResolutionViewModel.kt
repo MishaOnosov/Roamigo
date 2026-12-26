@@ -67,7 +67,7 @@ class TieResolutionViewModel(
   }
 
   /** Tells the ViewModel whether the trip is read-only. */
-  internal fun updateReadOnly(value: Boolean) {
+  fun updateReadOnly(value: Boolean) {
     if (readOnly == value) return
     readOnly = value
     if (value) invalidateDraft()
@@ -125,7 +125,7 @@ class TieResolutionViewModel(
   }
 
   /** Rechecks observed eligibility at the write boundary after the refresh has been awaited. */
-  internal fun currentRevoteCheck(
+  fun currentRevoteCheck(
       retryVoteId: String?,
       votesState: VotesUiState,
       canWrite: () -> Boolean,
@@ -206,7 +206,7 @@ class TieResolutionViewModel(
   }
 
   /** Discards the draft of a revote or decision. */
-  internal fun invalidateDraft() {
+  fun invalidateDraft() {
     _state.update {
       it.copy(
           revoteSource = null,
@@ -279,7 +279,7 @@ class TieResolutionViewModel(
   }
 
   companion object {
-    internal fun factory(
+    fun factory(
         repository: VoteRepository,
         trips: TripRepository,
         tripId: String,

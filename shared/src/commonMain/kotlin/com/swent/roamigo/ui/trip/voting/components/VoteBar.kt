@@ -27,7 +27,7 @@ import com.swent.roamigo.resources.C
  * animator duration, so it jumps to its place when the user has turned animations off.
  */
 @Composable
-internal fun VoteBar(
+fun VoteBar(
     voteId: String,
     optionId: String,
     count: Int,
@@ -54,17 +54,17 @@ internal fun VoteBar(
 }
 
 /** The part of the [total] ballots that went to an option, or 0 while nobody has voted. */
-internal fun voteShare(count: Int, total: Int): Float =
+fun voteShare(count: Int, total: Int): Float =
     if (total <= 0) 0f else (count.toFloat() / total).coerceIn(0f, 1f)
 
 /** How many of a trip's members took part in a vote. */
-internal data class VoteTurnout(val voted: Int, val members: Int)
+data class VoteTurnout(val voted: Int, val members: Int)
 
 /**
  * The turnout of a closed vote, or `null` when it cannot be told: the ballots or the members are
  * not confirmed, or somebody who voted has since left, so the members are not those who were asked.
  */
-internal fun voteTurnout(result: VoteResult, memberIds: Set<String>?): VoteTurnout? {
+fun voteTurnout(result: VoteResult, memberIds: Set<String>?): VoteTurnout? {
   val voters = result.optionByVoter?.keys ?: return null
   if (memberIds.isNullOrEmpty() || !memberIds.containsAll(voters)) return null
   return VoteTurnout(voters.size, memberIds.size)

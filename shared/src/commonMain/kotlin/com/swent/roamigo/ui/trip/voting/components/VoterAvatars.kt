@@ -1,6 +1,12 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.voting.components
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.close
+import com.swent.roamigo.shared.resources.friends_unknown_traveler
+import com.swent.roamigo.shared.resources.vote_show_voters
+import com.swent.roamigo.shared.resources.vote_voter_overflow
+import com.swent.roamigo.shared.resources.vote_voters_title
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,18 +35,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.resources.C
-import com.swent.roamigo.ui.friends.InitialAvatar
+import com.swent.roamigo.ui.trip.TripInitialAvatar
 import com.swent.roamigo.ui.map.MemberDisplayInfo
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.voting.LocalVoterProfiles
@@ -55,7 +60,7 @@ private val VoterAvatarSize = 28.dp
  * of a vote have one length and can be compared.
  */
 @Composable
-internal fun OptionWithVoters(
+fun OptionWithVoters(
     vote: Vote,
     option: VoteOption,
     choices: Map<String, String>?,
@@ -102,7 +107,7 @@ private fun VoterAvatars(
 ) {
   val shown = if (ids.size > 3) 2 else ids.size
   val description =
-      pluralStringResource(R.plurals.vote_show_voters, ids.size, ids.size, option.name)
+      pluralStringResource(Res.plurals.vote_show_voters, ids.size, ids.size, option.name)
   var expanded by remember(vote.tripId, vote.uid, option.uid) { mutableStateOf(false) }
   Row(
       Modifier.testTag(C.Tag.voters(vote.uid, option.uid))
@@ -116,7 +121,7 @@ private fun VoterAvatars(
     if (ids.size > shown) {
       Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
         Text(
-            stringResource(R.string.vote_voter_overflow, ids.size - shown),
+            stringResource(Res.string.vote_voter_overflow, ids.size - shown),
             Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
             style = MaterialTheme.typography.labelMedium,
         )
@@ -135,7 +140,7 @@ private fun VoterAvatar(
     size: Dp? = null,
 ) {
   val profile = profiles[id]
-  InitialAvatar(profile?.displayName.orEmpty(), id, profile?.avatarUrl, compact = true, size = size)
+  TripInitialAvatar(profile?.displayName.orEmpty(), id, profile?.avatarUrl, compact = true, size = size)
 }
 
 @Composable
@@ -154,7 +159,7 @@ private fun VoterListDialog(
         ) {
           item {
             Text(
-                stringResource(R.string.vote_voters_title, option.name),
+                stringResource(Res.string.vote_voters_title, option.name),
                 style = MaterialTheme.typography.titleLarge,
             )
           }
@@ -164,11 +169,11 @@ private fun VoterListDialog(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
             ) {
               VoterAvatar(id, profiles)
-              Text(profiles[id]?.displayName ?: stringResource(R.string.friends_unknown_traveler))
+              Text(profiles[id]?.displayName ?: stringResource(Res.string.friends_unknown_traveler))
             }
           }
         }
       },
-      confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+      confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.close)) } },
   )
 }
