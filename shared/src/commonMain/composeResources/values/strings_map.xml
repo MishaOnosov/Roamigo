@@ -112,4 +112,19 @@
     <string name="world_map_status_upcoming">Upcoming</string>
     <string name="world_map_title">Your world</string>
     <string name="world_map_zoom_in">Zoom in</string>
+    <plurals name="trip_map_photo_marker_description">
+        <item quantity="one">%1$d photo taken here</item>
+        <item quantity="other">%1$d photos taken here</item>
+    </plurals>
+    <string name="place_picker_map_description">Interactive map. Press and hold to select a location.</string>
+    <string name="trip_map_error_location_disabled">Your device location is off. Turn it on to share your location.</string>
+    <string name="trip_map_error_locations_unavailable">Unable to load trip members' locations.</string>
+    <string name="trip_map_error_permission_required">Allow location access to share your location.</string>
+    <string name="trip_map_error_sharing_failed">Unable to update location sharing. Please try again.</string>
+    <string name="trip_map_turn_on_location">Turn on location</string>
+    <string name="device_ok">OK</string>
+    <string name="photos_import_failed">This photo could not be opened. Choose another one.</string>
+    <string name="photos_import_too_large">This photo is too large to share. Choose a smaller one.</string>
+    <string name="photos_no_camera">No camera app is available on this device.</string>
+    <string name="photos_retry_failed">The photo could not be queued again. Please try again.</string>
 </resources>
