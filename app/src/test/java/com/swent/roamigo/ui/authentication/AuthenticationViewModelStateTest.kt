@@ -6,7 +6,6 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialUnknownException
 import androidx.credentials.exceptions.NoCredentialException
 import androidx.test.core.app.ApplicationProvider
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthException
 import com.swent.roamigo.model.authentication.AuthenticatedUser
 import com.swent.roamigo.model.authentication.FakeAuthRepository
@@ -52,11 +51,11 @@ class AuthenticationViewModelStateTest {
   fun credentialFailuresStopLoadingAndClearFeedbackOnRetry() =
       runTest(dispatcher) {
         listOf(
-                GetCredentialCancellationException() to R.string.auth_sign_in_cancelled,
-                NoCredentialException() to R.string.auth_no_credentials,
+                GetCredentialCancellationException() to AuthenticationError.SIGN_IN_CANCELLED,
+                NoCredentialException() to AuthenticationError.NO_CREDENTIALS,
                 GetCredentialUnknownException("Technical details") to
-                    R.string.auth_credentials_failed,
-                IllegalStateException("Technical details") to R.string.auth_sign_in_failed,
+                    AuthenticationError.CREDENTIALS_FAILED,
+                IllegalStateException("Technical details") to AuthenticationError.SIGN_IN_FAILED,
             )
             .forEach { (failure, message) ->
               val viewModel = AuthenticationViewModel(FakeAuthRepository(user))
@@ -64,7 +63,7 @@ class AuthenticationViewModelStateTest {
               viewModel.signIn(context, manager)
               advanceUntilIdle()
               assertEquals(
-                  AuthenticationUiState(errorMessageRes = message),
+                  AuthenticationUiState(error = message),
                   viewModel.uiState.value,
               )
 
@@ -85,10 +84,10 @@ class AuthenticationViewModelStateTest {
       runTest(dispatcher) {
         val cause = IllegalStateException("Technical details")
         listOf(
-                AuthException.Network(cause) to R.string.auth_network_error,
-                AuthException.InvalidCredential(cause) to R.string.auth_invalid_credential,
-                AuthException.Unknown(cause) to R.string.auth_sign_in_failed,
-                cause to R.string.auth_sign_in_failed,
+                AuthException.Network(cause) to AuthenticationError.NETWORK,
+                AuthException.InvalidCredential(cause) to AuthenticationError.INVALID_CREDENTIAL,
+                AuthException.Unknown(cause) to AuthenticationError.SIGN_IN_FAILED,
+                cause to AuthenticationError.SIGN_IN_FAILED,
             )
             .forEach { (failure, message) ->
               val failingRepository = FakeAuthRepository(user).apply { this.failure = failure }
@@ -96,7 +95,7 @@ class AuthenticationViewModelStateTest {
               viewModel.signIn(context, manager)
               advanceUntilIdle()
               assertEquals(
-                  AuthenticationUiState(errorMessageRes = message),
+                  AuthenticationUiState(error = message),
                   viewModel.uiState.value,
               )
 

@@ -21,7 +21,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.swent.roamigo.R
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -91,7 +90,7 @@ class AuthenticationScreenTest {
   @Test
   @Config(qualifiers = "en-rUS-w386dp-h796dp-night-xhdpi")
   fun bannersAreReadableInTheDarkScheme() {
-    render(AuthenticationUiState(errorMessageRes = R.string.auth_sign_in_cancelled))
+    render(AuthenticationUiState(error = AuthenticationError.SIGN_IN_CANCELLED))
     val results = mutableListOf<TextLayoutResult>()
     composeRule.onNodeWithText("Sign-in cancelled").performSemanticsAction(
         SemanticsActions.GetTextLayoutResult
@@ -106,7 +105,7 @@ class AuthenticationScreenTest {
 
   @Test
   fun failureShowsBannerAndRetryAction() {
-    render(AuthenticationUiState(errorMessageRes = R.string.auth_sign_in_failed))
+    render(AuthenticationUiState(error = AuthenticationError.SIGN_IN_FAILED))
     composeRule.onNodeWithText("Sign-in didn’t work").performScrollTo().assertIsDisplayed()
     composeRule
         .onNodeWithText("We couldn’t sign you in with Google. Check your connection and try again.")
@@ -116,7 +115,7 @@ class AuthenticationScreenTest {
 
   @Test
   fun cancellationShowsNoticeAndContinueAction() {
-    render(AuthenticationUiState(errorMessageRes = R.string.auth_sign_in_cancelled))
+    render(AuthenticationUiState(error = AuthenticationError.SIGN_IN_CANCELLED))
     composeRule.onNodeWithText("Sign-in cancelled").performScrollTo().assertIsDisplayed()
     composeRule
         .onNodeWithText("No problem. Continue with Google when you’re ready.")
@@ -170,7 +169,7 @@ class AuthenticationScreenTest {
   @Test
   @Config(qualifiers = "en-rUS-w796dp-h340dp-land-xhdpi")
   fun landscapeWithLargeTextKeepsFeedbackAndRetryAccessible() {
-    render(AuthenticationUiState(errorMessageRes = R.string.auth_sign_in_failed), fontScale = 2f)
+    render(AuthenticationUiState(error = AuthenticationError.SIGN_IN_FAILED), fontScale = 2f)
     composeRule
         .onNodeWithTag(AuthenticationScreenTestTags.errorMessage)
         .performScrollTo()

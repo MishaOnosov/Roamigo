@@ -1,7 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.authentication
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -27,8 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -48,14 +45,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -66,25 +59,81 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.auth_amsterdam
+import com.swent.roamigo.shared.resources.auth_barcelona
+import com.swent.roamigo.shared.resources.auth_belem
+import com.swent.roamigo.shared.resources.auth_benefit_find
+import com.swent.roamigo.shared.resources.auth_benefit_find_title
+import com.swent.roamigo.shared.resources.auth_benefit_plan
+import com.swent.roamigo.shared.resources.auth_benefit_plan_title
+import com.swent.roamigo.shared.resources.auth_benefit_vote
+import com.swent.roamigo.shared.resources.auth_benefit_vote_title
+import com.swent.roamigo.shared.resources.auth_brand
+import com.swent.roamigo.shared.resources.auth_bridge
+import com.swent.roamigo.shared.resources.auth_cancelled_description
+import com.swent.roamigo.shared.resources.auth_credentials_failed
+import com.swent.roamigo.shared.resources.auth_error_description
+import com.swent.roamigo.shared.resources.auth_error_title
+import com.swent.roamigo.shared.resources.auth_google_sign_in
+import com.swent.roamigo.shared.resources.auth_heading
+import com.swent.roamigo.shared.resources.auth_invalid_credential
+import com.swent.roamigo.shared.resources.auth_lisbon
+import com.swent.roamigo.shared.resources.auth_lx_factory
+import com.swent.roamigo.shared.resources.auth_market
+import com.swent.roamigo.shared.resources.auth_monte
+import com.swent.roamigo.shared.resources.auth_network_error
+import com.swent.roamigo.shared.resources.auth_no_credentials
+import com.swent.roamigo.shared.resources.auth_porto
+import com.swent.roamigo.shared.resources.auth_prague
+import com.swent.roamigo.shared.resources.auth_rome
+import com.swent.roamigo.shared.resources.auth_sign_in_cancelled
+import com.swent.roamigo.shared.resources.auth_signing_in
+import com.swent.roamigo.shared.resources.auth_tagline
+import com.swent.roamigo.shared.resources.auth_terms
+import com.swent.roamigo.shared.resources.auth_tram
+import com.swent.roamigo.shared.resources.auth_try_again
+import com.swent.roamigo.shared.resources.home_auth_amsterdam
+import com.swent.roamigo.shared.resources.home_auth_barcelona
+import com.swent.roamigo.shared.resources.home_auth_belem
+import com.swent.roamigo.shared.resources.home_auth_bridge
+import com.swent.roamigo.shared.resources.home_auth_lisbon
+import com.swent.roamigo.shared.resources.home_auth_logo_mark
+import com.swent.roamigo.shared.resources.home_auth_logo_wordmark
+import com.swent.roamigo.shared.resources.home_auth_lx_factory
+import com.swent.roamigo.shared.resources.home_auth_market
+import com.swent.roamigo.shared.resources.home_auth_monte
+import com.swent.roamigo.shared.resources.home_auth_porto
+import com.swent.roamigo.shared.resources.home_auth_prague
+import com.swent.roamigo.shared.resources.home_auth_rome
+import com.swent.roamigo.shared.resources.home_auth_tram
+import com.swent.roamigo.shared.resources.home_google_g
+import com.swent.roamigo.shared.resources.home_ic_check
+import com.swent.roamigo.shared.resources.home_ic_pin
+import com.swent.roamigo.shared.resources.home_ic_users
 import com.swent.roamigo.ui.theme.Lagoon
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
-/** Connects [authRepository] to [AuthenticationScreen] and forwards successful sign-in. */
+/**
+ * Connects [authRepository] to [AuthenticationScreen] and forwards successful sign-in.
+ *
+ * @param onSignInClick starts the platform's way of signing in on the screen's ViewModel.
+ */
 @Composable
 fun AuthenticationRoute(
     authRepository: AuthRepository,
     onSignedIn: () -> Unit,
+    onSignInClick: (AuthenticationViewModel) -> Unit,
     modifier: Modifier = Modifier,
-    credentialManager: CredentialManager? = null,
 ) {
   val authViewModel = viewModel { AuthenticationViewModel(authRepository) }
-  val context = LocalContext.current
-  val manager = credentialManager ?: remember(context) { CredentialManager.create(context) }
   val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
   val currentOnSignedIn by rememberUpdatedState(onSignedIn)
 
@@ -92,7 +141,7 @@ fun AuthenticationRoute(
 
   AuthenticationScreen(
       uiState = uiState,
-      onSignInClick = { authViewModel.signIn(context, manager) },
+      onSignInClick = { onSignInClick(authViewModel) },
       modifier = modifier,
   )
 }
@@ -129,33 +178,33 @@ fun AuthenticationScreen(
       ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
           Text(
-              stringResource(R.string.auth_heading),
+              stringResource(Res.string.auth_heading),
               modifier = Modifier.testTag(AuthenticationScreenTestTags.heading),
               color = MaterialTheme.colorScheme.onSurface,
               style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
           )
           BenefitRow(
-              painterResource(R.drawable.ic_users),
-              R.string.auth_benefit_plan_title,
-              R.string.auth_benefit_plan,
+              painterResource(Res.drawable.home_ic_users),
+              Res.string.auth_benefit_plan_title,
+              Res.string.auth_benefit_plan,
           )
           BenefitRow(
-              rememberVectorPainter(Icons.Default.Check),
-              R.string.auth_benefit_vote_title,
-              R.string.auth_benefit_vote,
+              painterResource(Res.drawable.home_ic_check),
+              Res.string.auth_benefit_vote_title,
+              Res.string.auth_benefit_vote,
           )
           BenefitRow(
-              painterResource(R.drawable.ic_pin),
-              R.string.auth_benefit_find_title,
-              R.string.auth_benefit_find,
+              painterResource(Res.drawable.home_ic_pin),
+              Res.string.auth_benefit_find_title,
+              Res.string.auth_benefit_find,
           )
         }
         Spacer(Modifier.height(Spacing.large))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          uiState.errorMessageRes?.let { AuthenticationFeedback(it) }
+          uiState.error?.let { AuthenticationFeedback(it) }
           GoogleSignInButton(uiState, onSignInClick)
           Text(
-              stringResource(R.string.auth_terms),
+              stringResource(Res.string.auth_terms),
               modifier = Modifier.fillMaxWidth(),
               textAlign = TextAlign.Center,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -173,7 +222,7 @@ private val TALL_SCREEN_MIN_HEIGHT = 600.dp
 
 /** One reason to use the app: a decorative [icon], a [title] and one line of [text]. */
 @Composable
-private fun BenefitRow(icon: Painter, @StringRes title: Int, @StringRes text: Int) {
+private fun BenefitRow(icon: Painter, title: StringResource, text: StringResource) {
   Row(
       Modifier.fillMaxWidth()
           .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)
@@ -228,7 +277,7 @@ private fun GoogleSignInButton(uiState: AuthenticationUiState, onSignInClick: ()
           ),
   ) {
     if (uiState.isLoading) {
-      val loadingDescription = stringResource(R.string.auth_signing_in)
+      val loadingDescription = stringResource(Res.string.auth_signing_in)
       CircularProgressIndicator(
           Modifier.testTag(AuthenticationScreenTestTags.loadingIndicator).size(22.dp).semantics {
             contentDescription = loadingDescription
@@ -238,25 +287,22 @@ private fun GoogleSignInButton(uiState: AuthenticationUiState, onSignInClick: ()
       )
     } else {
       Image(
-          painterResource(R.drawable.google_g),
+          painterResource(Res.drawable.home_google_g),
           contentDescription = null,
           modifier = Modifier.padding(end = Spacing.small).size(20.dp),
       )
       val label =
-          if (
-              uiState.errorMessageRes != null &&
-                  uiState.errorMessageRes != R.string.auth_sign_in_cancelled
-          )
-              R.string.auth_try_again
-          else R.string.auth_google_sign_in
+          if (uiState.error != null && uiState.error != AuthenticationError.SIGN_IN_CANCELLED)
+              Res.string.auth_try_again
+          else Res.string.auth_google_sign_in
       Text(stringResource(label), textAlign = TextAlign.Center)
     }
   }
 }
 
 @Composable
-private fun AuthenticationFeedback(messageRes: Int) {
-  val cancelled = messageRes == R.string.auth_sign_in_cancelled
+private fun AuthenticationFeedback(error: AuthenticationError) {
+  val cancelled = error == AuthenticationError.SIGN_IN_CANCELLED
   val shape = MaterialTheme.shapes.small
   val colors = MaterialTheme.colorScheme
   Column(
@@ -269,16 +315,19 @@ private fun AuthenticationFeedback(messageRes: Int) {
   ) {
     Text(
         stringResource(
-            if (cancelled) R.string.auth_sign_in_cancelled else R.string.auth_error_title
+            if (cancelled) Res.string.auth_sign_in_cancelled else Res.string.auth_error_title
         ),
         color = if (cancelled) colors.onSurface else colors.onErrorContainer,
         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
     )
     val body =
-        when (messageRes) {
-          R.string.auth_sign_in_cancelled -> R.string.auth_cancelled_description
-          R.string.auth_sign_in_failed -> R.string.auth_error_description
-          else -> messageRes
+        when (error) {
+          AuthenticationError.SIGN_IN_CANCELLED -> Res.string.auth_cancelled_description
+          AuthenticationError.SIGN_IN_FAILED -> Res.string.auth_error_description
+          AuthenticationError.NO_CREDENTIALS -> Res.string.auth_no_credentials
+          AuthenticationError.CREDENTIALS_FAILED -> Res.string.auth_credentials_failed
+          AuthenticationError.NETWORK -> Res.string.auth_network_error
+          AuthenticationError.INVALID_CREDENTIAL -> Res.string.auth_invalid_credential
         }
     Text(
         stringResource(body),
@@ -301,12 +350,12 @@ private fun AuthenticationHero(showSights: Boolean, modifier: Modifier = Modifie
   ) {
     TravelPhotoRow(
         listOf(
-            R.drawable.auth_lisbon to R.string.auth_lisbon,
-            R.drawable.auth_porto to R.string.auth_porto,
-            R.drawable.auth_barcelona to R.string.auth_barcelona,
-            R.drawable.auth_prague to R.string.auth_prague,
-            R.drawable.auth_rome to R.string.auth_rome,
-            R.drawable.auth_amsterdam to R.string.auth_amsterdam,
+            Res.drawable.home_auth_lisbon to Res.string.auth_lisbon,
+            Res.drawable.home_auth_porto to Res.string.auth_porto,
+            Res.drawable.home_auth_barcelona to Res.string.auth_barcelona,
+            Res.drawable.home_auth_prague to Res.string.auth_prague,
+            Res.drawable.home_auth_rome to Res.string.auth_rome,
+            Res.drawable.home_auth_amsterdam to Res.string.auth_amsterdam,
         ),
         offset = (-20).dp,
     )
@@ -314,12 +363,12 @@ private fun AuthenticationHero(showSights: Boolean, modifier: Modifier = Modifie
       Spacer(Modifier.height(Spacing.medium))
       TravelPhotoRow(
           listOf(
-              R.drawable.auth_belem to R.string.auth_belem,
-              R.drawable.auth_market to R.string.auth_market,
-              R.drawable.auth_lx_factory to R.string.auth_lx_factory,
-              R.drawable.auth_monte to R.string.auth_monte,
-              R.drawable.auth_tram to R.string.auth_tram,
-              R.drawable.auth_bridge to R.string.auth_bridge,
+              Res.drawable.home_auth_belem to Res.string.auth_belem,
+              Res.drawable.home_auth_market to Res.string.auth_market,
+              Res.drawable.home_auth_lx_factory to Res.string.auth_lx_factory,
+              Res.drawable.home_auth_monte to Res.string.auth_monte,
+              Res.drawable.home_auth_tram to Res.string.auth_tram,
+              Res.drawable.home_auth_bridge to Res.string.auth_bridge,
           ),
           offset = (-380).dp,
       )
@@ -333,18 +382,18 @@ private fun AuthenticationHero(showSights: Boolean, modifier: Modifier = Modifie
           horizontalArrangement = Arrangement.spacedBy(7.dp),
       ) {
         Image(
-            painterResource(R.drawable.auth_logo_mark),
+            painterResource(Res.drawable.home_auth_logo_mark),
             contentDescription = null,
             modifier = Modifier.size(61.dp, 46.dp),
         )
         Image(
-            painterResource(R.drawable.auth_logo_wordmark),
-            contentDescription = stringResource(R.string.auth_brand),
+            painterResource(Res.drawable.home_auth_logo_wordmark),
+            contentDescription = stringResource(Res.string.auth_brand),
             modifier = Modifier.size(91.dp, 24.dp),
         )
       }
       Text(
-          stringResource(R.string.auth_tagline),
+          stringResource(Res.string.auth_tagline),
           color = Color.White,
           style =
               MaterialTheme.typography.bodyLarge.copy(
@@ -358,7 +407,7 @@ private fun AuthenticationHero(showSights: Boolean, modifier: Modifier = Modifie
 }
 
 @Composable
-private fun TravelPhotoRow(photos: List<Pair<Int, Int>>, offset: Dp) {
+private fun TravelPhotoRow(photos: List<Pair<DrawableResource, StringResource>>, offset: Dp) {
   // These deliberately cropped rows reproduce the collage without making it a scroll target.
   BoxWithConstraints(Modifier.fillMaxWidth().height(120.dp).clearAndSetSemantics {}) {
     val photoWidth = 150.dp

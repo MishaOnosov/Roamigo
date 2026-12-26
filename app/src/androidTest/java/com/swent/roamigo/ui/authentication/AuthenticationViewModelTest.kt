@@ -7,7 +7,6 @@ import androidx.credentials.exceptions.GetCredentialUnknownException
 import androidx.credentials.exceptions.NoCredentialException
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.authentication.AuthenticatedUser
 import com.swent.roamigo.model.authentication.FakeAuthRepository
@@ -73,7 +72,7 @@ class AuthenticationViewModelTest {
       signIn(viewModel, manager)
       assertEquals(
           AuthenticationUiState(
-              errorMessageRes = R.string.auth_sign_in_failed,
+              error = AuthenticationError.SIGN_IN_FAILED,
           ),
           viewModel.uiState.value,
       )
@@ -93,7 +92,7 @@ class AuthenticationViewModelTest {
       signIn(viewModel, manager)
       assertEquals(
           AuthenticationUiState(
-              errorMessageRes = R.string.auth_sign_in_failed,
+              error = AuthenticationError.SIGN_IN_FAILED,
           ),
           viewModel.uiState.value,
       )
@@ -109,7 +108,7 @@ class AuthenticationViewModelTest {
         }
     signIn(viewModel, manager)
     assertEquals(
-        AuthenticationUiState(errorMessageRes = R.string.auth_credentials_failed),
+        AuthenticationUiState(error = AuthenticationError.CREDENTIALS_FAILED),
         viewModel.uiState.value,
     )
   }
@@ -121,7 +120,7 @@ class AuthenticationViewModelTest {
     signIn(viewModel, manager)
     assertEquals(
         AuthenticationUiState(
-            errorMessageRes = R.string.auth_no_credentials,
+            error = AuthenticationError.NO_CREDENTIALS,
         ),
         viewModel.uiState.value,
     )
@@ -147,7 +146,7 @@ class AuthenticationViewModelTest {
     val viewModel = AuthenticationViewModel(repository)
     signIn(viewModel, FakeCredentialManager(context))
     assertFalse(viewModel.uiState.value.isLoading)
-    assertNull(viewModel.uiState.value.errorMessageRes)
+    assertNull(viewModel.uiState.value.error)
     assertNull(viewModel.uiState.value.user)
   }
 }
