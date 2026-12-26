@@ -2,7 +2,6 @@
 package com.swent.roamigo.ui.trip.suggestion
 
 import androidx.lifecycle.SavedStateHandle
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.authentication.AuthenticatedUser
 import com.swent.roamigo.model.authentication.FakeAuthRepository
@@ -30,6 +29,7 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.TRIP_ID
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.day
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.place
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.trip
+import com.swent.roamigo.ui.trip.activity.ActivityTexts
 import java.io.IOException
 import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
@@ -234,7 +234,7 @@ class SuggestionFormViewModelTest {
     for (instance in listOf(form, form(handle.snapshot()))) {
       val state = instance.uiState.value
       assertEquals(SuggestionSubmission.ALREADY_SAVED, state.submission)
-      assertEquals(R.string.suggestion_already_saved, state.submission.message)
+      assertEquals(ActivityTexts.suggestionAlreadySaved, state.submission.message)
       assertNull(state.pendingResult)
       assertNull(instance.consumeSaved())
       assertFalse(state.canSubmit)
@@ -353,7 +353,7 @@ class SuggestionFormViewModelTest {
     for (instance in listOf(first, form(handle.snapshot()))) {
       val state = instance.uiState.value
       assertEquals(SuggestionSubmission.INVALID_REQUEST, state.submission)
-      assertEquals(R.string.suggestion_invalid_request, state.submission.message)
+      assertEquals(ActivityTexts.suggestionInvalidRequest, state.submission.message)
       assertEquals(validFields, state.fields)
       assertFalse(state.canSubmit)
       assertTrue(state.canClose)

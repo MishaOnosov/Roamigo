@@ -38,7 +38,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.swent.roamigo.R
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.place.FakePlaceRepository
@@ -814,7 +813,7 @@ class ActivityFormRouteTest {
             canClose = canClose(),
             needsDiscard = { true },
             onClose = onClose(),
-            discardMessage = R.string.activity_form_discard_message,
+            discardMessage = ActivityTexts.discardMessage,
             picker = picker,
         ) { openPicker, close ->
           Column {

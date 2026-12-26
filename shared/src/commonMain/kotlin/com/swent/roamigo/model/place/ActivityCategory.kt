@@ -1,8 +1,6 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.place
 
-import java.text.Normalizer
-import java.util.Locale
 
 /** What kind of outing a place is, in the order the groups are listed. */
 enum class ActivityCategory {
@@ -38,11 +36,14 @@ fun categorizeActivity(
   return described ?: provider ?: categoryIn(words(name)) ?: ActivityCategory.OTHER
 }
 
+/** [text] with its accents as separate combining marks (Unicode NFD). */
+expect fun decomposed(text: String): String
+
 /** The lower-case words of [text] without accents, each between two spaces. */
 private fun words(text: String): String =
-    Normalizer.normalize(text, Normalizer.Form.NFD)
+    decomposed(text)
         .replace(ACCENTS, "")
-        .lowercase(Locale.ROOT)
+        .lowercase()
         .split(NOT_A_LETTER)
         .filter { it.isNotEmpty() }
         .joinToString(" ", prefix = " ", postfix = " ")

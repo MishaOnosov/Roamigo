@@ -8,7 +8,7 @@ import kotlinx.datetime.LocalTime
  * Stable semantics for the activity form and the screen that loads an activity to edit, shared by
  * their screen and route tests.
  */
-internal object ActivityFormTestTags {
+object ActivityFormTestTags {
   const val SCREEN = "activity_form_screen"
   const val CLOSE = "activity_form_close"
   const val NAME = "activity_form_name"
@@ -39,10 +39,12 @@ internal object ActivityFormTestTags {
   /** The preset chip that sets [duration]. */
   fun durationChip(duration: Duration) = "activity_form_duration_${duration.inWholeMinutes}"
 
+  private fun Int.twoDigits() = toString().padStart(2, '0')
+
   /** The tag of the saved place at [index]. */
   fun savedPlace(index: Int) = "activity_form_saved_place_$index"
 
   /** The tag of the suggested start time chip for [time]. */
   fun timeSuggestion(time: LocalTime) =
-      "activity_form_time_suggestion_%02d%02d".format(time.hour, time.minute)
+      "activity_form_time_suggestion_${time.hour.twoDigits()}${time.minute.twoDigits()}"
 }

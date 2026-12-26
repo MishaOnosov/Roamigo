@@ -1,7 +1,8 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.grouping
 
-import androidx.annotation.StringRes
+import com.swent.roamigo.ui.trip.stringResource
+import com.swent.roamigo.ui.trip.TripText
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -15,8 +16,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import com.swent.roamigo.R
+import org.jetbrains.compose.resources.stringResource
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.category_all
+import com.swent.roamigo.shared.resources.category_food_and_drink
+import com.swent.roamigo.shared.resources.category_museums
+import com.swent.roamigo.shared.resources.category_nightlife
+import com.swent.roamigo.shared.resources.category_other
+import com.swent.roamigo.shared.resources.category_parks_and_nature
+import com.swent.roamigo.shared.resources.category_shopping
+import com.swent.roamigo.shared.resources.category_sights
 import com.swent.roamigo.model.place.ActivityCategory
 import com.swent.roamigo.ui.theme.Spacing
 
@@ -44,7 +53,8 @@ fun CategoryFilterChips(
           onClick = { onSelect(category) },
           label = {
             Text(
-                stringResource(category?.labelRes ?: R.string.category_all),
+                category?.let { stringResource(it.label) }
+                    ?: stringResource(Res.string.category_all),
                 style = MaterialTheme.typography.labelLarge,
             )
           },
@@ -63,15 +73,16 @@ fun CategoryFilterChips(
 }
 
 /** The name of this category, for chips and section headings. */
-@get:StringRes
-val ActivityCategory.labelRes: Int
+val ActivityCategory.label: TripText
   get() =
-      when (this) {
-        ActivityCategory.SIGHTS -> R.string.category_sights
-        ActivityCategory.MUSEUMS -> R.string.category_museums
-        ActivityCategory.FOOD_AND_DRINK -> R.string.category_food_and_drink
-        ActivityCategory.NIGHTLIFE -> R.string.category_nightlife
-        ActivityCategory.PARKS_AND_NATURE -> R.string.category_parks_and_nature
-        ActivityCategory.SHOPPING -> R.string.category_shopping
-        ActivityCategory.OTHER -> R.string.category_other
-      }
+      TripText(
+          when (this) {
+            ActivityCategory.SIGHTS -> Res.string.category_sights
+            ActivityCategory.MUSEUMS -> Res.string.category_museums
+            ActivityCategory.FOOD_AND_DRINK -> Res.string.category_food_and_drink
+            ActivityCategory.NIGHTLIFE -> Res.string.category_nightlife
+            ActivityCategory.PARKS_AND_NATURE -> Res.string.category_parks_and_nature
+            ActivityCategory.SHOPPING -> Res.string.category_shopping
+            ActivityCategory.OTHER -> Res.string.category_other
+          }
+      )

@@ -1,8 +1,22 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.activity
 
-import androidx.annotation.StringRes
-import com.swent.roamigo.R
+import com.swent.roamigo.ui.trip.TripText
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.activity_form_error_description_too_long
+import com.swent.roamigo.shared.resources.activity_form_error_end_before_start
+import com.swent.roamigo.shared.resources.activity_form_error_name_blank
+import com.swent.roamigo.shared.resources.activity_form_error_name_too_long
+import com.swent.roamigo.shared.resources.activity_form_error_place_invalid
+import com.swent.roamigo.shared.resources.activity_form_error_place_missing
+import com.swent.roamigo.shared.resources.activity_form_error_time_missing
+import com.swent.roamigo.shared.resources.activity_form_failure_already_saved
+import com.swent.roamigo.shared.resources.activity_form_failure_network
+import com.swent.roamigo.shared.resources.activity_form_failure_not_signed_in
+import com.swent.roamigo.shared.resources.activity_form_failure_permission
+import com.swent.roamigo.shared.resources.activity_form_failure_removed
+import com.swent.roamigo.shared.resources.activity_form_failure_unknown
+import com.swent.roamigo.shared.resources.suggestion_missing_date
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.place.PlaceSearchAreaState
 import com.swent.roamigo.model.trip.Activity
@@ -33,7 +47,7 @@ sealed interface ActivityFormMode {
 data class ActivityFormTrip(val name: String, val startDate: LocalDate, val endDate: LocalDate)
 
 /** Whether [date] falls between the first and last trip days, inclusive. */
-internal operator fun ActivityFormTrip.contains(date: LocalDate): Boolean =
+operator fun ActivityFormTrip.contains(date: LocalDate): Boolean =
     date in startDate..endDate
 
 /**
@@ -82,33 +96,33 @@ enum class ActivityFormField {
  * @property field the field the problem is shown under.
  * @property message the text shown to the user.
  */
-enum class ActivityFormError(val field: ActivityFormField, @StringRes val message: Int) {
+enum class ActivityFormError(val field: ActivityFormField, val message: TripText) {
   /** The name is empty or only whitespace. */
-  BLANK_NAME(ActivityFormField.NAME, R.string.activity_form_error_name_blank),
+  BLANK_NAME(ActivityFormField.NAME, TripText(Res.string.activity_form_error_name_blank)),
 
   /** The name is longer than an activity name may be. */
-  NAME_TOO_LONG(ActivityFormField.NAME, R.string.activity_form_error_name_too_long),
+  NAME_TOO_LONG(ActivityFormField.NAME, TripText(Res.string.activity_form_error_name_too_long)),
 
   /** The description is longer than an activity description may be. */
   DESCRIPTION_TOO_LONG(
       ActivityFormField.DESCRIPTION,
-      R.string.activity_form_error_description_too_long,
+      TripText(Res.string.activity_form_error_description_too_long),
   ),
 
   /** No place was picked. */
-  MISSING_PLACE(ActivityFormField.PLACE, R.string.activity_form_error_place_missing),
+  MISSING_PLACE(ActivityFormField.PLACE, TripText(Res.string.activity_form_error_place_missing)),
 
   /** The picked place has no usable name or coordinates. */
-  INVALID_PLACE(ActivityFormField.PLACE, R.string.activity_form_error_place_invalid),
+  INVALID_PLACE(ActivityFormField.PLACE, TripText(Res.string.activity_form_error_place_invalid)),
 
   /** No start time was chosen, which every itinerary activity needs. */
-  MISSING_TIME(ActivityFormField.TIME, R.string.activity_form_error_time_missing),
+  MISSING_TIME(ActivityFormField.TIME, TripText(Res.string.activity_form_error_time_missing)),
 
   /** A proposed time was supplied without a date. */
-  MISSING_DATE(ActivityFormField.DATE, R.string.suggestion_missing_date),
+  MISSING_DATE(ActivityFormField.DATE, TripText(Res.string.suggestion_missing_date)),
 
   /** The activity would end before it starts. */
-  END_BEFORE_START(ActivityFormField.DURATION, R.string.activity_form_error_end_before_start),
+  END_BEFORE_START(ActivityFormField.DURATION, TripText(Res.string.activity_form_error_end_before_start)),
 }
 
 /**
@@ -116,30 +130,30 @@ enum class ActivityFormError(val field: ActivityFormField, @StringRes val messag
  *
  * @property message the text shown to the user.
  */
-enum class ActivityFormFailure(@StringRes val message: Int) {
+enum class ActivityFormFailure(val message: TripText) {
   /** No user is signed in. */
-  NOT_SIGNED_IN(R.string.activity_form_failure_not_signed_in),
+  NOT_SIGNED_IN(TripText(Res.string.activity_form_failure_not_signed_in)),
 
   /** The user may not add or change activities in this trip. */
-  PERMISSION_DENIED(R.string.activity_form_failure_permission),
+  PERMISSION_DENIED(TripText(Res.string.activity_form_failure_permission)),
 
   /** The server could not be reached; retrying may work. */
-  NETWORK(R.string.activity_form_failure_network),
+  NETWORK(TripText(Res.string.activity_form_failure_network)),
 
   /** Any other failure. */
-  UNKNOWN(R.string.activity_form_failure_unknown),
+  UNKNOWN(TripText(Res.string.activity_form_failure_unknown)),
 
   /**
    * An earlier attempt that seemed to fail had stored the activity, so later changes were not
    * applied. The form shows the stored values, and saving them closes it.
    */
-  ALREADY_SAVED(R.string.activity_form_failure_already_saved),
+  ALREADY_SAVED(TripText(Res.string.activity_form_failure_already_saved)),
 
   /**
    * Another member removed the edited activity, so there is nothing left to save. The form stops
    * accepting changes and can be left without confirming.
    */
-  REMOVED(R.string.activity_form_failure_removed),
+  REMOVED(TripText(Res.string.activity_form_failure_removed)),
 }
 
 /** Where the form stands in saving, as one value so that saving and saved cannot both hold. */

@@ -2,7 +2,6 @@
 package com.swent.roamigo.ui.trip.suggestion
 
 import androidx.lifecycle.SavedStateHandle
-import com.swent.roamigo.R
 import com.swent.roamigo.model.time.minusDays
 import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.ui.trip.activity.ActivityFormError
@@ -10,6 +9,7 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormField
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.day
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.place
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.trip
+import com.swent.roamigo.ui.trip.activity.ActivityTexts
 import com.swent.roamigo.ui.trip.activity.restoreDraft
 import com.swent.roamigo.ui.trip.activity.storeDraft
 import kotlinx.datetime.LocalTime
@@ -88,13 +88,13 @@ class SuggestionFormFoundationTest {
                     ActivityFormError.MISSING_DATE,
                 ),
         )
-    assertEquals(R.string.suggestion_missing_name, state.errorFor(ActivityFormField.NAME))
-    assertEquals(R.string.suggestion_missing_place, state.errorFor(ActivityFormField.PLACE))
-    assertEquals(R.string.suggestion_missing_time, state.errorFor(ActivityFormField.TIME))
-    assertEquals(R.string.suggestion_missing_date, state.errorFor(ActivityFormField.DATE))
+    assertEquals(ActivityTexts.suggestionMissingName, state.errorFor(ActivityFormField.NAME))
+    assertEquals(ActivityTexts.suggestionMissingPlace, state.errorFor(ActivityFormField.PLACE))
+    assertEquals(ActivityTexts.suggestionMissingTime, state.errorFor(ActivityFormField.TIME))
+    assertEquals(ActivityTexts.suggestionMissingDate, state.errorFor(ActivityFormField.DATE))
     assertNull(state.errorFor(ActivityFormField.DESCRIPTION))
     assertEquals(
-        R.string.activity_form_error_place_invalid,
+        ActivityTexts.invalidPlace,
         state
             .copy(errors = listOf(ActivityFormError.INVALID_PLACE))
             .errorFor(ActivityFormField.PLACE),

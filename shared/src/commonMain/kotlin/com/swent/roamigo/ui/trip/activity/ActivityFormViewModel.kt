@@ -1,6 +1,10 @@
 // AI assistance was used for implementation support.
+@file:OptIn(ExperimentalUuidApi::class)
+
 package com.swent.roamigo.ui.trip.activity
 
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
@@ -22,7 +26,6 @@ import com.swent.roamigo.model.trip.activity.MAX_ACTIVITY_NAME_LENGTH
 import com.swent.roamigo.model.trip.activity.toActivity
 import com.swent.roamigo.model.trip.activity.toDraft
 import com.swent.roamigo.model.trip.defaultActivityDay
-import java.util.UUID
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlinx.coroutines.CancellationException
@@ -68,7 +71,7 @@ class ActivityFormViewModel(
   private val activityId: String =
       editedActivity?.uid
           ?: savedState[KEY_ACTIVITY_ID]
-          ?: UUID.randomUUID().toString().also { savedState[KEY_ACTIVITY_ID] = it }
+          ?: Uuid.random().toString().also { savedState[KEY_ACTIVITY_ID] = it }
 
   private val initialFields =
       when (mode) {
@@ -362,7 +365,7 @@ private fun SavedStateHandle.restoreFields(): ActivityFormFields? {
  * Without a time the draft has no start, which validation reports instead of assuming midnight. The
  * end is the start plus the chosen duration, so moving the start moves the end too.
  */
-internal fun ActivityFormFields.toDraft(zone: TimeZone, edited: Activity?): ActivityDraft? =
+fun ActivityFormFields.toDraft(zone: TimeZone, edited: Activity?): ActivityDraft? =
     place?.let {
       draftAt(it, zone, edited)
     }

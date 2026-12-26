@@ -1,7 +1,11 @@
 // AI assistance was used for implementation support.
+@file:OptIn(ExperimentalUuidApi::class)
+
 package com.swent.roamigo.ui.trip.sortday
 
-import android.util.Log
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+import com.swent.roamigo.ui.trip.logWarning
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -18,7 +22,6 @@ import com.swent.roamigo.model.trip.WalkingDaySorter
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.ActivitySnapshot
 import com.swent.roamigo.model.trip.activity.toDraft
-import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -100,7 +103,7 @@ class SortDayViewModel(
           } catch (cancelled: CancellationException) {
             throw cancelled
           } catch (error: Exception) {
-            Log.w(TAG, "Could not read the day to sort", error)
+            logWarning(TAG, "Could not read the day to sort", error)
             null
           }
       if (snapshot == null) {
@@ -185,7 +188,7 @@ class SortDayViewModel(
         } catch (callerBug: IllegalArgumentException) {
           throw callerBug
         } catch (error: Exception) {
-          Log.w(TAG, "Could not move an activity", error)
+          logWarning(TAG, "Could not move an activity", error)
           failed++
         }
       }
@@ -211,7 +214,7 @@ class SortDayViewModel(
         activity.uid,
         draft,
         original,
-        operations.getOrPut(activity.uid) { UUID.randomUUID().toString() },
+        operations.getOrPut(activity.uid) { Uuid.random().toString() },
     )
   }
 

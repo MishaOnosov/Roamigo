@@ -1,6 +1,12 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.addplaces
 
+import androidx.compose.foundation.layout.BoxScope
+import com.swent.roamigo.ui.image.RemoteImage
+import com.swent.roamigo.ui.trip.stringResource
+import com.swent.roamigo.ui.trip.rememberTripTimeFormatter
+import com.swent.roamigo.ui.trip.rememberTripDayFormatter
+import com.swent.roamigo.ui.trip.TripIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -24,9 +30,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -46,8 +49,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -55,23 +58,38 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.add_places_add
+import com.swent.roamigo.shared.resources.add_places_failed
+import com.swent.roamigo.shared.resources.add_places_added_at
+import com.swent.roamigo.shared.resources.add_places_change_time
+import com.swent.roamigo.shared.resources.add_places_none
+import com.swent.roamigo.shared.resources.add_places_not_added
+import com.swent.roamigo.shared.resources.add_places_offline
+import com.swent.roamigo.shared.resources.add_places_one_with_details
+import com.swent.roamigo.shared.resources.add_places_picked_at
+import com.swent.roamigo.shared.resources.add_places_resolve_failed
+import com.swent.roamigo.shared.resources.add_places_search_in
+import com.swent.roamigo.shared.resources.add_places_title
+import com.swent.roamigo.shared.resources.create_trip_back
+import com.swent.roamigo.shared.resources.activity_place_empty
+import com.swent.roamigo.shared.resources.activity_place_photo_credit
+import com.swent.roamigo.shared.resources.activity_place_popular_loading
+import com.swent.roamigo.shared.resources.activity_place_retry
+import com.swent.roamigo.shared.resources.activity_place_search
+import com.swent.roamigo.shared.resources.activity_place_unavailable
 import com.swent.roamigo.model.place.ActivityCategory
 import com.swent.roamigo.model.place.categorizeActivity
 import com.swent.roamigo.ui.components.PlaceSquare
 import com.swent.roamigo.ui.components.PrimaryButton
-import com.swent.roamigo.ui.components.rememberDayFormatter
-import com.swent.roamigo.ui.components.rememberTimeFormatter
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.grouping.CategoryFilterChips
-import com.swent.roamigo.ui.trip.grouping.labelRes
+import com.swent.roamigo.ui.trip.grouping.label
 import kotlin.time.Duration.Companion.days
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toJavaLocalTime
 
 /** Test tags of [AddPlacesScreen]. */
-internal object AddPlacesTestTags {
+object AddPlacesTestTags {
   const val GRID = "add_places_grid"
   const val QUERY = "add_places_query"
   const val CONFIRM = "add_places_confirm"
@@ -92,7 +110,7 @@ internal object AddPlacesTestTags {
  * @param onAddOne opens the form for a single activity with all its details.
  */
 @Composable
-internal fun AddPlacesScreen(
+fun AddPlacesScreen(
     state: AddPlacesUiState,
     onDaySelected: (LocalDate) -> Unit,
     onQueryChange: (String) -> Unit,
@@ -104,8 +122,8 @@ internal fun AddPlacesScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  val dayFormatter = rememberDayFormatter()
-  val timeFormatter = rememberTimeFormatter()
+  val dayFormatter = rememberTripDayFormatter()
+  val timeFormatter = rememberTripTimeFormatter()
   val categories = state.tiles.associate { it.id to it.category() }
   val present = categories.values.distinct().sorted()
   var chosen by rememberSaveable { mutableStateOf<ActivityCategory?>(null) }
@@ -114,7 +132,9 @@ internal fun AddPlacesScreen(
   val groups =
       state.tiles
           .groupBy { categories.getValue(it.id) }
-          .toSortedMap()
+          .entries
+          .sortedBy { it.key }
+          .associate { it.toPair() }
           .filterKeys { filter == null || it == filter }
   Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
     BoxWithConstraints(Modifier.safeDrawingPadding().imePadding()) {
@@ -134,14 +154,14 @@ internal fun AddPlacesScreen(
               Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onBack, Modifier.testTag(AddPlacesTestTags.BACK)) {
                   Icon(
-                      Icons.AutoMirrored.Filled.ArrowBack,
-                      contentDescription = stringResource(R.string.create_trip_back),
+                      TripIcons.AutoMirroredFilledArrowBack,
+                      contentDescription = stringResource(Res.string.create_trip_back),
                   )
                 }
                 Text(
                     stringResource(
-                        R.string.add_places_title,
-                        dayFormatter.format(state.day.toJavaLocalDate()),
+                        Res.string.add_places_title,
+                        dayFormatter(state.day),
                     ),
                     Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineSmall,
@@ -152,7 +172,7 @@ internal fun AddPlacesScreen(
                   FilterChip(
                       selected = day == state.day,
                       onClick = { onDaySelected(day) },
-                      label = { Text(dayFormatter.format(day.toJavaLocalDate())) },
+                      label = { Text(dayFormatter(day)) },
                       modifier = Modifier.testTag(AddPlacesTestTags.day(day)),
                   )
                 }
@@ -163,17 +183,17 @@ internal fun AddPlacesScreen(
                   singleLine = true,
                   label = {
                     Text(
-                        state.city?.let { stringResource(R.string.add_places_search_in, it) }
-                            ?: stringResource(R.string.place_picker_search)
+                        state.city?.let { stringResource(Res.string.add_places_search_in, it) }
+                            ?: stringResource(Res.string.activity_place_search)
                     )
                   },
                   modifier = Modifier.fillMaxWidth().testTag(AddPlacesTestTags.QUERY),
               )
-              if (!state.online) Note(stringResource(R.string.add_places_offline))
-              if (state.resolveFailed) Note(stringResource(R.string.add_places_resolve_failed))
+              if (!state.online) Note(stringResource(Res.string.add_places_offline))
+              if (state.resolveFailed) Note(stringResource(Res.string.add_places_resolve_failed))
               SearchStatus(state, onRetrySearch)
               TextButton(onAddOne, Modifier.testTag(AddPlacesTestTags.DETAILS)) {
-                Text(stringResource(R.string.add_places_one_with_details))
+                Text(stringResource(Res.string.add_places_one_with_details))
               }
             }
           }
@@ -186,7 +206,7 @@ internal fun AddPlacesScreen(
             if (present.size > 1) {
               item(key = "heading-${category.name}", span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    stringResource(category.labelRes),
+                    stringResource(category.label),
                     Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                 )
@@ -201,13 +221,13 @@ internal fun AddPlacesScreen(
                     detail =
                         pick?.let {
                           stringResource(
-                              if (it.status == PickStatus.ADDED) R.string.add_places_added_at
-                              else R.string.add_places_picked_at,
-                              dayFormatter.format(it.day.toJavaLocalDate()),
-                              timeFormatter.format(it.time.toJavaLocalTime()),
+                              if (it.status == PickStatus.ADDED) Res.string.add_places_added_at
+                              else Res.string.add_places_picked_at,
+                              dayFormatter(it.day),
+                              timeFormatter(it.time),
                           )
                         } ?: tile.detail,
-                    photoUrl = tile.photoUrl,
+                    photo = tile.photoUrl?.let { url -> { PlacePhoto(url) } },
                     modifier =
                         Modifier.testTag(AddPlacesTestTags.tile(tile.id))
                             .toggleable(
@@ -232,9 +252,9 @@ internal fun AddPlacesScreen(
                   ) {
                     Text(
                         stringResource(
-                            if (pick.status == PickStatus.FAILED) R.string.add_places_not_added
-                            else R.string.add_places_change_time,
-                            timeFormatter.format(pick.time.toJavaLocalTime()),
+                            if (pick.status == PickStatus.FAILED) Res.string.add_places_not_added
+                            else Res.string.add_places_change_time,
+                            timeFormatter(pick.time),
                         ),
                         color =
                             if (pick.status == PickStatus.FAILED) MaterialTheme.colorScheme.error
@@ -248,7 +268,7 @@ internal fun AddPlacesScreen(
           if (state.tiles.any { it.photoUrl != null }) {
             item(key = "credit", span = { GridItemSpan(maxLineSpan) }) {
               Text(
-                  stringResource(R.string.place_picker_photo_credit),
+                  stringResource(Res.string.activity_place_photo_credit),
                   style = MaterialTheme.typography.bodySmall,
               )
             }
@@ -265,20 +285,25 @@ private fun PlaceTile.category(): ActivityCategory =
     categorizeActivity(name, detail.takeIf { candidate == null })
 
 @Composable
+private fun BoxScope.PlacePhoto(url: String) {
+  RemoteImage(url, contentDescription = null, modifier = Modifier.matchParentSize())
+}
+
+@Composable
 private fun SearchStatus(state: AddPlacesUiState, onRetry: () -> Unit) {
   when (state.searchStatus) {
     AddSearchStatus.LOADING -> CircularProgressIndicator()
-    AddSearchStatus.EMPTY -> Note(stringResource(R.string.place_picker_empty))
+    AddSearchStatus.EMPTY -> Note(stringResource(Res.string.activity_place_empty))
     AddSearchStatus.ERROR -> {
-      Note(stringResource(R.string.place_picker_unavailable))
+      Note(stringResource(Res.string.activity_place_unavailable))
       TextButton(onRetry, Modifier.testTag(AddPlacesTestTags.RETRY_SEARCH)) {
-        Text(stringResource(R.string.place_picker_retry))
+        Text(stringResource(Res.string.activity_place_retry))
       }
     }
     AddSearchStatus.IDLE ->
         if (state.suggestionsLoading) {
           CircularProgressIndicator()
-          Note(stringResource(R.string.place_picker_popular_loading))
+          Note(stringResource(Res.string.activity_place_popular_loading))
         }
     AddSearchStatus.RESULTS -> Unit
   }
@@ -309,7 +334,7 @@ private fun Tick(ticked: Boolean, busy: Boolean, modifier: Modifier) {
     else if (ticked) {
       // Decorative: the square itself says whether it is ticked.
       Icon(
-          Icons.Filled.Check,
+          TripIcons.FilledCheck,
           contentDescription = null,
           tint = MaterialTheme.colorScheme.onPrimary,
           modifier = Modifier.size(18.dp),
@@ -328,7 +353,7 @@ private fun AddBar(state: AddPlacesUiState, onAdd: () -> Unit) {
   ) {
     if (state.addFailed) {
       Text(
-          pluralStringResource(R.plurals.add_places_failed, count, count),
+          pluralStringResource(Res.plurals.add_places_failed, count, count),
           Modifier.semantics { liveRegion = LiveRegionMode.Polite },
           color = MaterialTheme.colorScheme.error,
           style = MaterialTheme.typography.bodyMedium,
@@ -341,8 +366,8 @@ private fun AddBar(state: AddPlacesUiState, onAdd: () -> Unit) {
     ) {
       if (state.saving) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
       Text(
-          if (count == 0) stringResource(R.string.add_places_none)
-          else pluralStringResource(R.plurals.add_places_add, count, count),
+          if (count == 0) stringResource(Res.string.add_places_none)
+          else pluralStringResource(Res.plurals.add_places_add, count, count),
           Modifier.weight(1f),
           textAlign = TextAlign.Center,
       )
