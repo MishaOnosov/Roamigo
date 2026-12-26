@@ -1,0 +1,20 @@
+# Add an activity with a place found on the map search, then see it in the plan.
+appId: com.swent.roamigo.iosApp
+---
+- runFlow: ios-trip.yaml
+- tapOn: "Add to this trip"
+- tapOn: "(?s)Add an activity.*"
+- tapOn: ".*Choose a place.*"
+- tapOn: "Search places or addresses"
+- inputText: "Time Out Market"
+- pressKey: Enter
+- tapOn:
+    text: "(?s)Time Out Market.*(away|Portugal).*"
+- tapOn: "Confirm.*"
+# The form names the activity after the place.
+- tapOn: "12:00"
+- tapOn: "Save activity"
+- tapOn: "Itinerary"
+- scrollUntilVisible:
+    element: "Time Out Market.*"
+- takeScreenshot: activity-added

@@ -2,6 +2,7 @@
 package com.swent.roamigo.ui.placepicker
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -42,41 +43,44 @@ fun PlacePickerRoute(
     city: String? = null,
     countryCode: String? = null,
 ) {
-  PlacePickerFlow(
-      placeRepository = placeRepository,
-      onPlacePicked = onPlacePicked,
-      onCancel = onCancel,
-      modifier = modifier,
-      initialLocation = initialLocation,
-      proximity = proximity,
-      countryCodes = countryCodes,
-      initialQuery = initialQuery,
-      city = city,
-      countryCode = countryCode,
-  ) { state, onPointSelected, _, onLoaded, mapModifier ->
-    // MapKit reports no loading errors: it shows what it has and fills in the rest.
-    LaunchedEffect(state.mapLoadAttempt) { onLoaded() }
-    val description = stringResource(Res.string.place_picker_map_description)
-    // Placed once, so choosing a point does not move the map under the finger.
-    val camera = remember {
-      val center = state.mapInitialCenter
-      MapCamera(
-          TripMapViewport.Centered(center?.latitude ?: 20.0, center?.longitude ?: 0.0),
-          if (center != null) PICKED_ZOOM else WORLD_ZOOM,
+  // MapKit credits itself on the map.
+  CompositionLocalProvider(LocalShowsMapboxAttribution provides false) {
+    PlacePickerFlow(
+        placeRepository = placeRepository,
+        onPlacePicked = onPlacePicked,
+        onCancel = onCancel,
+        modifier = modifier,
+        initialLocation = initialLocation,
+        proximity = proximity,
+        countryCodes = countryCodes,
+        initialQuery = initialQuery,
+        city = city,
+        countryCode = countryCode,
+    ) { state, onPointSelected, _, onLoaded, mapModifier ->
+      // MapKit reports no loading errors: it shows what it has and fills in the rest.
+      LaunchedEffect(state.mapLoadAttempt) { onLoaded() }
+      val description = stringResource(Res.string.place_picker_map_description)
+      // Placed once, so choosing a point does not move the map under the finger.
+      val camera = remember {
+        val center = state.mapInitialCenter
+        MapCamera(
+            TripMapViewport.Centered(center?.latitude ?: 20.0, center?.longitude ?: 0.0),
+            if (center != null) PICKED_ZOOM else WORLD_ZOOM,
+        )
+      }
+      val point = state.manualDraft.point
+      AppleMap(
+          pins =
+              listOfNotNull(
+                  point?.let { MapPin("picked", it.latitude, it.longitude, "", Lagoon) }
+              ),
+          camera = camera,
+          events = MapEvents(onLongPress = onPointSelected),
+          modifier =
+              mapModifier.testTag(PlacePickerTestTags.MAP).semantics {
+                contentDescription = description
+              },
       )
     }
-    val point = state.manualDraft.point
-    AppleMap(
-        pins =
-            listOfNotNull(
-                point?.let { MapPin("picked", it.latitude, it.longitude, "", Lagoon) }
-            ),
-        camera = camera,
-        events = MapEvents(onLongPress = onPointSelected),
-        modifier =
-            mapModifier.testTag(PlacePickerTestTags.MAP).semantics {
-              contentDescription = description
-            },
-    )
   }
 }
