@@ -19,6 +19,7 @@ import com.swent.roamigo.ui.trip.creation.CreateTripRoute
 import com.swent.roamigo.ui.trip.creation.TripReadyRoute
 import com.swent.roamigo.ui.trip.creation.saveTripmates
 import com.swent.roamigo.ui.trip.creation.toBundle
+import com.swent.roamigo.ui.trip.creation.toDestinationPhoto
 import com.swent.roamigo.ui.trip.history.TripHistoryRoute
 import com.swent.roamigo.ui.trip.members.TripMembersRoute
 import com.swent.roamigo.ui.trips.TripsRoute
@@ -121,7 +122,7 @@ internal fun NavGraphBuilder.tripsGraph(env: NavGraphEnvironment) {
     TripReadyRoute(
         tripRepository = env.tripRepository,
         tripId = id,
-        photo = photo,
+        photo = remember(photo) { photo?.toDestinationPhoto() },
         onInviteClick = { env.openInvitationSheet(id) },
         onShareLocationClick = { openTrip(openMap = true) },
         onOpenItineraryClick = { openTrip(openMap = false) },

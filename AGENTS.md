@@ -116,7 +116,7 @@ Cloud Function, a command or a team rule updates [docs/architecture.md](docs/arc
   rules above that must never be broken. Change them in the same pull request as the practice.
 - A nested `AGENTS.md` applies to its directory in addition to this file (trip data in
   `app/src/main/java/com/swent/roamigo/model/trip`, trip creation in
-  `app/src/main/java/com/swent/roamigo/ui/trip/creation`). Add one when a rule holds for a single
+  `shared/src/commonMain/kotlin/com/swent/roamigo/ui/trip/creation`). Add one when a rule holds for a single
   area only.
 
 ## Git workflow

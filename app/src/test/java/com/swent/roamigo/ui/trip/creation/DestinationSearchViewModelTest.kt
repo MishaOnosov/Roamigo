@@ -2,8 +2,8 @@
 // Co-author : ChatGPT-Codex
 package com.swent.roamigo.ui.trip.creation
 
+import com.swent.roamigo.ui.trip.TripTexts
 import androidx.lifecycle.ViewModelStore
-import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.model.destination.DestinationConfigurationException
 import com.swent.roamigo.model.destination.DestinationKind
@@ -46,7 +46,7 @@ class DestinationSearchViewModelTest {
 
       assertEquals(DestinationSearchStatus.ERROR, viewModel.uiState.value.destinationSearchStatus)
       assertEquals(
-          R.string.destination_search_not_configured,
+          TripTexts.destinationSearchNotConfigured,
           viewModel.uiState.value.destinationSearchErrorRes,
       )
     } finally {
@@ -157,7 +157,7 @@ class DestinationSearchViewModelTest {
       advanceUntilIdle()
       assertEquals(DestinationSearchStatus.ERROR, viewModel.uiState.value.destinationSearchStatus)
       assertEquals(
-          R.string.destination_search_error,
+          TripTexts.destinationSearchError,
           viewModel.uiState.value.destinationSearchErrorRes,
       )
       assertEquals(listOf(first, second), viewModel.uiState.value.selectedDestinations)

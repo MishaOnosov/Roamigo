@@ -26,19 +26,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** Member status takes precedence over a pending invitation. */
-internal data class InviteFriendRow(
-    val userId: String,
-    val name: String?,
-    val photoUrl: String?,
-    val isMember: Boolean,
-    val pendingKey: DirectInvitationKey?,
-) {
-  /** A missing or blank name cannot identify a new invitation recipient. */
-  val canSend: Boolean
-    get() = !isMember && pendingKey == null && !name.isNullOrBlank()
-}
-
 /** Presentation state for the organizer's direct invitation tab. */
 internal data class InviteFriendsUiState(
     val loadState: InvitationLoadState = InvitationLoadState.LOADING,

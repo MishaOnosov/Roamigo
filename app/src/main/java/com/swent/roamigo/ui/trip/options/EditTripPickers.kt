@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
+import com.swent.roamigo.ui.trip.TripTexts
+import com.swent.roamigo.ui.trip.stringResource
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.Spacing
@@ -80,8 +82,8 @@ internal fun EditCitiesScreen(
           ) {
             destinationCards(
                 title =
-                    if (hasResults) R.string.destination_search_results
-                    else R.string.destination_popular_title,
+                    if (hasResults) TripTexts.destinationSearchResults
+                    else TripTexts.destinationPopularTitle,
                 destinations =
                     if (hasResults) search.visibleDestinations else search.popularDestinations,
                 uiState = search.copy(selectedDestinations = cities),
@@ -113,7 +115,7 @@ internal fun EditCitiesScreen(
             )
         DestinationSearchStatus.ERROR -> {
           Text(
-              stringResource(search.destinationSearchErrorRes ?: R.string.destination_search_error),
+              stringResource(search.destinationSearchErrorRes ?: TripTexts.destinationSearchError),
               modifier = Modifier.testTag(DestinationScreenTestTags.ERROR),
           )
           Button(

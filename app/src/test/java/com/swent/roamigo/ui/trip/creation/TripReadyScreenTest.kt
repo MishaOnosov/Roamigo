@@ -410,7 +410,7 @@ class TripReadyScreenTest {
     val actions = rememberTripReadyTestActions()
     TripReadyScreen(
         state = state,
-        photo = photo,
+        photo = photo?.toDestinationPhoto(),
         onRetry = onRetry,
         onInviteClick = actions.onInviteClick,
         onSuggestClick = actions.onSuggestClick,
@@ -431,7 +431,7 @@ class TripReadyScreenTest {
     TripReadyRoute(
         tripRepository = tripRepository,
         tripId = "trip",
-        photo = photo,
+        photo = photo?.toDestinationPhoto(),
         onInviteClick = actions.onInviteClick,
         onSuggestClick = actions.onSuggestClick,
         onShareLocationClick = actions.onShareLocationClick,
