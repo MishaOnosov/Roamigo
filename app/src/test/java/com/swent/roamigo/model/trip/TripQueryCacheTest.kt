@@ -1,7 +1,8 @@
 // AI assistance was used for test development and code review.
 package com.swent.roamigo.model.trip
 
-import java.time.Instant
+import com.swent.roamigo.model.time.plusSeconds
+import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

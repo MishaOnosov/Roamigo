@@ -16,6 +16,8 @@ import com.swent.roamigo.model.sync.ConnectivityTripSyncRepository
 import com.swent.roamigo.model.sync.TripSentWork
 import com.swent.roamigo.model.sync.TripSyncRepository
 import com.swent.roamigo.model.sync.TripSyncState
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripRepository
@@ -26,12 +28,11 @@ import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.ui.map.MemberDisplayInfo
 import com.swent.roamigo.ui.map.TripMapUiState
 import com.swent.roamigo.ui.map.TripMapViewModel
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /** What every section of one trip shares: the trip, its header and whether it can change. */
 internal class TripSharedState(
@@ -43,7 +44,7 @@ internal class TripSharedState(
     val sentConfirmation: TripSentWork?,
     val connectivity: ConnectivityRepository,
     val today: LocalDate,
-    val zone: ZoneId,
+    val zone: TimeZone,
     val readOnly: Boolean,
     val votesReadOnly: Boolean,
     private val access: TripAccess = TripAccess.UNKNOWN,
@@ -84,7 +85,7 @@ internal fun rememberTripSharedState(
     photoRepository: PhotoRepository,
     connectivityRepository: ConnectivityRepository?,
     tripSyncRepository: TripSyncRepository?,
-    clock: Clock,
+    clock: ZonedClock,
 ): TripSharedState {
   val context = LocalContext.current
   val factory =
@@ -157,7 +158,7 @@ internal fun isTripReadOnly(
     trip: Trip?,
     fromHistory: Boolean,
     today: LocalDate,
-    zone: ZoneId,
+    zone: TimeZone,
 ): Boolean = fromHistory || trip?.isCompletedOn(today, zone) != false
 
 /**
@@ -169,11 +170,11 @@ internal fun areTripVotesReadOnly(
     userId: String,
     fromHistory: Boolean,
     today: LocalDate,
-    zone: ZoneId,
+    zone: TimeZone,
 ): Boolean = fromHistory || trip?.isWritableBy(userId, today, zone) == false
 
 /** The header of the trip, with its dates in [zone] and each member counted once. */
-internal fun Trip.toHeader(members: Map<String, MemberDisplayInfo>, zone: ZoneId) =
+internal fun Trip.toHeader(members: Map<String, MemberDisplayInfo>, zone: TimeZone) =
     TripHeaderUiState(
         name = name,
         startDate = startDate.toLocalDate(zone),

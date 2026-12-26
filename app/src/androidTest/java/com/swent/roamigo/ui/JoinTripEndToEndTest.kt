@@ -28,13 +28,14 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.waitFor
 import com.swent.roamigo.waitUntilGone
-import java.time.Instant
-import java.time.temporal.ChronoUnit
 import java.util.UUID
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.plus
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -63,14 +64,14 @@ class JoinTripEndToEndTest {
     withTimeout(60_000.milliseconds) {
       organiser = EmulatorMember.signIn(composeRule.activity, "organiser", "Maya")
       joiner = EmulatorMember.signIn(composeRule.activity, "joiner", "Alex")
-      val start = Instant.now().plus(1, ChronoUnit.DAYS)
+      val start = Clock.System.now().plus(1.days)
       organiser.trips.createTrip(
           tripId,
           TripDraft(
               name = tripName,
               destinations = listOf(TripLocation(38.7223, -9.1393, "Lisbon", "PT")),
               startDate = start,
-              endDate = start.plus(3, ChronoUnit.DAYS),
+              endDate = start.plus(3.days),
               flexibleDates = false,
               travelMode = TravelMode.GROUP,
               travelerCount = 3,

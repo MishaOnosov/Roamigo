@@ -31,9 +31,9 @@ import com.swent.roamigo.model.trip.inviting.FakeTripInvitationService
 import com.swent.roamigo.model.trip.inviting.IncomingTripInvitation
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.Instant
-import java.time.ZoneOffset
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -83,7 +83,7 @@ class IncomingInvitationsScreenTest {
             onDecline = { declined += it },
             onRetryResponse = { retried += it },
             onDismissResponse = { dismissed += it },
-            zoneId = ZoneOffset.UTC,
+            zoneId = TimeZone.UTC,
         )
       }
     }
@@ -194,7 +194,7 @@ class IncomingInvitationsScreenTest {
         ready(first)
             .copy(
                 loadState = InvitationLoadState.FAILED,
-                actionError = R.string.direct_invite_full,
+                actionError = InvitationActionError.FULL,
             )
 
     show()
@@ -256,7 +256,7 @@ class IncomingInvitationsScreenTest {
         ready(second)
             .copy(
                 unconfirmedResponse = request,
-                actionError = R.string.direct_invite_action_failed,
+                actionError = InvitationActionError.FAILED,
             )
     show()
 
@@ -298,7 +298,7 @@ class IncomingInvitationsScreenTest {
     state.value =
         ready(first)
             .copy(
-                actionError = R.string.direct_invite_action_failed,
+                actionError = InvitationActionError.FAILED,
                 unconfirmedResponse = request,
             )
 
@@ -480,7 +480,7 @@ class IncomingInvitationsScreenTest {
             onDismissResponse = { dismissed += it },
             modifier =
                 Modifier.semantics { contentDescription = "Incoming invitations destination" },
-            zoneId = ZoneOffset.UTC,
+            zoneId = TimeZone.UTC,
         )
       }
     }

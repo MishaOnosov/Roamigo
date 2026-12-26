@@ -19,7 +19,7 @@ import androidx.compose.ui.test.performClick
 import com.swent.roamigo.R
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.day
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -59,7 +59,7 @@ class SharedActivityFormPresentationTest {
             onDateChange = { date = it },
             enabled = true,
             initialDate = day,
-            error = if (date == null) R.string.suggestion_missing_date else null,
+            error = if (date == null) ActivityTexts.suggestionMissingDate else null,
             onClear = { date = null },
         )
       }
@@ -121,13 +121,13 @@ class SharedActivityFormPresentationTest {
             onSubmit = {},
             onClose = {},
         ) {
-          ActivityFormDateField(day, {}, true, day, label = R.string.suggestion_date_hint)
+          ActivityFormDateField(day, {}, true, day, label = ActivityTexts.suggestionDateHint)
           ActivityFormTimeField(
               null,
               {},
               true,
               error = null,
-              label = R.string.activity_form_time_dialog_title,
+              label = ActivityTexts.timeDialogTitle,
           )
         }
       }

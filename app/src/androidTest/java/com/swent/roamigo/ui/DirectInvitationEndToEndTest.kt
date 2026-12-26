@@ -32,12 +32,13 @@ import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.waitFor
 import com.swent.roamigo.waitUntilGone
-import java.time.Instant
-import java.time.temporal.ChronoUnit
 import java.util.UUID
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.plus
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -63,14 +64,14 @@ class DirectInvitationEndToEndTest {
       recipient = EmulatorMember.signIn(rule.activity, "direct-recipient", "Mia")
       val request = owner.friends.sendFriendRequest(recipient.uid)
       recipient.friends.acceptFriendRequest(owner.uid, request.uid)
-      val start = Instant.now().plus(1, ChronoUnit.DAYS)
+      val start = Clock.System.now().plus(1.days)
       owner.trips.createTrip(
           tripId,
           TripDraft(
               name = tripName,
               destinations = listOf(TripLocation(38.7223, -9.1393, "Lisbon", "PT")),
               startDate = start,
-              endDate = start.plus(3, ChronoUnit.DAYS),
+              endDate = start.plus(3.days),
               flexibleDates = false,
               travelMode = TravelMode.SOLO,
               travelerCount = 1,

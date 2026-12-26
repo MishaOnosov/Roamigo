@@ -23,7 +23,7 @@ import com.google.firebase.database.ValueEventListener
 import com.swent.roamigo.model.photo.PHOTO_LOCATION_TIMEOUT
 import com.swent.roamigo.model.trip.InMemoryPreferencesStore
 import java.io.IOException
-import java.time.Duration
+import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -326,7 +326,7 @@ class DefaultLocationRepositoryTest {
     val pending = async { repository.getCurrentLocation() }
     runCurrent()
     // Both providers are asked at once and the platform ends each request without a fix.
-    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(1))
+    shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.MINUTES)
 
     assertNull(pending.await())
   }

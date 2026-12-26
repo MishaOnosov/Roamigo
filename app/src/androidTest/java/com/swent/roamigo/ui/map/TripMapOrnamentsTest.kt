@@ -29,10 +29,10 @@ import com.swent.roamigo.model.trip.TripStatus
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.theme.Spacing
-import java.time.LocalDateTime
 import kotlin.math.abs
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -96,7 +96,7 @@ class TripMapOrnamentsTest {
           longitude = -9.1787,
           snippet = "Meet at the main gate",
           kind = TripMarkerKind.ACTIVITY,
-          start = LocalDateTime.of(2026, 12, 12, 17, 30),
+          start = LocalDateTime(2026, 12, 12, 17, 30),
       )
   // Both kinds of pins, so that the legend is shown, and the card of one of them.
   private val stateWithLegend =

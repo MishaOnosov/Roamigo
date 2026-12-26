@@ -1,8 +1,12 @@
 # Author : Constantin Dunoyer de Segonzac
 # Co-author : ChatGPT-Codex
 [versions]
+coilMultiplatform = "3.4.0"
+ktor = "3.3.0"
+jetbrainsNavigation = "2.9.2"
 agp = "9.3.0"
 kotlin = "2.3.0"
+composeMultiplatform = "1.11.1"
 coreKtx = "1.19.0"
 ktfmt = "0.27.0"
 junit = "4.13.2"
@@ -29,8 +33,17 @@ mapbox = "11.32.1"
 okhttp = "4.12.0"
 coil = "2.7.0"
 workManager = "2.10.1"
+kotlinxDatetime = "0.8.0"
 
 [libraries]
+coil3-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilMultiplatform" }
+coil3-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coilMultiplatform" }
+ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
+jetbrains-lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycleRuntimeKtx" }
+jetbrains-lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycleRuntimeKtx" }
+jetbrains-navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "jetbrainsNavigation" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
+firebase-common = { module = "com.google.firebase:firebase-common" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
@@ -81,6 +94,9 @@ mapbox-maps = { group = "com.mapbox.maps", name = "android-ndk27", version.ref =
 mapbox-compose = { group = "com.mapbox.extension", name = "maps-compose-ndk27", version.ref = "mapbox" }
 
 [plugins]
+androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 jetbrainsKotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlinCompose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

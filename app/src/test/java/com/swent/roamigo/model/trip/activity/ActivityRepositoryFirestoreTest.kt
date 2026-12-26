@@ -18,6 +18,8 @@ import com.google.firebase.firestore.SnapshotMetadata
 import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.Transaction
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.minusSeconds
+import com.swent.roamigo.model.time.plusNanos
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.TripReadResult
@@ -30,7 +32,7 @@ import com.swent.roamigo.model.trip.voting.toFirestoreData as toVoteFirestoreDat
 import com.swent.roamigo.model.trip.voting.toNewFirestoreData as toNewVoteFirestoreData
 import com.swent.roamigo.model.trip.voting.toVote
 import java.io.IOException
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -70,7 +72,7 @@ class ActivityRepositoryFirestoreTest {
   private val marker = mock(DocumentReference::class.java)
   private var markerStored = false
   private var storedMarker: Map<String, Any?>? = null
-  private val deviceTime = Instant.ofEpochSecond(1_800_000_000)
+  private val deviceTime = Instant.fromEpochSeconds(1_800_000_000)
   private val markerData =
       mapOf(
           "activityId" to "activity-1",
@@ -100,8 +102,8 @@ class ActivityRepositoryFirestoreTest {
           name = "Visit EPFL",
           description = "Rolex Learning Center",
           location = TripLocation(46.5197, 6.5668, "EPFL", "CH"),
-          startTime = Instant.ofEpochSecond(1_900_000_000),
-          endTime = Instant.ofEpochSecond(1_900_003_600),
+          startTime = Instant.fromEpochSeconds(1_900_000_000),
+          endTime = Instant.fromEpochSeconds(1_900_003_600),
       )
 
   private val repository =
@@ -389,11 +391,11 @@ class ActivityRepositoryFirestoreTest {
     storedVote = closed
 
     assertEquals(
-        Timestamp(timedDraft.startTime!!.epochSecond, 123_456_000),
+        Timestamp(timedDraft.startTime!!.epochSeconds, 123_456_000),
         stagedWrites[0]["startTime"],
     )
     assertEquals(
-        Timestamp(timedDraft.endTime!!.epochSecond, 987_654_000),
+        Timestamp(timedDraft.endTime!!.epochSeconds, 987_654_000),
         stagedWrites[0]["endTime"],
     )
     assertEquals(
@@ -1154,7 +1156,7 @@ class ActivityRepositoryFirestoreTest {
             )
     val bobs = stored
     // Alice only extends the end, which is valid against the start she saw.
-    val edit = draft.copy(endTime = Instant.ofEpochSecond(1_900_005_400))
+    val edit = draft.copy(endTime = Instant.fromEpochSeconds(1_900_005_400))
 
     val failed = runCatching {
       repository.updateActivity("trip-1", "activity-1", edit, draft, "operation-1")

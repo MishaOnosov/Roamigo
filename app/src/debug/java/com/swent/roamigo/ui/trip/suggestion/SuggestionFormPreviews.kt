@@ -7,17 +7,16 @@ import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.activity.ActivityFormError
 import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
-import java.time.LocalDate
-import java.time.LocalTime
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
-private val trip =
-    ActivityFormTrip("Lisbon", LocalDate.of(2026, 10, 10), LocalDate.of(2026, 10, 15))
+private val trip = ActivityFormTrip("Lisbon", LocalDate(2026, 10, 10), LocalDate(2026, 10, 15))
 private val scheduled =
     SuggestionFields(
         name = "Explore the market",
         place = TripLocation(38.7071, -9.1456, "Time Out Market, Lisbon"),
         date = trip.startDate,
-        time = LocalTime.of(12, 30),
+        time = LocalTime(12, 30),
         description = "Try the local pastries",
     )
 

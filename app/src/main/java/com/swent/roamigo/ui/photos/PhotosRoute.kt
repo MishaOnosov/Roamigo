@@ -188,62 +188,23 @@ fun PhotosRoute(
 
   BackHandler(enabled = state.preview != null) { viewModel.onPreviewClosed() }
 
-  val preview = state.preview
-  val viewing = state.viewing
-  if (preview != null) {
-    PhotoPreview(
-        file = preview,
-        isOnline = state.isOnline,
-        saving = state.saving,
-        saveFailed = state.saveFailed,
-        location = state.previewLocation,
-        onSave = viewModel::onSave,
-        onRetake = viewModel::onRetake,
-        onClose = viewModel::onPreviewClosed,
-        onOpenMap = onOpenMap,
-        fromGallery = state.previewFromGallery,
-        dateUnknown = state.previewDateUnknown,
-        modifier = modifier,
-    )
-  } else if (viewing != null) {
-    PhotoViewer(
-        photo = viewing,
-        currentUserId = state.currentUserId,
-        onClose = viewModel::onViewerClosed,
-        modifier = modifier,
-        photographerName = photographerNames[viewing.uploadedBy],
-        photographerNamesState = photographerNamesState,
-    )
-  } else {
-    PhotosScreen(
-        state = state,
-        fileOf = photoRepository::fileOf,
-        onTakePhotoClick = {
-          viewModel.onTakePhotoClick(
-              ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                  PackageManager.PERMISSION_GRANTED
-          )
-        },
-        onAddFromGalleryClick = viewModel::onAddFromGalleryClick,
-        onImportCancelClick = viewModel::onImportCancelled,
-        onDaySelect = viewModel::onDaySelected,
-        onRetryClick = viewModel::onRetry,
-        onRetryAllClick = viewModel::onRetryAll,
-        onPendingRetryClick = viewModel::onPendingRetry,
-        onPhotoClick = viewModel::onPhotoClick,
-        onGalleryRetryClick = viewModel::onGalleryRetry,
-        memberCount = memberCount,
-        photographerNames = photographerNames,
-        photographerNamesState = photographerNamesState,
-        readOnly = readOnly,
-        modifier = modifier,
-    )
-  }
-  CameraPermissionSheet(
-      step = state.cameraStep,
-      onContinue = viewModel::onRationaleContinue,
-      onOpenSettings = viewModel::onOpenSettings,
-      onDismiss = viewModel::onStepDismissed,
+  PhotosStateContent(
+      viewModel = viewModel,
+      state = state,
+      fileOf = photoRepository::fileOf,
+      onTakePhotoClick = {
+        viewModel.onTakePhotoClick(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED
+        )
+      },
+      onAddFromGalleryClick = viewModel::onAddFromGalleryClick,
+      onOpenMap = onOpenMap,
+      photographerNames = photographerNames,
+      photographerNamesState = photographerNamesState,
+      memberCount = memberCount,
+      readOnly = readOnly,
+      modifier = modifier,
   )
 }
 

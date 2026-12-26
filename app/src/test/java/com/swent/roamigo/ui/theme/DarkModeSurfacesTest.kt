@@ -9,6 +9,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.weather.DailyForecast
 import com.swent.roamigo.model.weather.WeatherCondition
 import com.swent.roamigo.resources.C
@@ -17,8 +18,8 @@ import com.swent.roamigo.ui.trip.details.ForecastUiState
 import com.swent.roamigo.ui.trip.details.TripForecastCard
 import com.swent.roamigo.ui.trip.inviting.JoinTripScreen
 import com.swent.roamigo.ui.trip.inviting.JoinTripUiState
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -63,7 +64,7 @@ class DarkModeSurfacesTest {
 
   @Test
   fun theSavedForecastNoticeSitsOnADarkFill() {
-    val day = DailyForecast(LocalDate.of(2026, 12, 1), WeatherCondition.SUNNY, 16, 10, 5)
+    val day = DailyForecast(LocalDate(2026, 12, 1), WeatherCondition.SUNNY, 16, 10, 5)
     val fetchedAt = Instant.parse("2026-11-23T08:00:00Z")
     composeRule.setContent {
       RoamigoTheme {

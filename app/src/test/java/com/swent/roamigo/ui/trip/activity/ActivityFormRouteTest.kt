@@ -38,7 +38,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.swent.roamigo.R
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.place.FakePlaceRepository
@@ -60,11 +59,11 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.day
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.place
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.storedActivity
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.trip
-import java.time.LocalTime
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -133,7 +132,7 @@ class ActivityFormRouteTest {
           )
           .apply {
             updateName("Dinner")
-            updateTime(LocalTime.NOON)
+            updateTime(LocalTime(12, 0))
             updatePlace(place)
           }
 
@@ -814,7 +813,7 @@ class ActivityFormRouteTest {
             canClose = canClose(),
             needsDiscard = { true },
             onClose = onClose(),
-            discardMessage = R.string.activity_form_discard_message,
+            discardMessage = ActivityTexts.discardMessage,
             picker = picker,
         ) { openPicker, close ->
           Column {

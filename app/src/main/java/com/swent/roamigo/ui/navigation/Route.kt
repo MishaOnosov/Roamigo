@@ -4,7 +4,7 @@ package com.swent.roamigo.ui.navigation
 import android.net.Uri
 import androidx.navigation.NavBackStackEntry
 import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 // The activity form's trip name and dates, read back by activityFormTrip(). Kept outside Route,
 // whose every constant is a destination.

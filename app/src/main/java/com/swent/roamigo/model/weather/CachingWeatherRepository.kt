@@ -1,14 +1,18 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.model.weather
 
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
 import java.io.IOException
-import java.time.Clock
-import java.time.LocalDate
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /**
  * Saves every forecast of [delegate] in [cache] and gives the saved one back when the service
@@ -31,7 +35,7 @@ import kotlinx.coroutines.launch
 class CachingWeatherRepository(
     private val delegate: WeatherRepository,
     private val cache: WeatherCache,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: ZonedClock = ZonedClock.systemDefaultZone(),
     private val writeScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : WeatherRepository {
 
@@ -59,7 +63,7 @@ class CachingWeatherRepository(
       from: LocalDate,
       to: LocalDate,
   ): Forecast? {
-    val today = LocalDate.now(clock)
+    val today = clock.today()
     val margin = ForecastWindow.DESTINATION_DATE_MARGIN_DAYS
     val first = maxOf(from, today.minusDays(margin))
     val last = minOf(to, ForecastWindow.lastDay(today).plusDays(margin))

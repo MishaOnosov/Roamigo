@@ -1,9 +1,10 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.friends
 
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.minusSeconds
+import com.swent.roamigo.model.time.plusSeconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -28,7 +30,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class FakeFriendRepositoryTest {
   private val now = Instant.parse("2026-11-07T10:00:00Z")
-  private val clock = Clock.fixed(now, ZoneOffset.UTC)
+  private val clock = ZonedClock.fixed(now, TimeZone.UTC)
   private val store = FakeFriendRepository.Store()
   private val alice = FakeFriendRepository("alice", store, clock)
   private val bob = FakeFriendRepository("bob", store, clock)
@@ -101,7 +103,8 @@ class FakeFriendRepositoryTest {
   fun acceptRequest_withDifferentClocks_neverRespondsBeforeCreation() = runTest {
     for ((responseTime, expectedTime) in
         listOf(now.minusSeconds(60) to now, now.plusSeconds(60) to now.plusSeconds(60))) {
-      val recipient = FakeFriendRepository("bob", store, Clock.fixed(responseTime, ZoneOffset.UTC))
+      val recipient =
+          FakeFriendRepository("bob", store, ZonedClock.fixed(responseTime, TimeZone.UTC))
       val request = alice.sendFriendRequest("bob")
 
       val friendship = recipient.acceptFriendRequest("alice", request.uid)
@@ -118,7 +121,11 @@ class FakeFriendRepositoryTest {
   fun declineRequest_withDifferentClocks_clearsPendingRequests() = runTest {
     for (offset in listOf(-60L, 60L)) {
       val recipient =
-          FakeFriendRepository("bob", store, Clock.fixed(now.plusSeconds(offset), ZoneOffset.UTC))
+          FakeFriendRepository(
+              "bob",
+              store,
+              ZonedClock.fixed(now.plusSeconds(offset), TimeZone.UTC),
+          )
       val request = alice.sendFriendRequest("bob")
 
       recipient.declineFriendRequest("alice", request.uid)
@@ -135,7 +142,8 @@ class FakeFriendRepositoryTest {
   fun crossedRequest_withDifferentClocks_neverRespondsBeforeCreation() = runTest {
     for ((responseTime, expectedTime) in
         listOf(now.minusSeconds(60) to now, now.plusSeconds(60) to now.plusSeconds(60))) {
-      val recipient = FakeFriendRepository("bob", store, Clock.fixed(responseTime, ZoneOffset.UTC))
+      val recipient =
+          FakeFriendRepository("bob", store, ZonedClock.fixed(responseTime, TimeZone.UTC))
       val request = alice.sendFriendRequest("bob")
 
       val accepted = recipient.sendFriendRequest("alice")
@@ -816,12 +824,10 @@ class FakeFriendRepositoryTest {
   fun aLimitedStreamHoldsTheNewestFriendsAndCountFriendsCountsAll() = runTest {
     var tick = now
     val stepping =
-        object : Clock() {
-          override fun getZone() = ZoneOffset.UTC
+        object : ZonedClock {
+          override val zone = TimeZone.UTC
 
-          override fun withZone(zone: java.time.ZoneId?) = this
-
-          override fun instant(): Instant = tick.also { tick = tick.plusSeconds(1) }
+          override fun now(): Instant = tick.also { tick = tick.plusSeconds(1) }
         }
     val shared = FakeFriendRepository.Store()
     val me = FakeFriendRepository("me", shared, stepping)

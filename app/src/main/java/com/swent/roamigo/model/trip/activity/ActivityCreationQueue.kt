@@ -11,12 +11,12 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
 import java.util.Date
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -25,10 +25,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import org.json.JSONObject
 
-private val OUTCOME_RETENTION = Duration.ofDays(7)
-
-/** Identifies an activity operation within a trip. Creations use a separate key space. */
-data class ActivityOperationId(val id: String, val isCreation: Boolean)
+private val OUTCOME_RETENTION = 7.days
 
 /**
  * Where a queued creation or change stands. Only [Waiting] is sent; every other status is final.
@@ -88,7 +85,7 @@ internal data class QueuedActivityCreation(
           key.activityId,
           key.tripId,
           key.userId,
-          Timestamp(Date.from(createdAt)),
+          Timestamp(Date(createdAt.toEpochMilliseconds())),
           ActivityType.ACCEPTED,
       )
 }
@@ -136,7 +133,7 @@ internal val QueuedActivityChange.needsServerCopy: Boolean
  */
 internal class ActivityCreationQueue(
     private val store: DataStore<Preferences>,
-    private val clock: Clock = Clock.systemUTC(),
+    private val clock: ZonedClock = ZonedClock.systemUTC(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
   constructor(
@@ -329,7 +326,7 @@ internal class ActivityCreationQueue(
         val key = changeKey(userId, change.key.tripId, change.operationId)
         val saved = decodeChange(preferences[key], userId) ?: continue
         if (saved.sequence != change.sequence || !saved.needsServerCopy) continue
-        if (saved.outcomeShown || isExpired(saved.finishedAt, clock.instant())) {
+        if (saved.outcomeShown || isExpired(saved.finishedAt, clock.now())) {
           removable += saved
         } else {
           preferences[key] = encodeChange(saved.copy(serverObserved = true))
@@ -343,7 +340,7 @@ internal class ActivityCreationQueue(
   suspend fun pruneExpired(userId: String, tripId: String, stillOwned: () -> Boolean) {
     store.edit { preferences ->
       if (!stillOwned()) return@edit
-      val now = clock.instant()
+      val now = clock.now()
       for (creation in creationsOf(preferences, userId)) {
         if (creation.status == ActivityCreationStatus.Waiting) continue
         val key = entryKey(creation.key)
@@ -418,7 +415,7 @@ internal class ActivityCreationQueue(
   }
 
   private fun finishTime(status: ActivityCreationStatus): Instant? =
-      if (status == ActivityCreationStatus.Confirmed) clock.instant() else null
+      if (status == ActivityCreationStatus.Confirmed) clock.now() else null
 
   private fun shouldStartRetention(
       finishedAt: Instant?,
@@ -430,7 +427,7 @@ internal class ActivityCreationQueue(
           (status == ActivityCreationStatus.Confirmed || failureSuperseded || tripIsOpen)
 
   private fun isExpired(finishedAt: Instant?, now: Instant): Boolean =
-      finishedAt != null && Duration.between(finishedAt, now) >= OUTCOME_RETENTION
+      finishedAt != null && (now - finishedAt) >= OUTCOME_RETENTION
 
   private fun lastSequence(preferences: Preferences, userId: String): Long =
       preferences[sequenceKey(userId)] ?: changesOf(preferences, userId).lastOrNull()?.sequence ?: 0

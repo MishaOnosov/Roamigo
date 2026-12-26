@@ -2,12 +2,13 @@
 package com.swent.roamigo.model.trip.activity
 
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.toFirebaseTimestamp
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.voting.Vote
 import java.io.IOException
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -28,7 +29,7 @@ class FakeActivityRepositoryTest {
           name = "Visit EPFL",
           description = null,
           location = TripLocation(46.5197, 6.5668, "EPFL"),
-          startTime = Instant.ofEpochSecond(1_900_000_000),
+          startTime = Instant.fromEpochSeconds(1_900_000_000),
           endTime = null,
       )
 
@@ -91,10 +92,10 @@ class FakeActivityRepositoryTest {
         assertNull(unscheduled.activity.startTime)
         assertNull(unscheduled.activity.endTime)
         assertNull(unscheduled.activity.description)
-        assertEquals(draft.startTime.epochSecond, startOnly.activity.startTime?.seconds)
+        assertEquals(draft.startTime!!.epochSeconds, startOnly.activity.startTime?.seconds)
         assertNull(startOnly.activity.endTime)
-        assertEquals(draft.startTime.epochSecond, scheduled.activity.startTime?.seconds)
-        assertEquals(end.epochSecond, scheduled.activity.endTime?.seconds)
+        assertEquals(draft.startTime!!.epochSeconds, scheduled.activity.startTime?.seconds)
+        assertEquals(end.epochSeconds, scheduled.activity.endTime?.seconds)
         assertEquals(
             listOf(itinerary, unscheduled.activity, startOnly.activity, scheduled.activity),
             repository.observeActivities("trip-1").first(),
@@ -295,7 +296,7 @@ class FakeActivityRepositoryTest {
     assertEquals(ActivityType.ACCEPTED, created.activityType)
     assertEquals("user-1", created.createdByUserId)
     assertEquals(draft.name, created.name)
-    assertEquals(draft.startTime?.epochSecond, created.startTime?.seconds)
+    assertEquals(draft.startTime?.epochSeconds, created.startTime?.seconds)
   }
 
   @Test

@@ -7,7 +7,6 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AccountDeletionException
 import com.swent.roamigo.model.authentication.AuthException
 import com.swent.roamigo.model.authentication.AuthenticatedUser
@@ -62,14 +61,14 @@ class DeleteAccountViewModelTest {
       }
 
   /** Confirms once and checks that a failure with [message] left the device signed in. */
-  private fun assertFails(service: FakeAccountDeletionService, message: Int) =
+  private fun assertFails(service: FakeAccountDeletionService, message: DeleteAccountError) =
       runTest(dispatcher) {
         val viewModel = viewModel(service)
         viewModel.deleteAccount(requestCredential)
         advanceUntilIdle()
 
         assertEquals(
-            DeleteAccountUiState("alex@example.com", errorMessageRes = message),
+            DeleteAccountUiState("alex@example.com", error = message),
             viewModel.uiState.value,
         )
         assertEquals("alex", auth.getCurrentUser()?.uid)
@@ -111,7 +110,7 @@ class DeleteAccountViewModelTest {
   fun `without a connection nothing is sent`() {
     connectivity.online.value = false
     val service = FakeAccountDeletionService()
-    assertFails(service, R.string.delete_account_offline)
+    assertFails(service, DeleteAccountError.OFFLINE)
     assertEquals(0, service.requests)
   }
 
@@ -119,15 +118,15 @@ class DeleteAccountViewModelTest {
   fun `each failure of the server has its own message`() {
     assertFails(
         FakeAccountDeletionService(AccountDeletionException.Offline()),
-        R.string.delete_account_offline,
+        DeleteAccountError.OFFLINE,
     )
     assertFails(
         FakeAccountDeletionService(AccountDeletionException.NotAvailable()),
-        R.string.delete_account_not_available,
+        DeleteAccountError.NOT_AVAILABLE,
     )
     assertFails(
         FakeAccountDeletionService(AccountDeletionException.Interrupted()),
-        R.string.delete_account_failed,
+        DeleteAccountError.FAILED,
     )
   }
 
@@ -144,7 +143,7 @@ class DeleteAccountViewModelTest {
         advanceUntilIdle()
 
         assertTrue(viewModel.uiState.value.signedOut)
-        assertNull(viewModel.uiState.value.errorMessageRes)
+        assertNull(viewModel.uiState.value.error)
         assertEquals(2, service.requests)
       }
 
@@ -169,30 +168,30 @@ class DeleteAccountViewModelTest {
             AccountDeletionException.RecentSignInRequired(),
             AccountDeletionException.RecentSignInRequired(),
         ),
-        R.string.delete_account_sign_in_failed,
+        DeleteAccountError.SIGN_IN_FAILED,
     )
     assertEquals(1, credentialRequests)
   }
 
   @Test
   fun `a sign-in that is not renewed deletes nothing`() {
-    fun assertNotRenewed(message: Int) {
+    fun assertNotRenewed(message: DeleteAccountError) {
       val service = FakeAccountDeletionService(AccountDeletionException.RecentSignInRequired())
       assertFails(service, message)
       assertEquals(1, service.requests)
     }
 
     credentialFailure = GetCredentialCancellationException()
-    assertNotRenewed(R.string.delete_account_sign_in_cancelled)
+    assertNotRenewed(DeleteAccountError.SIGN_IN_CANCELLED)
     credentialFailure = NoCredentialException()
-    assertNotRenewed(R.string.delete_account_sign_in_failed)
+    assertNotRenewed(DeleteAccountError.SIGN_IN_FAILED)
     credentialFailure = null
     auth.reauthenticationFailure = AuthException.DifferentAccount()
-    assertNotRenewed(R.string.delete_account_wrong_account)
+    assertNotRenewed(DeleteAccountError.WRONG_ACCOUNT)
     auth.reauthenticationFailure = AuthException.Network(IOException())
-    assertNotRenewed(R.string.delete_account_offline)
+    assertNotRenewed(DeleteAccountError.OFFLINE)
     auth.reauthenticationFailure = AuthException.Unknown()
-    assertNotRenewed(R.string.delete_account_sign_in_failed)
+    assertNotRenewed(DeleteAccountError.SIGN_IN_FAILED)
   }
 
   @Test
@@ -207,8 +206,8 @@ class DeleteAccountViewModelTest {
 
         assertEquals(0, service.requests)
         assertEquals(
-            R.string.delete_account_session_changed,
-            viewModel.uiState.value.errorMessageRes,
+            DeleteAccountError.SESSION_CHANGED,
+            viewModel.uiState.value.error,
         )
       }
 
@@ -226,7 +225,7 @@ class DeleteAccountViewModelTest {
             DeleteAccountUiState(
                 "alex@example.com",
                 accountDeleted = true,
-                errorMessageRes = R.string.delete_account_sign_out_failed,
+                error = DeleteAccountError.SIGN_OUT_FAILED,
             ),
             viewModel.uiState.value,
         )

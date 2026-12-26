@@ -18,6 +18,7 @@ import com.swent.roamigo.FirebaseEmulators.HOST
 import com.swent.roamigo.FirebaseEmulators.PROJECT_ID
 import com.swent.roamigo.FirebaseEmulators.updateAsAdmin
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.MAX_LOCATION_NAME_LENGTH
@@ -35,10 +36,11 @@ import com.swent.roamigo.model.trip.voting.toNewFirestoreData as toNewVoteFirest
 import com.swent.roamigo.serverVotes
 import java.net.HttpURLConnection
 import java.net.URL
-import java.time.Duration
-import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -47,6 +49,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.minus
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -75,8 +78,8 @@ class ActivityRepositoryFirestoreEmulatorTest {
           name = "Visit EPFL",
           description = "Rolex Learning Center",
           location = TripLocation(46.5197, 6.5668, "EPFL", "CH"),
-          startTime = Instant.ofEpochSecond(1_900_000_000),
-          endTime = Instant.ofEpochSecond(1_900_003_600),
+          startTime = Instant.fromEpochSeconds(1_900_000_000),
+          endTime = Instant.fromEpochSeconds(1_900_003_600),
       )
 
   private lateinit var alice: User
@@ -136,8 +139,8 @@ class ActivityRepositoryFirestoreEmulatorTest {
     assertNull(unscheduled.endTime)
     assertEquals(ActivityType.SUGGESTION, scheduled.activityType)
     assertEquals(bob.userId, scheduled.createdByUserId)
-    assertEquals(draft.startTime?.epochSecond, scheduled.startTime?.seconds)
-    assertEquals(draft.endTime?.epochSecond, scheduled.endTime?.seconds)
+    assertEquals(draft.startTime?.epochSeconds, scheduled.startTime?.seconds)
+    assertEquals(draft.endTime?.epochSeconds, scheduled.endTime?.seconds)
     assertEquals(unscheduled.creationTime, unscheduledVote.creationTime)
     assertEquals(scheduled.creationTime, scheduledVote.creationTime)
     val expected = setOf(itinerary, unscheduled, scheduled)
@@ -648,8 +651,8 @@ class ActivityRepositoryFirestoreEmulatorTest {
           name = edit.name,
           description = edit.description,
           location = edit.location,
-          startTime = Timestamp(edit.startTime!!.epochSecond, 0),
-          endTime = Timestamp(edit.endTime!!.epochSecond, 0),
+          startTime = Timestamp(edit.startTime!!.epochSeconds, 0),
+          endTime = Timestamp(edit.endTime!!.epochSeconds, 0),
       )
     }
 
@@ -693,8 +696,8 @@ class ActivityRepositoryFirestoreEmulatorTest {
     val createdAt = marker.getTimestamp("createdAt")!!.toDomainInstant()
     val expiresAt = marker.getTimestamp("expiresAt")!!.toDomainInstant()
     // The emulator and the device share a clock, so the expiry is the retention after creation.
-    val clockGap = Duration.between(createdAt, expiresAt).minus(ACTIVITY_CHANGE_RETENTION).abs()
-    assertTrue(clockGap.toString(), clockGap < Duration.ofMinutes(1))
+    val clockGap = (expiresAt - createdAt).minus(ACTIVITY_CHANGE_RETENTION).absoluteValue
+    assertTrue(clockGap.toString(), clockGap < 1.minutes)
 
     // The same field: the last committed edit wins, and a replay of the first edit changes nothing.
     bob.repository.updateActivity(tripId, original.uid, draft.copy(name = "Bob's"), renamed)
@@ -712,8 +715,8 @@ class ActivityRepositoryFirestoreEmulatorTest {
             tripId,
             original.uid,
             draft.copy(
-                startTime = Instant.ofEpochSecond(1_900_007_200),
-                endTime = Instant.ofEpochSecond(1_900_010_800),
+                startTime = Instant.fromEpochSeconds(1_900_007_200),
+                endTime = Instant.fromEpochSeconds(1_900_010_800),
             ),
             draft,
         )
@@ -722,7 +725,7 @@ class ActivityRepositoryFirestoreEmulatorTest {
       alice.repository.updateActivity(
           tripId,
           original.uid,
-          draft.copy(endTime = Instant.ofEpochSecond(1_900_005_400)),
+          draft.copy(endTime = Instant.fromEpochSeconds(1_900_005_400)),
           draft,
           "alice-edit",
       )
@@ -984,8 +987,8 @@ class ActivityRepositoryFirestoreEmulatorTest {
       TripDraft(
           name = "Swiss trip",
           destinations = listOf(TripLocation(46.5197, 6.6323, "Lausanne")),
-          startDate = Instant.ofEpochSecond(1_900_000_000),
-          endDate = Instant.ofEpochSecond(1_900_300_000),
+          startDate = Instant.fromEpochSeconds(1_900_000_000),
+          endDate = Instant.fromEpochSeconds(1_900_300_000),
           flexibleDates = false,
           travelMode = TravelMode.GROUP,
           travelerCount = 2,

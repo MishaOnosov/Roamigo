@@ -39,6 +39,8 @@ import com.swent.roamigo.model.destination.sampleDestinationRepository
 import com.swent.roamigo.model.friends.FakeFriendRepository
 import com.swent.roamigo.model.place.FakePlaceRepository
 import com.swent.roamigo.model.place.PlaceCandidate
+import com.swent.roamigo.model.time.toLocalDate
+import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.activity.ActivityCreationException
 import com.swent.roamigo.model.trip.activity.ActivityDraft
@@ -63,10 +65,10 @@ import com.swent.roamigo.ui.trip.suggestion.SuggestionFormResult
 import com.swent.roamigo.ui.trip.suggestion.SuggestionFormSession
 import com.swent.roamigo.ui.trip.suggestion.SuggestionFormViewModel
 import com.swent.roamigo.ui.trip.suggestion.SuggestionSubmission
-import java.time.ZoneId
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -1049,12 +1051,12 @@ class SuggestionFormNavigationTest {
 
   private fun navigateToSuggestion(replaceStack: Boolean = false): NavBackStackEntry {
     val trip = navigationTestTrip(tripId, tripName)
-    val zone = ZoneId.systemDefault()
+    val zone = TimeZone.currentSystemDefault()
     val arguments =
         ActivityFormTrip(
             trip.name,
-            trip.startDate.toDate().toInstant().atZone(zone).toLocalDate(),
-            trip.endDate.toDate().toInstant().atZone(zone).toLocalDate(),
+            trip.startDate.toLocalDate(zone),
+            trip.endDate.toLocalDate(zone),
         )
     nav.navigate(Route.newSuggestion(tripId, arguments)) {
       if (replaceStack) popUpTo(Route.TRIPS) { inclusive = true }

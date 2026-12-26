@@ -1,0 +1,28 @@
+<resources>
+    <string name="create_trip_title">Where to\nnext?</string>
+    <string name="create_trip_destination_hint">Search a city</string>
+    <string name="destination_popular_title">Or swipe for ideas</string>
+    <string name="create_trip_continue">Continue</string>
+    <string name="close">Close</string>
+    <string name="search_go">Search</string>
+    <string name="search_empty">No sample city matches. The real search needs the Android app.</string>
+    <string name="discard_changes_confirm">Discard</string>
+    <string name="discard_changes_keep_editing">Keep editing</string>
+    <string name="destination_photo_credits_title">Photo credits</string>
+    <string name="destination_photo_creator">Photo: %1$s</string>
+    <string name="destination_photo_public_domain_creator">Public domain</string>
+    <string name="destination_photo_license_cropped">%1$s, Cropped for display</string>
+    <string name="destination_photo_view_original">View original</string>
+    <string name="destination_photo_view_license">View license</string>
+    <string name="feature_not_implemented">Not implemented yet</string>
+    <string name="friends_pending_requests_indicator">Pending friend requests</string>
+    <string name="trips_nav_trips">Trips</string>
+    <string name="trips_nav_map">Map</string>
+    <string name="trips_nav_photos">Photos</string>
+    <string name="trips_nav_friends">Friends</string>
+    <string name="trip_ended_banner">This trip has ended, view only. Photos and memories stay with the group.</string>
+    <string name="vote_submitting">Submitting vote…</string>
+    <string name="vote_update">Update vote</string>
+    <string name="vote_submit">Submit vote</string>
+    <string name="vote_back">Back</string>
+</resources>

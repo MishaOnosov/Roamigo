@@ -4,13 +4,13 @@ package com.swent.roamigo.ui.trip.creation
 import androidx.lifecycle.SavedStateHandle
 import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.trip.TripRepository
-import java.time.ZoneId
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.datetime.TimeZone
 
 internal fun createTestCreateTripViewModel(
     repository: TripRepository,
-    zoneId: ZoneId = ZoneId.systemDefault(),
+    zoneId: TimeZone = TimeZone.currentSystemDefault(),
     destinationRepository: DestinationRepository,
     requestDispatcher: CoroutineDispatcher = Dispatchers.IO,
     savedStateHandle: SavedStateHandle = SavedStateHandle(),

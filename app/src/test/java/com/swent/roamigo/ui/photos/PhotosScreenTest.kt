@@ -23,10 +23,10 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import java.io.File
 import java.text.DateFormat
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 import java.util.Date
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -458,10 +458,10 @@ class PhotosScreenTest {
                   tripPhoto("late", takenAtMillis = millisAt("2027-05-13T10:00:00Z")),
                   tripPhoto("early", takenAtMillis = millisAt("2027-05-12T10:00:00Z")),
               ),
-          zone = ZoneOffset.UTC,
+          zone = TimeZone.UTC,
       )
 
-  private fun millisAt(instant: String) = Instant.parse(instant).toEpochMilli()
+  private fun millisAt(instant: String) = Instant.parse(instant).toEpochMilliseconds()
 
   @Test
   fun offersAllAndEachDayWithPhotosAndSelectsOneOfThem() {

@@ -11,7 +11,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -31,6 +30,9 @@ import com.swent.roamigo.model.location.LocationRepository
 import com.swent.roamigo.model.photo.PhotoRepository
 import com.swent.roamigo.model.place.PlacePhotoRepository
 import com.swent.roamigo.model.sync.TripSyncRepository
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.Trip
@@ -48,17 +50,14 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
 import com.swent.roamigo.ui.trip.components.AddToTripSheet
 import com.swent.roamigo.ui.trip.components.PrivateTripScreen
 import com.swent.roamigo.ui.trip.details.TripDetailsRoute
+import com.swent.roamigo.ui.trip.details.rememberStopDirections
 import com.swent.roamigo.ui.trip.itinerary.ActivityRemovalViewModel
 import com.swent.roamigo.ui.trip.options.LeaveTripHost
 import com.swent.roamigo.ui.trip.options.LeaveTripViewModel
 import com.swent.roamigo.ui.trip.options.TripOptionsSheet
 import java.io.File
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import kotlinx.coroutines.delay
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /**
  * Coordinates a single trip: the selected section, the state its sections share, and the actions
@@ -114,7 +113,7 @@ internal fun TripRoute(
     openPhotos: Boolean = false,
     highlightedVoteId: String? = null,
     onHighlightedVoteVisible: (() -> Unit)? = null,
-    clock: Clock = Clock.systemDefaultZone(),
+    clock: ZonedClock = ZonedClock.systemDefaultZone(),
     onVotesTabSelected: () -> Unit = {},
     entryOwner: ViewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current),
     photoUri: (File) -> Uri = rememberPhotoUri(),
@@ -302,6 +301,7 @@ internal fun TripRoute(
       when (section) {
         TripSection.Detail ->
             TripDetailsRoute(
+                onOpenDirections = rememberStopDirections(),
                 tripId = tripId,
                 activityObservation = shared.model,
                 voteRepository = voteRepository,
@@ -404,7 +404,7 @@ internal fun TripRoute(
               defaultActivityDay(
                   trip.startDate,
                   trip.endDate,
-                  LocalDate.now(clock),
+                  clock.today(),
                   plannedDays(shared.model.activityState.value, shared.zone),
               )
           )
@@ -424,7 +424,7 @@ internal fun TripRoute(
 }
 
 /** The days that already have an accepted activity; empty while the activities are unknown. */
-private fun plannedDays(state: TripActivityState, zone: ZoneId): Set<LocalDate> =
+private fun plannedDays(state: TripActivityState, zone: TimeZone): Set<LocalDate> =
     state.snapshot
         ?.activities
         .orEmpty()
@@ -511,16 +511,3 @@ private fun ShowSuggestionResult(
     }
   }
 }
-
-/** Today's date in [clock]'s time zone, updated when the day changes. */
-@Composable
-internal fun rememberLocalDate(clock: Clock) =
-    produceState(initialValue = LocalDate.now(clock), key1 = clock) {
-      while (true) {
-        val nextDate = LocalDate.now(clock).plusDays(1).atStartOfDay(clock.zone).toInstant()
-        val remainingMillis =
-            Duration.between(Instant.now(clock), nextDate).toMillis().coerceAtLeast(1)
-        delay(remainingMillis)
-        value = LocalDate.now(clock)
-      }
-    }

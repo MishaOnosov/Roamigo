@@ -3,8 +3,8 @@
 package com.swent.roamigo.ui.trips
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.google.firebase.Timestamp
-import com.swent.roamigo.R
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.authentication.AuthenticatedUser
 import com.swent.roamigo.model.authentication.FakeAuthRepository
@@ -12,6 +12,8 @@ import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.model.destination.DestinationKind
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.ZonedMoment
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.FakeTripRepository
@@ -28,12 +30,8 @@ import com.swent.roamigo.model.weather.FakeWeatherRepository
 import com.swent.roamigo.model.weather.WeatherCondition
 import com.swent.roamigo.model.weather.WeatherUnavailableException
 import com.swent.roamigo.ui.trip.history.selectCompletedTrips
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
-import java.time.ZonedDateTime
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,6 +42,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -104,7 +104,7 @@ class TripsViewModelTest {
 
   @Test
   fun selectMainTripPrefersActiveTrip() {
-    val now = ZonedDateTime.parse("2026-10-08T14:00:00Z")
+    val now = ZonedMoment(Instant.parse("2026-10-08T14:00:00Z"), TimeZone.UTC)
 
     val planned =
         trip(
@@ -129,7 +129,7 @@ class TripsViewModelTest {
 
   @Test
   fun selectMainTripIncludesPlannedTripStartingToday() {
-    val now = ZonedDateTime.parse("2026-10-08T14:00:00Z")
+    val now = ZonedMoment(Instant.parse("2026-10-08T14:00:00Z"), TimeZone.UTC)
 
     // The trip started earlier today but is still today's planned trip.
     val today =
@@ -146,7 +146,7 @@ class TripsViewModelTest {
 
   @Test
   fun selectNextActivityReturnsClosestFutureAcceptedActivity() {
-    val now = ZonedDateTime.parse("2026-10-08T10:00:00Z")
+    val now = ZonedMoment(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC)
 
     val pastAccepted =
         activity(
@@ -187,7 +187,7 @@ class TripsViewModelTest {
 
   @Test
   fun selectNextActivityIgnoresActivitiesWithoutStartTime() {
-    val now = ZonedDateTime.parse("2026-10-08T10:00:00Z")
+    val now = ZonedMoment(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC)
     val unscheduledSuggestion =
         activity(uid = "unscheduled", type = ActivityType.SUGGESTION, start = null)
     val accepted =
@@ -200,7 +200,7 @@ class TripsViewModelTest {
   @Test
   fun selectNextActivityKeepsSubMillisecondPrecision() {
     // Truncating both to milliseconds would drop this activity as already started.
-    val now = ZonedDateTime.parse("2026-10-08T10:00:00.000500Z")
+    val now = ZonedMoment(Instant.parse("2026-10-08T10:00:00.000500Z"), TimeZone.UTC)
     val justAfterNow =
         activity(
             uid = "just-after",
@@ -213,7 +213,7 @@ class TripsViewModelTest {
 
   @Test
   fun selectOtherTripsFiltersAndSortsTrips() {
-    val now = ZonedDateTime.parse("2026-10-08T14:00:00Z")
+    val now = ZonedMoment(Instant.parse("2026-10-08T14:00:00Z"), TimeZone.UTC)
 
     val main =
         trip(
@@ -358,7 +358,7 @@ class TripsViewModelTest {
         TripsViewModel(
             tripRepository = repository,
             userRepository = userRepository,
-            clock = Clock.fixed(now, ZoneOffset.UTC),
+            clock = ZonedClock.fixed(now, TimeZone.UTC),
         )
 
     advanceUntilIdle()
@@ -437,7 +437,7 @@ class TripsViewModelTest {
         TripsViewModel(
             FakeTripRepository(trips = listOf(main)),
             FakeUserRepository(currentUser = alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             destinations,
         )
     advanceUntilIdle()
@@ -483,7 +483,7 @@ class TripsViewModelTest {
         TripsViewModel(
             FakeTripRepository(trips = listOf(withId)),
             FakeUserRepository(currentUser = alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             destinations,
         )
     advanceUntilIdle()
@@ -529,7 +529,7 @@ class TripsViewModelTest {
           TripsViewModel(
               FakeTripRepository(trips = listOf(stored)),
               FakeUserRepository(currentUser = alex),
-              Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+              ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
               destinations,
           )
       advanceUntilIdle()
@@ -540,12 +540,10 @@ class TripsViewModelTest {
   }
 
   /** A clock that tests move forward, as time passes while the app stays open. */
-  private class MovableClock(var now: Instant) : Clock() {
-    override fun getZone(): ZoneId = ZoneOffset.UTC
+  private class MovableClock(var now: Instant) : ZonedClock {
+    override val zone = TimeZone.UTC
 
-    override fun withZone(zone: ZoneId): Clock = this
-
-    override fun instant(): Instant = now
+    override fun now(): Instant = now
   }
 
   @Test
@@ -594,7 +592,7 @@ class TripsViewModelTest {
       TripsViewModel(
           FakeTripRepository(trips = listOf(trip("lisbon", "Lisbon", start, end, status))),
           FakeUserRepository(currentUser = alex),
-          Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+          ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
           destinations,
           weatherRepository = weather,
       )
@@ -726,7 +724,7 @@ class TripsViewModelTest {
                     )
             ),
             FakeUserRepository(currentUser = alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             destinations,
             weatherRepository = weather,
         )
@@ -793,7 +791,7 @@ class TripsViewModelTest {
         TripsViewModel(
             FakeTripRepository(),
             FakeUserRepository(currentUser = alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             weatherRepository = weather,
         )
 
@@ -813,7 +811,7 @@ class TripsViewModelTest {
         TripsViewModel(
             FakeTripRepository(trips = listOf(bare)),
             FakeUserRepository(currentUser = alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             weatherRepository = weather,
         )
 
@@ -895,7 +893,7 @@ class TripsViewModelTest {
         com.swent.roamigo.model.weather.CachingWeatherRepository(
             network,
             cache,
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             // Saves at once, so the test can look at the cache as soon as the trips are loaded.
             kotlinx.coroutines.CoroutineScope(
                 kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Unconfined
@@ -916,7 +914,7 @@ class TripsViewModelTest {
                     )
             ),
             FakeUserRepository(currentUser = alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             weatherRepository = weather,
         )
 
@@ -946,7 +944,7 @@ class TripsViewModelTest {
         TripsViewModel(
             trips,
             FakeUserRepository(currentUser = alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             destinations,
             weatherRepository = weather,
         )
@@ -977,7 +975,7 @@ class TripsViewModelTest {
         TripsViewModel(
             trips,
             FakeUserRepository(currentUser = alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             weatherRepository = weather,
         )
     advanceUntilIdle()
@@ -1003,7 +1001,7 @@ class TripsViewModelTest {
         TripsViewModel(
             trips,
             FakeUserRepository(currentUser = alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             weatherRepository = weather,
         )
     advanceUntilIdle()
@@ -1053,7 +1051,7 @@ class TripsViewModelTest {
                     )
             ),
             FakeUserRepository(currentUser = alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             weatherRepository = weather,
         )
     runCurrent()
@@ -1094,7 +1092,7 @@ class TripsViewModelTest {
         TripsViewModel(
             FakeTripRepository(trips = listOf(main)),
             FakeUserRepository(alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             destinations,
         )
     advanceUntilIdle()
@@ -1121,7 +1119,7 @@ class TripsViewModelTest {
             return null
           }
         }
-    val now = Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC)
+    val now = ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC)
     val vm =
         TripsViewModel(
             FakeTripRepository(trips = listOf(main)),
@@ -1170,7 +1168,7 @@ class TripsViewModelTest {
         TripsViewModel(
             FakeTripRepository(trips = listOf(main)),
             FakeUserRepository(alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             destinations,
         )
     runCurrent()
@@ -1224,7 +1222,7 @@ class TripsViewModelTest {
         TripsViewModel(
             repository,
             FakeUserRepository(alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             destinations,
         )
     advanceUntilIdle()
@@ -1275,7 +1273,7 @@ class TripsViewModelTest {
         TripsViewModel(
             repository,
             FakeUserRepository(alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
         )
     advanceUntilIdle()
     assertEquals("lisbon", vm.uiState.value.mainTrip?.id)
@@ -1288,7 +1286,7 @@ class TripsViewModelTest {
     result.completeExceptionally(IllegalStateException("offline"))
     advanceUntilIdle()
     assertEquals("lisbon", vm.uiState.value.mainTrip?.id)
-    assertEquals(R.string.trips_refresh_error, vm.uiState.value.refreshError)
+    assertEquals(TripsMessage.RefreshFailed, vm.uiState.value.refreshError)
     assertNull(vm.uiState.value.errorMessage)
     assertEquals(false, vm.uiState.value.isRefreshing)
     result = CompletableDeferred<List<Trip>>().apply { complete(emptyList()) }
@@ -1306,7 +1304,7 @@ class TripsViewModelTest {
         TripsViewModel(
             tripRepository = FakeTripRepository(),
             userRepository = FakeUserRepository(currentUser = alex),
-            clock = Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            clock = ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             authRepository = FakeAuthRepository(account, initiallySignedIn = true),
         )
     advanceUntilIdle()
@@ -1325,7 +1323,7 @@ class TripsViewModelTest {
             authRepository = FakeAuthRepository(account, initiallySignedIn = true),
         )
     advanceUntilIdle()
-    assertEquals(R.string.trips_load_error, vm.uiState.value.errorMessage)
+    assertEquals(TripsMessage.LoadFailed, vm.uiState.value.errorMessage)
     assertEquals("Marie", vm.uiState.value.currentUserName)
     assertEquals("M", vm.uiState.value.currentUserInitial)
     assertEquals(account.photoUrl, vm.uiState.value.currentUserPhotoUrl)
@@ -1348,7 +1346,7 @@ class TripsViewModelTest {
             return null
           }
         }
-    val clock = Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC)
+    val clock = ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC)
     TripsViewModel(
         FakeTripRepository(
             trips = listOf(main.copy(destinations = listOf(location.copy(countryCode = "PT"))))
@@ -1392,7 +1390,7 @@ class TripsViewModelTest {
         TripsViewModel(
             FakeTripRepository(trips = listOf(main)),
             FakeUserRepository(alex),
-            Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
             destinations,
         )
     advanceUntilIdle()
@@ -1438,7 +1436,7 @@ class TripsViewModelTest {
         TripsViewModel(
             tripRepository = FakeTripRepository(trips = listOf(planned)),
             userRepository = FakeUserRepository(currentUser = alex),
-            clock = Clock.fixed(now, ZoneOffset.UTC),
+            clock = ZonedClock.fixed(now, TimeZone.UTC),
         )
 
     advanceUntilIdle()
@@ -1467,7 +1465,7 @@ class TripsViewModelTest {
         TripsViewModel(
             tripRepository = FakeTripRepository(trips = listOf(main, other)),
             userRepository = FakeUserRepository(currentUser = alex),
-            clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneOffset.UTC),
+            clock = ZonedClock.fixed(Instant.parse("2026-12-01T10:00:00Z"), TimeZone.UTC),
         )
 
     advanceUntilIdle()
@@ -1491,9 +1489,9 @@ class TripsViewModelTest {
             tripRepository = FakeTripRepository(),
             userRepository = FakeUserRepository(currentUser = blankUser),
             clock =
-                Clock.fixed(
+                ZonedClock.fixed(
                     Instant.parse("2026-10-08T20:00:00Z"),
-                    ZoneOffset.UTC,
+                    TimeZone.UTC,
                 ),
         )
 
@@ -1516,9 +1514,9 @@ class TripsViewModelTest {
             tripRepository = FakeTripRepository(failure = IllegalStateException("Failure")),
             userRepository = FakeUserRepository(currentUser = alex),
             clock =
-                Clock.fixed(
+                ZonedClock.fixed(
                     Instant.parse("2026-10-08T14:00:00Z"),
-                    ZoneOffset.UTC,
+                    TimeZone.UTC,
                 ),
         )
 
@@ -1527,7 +1525,7 @@ class TripsViewModelTest {
     val state = viewModel.uiState.value
 
     assertEquals(false, state.isLoading)
-    assertEquals(R.string.trips_load_error, state.errorMessage)
+    assertEquals(TripsMessage.LoadFailed, state.errorMessage)
   }
 
   @Test
@@ -1539,13 +1537,13 @@ class TripsViewModelTest {
         )
 
     assertThrows(IllegalArgumentException::class.java) {
-      factory.create(OtherViewModel::class.java)
+      factory.create(OtherViewModel::class, CreationExtras.Empty)
     }
   }
 
   @Test
   fun selectMainTripExcludesExpiredActiveTrip() {
-    val now = ZonedDateTime.parse("2026-10-08T14:00:00Z")
+    val now = ZonedMoment(Instant.parse("2026-10-08T14:00:00Z"), TimeZone.UTC)
 
     val expired =
         trip(
@@ -1561,7 +1559,7 @@ class TripsViewModelTest {
 
   @Test
   fun selectMainTripKeepsActiveTripEndingToday() {
-    val now = ZonedDateTime.parse("2026-10-08T14:00:00Z")
+    val now = ZonedMoment(Instant.parse("2026-10-08T14:00:00Z"), TimeZone.UTC)
 
     val endingToday =
         trip(
@@ -1588,7 +1586,7 @@ class TripsViewModelTest {
             end = "2027-01-02T23:00:00Z",
             status = TripStatus.PLANNED,
         )
-    val zone = ZoneId.of("Europe/Zurich")
+    val zone = TimeZone.of("Europe/Zurich")
     val expectations =
         listOf(
             "2026-12-31T22:59:00Z" to MainTripBadge.StartsIn(1),
@@ -1601,7 +1599,7 @@ class TripsViewModelTest {
     for (status in listOf(TripStatus.PLANNED, TripStatus.COMPLETED)) {
       val storedTrip = planned.copy(status = status)
       for ((instant, expectedBadge) in expectations) {
-        val clock = Clock.fixed(Instant.parse(instant), zone)
+        val clock = ZonedClock.fixed(Instant.parse(instant), zone)
         val model =
             TripsViewModel(
                 FakeTripRepository(trips = listOf(storedTrip)),
@@ -1613,8 +1611,7 @@ class TripsViewModelTest {
         val state = model.uiState.value
         assertNull(state.errorMessage)
         assertEquals(instant, expectedBadge, state.mainTrip?.badge)
-        val history =
-            selectCompletedTrips(listOf(storedTrip), ZonedDateTime.now(clock).toLocalDate(), zone)
+        val history = selectCompletedTrips(listOf(storedTrip), clock.today(), zone)
         assertEquals(instant, expectedBadge == null, history.isNotEmpty())
         val visibleIds =
             listOfNotNull(state.mainTrip?.id) +
@@ -1627,8 +1624,8 @@ class TripsViewModelTest {
 
   @Test
   fun secondaryCardsIdentifyOngoingTripsAcrossLocalDateBoundaries() = runTest {
-    val zone = ZoneId.of("Europe/Zurich")
-    val clock = Clock.fixed(Instant.parse("2026-11-04T23:30:00Z"), zone)
+    val zone = TimeZone.of("Europe/Zurich")
+    val clock = ZonedClock.fixed(Instant.parse("2026-11-04T23:30:00Z"), zone)
     val ongoing =
         trip(
             "ongoing",
@@ -1660,13 +1657,13 @@ class TripsViewModelTest {
     )
     assertEquals(
         listOf(expired),
-        selectCompletedTrips(trips, ZonedDateTime.now(clock).toLocalDate(), zone),
+        selectCompletedTrips(trips, clock.today(), zone),
     )
   }
 
   @Test
   fun ongoingPlannedTripTakesPriorityOverUpcomingTrips() {
-    val now = ZonedDateTime.parse("2026-11-05T12:00:00Z")
+    val now = ZonedMoment(Instant.parse("2026-11-05T12:00:00Z"), TimeZone.UTC)
     val ongoing =
         trip(
             "ongoing",
@@ -1684,7 +1681,7 @@ class TripsViewModelTest {
 
   @Test
   fun overlappingOngoingTripsStayAccessibleWhenOneIsHighlighted() {
-    val now = ZonedDateTime.parse("2026-11-05T12:00:00Z")
+    val now = ZonedMoment(Instant.parse("2026-11-05T12:00:00Z"), TimeZone.UTC)
     val planned =
         trip(
             "planned",
@@ -1705,7 +1702,7 @@ class TripsViewModelTest {
 
   @Test
   fun mostRecentlyStartedPlannedTripIsHighlightedAndOthersRemainVisible() {
-    val now = ZonedDateTime.parse("2026-11-05T12:00:00Z")
+    val now = ZonedMoment(Instant.parse("2026-11-05T12:00:00Z"), TimeZone.UTC)
     val older =
         trip("older", "Older", "2026-11-02T00:00:00Z", "2026-11-07T00:00:00Z", TripStatus.PLANNED)
     val newer = older.copy(uid = "newer", startDate = timestamp("2026-11-04T00:00:00Z"))
@@ -1753,7 +1750,7 @@ class TripsViewModelTest {
           TripsViewModel(
               tripRepository = FakeTripRepository(trips = listOf(candidate)),
               userRepository = FakeUserRepository(currentUser = alex),
-              clock = Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+              clock = ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
               authRepository = auth,
           )
 
@@ -1773,7 +1770,7 @@ class TripsViewModelTest {
         TripsViewModel(
             tripRepository = FakeTripRepository(trips = trips.toList()),
             userRepository = FakeUserRepository(currentUser = alex),
-            clock = Clock.fixed(Instant.parse("2026-10-08T10:00:00Z"), ZoneOffset.UTC),
+            clock = ZonedClock.fixed(Instant.parse("2026-10-08T10:00:00Z"), TimeZone.UTC),
         )
     advanceUntilIdle()
     return vm.uiState.value.exploredWorld
@@ -1860,6 +1857,6 @@ class TripsViewModelTest {
 
   private fun timestamp(instant: String): Timestamp {
     val parsed = Instant.parse(instant)
-    return Timestamp(parsed.epochSecond, parsed.nano)
+    return Timestamp(parsed.epochSeconds, parsed.nanosecondsOfSecond)
   }
 }

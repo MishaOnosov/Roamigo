@@ -32,4 +32,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "Roamigo"
 include(":app")
+
+// The iOS trial: Compose Multiplatform screens shared with an iOS app.
+include(":shared")
  

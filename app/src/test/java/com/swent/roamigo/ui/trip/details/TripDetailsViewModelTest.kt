@@ -3,6 +3,10 @@ package com.swent.roamigo.ui.trip.details
 
 import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.minusSeconds
+import com.swent.roamigo.model.time.plusMillis
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.activity.ActivityDraft
 import com.swent.roamigo.model.trip.activity.ActivitySnapshot
@@ -15,10 +19,7 @@ import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.TripActivityState
 import java.io.IOException
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +32,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.TimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -39,7 +41,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class TripDetailsViewModelTest {
   private val now = Instant.parse("2026-05-10T10:00:00Z")
-  private val clock = Clock.fixed(now, ZoneOffset.UTC)
+  private val clock = ZonedClock.fixed(now, TimeZone.UTC)
 
   @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
@@ -54,7 +56,7 @@ class TripDetailsViewModelTest {
           createdByUserId = "member",
           status = status,
           creationTime = Timestamp(1, 0),
-          closingTime = closes?.let { Timestamp(it.epochSecond, 0) },
+          closingTime = closes?.let { Timestamp(it.epochSeconds, 0) },
           winningOptionId = null,
       )
 
@@ -145,8 +147,8 @@ class TripDetailsViewModelTest {
     assertEquals(false, state.nothingAhead)
   }
 
-  private fun timed(id: String, start: java.time.Instant) =
-      place(id, ActivityType.ACCEPTED, null).copy(startTime = Timestamp(start.epochSecond, 0))
+  private fun timed(id: String, start: Instant) =
+      place(id, ActivityType.ACCEPTED, null).copy(startTime = Timestamp(start.epochSeconds, 0))
 
   @Test
   fun aVoteStopsCountingOnceItsClosingTimePasses() = runTest {
@@ -154,12 +156,10 @@ class TripDetailsViewModelTest {
     Dispatchers.setMain(dispatcher)
     // A clock that follows the virtual time of the test.
     val ticking =
-        object : Clock() {
-          override fun getZone() = ZoneOffset.UTC
+        object : ZonedClock {
+          override val zone = TimeZone.UTC
 
-          override fun withZone(zone: ZoneId) = this
-
-          override fun instant(): Instant = now.plusMillis(testScheduler.currentTime)
+          override fun now(): Instant = now.plusMillis(testScheduler.currentTime)
         }
     val votes =
         InMemoryVoteRepository(

@@ -1,0 +1,12 @@
+# Sign in, open the sample trip and reach its votes (iPhone build with sample data).
+appId: com.swent.roamigo.iosApp
+---
+- runFlow: ios-sign-in.yaml
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: ".*Lisbon.*"
+    timeout: 15000
+- tapOn: "Open trip"
+- tapOn: "Votes.*"
+- assertVisible: ".*(Vote|vote).*"
+- takeScreenshot: votes

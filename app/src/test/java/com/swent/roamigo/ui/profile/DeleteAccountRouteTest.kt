@@ -178,7 +178,7 @@ class DeleteAccountRouteTest {
           DeleteAccountUiState(
               email = null,
               accountDeleted = true,
-              errorMessageRes = R.string.delete_account_sign_out_failed,
+              error = DeleteAccountError.SIGN_OUT_FAILED,
           )
     }
     node(C.Tag.delete_account_keep).assertDoesNotExist()
@@ -205,7 +205,7 @@ class DeleteAccountRouteTest {
       CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
         RoamigoTheme {
           DeleteAccountScreen(
-              state.copy(errorMessageRes = R.string.delete_account_offline),
+              state.copy(error = DeleteAccountError.OFFLINE),
               {},
               {},
           )

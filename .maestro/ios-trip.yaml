@@ -1,0 +1,9 @@
+# Sign in and open the sample trip.
+appId: com.swent.roamigo.iosApp
+---
+- runFlow: ios-sign-in.yaml
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: ".*Lisbon.*"
+    timeout: 15000
+- tapOn: "Open trip"

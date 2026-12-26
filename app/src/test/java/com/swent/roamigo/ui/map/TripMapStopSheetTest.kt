@@ -27,7 +27,7 @@ import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripStatus
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -58,7 +58,7 @@ class TripMapStopSheetTest {
           longitude = -9.1787,
           snippet = "Meet at the main gate",
           kind = TripMarkerKind.ACTIVITY,
-          start = LocalDateTime.of(2026, 12, 12, 17, 30),
+          start = LocalDateTime(2026, 12, 12, 17, 30),
       )
   private val suggested =
       planned.copy(id = "suggested", title = "Visit Belém", kind = TripMarkerKind.SUGGESTION)

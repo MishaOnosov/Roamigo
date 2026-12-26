@@ -9,7 +9,7 @@ import com.swent.roamigo.model.authentication.FakeAuthRepository
 import com.swent.roamigo.model.notification.FakeNotificationRepository
 import com.swent.roamigo.model.notification.Notification
 import com.swent.roamigo.model.notification.NotificationEvent
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -352,7 +352,7 @@ class NotificationsViewModelTest {
           uid = id,
           recipientUserId = account.uid,
           event = NotificationEvent.TripVoteCreated("trip", "vote-$id"),
-          createdAt = Instant.ofEpochSecond(second),
+          createdAt = Instant.fromEpochSeconds(second),
       )
 
   private class ScriptedInbox {

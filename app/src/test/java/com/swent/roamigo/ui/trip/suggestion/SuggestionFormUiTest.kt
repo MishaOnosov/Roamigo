@@ -33,6 +33,7 @@ import com.swent.roamigo.model.authentication.AuthenticatedUser
 import com.swent.roamigo.model.authentication.FakeAuthRepository
 import com.swent.roamigo.model.place.FakePlaceRepository
 import com.swent.roamigo.model.place.PlaceCandidate
+import com.swent.roamigo.model.time.minusMonths
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripRepository
@@ -51,8 +52,8 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.trip
 import com.swent.roamigo.ui.trip.activity.ActivityFormTestTags
 import com.swent.roamigo.ui.trip.activity.waitForTag
 import java.io.IOException
-import java.time.LocalTime
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -178,7 +179,7 @@ class SuggestionFormUiTest {
 
   @Test
   fun outsideTripProposalDisplaysTheWarning() {
-    val fields = SuggestionFields("Market", place, day.minusMonths(1), LocalTime.NOON)
+    val fields = SuggestionFields("Market", place, day.minusMonths(1), LocalTime(12, 0))
     compose.setContent {
       RoamigoTheme { SuggestionFormScreen(SuggestionFormUiState(trip, fields), {}, {}, {}, {}) }
     }

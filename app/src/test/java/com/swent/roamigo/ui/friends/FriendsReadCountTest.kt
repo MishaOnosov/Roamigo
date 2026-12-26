@@ -11,7 +11,7 @@ import com.swent.roamigo.model.users.CachingUserRepository
 import com.swent.roamigo.model.users.FakeUserRepository
 import com.swent.roamigo.model.users.User
 import com.swent.roamigo.model.users.UserRepository
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -373,6 +373,6 @@ class FriendsReadCountTest {
 
   private companion object {
     fun friendship(index: Int) =
-        Friendship("req$index", "me", "f$index", Instant.ofEpochSecond(index.toLong()))
+        Friendship("req$index", "me", "f$index", Instant.fromEpochSeconds(index.toLong()))
   }
 }

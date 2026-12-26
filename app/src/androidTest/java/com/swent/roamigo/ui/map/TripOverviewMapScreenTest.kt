@@ -18,9 +18,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.descendants
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.mapbox.maps.MapView
+import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.LocalDate
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -94,8 +95,8 @@ class TripOverviewMapScreenTest {
             locationName = "Paris",
             latitude = 48.8566,
             longitude = 2.3522,
-            startDate = LocalDate.now().plusDays(3),
-            endDate = LocalDate.now().plusDays(10),
+            startDate = currentDay().plusDays(3),
+            endDate = currentDay().plusDays(10),
         )
     composeRule.setContent {
       RoamigoTheme {

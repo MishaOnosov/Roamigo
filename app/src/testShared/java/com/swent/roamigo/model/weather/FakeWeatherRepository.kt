@@ -1,13 +1,14 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.model.weather
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlin.time.Instant
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.MAX_LATITUDE
 import com.swent.roamigo.model.MAX_LONGITUDE
 import com.swent.roamigo.model.MIN_LATITUDE
 import com.swent.roamigo.model.MIN_LONGITUDE
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 /**
  * In-memory [WeatherRepository] for previews and tests. It follows the contract of the real one: it
@@ -37,7 +38,7 @@ class FakeWeatherRepository(
     }
     requests += from to to
     failure?.let { throw it }
-    val today = destinationToday ?: fetchedAt.atZone(ZoneOffset.UTC).toLocalDate()
+    val today = destinationToday ?: fetchedAt.toLocalDate(TimeZone.UTC)
     val window = maxOf(from, today)..minOf(to, ForecastWindow.lastDay(today))
     return Forecast(days.filter { it.date in window }, fetchedAt, destinationToday = today)
   }

@@ -9,7 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.ui.trip.activity.ActivityFormTrip
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -41,8 +41,8 @@ class RouteArgumentsTest {
     val trip =
         ActivityFormTrip(
             "Lisbon & Porto / 2026?",
-            LocalDate.of(2026, 10, 12),
-            LocalDate.of(2026, 10, 18),
+            LocalDate(2026, 10, 12),
+            LocalDate(2026, 10, 18),
         )
     openGraph()
 

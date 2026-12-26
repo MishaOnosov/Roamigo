@@ -10,111 +10,25 @@
     <string name="discard_changes_confirm">Discard</string>
     <string name="discard_changes_keep_editing">Keep editing</string>
 
-    <string name="auth_tagline">Plan together. Travel together.</string>
-    <string name="auth_brand">roamigo</string>
-    <string name="auth_signing_in">Signing in with Google</string>
-    <string name="auth_heading">Decide together. Stay together.</string>
-    <string name="auth_benefit_plan_title">Plan with your friends</string>
-    <string name="auth_benefit_plan">One shared itinerary, edited together</string>
-    <string name="auth_benefit_vote_title">Decide together</string>
-    <string name="auth_benefit_vote">Live votes on where to go</string>
-    <string name="auth_benefit_find_title">Find each other</string>
-    <string name="auth_benefit_find">Share location only when you choose</string>
-    <string name="auth_google_sign_in">Continue with Google</string>
-    <string name="auth_sign_in_failed">Sign-in failed. Try again.</string>
-    <string name="auth_sign_in_cancelled">Sign-in cancelled</string>
-    <string name="auth_no_credentials">No Google credentials available. Try signing in again.</string>
-    <string name="auth_credentials_failed">Unable to access your Google account. Please try again.</string>
-    <string name="auth_network_error">We couldn’t sign you in with Google. Check your connection and try again.</string>
-    <string name="auth_invalid_credential">We couldn’t verify your Google sign-in. Please sign in again.</string>
-    <string name="auth_terms">By continuing you agree to the Terms and Privacy Policy.</string>
-    <string name="auth_error_title">Sign-in didn’t work</string>
-    <string name="auth_error_description">We couldn’t sign you in with Google. Check your connection and try again.</string>
-    <string name="auth_cancelled_description">No problem. Continue with Google when you’re ready.</string>
-    <string name="auth_try_again">Try again</string>
-    <string name="auth_lisbon" translatable="false">Lisbon</string>
-    <string name="auth_porto" translatable="false">Porto</string>
-    <string name="auth_barcelona" translatable="false">Barcelona</string>
-    <string name="auth_prague" translatable="false">Prague</string>
-    <string name="auth_rome" translatable="false">Rome</string>
-    <string name="auth_amsterdam" translatable="false">Amsterdam</string>
-    <string name="auth_belem" translatable="false">Belém Tower</string>
-    <string name="auth_market" translatable="false">Time Out Market</string>
-    <string name="auth_lx_factory" translatable="false">LX Factory</string>
-    <string name="auth_monte" translatable="false">Senhora do Monte</string>
-    <string name="auth_tram" translatable="false">Tram 28</string>
-    <string name="auth_bridge" translatable="false">Dom Luís I Bridge</string>
 
     <!-- Shared trip creation -->
     <string name="create_trip_back">Back</string>
     <string name="create_trip_label">New trip</string>
     <string name="create_trip_title">Where to\nnext?</string>
     <string name="create_trip_start_planning">Start planning</string>
-    <string name="create_trip_choose_dates">Choose dates</string>
-    <string name="create_trip_add_stop">Add a stop</string>
     <string name="create_trip_dates_field">%1$s, %2$s</string>
-    <string name="create_trip_dates_description">Dates, %1$s</string>
-    <string name="create_trip_dates_incomplete">From %1$s, choose an end date</string>
-    <string name="create_trip_change_dates">change the dates</string>
-    <string name="create_trip_tripmates_field">Invite tripmates (optional)</string>
-    <string name="create_trip_search_go">Search</string>
     <string name="create_trip_continue">Continue</string>
-    <string name="create_trip_going_to">You’re going to</string>
-    <string name="create_trip_when">When</string>
-    <string name="create_trip_whos_coming">Who’s coming</string>
-    <string name="create_trip_privacy_note">Only invited members can see this trip</string>
-    <string name="tripmates_label">Tripmates</string>
-    <string name="tripmates_title">Who is coming?</string>
-    <string name="tripmates_subtitle">Friends you choose are invited when the trip is created.</string>
-    <string name="tripmates_done">Done</string>
-    <string name="tripmates_loading">Loading your friends</string>
-    <string name="tripmates_empty">You have no friends on Roamigo yet. You can share an invitation link once the trip is created.</string>
-    <string name="tripmates_failed">Couldn’t load your friends. Check your connection and try again, or create the trip now and invite them afterwards.</string>
-    <string name="tripmates_partial">Some friends could not be loaded. Try again, or invite them after the trip is created.</string>
-    <plurals name="tripmates_limit">
-        <item quantity="one">You can invite %1$d friend to a trip.</item>
-        <item quantity="other">You can invite up to %1$d friends to a trip.</item>
-    </plurals>
-    <string name="tripmate_remove_description">Remove %1$s</string>
-    <string name="destination_search_hint">Search a city</string>
-    <string name="destination_search_clear">Clear search</string>
-    <string name="destination_search_done">Done</string>
-    <string name="destination_search_description">Search cities</string>
     <string name="destination_popular_title">Or swipe for ideas</string>
-    <string name="destination_search_empty">No destinations found. Try another search.</string>
-    <string name="destination_search_error">Couldn’t load destinations. Check your connection and try again.</string>
-    <string name="destination_search_not_configured">City search is temporarily unavailable. Please try again later.</string>
-    <string name="destination_search_retry">Try again</string>
-    <string name="destination_search_results">Search results</string>
-    <string name="destination_geonames_credit">Place data © GeoNames</string>
-    <string name="destination_remove_description">Remove %1$s, %2$s</string>
-    <string name="destination_card_description">%1$s, %2$s</string>
-    <string name="destination_card_description_selected">%1$s, %2$s, selected</string>
     <string name="destination_photo_info_description">Photo credits for %1$s</string>
     <string name="destination_photo_credits_title">Photo credits</string>
     <string name="destination_photo_creator">Photo: %1$s</string>
     <string name="destination_photo_public_domain_creator">Public domain</string>
-    <string name="destination_photo_license_cropped">%1$s, Cropped for display</string>
-    <string name="destination_photo_view_original">View original</string>
-    <string name="destination_photo_view_license">View license</string>
     <string name="preview_step_content">Step content</string>
 
     <!-- C2 dates -->
-    <string name="c2_title">When are you going?</string>
     <string name="c2_label">Dates</string>
-    <string name="c2_set_dates">Set dates</string>
-    <string name="c2_clear">Clear</string>
-    <string name="c2_this_weekend">This weekend</string>
-    <string name="c2_next_weekend">Next weekend</string>
-    <string name="c2_one_week">A week</string>
     <string name="c2_duration_summary">%1$s, %2$s</string>
-    <string name="c2_previous_month">Previous month</string>
-    <string name="c2_next_month">Next month</string>
     <string name="c2_select_end_date">Select your end date</string>
-    <string name="c2_select_start_date">Select your start date</string>
-    <string name="c2_from">From</string>
-    <string name="c2_to">To</string>
-    <string name="c2_date_not_chosen">Not chosen</string>
 
     <plurals name="c2_trip_days">
         <item quantity="one">%d day</item>
@@ -127,49 +41,16 @@
 
 
     <!-- Trips Home -->
-    <string name="trips_title">Your trips</string>
-    <string name="trips_next_up">Next up</string>
-    <string name="trip_overview_add_place">Add a place</string>
-    <string name="trip_day_of">Day %1$d of %2$d in</string>
-    <string name="trip_overview_next_stop">Next up, %1$s</string>
-    <string name="trip_overview_nothing_ahead">Nothing planned next</string>
-    <string name="trip_overview_nothing_ahead_detail">Open the plan to add a place.</string>
-    <string name="trip_overview_vote_action">Vote (%1$d)</string>
-    <string name="trips_open_today">Open today</string>
-    <string name="trips_open_trip">Open trip</string>
-    <string name="trips_loading">Loading your trips…</string>
-    <string name="trips_other_trips">Other trips</string>
-    <string name="trips_no_other_trips">No other trips planned yet.</string>
-    <string name="trips_explored_view">View</string>
-    <!-- Members of the main trip beyond the initials shown, as in "+2". -->
-    <string name="trips_more_members">+%1$d</string>
-    <string name="trips_in_progress">In progress</string>
-    <string name="trips_starts_today">Starts today</string>
-    <plurals name="trips_starts_in_days">
-        <item quantity="one">Starts in %1$d day</item>
-        <item quantity="other">Starts in %1$d days</item>
-    </plurals>
-    <string name="trips_new_trip">New trip</string>
-    <string name="trips_retry">Retry</string>
-    <string name="trips_load_error">Unable to load trips.</string>
-    <string name="trips_refresh_error">Unable to refresh trips.</string>
-    <string name="trips_empty_title">No trips yet</string>
-    <string name="trips_empty">Plan your first trip with friends, or open an invite link a friend sent you.</string>
     <string name="trips_invite">Invite</string>
-    <string name="trips_confirmed">Confirmed</string>
-    <string name="trips_shared">Shared</string>
 
     <string name="trips_nav_trips">Trips</string>
     <string name="trips_nav_map">Map</string>
     <string name="trips_nav_photos">Photos</string>
-    <string name="trips_nav_friends">Friends</string>
     <string name="trips_photos_loading">Your trips are still loading. Try again in a moment.</string>
     <string name="trips_photos_load_error">Your trips could not be loaded, so there are no photos to open.</string>
     <string name="trips_photos_no_trip">You have no current or upcoming trip. Photos of past trips are in your trip history.</string>
     <string name="trips_photos_choose_trip">Choose a trip to see its photos.</string>
 
-    <string name="trips_greeting">%1$s, %2$s</string>
-    <string name="trips_open_profile">Open profile</string>
 
     <plurals name="trips_duration_days">
         <item quantity="one">%d day</item>
@@ -188,10 +69,6 @@
     <!-- Trip overview map -->
     <string name="trip_schedule_past">past</string>
     <string name="trip_schedule_in_progress">in progress</string>
-    <plurals name="trip_schedule_starts_in">
-        <item quantity="one">in %d day</item>
-        <item quantity="other">in %d days</item>
-    </plurals>
     <string name="trip_schedule_planning">planning</string>
     <string name="trip_map_loading">Loading trip destinations…</string>
     <string name="trip_map_empty">No trip destinations yet</string>
@@ -205,7 +82,6 @@
     <string name="trip_map_trip_load_error">Unable to load this trip. Please try again.</string>
     <string name="trip_unavailable_offline">This trip is unavailable offline. Reconnect and try again.</string>
     <string name="trip_map_sharing_off_title">Location sharing is off</string>
-    <string name="trip_map_sharing_off_description">The rest of the app works. Turn it on to appear.</string>
     <string name="trip_map_sharing_chip_turn_on">Turn on location sharing</string>
     <string name="trip_map_sharing_chip_pause">Pause location sharing</string>
     <string name="trip_map_sharing_on_title">Sharing location</string>
@@ -233,53 +109,20 @@
     <string name="trip_map_location_settings_unavailable">The location settings cannot be opened here. Turn on location in your device settings.</string>
     <string name="trip_map_app_settings_unavailable">The settings cannot be opened here. Allow location for Roamigo in your device settings.</string>
     <string name="trip_map_error_locations_unavailable">Unable to load trip members\' locations.</string>
-    <string name="trip_map_location_rationale_title">Share your location with the group?</string>
-    <string name="trip_map_location_rationale_description">Roamigo uses your location only while sharing is on. Only trip members can see it, and you can pause any time.</string>
-    <string name="trip_map_location_rationale_continue">Continue</string>
-    <string name="trip_map_location_denied_title">Location stays off</string>
-    <string name="trip_map_location_denied_description">The rest of the app works. You can turn sharing on any time from the map.</string>
-    <string name="trip_map_location_denied_got_it">Got it</string>
-    <string name="trip_map_location_blocked_title">Location is blocked</string>
-    <string name="trip_map_location_blocked_description">Turn it on in Settings › Permissions › Location to share with your group.</string>
-    <string name="trip_map_location_blocked_open_settings">Open Settings</string>
-    <string name="trip_map_location_not_now">Not now</string>
     <plurals name="trip_map_photo_marker_description">
         <item quantity="one">%d photo taken here</item>
         <item quantity="other">%d photos taken here</item>
     </plurals>
     <string name="trip_map_photo_marker_open">Open photos</string>
-    <string name="trip_map_photos_loading">Loading photos…</string>
-    <string name="trip_map_photos_empty">No photos with a location yet</string>
-    <string name="trip_map_photos_error">Unable to load photos.</string>
-    <string name="trip_map_retry_photos">Retry loading photos</string>
     <string name="trip_map_activity_marker_open">Show details</string>
     <string name="trip_map_activity_directions">Route</string>
-    <string name="trip_map_activity_time">%1$s, %2$s</string>
-    <string name="trip_map_kind_planned">Planned</string>
-    <string name="trip_map_kind_suggested">Suggested</string>
-    <string name="trip_map_stop_card">Selected place: %1$s</string>
-    <string name="trip_map_stop_close">Close place details</string>
     <string name="trip_map_suggestion_marker_description">Suggestion: %1$s</string>
-    <string name="trip_map_suggestion_proposed_time">Proposed for %1$s</string>
-    <string name="trip_map_time_range">%1$s–%2$s</string>
-    <string name="trip_map_date_time_range">%1$s – %2$s</string>
     <string name="trip_map_directions_no_app">No app available to show directions</string>
 
     <!-- Vote creation -->
     <string name="vote_new">New vote</string>
-    <string name="vote_question">Question</string>
-    <string name="vote_option">Option %1$d</string>
-    <string name="vote_text_count">%1$d / %2$d</string>
-    <string name="vote_remove_option">Remove option %1$d</string>
-    <string name="vote_add_option">+ Add option</string>
-    <string name="vote_new_subtitle">Members get a live alert</string>
-    <string name="vote_start">Start vote</string>
-    <string name="vote_creating">Creating vote…</string>
-    <string name="vote_cancel">Cancel</string>
     <string name="vote_discard_title">Discard this vote?</string>
     <string name="vote_discard_message">What you typed will not be saved.</string>
-    <string name="vote_invalid">Enter a question and 2–10 non-empty options.</string>
-    <string name="vote_submission_error">Unable to create the vote. Please try again.</string>
 
     <!-- Trip History -->
     <string name="trip_history_title">Trip history</string>
@@ -296,20 +139,13 @@
         <item quantity="other">Completed trips: %1$d</item>
     </plurals>
 
-    <string name="trips_history">History</string>
     <string name="trip_history_load_error">Unable to load trip history.</string>
     <string name="trip_history_retry">Retry</string>
 
 
     <!-- Heatmap -->
     <string name="heatmap_title">Explored world</string>
-    <string name="heatmap_less">Less</string>
-    <string name="heatmap_more">More visits</string>
-    <string name="heatmap_open">Open explored world map</string>
     <string name="heatmap_map_description">World map showing visited countries</string>
-    <string name="heatmap_loading">Loading your explored world…</string>
-    <string name="heatmap_load_error">Explored world unavailable</string>
-    <string name="heatmap_map_unavailable">World map unavailable</string>
     <string name="heatmap_empty">No visited countries to display yet</string>
 
     <plurals name="heatmap_country_count">
@@ -325,28 +161,12 @@
 
 
     <!-- Friends -->
-    <string name="friends_title">Friends</string>
-    <string name="friends_show_more">Show more friends</string>
-    <string name="friends_show_more_loading">Loading more friends…</string>
-    <string name="friends_total_unavailable">Friend total unavailable</string>
-    <string name="friends_no_matches_loaded">No match among the friends loaded so far. Show more friends to search further.</string>
-    <plurals name="friends_search_loaded_only">
-        <item quantity="one">Searching only the %d friend loaded so far. Show more friends to include the rest.</item>
-        <item quantity="other">Searching only the %d friends loaded so far. Show more friends to include the rest.</item>
-    </plurals>
-    <string name="friends_loading">Loading friends…</string>
-    <string name="friends_load_failed">Could not load friends and requests.</string>
-    <string name="friends_profiles_failed">Some names and photos could not be loaded.</string>
     <string name="friends_session_ended">Your session has ended. Please sign in again.</string>
-    <string name="friends_retry">Retry</string>
     <string name="friends_unknown_traveler">Unknown traveler</string>
     <string name="friends_incoming_title">Incoming requests</string>
     <string name="friends_pending_requests_indicator">Pending friend requests</string>
-    <string name="friends_established_title">Your friends</string>
-    <string name="friends_outgoing_title">Outgoing requests</string>
     <string name="friends_accept">Accept</string>
     <string name="friends_decline">Decline</string>
-    <string name="friends_remove">Remove friend</string>
     <string name="friends_updating">Updating…</string>
     <string name="friends_accept_accessibility">Accept friend request from %1$s</string>
     <string name="friends_decline_accessibility">Decline friend request from %1$s</string>
@@ -355,9 +175,6 @@
     <string name="friends_decline_failed">Could not decline the request. Please try again.</string>
     <string name="friends_remove_failed">Could not remove the friend. Please try again.</string>
     <string name="friends_no_matches">No matching friends or requests.</string>
-    <string name="profile_log_out_title">Log out of Roamigo?</string>
-    <string name="profile_log_out_message">Your trips stay saved. Trips you opened offline will need a connection after you sign in again.</string>
-    <string name="profile_log_out_cancel">Stay signed in</string>
     <string name="friends_search">Search friends</string>
     <plurals name="friends_count">
         <item quantity="one">%d friend</item>
@@ -366,9 +183,7 @@
     <string name="friends_view_map_accessibility">View map for %1$s</string>
     <string name="friends_pending">Pending</string>
     <string name="friends_request_sent">request sent</string>
-    <string name="friends_add_friend">Add a friend</string>
     <string name="friends_empty_title">No friends yet</string>
-    <string name="friends_empty_description">Add a friend to see them here.</string>
     <string name="friends_metadata">%1$s, %2$s</string>
     <string name="friends_request_metadata">%1$s, %2$s</string>
 
@@ -377,9 +192,6 @@
         <item quantity="other">%d countries</item>
     </plurals>
 
-    <string name="friends_shared_trip_now">Trip together now: %1$s</string>
-    <string name="friends_shared_trip_last">Last trip together: %1$s</string>
-    <string name="friends_shared_trip_next">Next trip together: %1$s</string>
     <plurals name="friends_trip_together_count">
         <item quantity="one">%d trip together</item>
         <item quantity="other">%d trips together</item>
@@ -388,7 +200,6 @@
     <string name="friends_cancel_request">Cancel request</string>
     <string name="friends_cancel_request_accessibility">Cancel friend request to %1$s</string>
 
-    <string name="friends_remove_confirm_title">Remove friend?</string>
     <string name="friends_remove_confirm_message">Remove %1$s from your friends?</string>
     <string name="friends_remove_unknown_message">Remove this traveler from your friends?</string>
     <string name="friends_remove_confirm_cancel">Keep</string>
@@ -399,22 +210,12 @@
     <string name="friends_cancel_request_permission">You cannot cancel this request.</string>
 
     <!-- Find travelers -->
-    <string name="friends_search_title">Find travelers</string>
-    <string name="friends_search_back">Back to Friends</string>
     <string name="friends_search_hint">Search by name or email</string>
-    <string name="friends_search_empty_query">Search for a traveler to send a friend request.</string>
     <string name="friends_search_no_results">No travelers found</string>
     <string name="friends_search_invalid">Search query is too long.</string>
-    <string name="friends_search_directory_error">Could not search for travelers. Check your connection and retry.</string>
-    <string name="friends_search_relationships_loading">Checking friend request statuses…</string>
-    <string name="friends_search_relationships_error">Could not check relationships. Sending requests is unavailable until retry.</string>
     <string name="friends_search_send_conflict">The relationship changed. Check the current status and try again.</string>
-    <string name="friends_search_send_network">The request may have been sent. Check its status before trying again.</string>
     <string name="friends_search_send_permission">You cannot send this request.</string>
     <string name="friends_search_send_unknown">Could not send the request. Please try again.</string>
-    <string name="friends_search_dismiss">Dismiss</string>
-    <string name="friends_search_add">Add</string>
-    <string name="friends_search_add_accessibility">Send friend request to %1$s</string>
     <string name="friends_search_pending">Request sent</string>
     <string name="friends_search_incoming">Incoming request</string>
     <string name="friends_search_already_friends">Already friends</string>
@@ -423,37 +224,17 @@
     <!-- Existing vote interaction -->
     <string name="vote_submit">Submit vote</string>
     <string name="vote_update">Update vote</string>
-    <string name="vote_submitting">Submitting vote…</string>
-    <string name="vote_syncing">Reconnecting…</string>
-    <string name="vote_loading">Loading vote…</string>
-    <string name="vote_closed">This vote is closed.</string>
-    <string name="vote_earlier_round">Earlier round</string>
     <string name="vote_notification_unconfirmed">This vote is unavailable until votes can be confirmed.</string>
     <string name="vote_not_found">This vote could not be found.</string>
-    <string name="vote_load_error">Unable to load the vote. Please try again.</string>
-    <string name="vote_ballots_error">Unable to load your vote selection. Please try again.</string>
     <string name="vote_ballot_submission_error">Unable to submit your vote. Please try again.</string>
     <string name="vote_saved">Vote saved</string>
     <string name="vote_retry">Retry</string>
-    <string name="vote_back">Back</string>
     <plurals name="vote_count">
         <item quantity="one">%d vote</item>
         <item quantity="other">%d votes</item>
     </plurals>
 
     <!-- Final vote results and decided summaries -->
-    <string name="vote_final_results">Final results</string>
-    <string name="vote_result_no_votes">No votes cast, no winner</string>
-    <string name="vote_result_winner">Winner</string>
-    <string name="vote_result_tied_option">Tied for first</string>
-    <string name="vote_closed_decided">Vote closed, decided</string>
-    <string name="vote_closed_no_votes">Vote closed, no votes</string>
-    <string name="vote_results_loading">Vote closed, loading results…</string>
-    <string name="vote_result_pending_count">—</string>
-    <string name="vote_option_yours">%1$s, your vote</string>
-    <string name="vote_tie_title">It’s a tie</string>
-    <string name="vote_tie_description">Start a revote, or the trip owner can pick the winner.</string>
-    <string name="vote_decided_turnout" tools:ignore="PluralsCandidate">Decided, %1$d of %2$d voted</string>
 
     <string name="create_trip_sign_in">Sign in</string>
     <string name="create_trip_retry">Retry</string>
@@ -462,70 +243,13 @@
     <string name="create_trip_validation_error">Check your destinations and dates.</string>
     <string name="create_trip_network_error">Could not connect. Check your connection and retry.</string>
     <string name="create_trip_unknown_error">Could not save your trip. Please retry.</string>
-    <string name="create_trip_draft_restore_error">Your trip draft could not be restored. Please choose your destinations again.</string>
-
-    <!-- Permissions explainer -->
-    <string name="permissions_location_title">Location sharing</string>
-    <string name="permissions_location_description">Off until you turn it on, only trip members see it</string>
-    <string name="permissions_camera_title">Camera</string>
-    <string name="permissions_camera_description">Asked when you take a trip photo</string>
-    <string name="permissions_notifications_title">Notifications</string>
-    <string name="permissions_notifications_description">Asked when you turn on vote alerts</string>
-    <string name="permissions_members_title">Trip members only</string>
-    <string name="permissions_members_description">Only invited friends can see or edit a trip</string>
-    <string name="permissions_title">We ask only when needed</string>
-    <string name="permissions_description">No permissions up front. Roamigo asks in the moment, and you can review them any time in Settings.</string>
-    <string name="permissions_continue">Continue</string>
 
     <!-- Profile -->
-    <string name="profile_title">Profile</string>
-    <string name="profile_description">The account you signed in with</string>
-    <string name="profile_display_name">Display name</string>
-    <string name="profile_action_edit">Edit</string>
-    <string name="profile_action_change">Change</string>
-    <string name="profile_action_view">View</string>
-    <string name="profile_picture">Profile picture</string>
-    <string name="profile_picture_description">Shown to your trip members</string>
-    <string name="profile_location_sharing">Location sharing</string>
-    <string name="profile_location_sharing_description">Off by default, you turn it on per trip</string>
-    <string name="create_trip_discard_title">Discard this trip?</string>
-    <string name="create_trip_discard_message">The choices you made for this trip will not be saved.</string>
-    <string name="profile_log_out">Log out</string>
-    <string name="profile_signing_out">Signing out…</string>
     <string name="profile_email">%1$s, Signed in with Google</string>
     <!-- Account deletion. The rows say exactly what functions/src/accountDeletion.ts does. -->
-    <string name="delete_account_title">Delete account</string>
-    <string name="delete_account_close">Close</string>
-    <string name="delete_account_heading">What happens to your data</string>
-    <string name="delete_account_trips">You leave every trip</string>
-    <string name="delete_account_trips_description">Your friends keep the trips and plans, without your name on what you added. Trips you organise go to the member who joined first.</string>
-    <string name="delete_account_photos">Your photos are removed</string>
-    <string name="delete_account_photos_description">Including ones shared with a group</string>
-    <string name="delete_account_votes">Your votes no longer show your name</string>
-    <string name="delete_account_votes_description">Finished votes keep their result. In open votes your choice is withdrawn, and the organiser takes over the ones you started.</string>
-    <string name="delete_account_solo_trips">Trips only you are in are deleted</string>
-    <string name="delete_account_solo_trips_description">They can’t be recovered</string>
-    <string name="delete_account_profile">Your profile and friends are removed</string>
-    <string name="delete_account_profile_description">With your friend requests, trip invitations, notifications and shared locations</string>
-    <string name="delete_account_warning">This can’t be undone. You may be asked to sign in again to confirm it’s you.</string>
-    <string name="delete_account_action">Delete my account</string>
-    <string name="delete_account_keep">Keep my account</string>
-    <string name="delete_account_in_progress">Deleting your account…</string>
-    <string name="delete_account_finish">Finish signing out</string>
-    <string name="delete_account_confirm_title">Delete your account for good?</string>
-    <string name="delete_account_confirm_message">Your profile, your photos and the trips only you are in will be deleted. Nobody can bring them back.</string>
-    <string name="delete_account_offline">You need a connection to delete your account. Connect and try again.</string>
     <string name="delete_account_not_available">Deleting accounts isn’t available right now. Nothing was deleted. Please try again later.</string>
-    <string name="delete_account_failed">Your account couldn’t be deleted completely. Some of your data may already be gone. Try again to finish.</string>
-    <string name="delete_account_sign_in_cancelled">Sign in again to confirm it’s you. Your account was not deleted.</string>
-    <string name="delete_account_sign_in_failed">We couldn’t confirm it’s you. Your account was not deleted. Please try again.</string>
-    <string name="delete_account_wrong_account">That’s a different Google account. Choose the one you’re signed in with. Your account was not deleted.</string>
-    <string name="delete_account_session_changed">You’re no longer signed in to this account. Go back and open your profile again.</string>
-    <string name="delete_account_sign_out_failed">Your account is deleted, but this phone couldn’t finish signing out. Please try again.</string>
     <!-- In-app notifications -->
     <string name="notifications_title">Notifications</string>
-    <string name="notifications_profile_description">Trip votes</string>
-    <string name="notifications_badge_number">%1$d</string>
     <plurals name="notifications_unread_count">
         <item quantity="one">%1$d unread notification</item>
         <item quantity="other">%1$d unread notifications</item>
@@ -542,52 +266,14 @@
     <string name="notifications_trip_inviter_unknown">Invited by a friend</string>
     <string name="notifications_read">Read</string>
     <string name="notifications_unread">Unread</string>
-    <string name="notifications_open">Open notification</string>
-    <string name="notifications_mark_read">Mark %1$s as read</string>
     <string name="notifications_marking_read">Marking %1$s as read</string>
     <string name="notifications_mark_read_failed">Could not mark as read</string>
 
     <!-- Trip Votes tab -->
     <string name="votes_title">Votes</string>
     <!-- Spoken for the heading; the argument is votes_open_count. -->
-    <string name="votes_heading_description">Votes, %1$s</string>
-    <plurals name="votes_open_count">
-        <item quantity="one">%d open</item>
-        <item quantity="other">%d open</item>
-    </plurals>
-    <string name="votes_suggest">Suggest</string>
-    <string name="votes_decided">Decided</string>
-    <string name="votes_live_vote">Live vote</string>
     <string name="vote_from_notification">Vote from notification</string>
-    <string name="votes_unresolved">Unresolved</string>
-    <string name="votes_loading">Loading votes…</string>
-    <string name="votes_empty_title">No votes yet</string>
-    <string name="votes_empty_description">Can\'t agree on lunch or a day trip? Start a vote. Everyone picks, and the winner joins the plan.</string>
     <string name="votes_empty_start">Start a vote</string>
-    <string name="votes_hint_title">How the group decides</string>
-    <string name="votes_hint_steps">1 Someone suggests a place. 2 Everyone votes. 3 The winner joins the plan</string>
-    <string name="votes_hint_got_it">Got it</string>
-    <string name="votes_hint_show">How voting works</string>
-    <string name="votes_load_error">Unable to load votes. Please try again.</string>
-    <string name="votes_sync_error">Unable to update votes. Showing the last available votes.</string>
-    <string name="trip_ready_title">%1$s,\nhere we come!</string>
-    <string name="trip_ready_starts_today">It starts today</string>
-    <string name="trip_ready_under_way">Your trip is on</string>
-    <plurals name="trip_ready_days_to_go">
-        <item quantity="one">%1$d day to go</item>
-        <item quantity="other">%1$d days to go</item>
-    </plurals>
-    <string name="trip_ready_dates">%1$s, %2$s</string>
-    <string name="trip_ready_summary">%1$s, %2$s</string>
-    <string name="trip_ready_inviting">Inviting %1$s…</string>
-    <string name="trip_ready_inviting_detail">Stay on this screen to see the result</string>
-    <string name="trip_ready_invited">Invited %1$s</string>
-    <string name="trip_ready_invited_detail">They can accept the invitation in Roamigo</string>
-    <string name="trip_ready_invite_failed">Couldn’t confirm the invitation for %1$s</string>
-    <string name="trip_ready_invite_failed_detail">Your trip is saved. Try again, or invite them another way.</string>
-    <string name="trip_ready_invite_failed_retry_only">Your trip is saved. You can try again.</string>
-    <string name="trip_ready_invite_other_way">Invite another way</string>
-    <string name="trip_ready_invite">Invite your group</string>
     <string name="invite_title">Invite friends</string>
     <string name="invite_description">Anyone with this link can join the trip until it expires.</string>
     <string name="invite_description_until">Anyone with this link can join the trip until %1$s.</string>
@@ -662,217 +348,52 @@
     <string name="join_not_allowed">This invitation cannot be used with your account. Ask for a new link.</string>
     <string name="join_full">This trip is full, so you cannot join it.</string>
     <string name="join_back">Back</string>
-    <string name="join_with_code">Join</string>
     <string name="join_code_title">Join with a code</string>
     <string name="join_code_hint">Paste the invitation link or code you received.</string>
     <string name="join_code_label">Link or code</string>
     <string name="join_code_error">This is not an invitation link or code.</string>
     <string name="join_code_submit">Continue</string>
-    <string name="trip_ready_suggest">Suggest places</string>
-    <string name="trip_ready_suggest_detail">Add sights and hotels for the group to vote on</string>
-    <string name="trip_ready_location">See the trip map</string>
-    <string name="trip_ready_location_detail">Turn location sharing on from the Map tab</string>
-    <string name="trip_ready_itinerary">Add the first places</string>
-    <string name="trip_ready_share">Share trip</string>
-    <string name="trip_ready_back_to_trips">Back to my trips</string>
-    <string name="trip_ready_error">Could not load this trip. Please try again.</string>
     <string name="trip_ready_photo_credit">Photo credits</string>
     <!-- Trip Details -->
     <string name="trip_details_tab">Details</string>
     <string name="trip_itinerary_tab">Itinerary</string>
-    <string name="trip_overview_members">Members</string>
-    <plurals name="trip_overview_travelers">
-        <item quantity="one">%1$d traveler</item>
-        <item quantity="other">%1$d travelers</item>
-    </plurals>
-    <string name="trip_overview_you_share">%1$s, you’re sharing location</string>
-    <string name="trip_overview_invite">Invite</string>
-    <string name="trip_overview_places">Places to visit</string>
-    <string name="trip_overview_places_detail">%1$d suggested, %2$d waiting for votes</string>
-    <string name="trip_overview_votes">Live votes</string>
-    <string name="trip_overview_votes_open">%1$d open</string>
-    <string name="trip_overview_votes_closing">%1$d open, closes today</string>
-    <string name="trip_overview_photos">Trip photos</string>
-    <string name="trip_overview_photos_detail">Take photos and see the group’s</string>
-    <string name="trip_overview_unavailable">Not available right now</string>
-    <string name="trip_overview_open_map">Open trip map</string>
-    <string name="trip_sync_synced">Synced</string>
-    <string name="trip_sync_offline">Offline</string>
-    <string name="trip_sync_syncing">Syncing…</string>
-    <plurals name="trip_sync_offline_waiting">
-        <item quantity="one">Offline, %d waiting</item>
-        <item quantity="other">Offline, %d waiting</item>
-    </plurals>
-    <plurals name="trip_sync_offline_waiting_accessibility">
-        <item quantity="one">Offline, %d change or photo waiting to be sent</item>
-        <item quantity="other">Offline, %d changes or photos waiting to be sent</item>
-    </plurals>
-    <plurals name="trip_sync_not_sent">
-        <item quantity="one">%d not sent</item>
-        <item quantity="other">%d not sent</item>
-    </plurals>
-    <plurals name="trip_sync_not_sent_accessibility">
-        <item quantity="one">%d change or photo could not be sent, it will be tried again later</item>
-        <item quantity="other">%d changes or photos could not be sent, they will be tried again later</item>
-    </plurals>
-    <plurals name="trip_sync_sent_changes">
-        <item quantity="one">%d plan change</item>
-        <item quantity="other">%d plan changes</item>
-    </plurals>
-    <plurals name="trip_sync_sent_photos">
-        <item quantity="one">%d photo</item>
-        <item quantity="other">%d photos</item>
-    </plurals>
-    <string name="trip_sync_sent">Back online, sent %1$s</string>
-    <string name="trip_sync_sent_both">Back online, sent %1$s and %2$s</string>
-    <string name="trip_sync_last">Last synced %1$s</string>
     <!-- Follows "Synced" on the same line. -->
-    <string name="trip_sync_last_available_offline">%1$s, available offline</string>
     <!-- Follows a state such as "Offline, 3 waiting" on the same line. -->
-    <string name="trip_sync_last_after_status">last synced %1$s</string>
-    <string name="trip_sync_date_and_time">%1$s, %2$s</string>
-    <string name="trip_sync_last_accessibility">Trip plan last updated at %1$s</string>
-    <string name="trip_sync_last_offline_accessibility">Trip plan last updated at %1$s, available offline</string>
-    <string name="trip_share">Invite people to this trip</string>
-    <string name="trip_private_title">This trip is private</string>
-    <string name="trip_private_description">You are not on this trip yet. Ask the organiser to send you an invitation link.</string>
-    <string name="trip_private_members_only">Members only</string>
-    <string name="trip_private_members_only_detail">Plans, votes, photos and locations are visible only to invited members</string>
-    <string name="trip_private_back">Back to my trips</string>
-    <string name="trip_ended_banner">This trip has ended, view only. Photos and memories stay with the group.</string>
-    <string name="trip_sharing_stop_failed">Couldn’t confirm that your location sharing stopped. Check your connection.</string>
-    <string name="trip_sharing_stop_retry">Retry</string>
     <string name="trip_details_votes">Votes</string>
-    <string name="trip_details_members">Members</string>
     <string name="trip_add_menu">Add to this trip</string>
-    <string name="trip_add_menu_named">Add to %1$s</string>
     <string name="trip_add_activity">Add an activity</string>
     <!-- Itinerary (Plan tab) -->
-    <string name="itinerary_photo_credit">Photo of %1$s. Open its source and license</string>
-    <string name="itinerary_loading">Loading the plan…</string>
-    <string name="itinerary_load_failed">We couldn\'t load the plan. Check your connection and try again.</string>
     <string name="itinerary_trip_not_found">We couldn\'t open this trip. It may be private or no longer available.</string>
-    <string name="itinerary_offline_banner">You’re offline, the plan is saved on this device. Live locations, votes and new updates need internet; your edits sync when you’re back online.</string>
-    <string name="itinerary_sync_failure_permission">Not saved: you can no longer change this trip.</string>
-    <string name="itinerary_sync_failure_invalid">Not saved: these details were refused.</string>
-    <string name="itinerary_sync_failure_not_found">Not saved: someone else removed this activity.</string>
-    <string name="itinerary_sync_failure_conflict">Not saved: this activity can no longer be changed this way.</string>
-    <string name="itinerary_sync_failure_unknown">Not saved: something went wrong.</string>
-    <plurals name="itinerary_sync_failures_unplaced">
-        <item quantity="one">%d change made offline could not be saved.</item>
-        <item quantity="other">%d changes made offline could not be saved.</item>
-    </plurals>
-    <string name="itinerary_sync_failure_dismiss_label">Dismiss</string>
-    <string name="itinerary_sync_failure_dismiss">Dismiss the unsaved change to %1$s</string>
-    <string name="itinerary_sync_failure_dismiss_unplaced">Dismiss the unsaved changes</string>
-    <string name="itinerary_sync_failure_dismiss_failed">Couldn\'t dismiss this. Try again.</string>
-    <string name="itinerary_refresh_failed">The plan may be out of date.</string>
-    <string name="itinerary_unavailable_offline">The itinerary is unavailable offline.</string>
     <string name="itinerary_retry">Retry</string>
-    <string name="itinerary_status_waiting">Waiting to sync</string>
-    <string name="itinerary_status_refused">Not saved</string>
-    <string name="itinerary_open_map">Map</string>
     <string name="itinerary_empty_trip">Nothing planned yet. Add the first activity for the group.</string>
-    <string name="itinerary_empty_day">Nothing planned yet</string>
-    <string name="itinerary_empty_read_only">Nothing was planned for this trip.</string>
-    <string name="itinerary_add_square">+ Add</string>
-    <string name="itinerary_add_to_day">Add to %1$s</string>
-    <string name="itinerary_photo_credits">Photo credits</string>
-    <string name="itinerary_sync_failure_named">%1$s. %2$s</string>
     <plurals name="itinerary_waiting_suggestions">
         <item quantity="one">%1$d suggestion waiting for votes</item>
         <item quantity="other">%1$d suggestions waiting for votes</item>
     </plurals>
-    <string name="trip_add_activity_hint">Put something in the plan for a day</string>
     <string name="trip_add_suggestion">Suggest a place</string>
     <string name="trip_add_suggestion_hint">The group can vote on it</string>
-    <string name="trip_add_vote">Start a vote</string>
-    <string name="trip_add_vote_hint">Ask the group to decide between options</string>
-    <string name="trip_add_invite">Invite people</string>
-    <string name="trip_add_invite_hint">Share a link or invite friends</string>
     <!-- Trip options, editing and leaving a trip -->
-    <string name="trip_options">Trip options</string>
-    <string name="trip_options_edit">Edit trip</string>
-    <string name="trip_options_edit_hint">Name, cities and dates</string>
-    <string name="trip_options_members">Members and invites</string>
-    <string name="trip_options_leave">Leave trip</string>
-    <string name="trip_options_leave_hint">You lose access until you’re invited again</string>
-    <string name="trip_leave_title">Leave %1$s?</string>
-    <string name="trip_leave_message">You’ll lose the plan, votes and photos, and stop sharing your location. The organiser can invite you again.</string>
-    <string name="trip_leave_confirm">Leave trip</string>
-    <string name="trip_leave_in_progress">Leaving…</string>
-    <string name="trip_leave_stay">Stay</string>
     <string name="trip_leave_offline">You’re offline. Leaving a trip needs a connection, so nothing was changed.</string>
     <string name="trip_leave_failed">We couldn’t confirm that you left. Check your connection and try again.</string>
     <string name="trip_leave_not_allowed">The organiser can’t leave the trip. You can delete it instead.</string>
-    <string name="trip_edit_title">Edit trip</string>
-    <string name="trip_edit_subtitle">Everyone in the trip sees the change</string>
-    <string name="trip_edit_name">Trip name</string>
-    <string name="trip_edit_name_placeholder">Name your trip</string>
     <string name="trip_edit_name_blank">Give the trip a name.</string>
     <string name="trip_edit_name_too_long">Use at most 100 characters.</string>
-    <string name="trip_edit_cities">Cities</string>
-    <string name="trip_edit_cities_placeholder">Choose your cities</string>
-    <string name="trip_edit_cities_subtitle">In the order you visit them</string>
     <string name="trip_edit_cities_empty">Choose at least one city.</string>
     <string name="trip_edit_cities_too_many">Choose at most 10 cities.</string>
-    <string name="trip_edit_dates">Dates</string>
     <string name="trip_edit_dates_subtitle">Select your start date</string>
     <string name="trip_edit_dates_started">The trip has started, so only the last day can change</string>
-    <string name="trip_edit_date_range">%1$s – %2$s, %3$s</string>
-    <plurals name="trip_edit_outside">
-        <item quantity="one">%1$d activity is outside the new dates. It stays in the trip until you move it.</item>
-        <item quantity="other">%1$d activities are outside the new dates. They stay in the trip until you move them.</item>
-    </plurals>
     <string name="trip_edit_outside_unknown">We couldn’t check the plan. Activities outside the new dates stay in the trip until you move them.</string>
-    <string name="trip_edit_save">Save changes</string>
-    <string name="trip_edit_saving">Saving…</string>
-    <string name="trip_edit_done">Done</string>
     <string name="trip_edit_loading">Loading the trip…</string>
     <string name="trip_edit_load_failed">We couldn’t load the trip. Check your connection and try again.</string>
-    <string name="trip_edit_retry">Retry</string>
-    <string name="trip_edit_back">Back to the trip</string>
     <string name="trip_edit_offline">You’re offline. Editing a trip needs a connection, so nothing was saved.</string>
     <string name="trip_edit_conflict">This trip was changed on another device after you opened it, so nothing was saved. Load the latest version, then make your changes again.</string>
-    <string name="trip_edit_load_latest">Load latest version</string>
     <string name="trip_edit_not_allowed">Only the organiser can edit this trip.</string>
     <string name="trip_edit_closed">This trip has ended or was deleted, so it can’t be edited.</string>
     <string name="trip_edit_invalid">These details were refused. Check the name, cities and dates.</string>
     <string name="trip_edit_unconfirmed">We couldn’t confirm your changes. Check your connection and try again.</string>
-    <string name="trip_edit_discard_title">Discard your changes?</string>
-    <string name="trip_edit_discard_message">What you changed in this trip will not be saved.</string>
-    <string name="trip_members_title">Members</string>
-    <string name="trip_members_invite">Invite</string>
-    <string name="trip_members_refresh">Refresh</string>
-    <string name="trip_members_you">%1$s (you)</string>
-    <string name="trip_members_organiser">Organiser</string>
-    <string name="trip_members_member">Member</string>
-    <string name="trip_members_unknown">Unknown traveler</string>
-    <string name="trip_members_remove">Remove</string>
-    <string name="trip_members_remove_title">Remove %1$s?</string>
-    <string name="trip_members_remove_message">They lose access to the trip and stop sharing their location. Their votes and photos stay, and the invite links you shared stop working.</string>
-    <string name="trip_members_remove_named">Remove %1$s</string>
-    <string name="trip_members_removing">Removing %1$s</string>
-    <string name="trip_members_remove_cancel">Keep</string>
-    <string name="trip_members_remove_error">Could not remove that person. Please try again.</string>
-    <string name="trip_members_remove_dismiss">Dismiss</string>
-    <string name="trip_members_load_error">Unable to load members. Please try again.</string>
-    <string name="trip_delete_action">Delete trip</string>
-    <string name="trip_delete_title">Delete this trip?</string>
-    <string name="trip_delete_message">Every member loses access to the trip. Its itinerary, votes, suggestions and photos are removed for everyone. This cannot be undone.</string>
-    <string name="trip_delete_confirm">Delete</string>
-    <string name="trip_delete_in_progress">Deleting…</string>
-    <string name="trip_delete_cancel">Cancel</string>
-    <string name="trip_delete_failed">The trip could not be deleted. Check your connection and try again.</string>
-    <string name="trip_delete_not_allowed">Only the organiser can delete this trip.</string>
 
     <string name="trip_details_back">Back</string>
-    <plurals name="trip_details_member_count">
-        <item quantity="one">%1$d member</item>
-        <item quantity="other">%1$d members</item>
-    </plurals>
     <string name="votes_cast_vote">Vote</string>
-    <string name="votes_change_vote">Change my vote</string>
     <!-- Trip photos -->
     <string name="trip_photo_summary">%1$s, %2$s</string>
     <plurals name="trip_photo_count">
@@ -883,334 +404,50 @@
         <item quantity="one">%d person</item>
         <item quantity="other">%d people</item>
     </plurals>
-    <string name="photos_title">Trip photos</string>
-    <string name="photos_take_photo">Take a photo</string>
-    <string name="photos_add_from_gallery">Add from gallery</string>
     <string name="photos_no_picker">No app on this device can choose a photo.</string>
-    <string name="photos_importing">Opening the photo…</string>
-    <string name="photos_import_cancel">Cancel</string>
     <string name="photos_import_failed">This photo could not be opened. Choose another one.</string>
     <string name="photos_import_too_large">This photo is too large to share. Choose a smaller one.</string>
-    <string name="photos_filter_all">All</string>
     <string name="photos_no_camera">No camera app is available on this device.</string>
     <string name="photos_no_settings">The settings cannot be opened here. Allow the camera for Roamigo in your device settings.</string>
-    <string name="photos_offline_empty">You’re offline, photos you take are saved on this phone</string>
-    <plurals name="photos_waiting_offline">
-        <item quantity="one">%d photo saved on this phone, waiting for a connection</item>
-        <item quantity="other">%d photos saved on this phone, waiting for a connection</item>
-    </plurals>
-    <plurals name="photos_waiting_online">
-        <item quantity="one">%d photo waiting to upload</item>
-        <item quantity="other">%d photos waiting to upload</item>
-    </plurals>
-    <plurals name="photos_uploading">
-        <item quantity="one">Uploading %d photo…</item>
-        <item quantity="other">Uploading %d photos…</item>
-    </plurals>
-    <plurals name="photos_failed_summary">
-        <item quantity="one">%d photo didn\'t upload</item>
-        <item quantity="other">%d photos didn\'t upload</item>
-    </plurals>
-    <string name="photos_failed_offline_hint">No connection. We\'ll retry when you\'re back online.</string>
-    <string name="photos_retry_all">Retry all</string>
-    <string name="photos_empty_title">No photos yet</string>
-    <string name="photos_empty_description">Photos you take or add from your gallery are shared with the trip, and uploaded by themselves once you are online.</string>
-    <string name="photos_item_description">Photo taken at %1$s</string>
-    <string name="photos_status_waiting">%1$s, Waiting to upload</string>
-    <string name="photos_status_uploading">%1$s, Uploading…</string>
-    <string name="photos_status_failed">%1$s, Upload failed</string>
-    <string name="photos_retry">Retry</string>
     <string name="photos_retry_failed">The photo could not be queued again. Please try again.</string>
-    <string name="photos_pending_error">Could not read the photos waiting to upload.</string>
-    <string name="photos_uploaded_on_map">%1$s, on the map</string>
-    <string name="photos_uploaded_description">Photo taken at %1$s</string>
-    <string name="photos_gallery_loading">Loading the trip’s photos…</string>
-    <string name="photos_gallery_error">Could not load the trip’s photos.</string>
     <string name="photo_viewer_you">You</string>
     <string name="photo_viewer_unknown_photographer">Unknown photographer</string>
-    <string name="photo_viewer_photographer_loading">Loading photographer…</string>
-    <string name="photo_viewer_photographer_unavailable">Photographer unavailable</string>
     <string name="photo_viewer_image_description">Photo taken %1$s</string>
-    <string name="photo_viewer_previous">Previous photo</string>
-    <string name="photo_viewer_next">Next photo</string>
     <string name="photo_viewer_position">Photo %1$d of %2$d</string>
-    <string name="camera_rationale_title">Take photos for the trip?</string>
-    <string name="camera_rationale_description">Roamigo uses the camera only while you take a photo. Photos are shared with trip members only.</string>
-    <string name="camera_rationale_continue">Continue</string>
-    <string name="camera_rationale_not_now">Not now</string>
-    <string name="camera_denied_title">Camera stays off</string>
-    <string name="camera_denied_description">You can allow the camera the next time you take a photo.</string>
-    <string name="camera_denied_got_it">Got it</string>
-    <string name="camera_blocked_title">Camera is blocked</string>
-    <string name="camera_blocked_description">Turn it on in Settings › Permissions › Camera to take photos.</string>
-    <string name="camera_blocked_open_settings">Open Settings</string>
-    <string name="photo_preview_description">The photo you just took</string>
-    <string name="photo_preview_gallery_description">The photo you picked</string>
-    <string name="photo_preview_from_gallery">From your gallery</string>
-    <string name="photo_preview_share_gallery">Share with the group</string>
-    <string name="photo_preview_choose_another">Choose another photo</string>
-    <string name="photo_preview_date_unknown">No capture date found, so it will be saved as taken today</string>
-    <string name="photo_preview_cancel">Cancel</string>
-    <string name="photo_preview_offline">You’re offline, it will be saved on this phone</string>
-    <string name="photo_preview_note_online">Shared with the group once saved</string>
-    <string name="photo_preview_note_offline">It will upload when you’re back online</string>
-    <string name="photo_preview_save_online">Save to trip</string>
-    <string name="photo_preview_save_offline">Save on this phone</string>
-    <string name="photo_preview_retake">Retake</string>
-    <string name="photo_preview_save_failed">Could not save the photo. Try again.</string>
-    <string name="photo_preview_location_locating">Getting location…</string>
-    <string name="photo_preview_location_attached">Location attached</string>
-    <string name="photo_preview_location_unavailable">Location unavailable</string>
-    <string name="photo_preview_location_off">Location off, Turn on in Map</string>
-    <string name="photo_preview_location_gallery">No location, it won’t appear on the trip map</string>
-    <string name="photo_preview_location_open_map">Open the trip map</string>
-    <string name="photo_preview_location_next_photo">Location is on for your next photo, Retake to add it</string>
-    <string name="photo_preview_location_retake">Retake the photo with location</string>
-    <string name="vote_voter_overflow">+%1$d</string>
-    <string name="vote_visibility">Your vote is visible to other trip members.</string>
-    <string name="vote_voters_title">Voters for %1$s</string>
-    <plurals name="vote_show_voters">
-        <item quantity="one">Show %1$d voter for %2$s</item>
-        <item quantity="other">Show %1$d voters for %2$s</item>
-    </plurals>
-    <string name="vote_close">Close vote</string>
-    <string name="vote_closing">Closing vote…</string>
-    <string name="vote_close_title">Close this vote?</string>
-    <string name="vote_close_title_named">Close “%1$s” now?</string>
-    <plurals name="vote_missing_voters">
-        <item quantity="one">%1$d member hasn\'t voted yet.</item>
-        <item quantity="other">%1$d members haven\'t voted yet.</item>
-    </plurals>
-    <string name="vote_close_confirmation">Closing locks the ballots. No one can vote or change their choice in this round.</string>
-    <string name="vote_close_keep_open">Keep it open</string>
-    <string name="vote_close_error">Could not close the vote. Please try again.</string>
-    <string name="vote_close_unavailable">Only the creator can close an open vote.</string>
     <!-- These ratio + outcome labels do not inflect with a quantity. Suppress only the heuristic. -->
-    <string name="vote_summary_agreed" tools:ignore="PluralsCandidate">%1$d/%2$d agreed</string>
-    <string name="vote_summary_majority" tools:ignore="PluralsCandidate">%1$d/%2$d majority</string>
-    <string name="vote_summary_plurality" tools:ignore="PluralsCandidate">%1$d/%2$d most votes</string>
-    <string name="vote_revote">Revote</string>
     <string name="vote_revote_round">Revote, Round %1$d</string>
-    <string name="vote_decided_after_revote">Decided after revote</string>
-    <string name="vote_owner_decides">Owner decides</string>
-    <string name="vote_owner_decided">Owner decided</string>
-    <string name="vote_owner_outcome">Owner selected: %1$s</string>
-    <string name="vote_tie_unresolved">Vote closed, tied</string>
-    <string name="vote_resolution_confirm">Confirm decision</string>
-    <string name="vote_resolution_error">Unable to resolve this vote. It may already have been resolved. Check the latest results and try again.</string>
-    <string name="vote_resolution_checking">Checking vote-resolution permissions…</string>
-    <string name="vote_resolution_trip_missing">Trip unavailable. Unable to check vote-resolution permissions.</string>
-    <string name="vote_resolution_eligibility_error">Unable to check vote-resolution permissions. Please retry.</string>
-    <string name="vote_resolution_read_only">This trip is read-only. Vote decisions are unavailable.</string>
-    <string name="vote_resolution_not_member">Trip membership is required to resolve votes.</string>
-    <string name="vote_resolution_ended">This trip has ended. Vote decisions are unavailable.</string>
-    <string name="vote_revote_result_unconfirmed">Final results need server confirmation. Try again once connected.</string>
-    <string name="vote_revote_result_changed">The tie changed. Return to Votes to check the latest results.</string>
     <string name="vote_view">View</string>
     <string name="vote_write_unavailable">Voting actions are unavailable. Check the latest trip and vote status.</string>
-    <string name="vote_tie_action_unavailable">Tie actions are unavailable. Check the latest results.</string>
-    <string name="vote_final_results_cached">Final results need a server connection.</string>
     <string name="vote_final_results_unconfirmed">Final results are awaiting server confirmation.</string>
-    <string name="vote_resolution_waiting_results">Waiting for current results before confirming.</string>
 
     <!-- Place picker -->
     <!-- A position in a list ("Result 2 of 3"), not a quantity, so it has no plural forms. -->
-    <string name="place_picker_same_name" tools:ignore="PluralsCandidate">Result %1$d of %2$d with this name and address</string>
-    <string name="place_picker_choose_on_map">Choose on map</string>
-    <string name="place_picker_view_on_map">View on map</string>
-    <string name="place_picker_map_title">Choose on map</string>
-    <string name="place_picker_map_back">Back to place search</string>
-    <string name="place_picker_map_instruction">Press and hold anywhere on the map to select a location.</string>
-    <string name="place_picker_map_name">Place name</string>
-    <string name="place_picker_map_name_hint">Enter a name for this point.</string>
-    <string name="place_picker_map_marker">Selected point</string>
     <string name="place_picker_map_description">Interactive map. Press and hold to select a location.</string>
-    <string name="place_picker_map_error">Could not load the map. Check your connection or return to search. Your selection is kept.</string>
-    <string name="place_picker_map_retry">Retry map</string>
-    <string name="place_picker_popular">Popular places</string>
-    <string name="place_picker_popular_in">Popular in %1$s</string>
     <string name="place_picker_popular_loading">Looking for the best-known places</string>
     <string name="place_picker_photo_credit">Photos: Wikipedia and Wikimedia Commons</string>
-    <string name="place_picker_title">Choose a place</string>
-    <string name="place_picker_cancel">Cancel place selection</string>
     <string name="place_picker_search">Search places or addresses</string>
-    <string name="place_picker_initial">Search for a place and select a result.</string>
-    <plurals name="place_picker_short_query">
-        <item quantity="one">Enter at least %1$d character to search.</item>
-        <item quantity="other">Enter at least %1$d characters to search.</item>
-    </plurals>
-    <string name="place_picker_area_loading">Looking up the trip\'s destination</string>
-    <string name="place_picker_distance_m">%1$d m away</string>
-    <string name="place_picker_distance_km">%1$s km away</string>
-    <string name="place_picker_selected">Selected place: %1$s</string>
-    <string name="place_picker_searching">Searching places…</string>
-    <string name="place_picker_resolving">Checking the selected place…</string>
     <string name="place_picker_empty">No places found. Try a different name or address.</string>
-    <string name="place_picker_configuration">Place search is not configured in this build.</string>
-    <string name="place_picker_invalid_token">Place search is unavailable because its access token was refused.</string>
-    <string name="place_picker_quota">The place search limit has been reached. Try again later.</string>
-    <string name="place_picker_invalid_place">This place has no usable location. Search again and choose another result.</string>
     <string name="place_picker_unavailable">Could not reach place search. Check your connection and try again.</string>
     <string name="place_picker_retry">Search again</string>
-    <string name="place_picker_search_everywhere">Search everywhere</string>
-    <string name="place_picker_confirm">Confirm location</string>
-    <string name="place_picker_confirm_named">Confirm %1$s</string>
-    <string name="add_places_title">Add to %1$s</string>
-    <string name="add_places_search_in">Search places in %1$s</string>
-    <string name="add_places_offline">You are offline. What you add is saved on this phone and sent when you are back online.</string>
-    <string name="add_places_resolve_failed">That place could not be looked up. Tick it again to retry.</string>
-    <string name="add_places_one_with_details">Add one with all details</string>
-    <string name="add_places_picked_at">%1$s at %2$s</string>
-    <string name="add_places_added_at">Added, %1$s at %2$s</string>
-    <string name="add_places_change_time">Change time, %1$s</string>
-    <string name="add_places_not_added">Not added, %1$s</string>
-    <string name="add_places_none">Tick places to add them</string>
-    <plurals name="add_places_add">
-        <item quantity="one">Add %1$d place</item>
-        <item quantity="other">Add %1$d places</item>
-    </plurals>
-    <plurals name="add_places_failed">
-        <item quantity="one">%1$d place could not be added. It stays ticked so you can try again.</item>
-        <item quantity="other">%1$d places could not be added. They stay ticked so you can try again.</item>
-    </plurals>
-    <string name="add_places_discard_title">Leave without adding?</string>
-    <string name="add_places_discard_message">The places you ticked will not be added.</string>
-    <string name="sort_day_button">Sort my day</string>
-    <string name="sort_day_title">Sort %1$s</string>
-    <string name="sort_day_explanation">Nearby places together, measured in a straight line. Meals stay near meal times.</string>
-    <string name="sort_day_unchanged">This day is already in a good order.</string>
-    <string name="sort_day_stays_first">Stays first</string>
-    <string name="sort_day_was">Was %1$s</string>
-    <string name="sort_day_apply">Apply new order</string>
-    <string name="sort_day_try_again">Try again</string>
-    <string name="sort_day_keep">Keep as it is</string>
-    <string name="sort_day_unavailable">The day could not be read. Check your connection and try again.</string>
-    <plurals name="sort_day_failed">
-        <item quantity="one">%1$d activity could not be moved. The plan may be partly sorted.</item>
-        <item quantity="other">%1$d activities could not be moved. The plan may be partly sorted.</item>
-    </plurals>
-    <string name="place_preview_photo">Photo of %1$s</string>
-    <string name="place_preview_back">Choose another place</string>
-    <string name="place_preview_not_shown">Opening hours and prices are not shown.</string>
-    <string name="place_preview_photo_source">Photo from Wikipedia: source and license</string>
-    <string name="place_picker_attribution">© Mapbox and its suppliers, Terms and attribution</string>
 
     <!-- Activity form -->
-    <string name="activity_form_title_new">New activity</string>
     <!-- Both the form title and the plan row action that opens it. -->
-    <string name="activity_edit">Edit activity</string>
-    <string name="activity_form_subtitle">%1$s, %2$s</string>
-    <string name="activity_form_name">Activity</string>
-    <string name="activity_form_name_placeholder">What are you planning?</string>
-    <string name="activity_form_date">Date</string>
-    <string name="activity_form_outside_trip">This date is outside the trip (%1$s – %2$s). You can still save it.</string>
-    <string name="activity_form_time">Time</string>
     <string name="activity_form_time_placeholder">Add a start time</string>
     <string name="activity_form_time_clear">Remove time</string>
     <string name="activity_form_time_dialog_title">Choose a time</string>
-    <string name="activity_form_time_use_keyboard">Type the time</string>
-    <string name="activity_form_time_use_clock">Use the clock</string>
-    <string name="activity_form_duration">Duration (optional)</string>
-    <string name="activity_form_duration_minutes">%1$d min</string>
-    <string name="activity_form_duration_hours">%1$d h</string>
-    <string name="activity_form_duration_hours_minutes">%1$d h %2$02d</string>
-    <string name="activity_form_duration_long">%1$s %2$s</string>
-    <plurals name="activity_form_duration_hours_long">
-        <item quantity="one">%d hour</item>
-        <item quantity="other">%d hours</item>
-    </plurals>
-    <plurals name="activity_form_duration_minutes_long">
-        <item quantity="one">%d minute</item>
-        <item quantity="other">%d minutes</item>
-    </plurals>
-    <string name="activity_form_duration_custom">Custom</string>
-    <string name="activity_form_duration_custom_description">Custom duration</string>
-    <string name="activity_form_duration_dialog_title">Choose a duration</string>
-    <string name="activity_form_duration_remove">Remove</string>
-    <string name="activity_form_duration_ends_at">Ends at %1$s</string>
-    <string name="activity_form_duration_ends_on">Ends on %1$s at %2$s</string>
     <string name="activity_form_dialog_confirm">OK</string>
     <string name="activity_form_dialog_cancel">Cancel</string>
-    <string name="activity_form_place">Place</string>
-    <string name="activity_form_place_placeholder">Choose a place</string>
-    <string name="activity_form_saved_places">Saved trip places</string>
-    <string name="activity_form_no_saved_places">No trip places are available offline.</string>
-    <string name="activity_form_description">Description</string>
-    <string name="activity_form_description_placeholder">Notes for the group (optional)</string>
-    <string name="activity_form_add">Save activity</string>
-    <string name="activity_form_adding">Adding activity…</string>
-    <string name="activity_form_save_changes">Save changes</string>
-    <string name="activity_form_delete">Delete activity</string>
-    <string name="activity_form_discard_title">Discard your changes?</string>
-    <string name="activity_form_discard_message">What you entered for this activity will not be saved.</string>
-    <string name="activity_form_delete_title">Delete this activity?</string>
-    <string name="activity_form_delete_message">It will be removed from the plan for every member. You can undo it for a few seconds.</string>
-    <string name="activity_form_delete_confirm">Delete</string>
-    <string name="activity_form_delete_keep">Keep</string>
-    <string name="activity_form_error_name_blank">Enter a name for the activity.</string>
-    <string name="activity_form_error_name_too_long">This name is too long. Shorten it.</string>
-    <string name="activity_form_error_description_too_long">This description is too long. Shorten it.</string>
-    <string name="activity_form_error_place_missing">Choose a place for the activity.</string>
-    <string name="activity_form_error_place_invalid">This place has no usable location. Choose another place.</string>
-    <string name="activity_form_error_time_missing">Choose when this activity starts.</string>
-    <string name="activity_form_error_end_before_start">This activity would end before it starts. Choose another duration.</string>
-    <string name="activity_form_failure_not_signed_in">Sign in again to save this activity.</string>
-    <string name="activity_form_failure_permission">You cannot add or change activities in this trip.</string>
-    <string name="activity_form_failure_network">Could not save the activity. Check your connection and try again.</string>
-    <string name="activity_form_failure_unknown">Something went wrong while saving the activity. Try again.</string>
-    <string name="activity_form_failure_already_saved">This activity was already saved with the details shown here, so your later changes were not applied. Save to continue.</string>
-    <string name="activity_form_failure_removed">Another member removed this activity, so your changes could not be saved.</string>
-    <string name="activity_edit_loading">Opening the activity…</string>
-    <string name="activity_edit_load_failed">We couldn\'t open this activity. Check your connection and try again.</string>
-    <string name="activity_edit_not_found">This activity is no longer in the plan. Another member may have removed it.</string>
-    <string name="activity_edit_retry">Retry</string>
-    <string name="activity_edit_back">Back to the plan</string>
-    <string name="itinerary_activity_removed">Removed “%1$s”</string>
-    <string name="itinerary_undo">Undo</string>
-    <string name="itinerary_removal_failed">Couldn\'t remove “%1$s”. Try again later.</string>
-    <string name="itinerary_undo_failed">Couldn\'t undo removing “%1$s”, so it stays removed.</string>
 
     <!-- Weather forecast on the trip screen -->
-    <string name="weather_title">Weather in %1$s</string>
-    <string name="weather_summary_dry">No rain expected.</string>
-    <plurals name="weather_summary_wet">
-        <item quantity="one">Rain likely on %1$s.</item>
-        <item quantity="other">Rain likely on %1$s.</item>
-    </plurals>
-    <string name="weather_list_and">%1$s and %2$s</string>
     <string name="weather_condition_sunny">Sunny</string>
     <string name="weather_condition_partly_cloudy">Partly cloudy</string>
     <string name="weather_condition_cloudy">Cloudy</string>
     <string name="weather_condition_rain">Rain</string>
     <string name="weather_condition_snow">Snow</string>
     <string name="weather_degrees">%1$d°</string>
-    <string name="weather_high_low_description">High %1$d°, low %2$d°</string>
-    <string name="weather_rain_chance">%1$d%%</string>
-    <string name="weather_rain_chance_description">Chance of rain</string>
-    <string name="weather_source_updated">Open-Meteo, updated %1$s</string>
-    <string name="weather_source_saved">Open-Meteo, saved %1$s</string>
-    <string name="weather_just_now">just now</string>
-    <string name="weather_stale_notice">Couldn\'t refresh the forecast. Showing the one saved %1$s.</string>
-    <string name="weather_loading">Loading the forecast…</string>
-    <plurals name="weather_too_far_title">
-        <item quantity="one">The forecast comes %1$d day before your trip.</item>
-        <item quantity="other">The forecast comes %1$d days before your trip.</item>
-    </plurals>
-    <string name="weather_too_far_body">Check back on %1$s. Until then, weather this far ahead would only be a guess.</string>
-    <string name="weather_failed_title">The weather can\'t be loaded.</string>
-    <string name="weather_failed_body">No forecast is saved on this phone yet. Try again in a moment.</string>
-    <string name="weather_busy_title">The weather service is busy.</string>
-    <string name="weather_busy_body">It was asked too often for now. Try again in a minute.</string>
-    <string name="weather_retry">Retry</string>
-    <string name="weather_chip_today">Today</string>
-    <plurals name="weather_chip_description">
-        <item quantity="one">%1$s: %2$s, high of %3$d degree</item>
-        <item quantity="other">%1$s: %2$s, high of %3$d degrees</item>
-    </plurals>
 
     <string name="suggestion_trip_context">For %1$s</string>
     <string name="suggestion_name">Name (required)</string>
-    <string name="suggestion_name_hint">What place are you suggesting?</string>
     <string name="suggestion_place">Place (required)</string>
     <string name="suggestion_date">Proposed date (optional)</string>
     <string name="suggestion_time">Proposed time (optional)</string>
@@ -1222,12 +459,9 @@
     <string name="suggestion_missing_date">Choose a proposed date to go with the time.</string>
     <string name="suggestion_missing_time">Choose a proposed time to go with the date.</string>
     <string name="suggestion_sign_in">Sign in again to submit a suggestion.</string>
-    <string name="suggestion_permission">You cannot add suggestions to this trip.</string>
-    <string name="suggestion_conflict">Could not verify this suggestion and its vote. Close the form to return to the trip.</string>
     <string name="suggestion_invalid_request">This suggestion request is invalid. Close the form to exit.</string>
     <string name="suggestion_already_saved">Your original suggestion was already saved. Your later changes were not applied.</string>
     <string name="suggestion_network">Could not confirm the save. Check your connection and try again.</string>
-    <string name="suggestion_unknown">Could not confirm the save. Try again.</string>
     <string name="suggestion_discard">Leave this form and discard your unsaved changes?</string>
     <string name="suggestion_trip_unwritable">Suggestions are unavailable for this trip.</string>
     <string name="suggestion_trip_check_failed">Could not check the trip. Check your connection and try again.</string>
@@ -1235,53 +469,11 @@
     <string name="suggestion_submit">Submit suggestion</string>
     <string name="suggestion_saving">Submitting suggestion…</string>
     <string name="suggestion_retry">Retry submission</string>
-    <string name="votes_suggestions">Suggestions</string>
     <string name="suggestions_author">Suggested by %1$s</string>
-    <string name="suggestions_author_unknown">Suggestion author unavailable</string>
-    <string name="suggestions_proposed">Proposed, %1$s</string>
-    <string name="suggestions_proposed_range">Proposed, %1$s – %2$s</string>
     <string name="suggestions_approved">Approved, Yes</string>
-    <string name="suggestions_rejected">Rejected, No</string>
-    <string name="suggestions_unavailable">Waiting for suggestion data or confirmed results.</string>
-    <string name="suggestions_loading">Loading suggestions…</string>
     <string name="suggestions_link_unavailable">Linked suggestion unavailable</string>
     <string name="suggestions_link_invalid">Suggestion vote link is invalid</string>
-    <string name="vote_result_inconsistent">Vote result is inconsistent</string>
-    <string name="suggestions_result_invalid">Suggestion result is inconsistent</string>
-    <string name="suggestions_converted">Added to the itinerary</string>
     <string name="direct_invite_profiles_partial">Some friend profiles are unavailable. Refresh to identify them before inviting.</string>
     <string name="direct_invite_profiles_unavailable">Friend profiles are unavailable. Refresh before sending new invitations.</string>
-    <string name="category_all">All</string>
-    <string name="category_sights">Sights</string>
-    <string name="category_museums">Museums</string>
-    <string name="category_food_and_drink">Food and drink</string>
-    <string name="category_nightlife">Nightlife</string>
-    <string name="category_parks_and_nature">Parks and nature</string>
-    <string name="category_shopping">Shopping</string>
-    <string name="category_other">Other</string>
     <!-- World map of all trips -->
-    <string name="world_map_title">Your world</string>
-    <string name="world_map_offline">Offline, showing saved trips</string>
-    <string name="world_map_show_all">Show all trips</string>
-    <string name="world_map_open_trip">Open trip</string>
-    <string name="world_map_close_trip">Close trip card</string>
-    <string name="world_map_pair">%1$s, %2$s</string>
-    <string name="world_map_date_range">%1$s – %2$s</string>
-    <string name="world_map_status_upcoming">Upcoming</string>
-    <string name="world_map_status_in_progress">In progress</string>
-    <string name="world_map_status_past">Past</string>
-    <plurals name="world_map_trips">
-        <item quantity="one">%1$d trip</item>
-        <item quantity="other">%1$d trips</item>
-    </plurals>
-    <string name="world_map_zoom_in">Zoom in</string>
-    <string name="world_map_list_trips">List these trips</string>
-    <plurals name="world_map_trips_near">
-        <item quantity="one">%1$d trip near %2$s</item>
-        <item quantity="other">%1$d trips near %2$s</item>
-    </plurals>
-    <plurals name="world_map_days">
-        <item quantity="one">%1$d day</item>
-        <item quantity="other">%1$d days</item>
-    </plurals>
 </resources>

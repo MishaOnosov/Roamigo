@@ -2,18 +2,17 @@
 package com.swent.roamigo.ui.trip.history
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.minusSeconds
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.TripStatus
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,6 +22,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.junit.After
 import org.junit.Assert
 import org.junit.Before
@@ -33,7 +34,7 @@ class TripHistoryViewModelTest {
 
   private val dispatcher = StandardTestDispatcher()
   private val today = LocalDate.parse("2026-10-26")
-  private val clock = Clock.fixed(Instant.parse("2026-10-26T12:00:00Z"), ZoneOffset.UTC)
+  private val clock = ZonedClock.fixed(Instant.parse("2026-10-26T12:00:00Z"), TimeZone.UTC)
 
   @Before
   fun setUp() {
@@ -56,7 +57,7 @@ class TripHistoryViewModelTest {
         selectCompletedTrips(
             listOf(future, active, endingToday, planned),
             today,
-            ZoneOffset.UTC,
+            TimeZone.UTC,
         )
 
     Assert.assertEquals(listOf(planned, active), result)
@@ -72,7 +73,7 @@ class TripHistoryViewModelTest {
         selectCompletedTrips(
             listOf(oldest, newest, middle),
             today,
-            ZoneOffset.UTC,
+            TimeZone.UTC,
         )
 
     Assert.assertEquals(listOf(newest, middle, oldest), result)
@@ -84,13 +85,13 @@ class TripHistoryViewModelTest {
 
     Assert.assertEquals(
         listOf(trip),
-        selectCompletedTrips(listOf(trip), today, ZoneOffset.UTC),
+        selectCompletedTrips(listOf(trip), today, TimeZone.UTC),
     )
     Assert.assertTrue(
         selectCompletedTrips(
                 listOf(trip),
                 today,
-                ZoneId.of("Asia/Tokyo"),
+                TimeZone.of("Asia/Tokyo"),
             )
             .isEmpty()
     )
@@ -127,8 +128,8 @@ class TripHistoryViewModelTest {
     val item = state.trips.single()
     Assert.assertEquals("Lisbon", item.name)
     Assert.assertEquals(listOf("Lisbon"), item.destinations)
-    Assert.assertEquals(LocalDate.of(2026, 10, 24), item.startDate)
-    Assert.assertEquals(LocalDate.of(2026, 10, 25), item.endDate)
+    Assert.assertEquals(LocalDate(2026, 10, 24), item.startDate)
+    Assert.assertEquals(LocalDate(2026, 10, 25), item.endDate)
     Assert.assertEquals(2, item.travelerCount)
   }
 
@@ -199,7 +200,7 @@ class TripHistoryViewModelTest {
         selectCompletedTrips(
             listOf(earlier, later),
             today,
-            ZoneOffset.UTC,
+            TimeZone.UTC,
         )
 
     Assert.assertEquals(listOf(later, earlier), result)
@@ -214,7 +215,7 @@ class TripHistoryViewModelTest {
             clock,
         )
 
-    val viewModel = factory.create(TripHistoryViewModel::class.java)
+    val viewModel = factory.create(TripHistoryViewModel::class.java, CreationExtras.Empty)
     advanceUntilIdle()
 
     val state = viewModel.uiState.value as TripHistoryUiState.Success
@@ -229,7 +230,8 @@ class TripHistoryViewModelTest {
   fun factoryRejectsUnexpectedViewModelClass() {
     class OtherViewModel : ViewModel()
 
-    TripHistoryViewModel.factory(FakeTripRepository(), clock).create(OtherViewModel::class.java)
+    TripHistoryViewModel.factory(FakeTripRepository(), clock)
+        .create(OtherViewModel::class.java, CreationExtras.Empty)
   }
 
   @Test
@@ -287,5 +289,6 @@ class TripHistoryViewModelTest {
     )
   }
 
-  private fun timestamp(instant: Instant) = Timestamp(instant.epochSecond, instant.nano)
+  private fun timestamp(instant: Instant) =
+      Timestamp(instant.epochSeconds, instant.nanosecondsOfSecond)
 }

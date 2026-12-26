@@ -51,8 +51,8 @@ import com.swent.roamigo.model.users.User
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.TripRoute
-import java.time.Instant
 import kotlin.math.abs
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -75,7 +75,7 @@ class TripMapCameraTest {
   val composeRule =
       createAndroidComposeRule<ComponentActivity>(effectContext = UnconfinedTestDispatcher())
 
-  private val now = Instant.now().epochSecond
+  private val now = Clock.System.now().epochSeconds
   private val trip =
       Trip(
           uid = "camera-trip",

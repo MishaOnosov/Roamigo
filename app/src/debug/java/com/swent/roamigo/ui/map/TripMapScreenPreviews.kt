@@ -33,11 +33,11 @@ import com.swent.roamigo.model.users.User
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.theme.Spacing
 import java.io.ByteArrayOutputStream
-import java.time.Instant
-import java.time.LocalDateTime
 import java.util.Date
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.datetime.LocalDateTime
 
 class TripMapScreenPreviews {
   // Previews draw a placeholder instead of the map and its annotations, so the card is shown
@@ -92,7 +92,7 @@ class TripMapScreenPreviews {
           longitude = -9.14,
           snippet = snippet,
           kind = kind,
-          start = LocalDateTime.of(2026, 12, 12, 17, 30),
+          start = LocalDateTime(2026, 12, 12, 17, 30),
       )
 
   @Preview(showBackground = true, widthDp = 390, heightDp = 844)
@@ -466,4 +466,4 @@ private fun previewPhoto(
 }
 
 private fun previewTimestamp(isoDateTime: String): Timestamp =
-    Timestamp(Date.from(Instant.parse(isoDateTime)))
+    Timestamp(Date(Instant.parse(isoDateTime).toEpochMilliseconds()))

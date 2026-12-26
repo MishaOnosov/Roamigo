@@ -39,13 +39,14 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.place.PlacePhoto
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.trip.activity.ActivitySyncFailure
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.details.ForecastUiState
 import com.swent.roamigo.ui.trip.details.TripForecastUi
-import java.time.LocalDate
-import java.time.LocalTime
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -58,10 +59,10 @@ import org.robolectric.annotation.Config
 class ItineraryScreenTest {
   @get:Rule val composeRule = createComposeRule()
 
-  private val sat = LocalDate.of(2026, 10, 10)
+  private val sat = LocalDate(2026, 10, 10)
   private val sun = sat.plusDays(1)
-  private val belem = ItineraryActivity("belem", "Belém Tower", place("Belém"), LocalTime.of(9, 30))
-  private val lx = ItineraryActivity("lx", "LX Factory", place("Alcântara"), LocalTime.of(14, 0))
+  private val belem = ItineraryActivity("belem", "Belém Tower", place("Belém"), LocalTime(9, 30))
+  private val lx = ItineraryActivity("lx", "LX Factory", place("Alcântara"), LocalTime(14, 0))
 
   private fun ready(
       activities: List<ItineraryActivity> = listOf(belem, lx),
@@ -542,7 +543,7 @@ class ItineraryScreenTest {
   fun theOfflineBannerAndEveryRowAreReachableInLandscape() {
     val many =
         (0 until 8).map {
-          ItineraryActivity("a$it", "Stop $it", place("Lisbon"), LocalTime.of(8 + it, 0))
+          ItineraryActivity("a$it", "Stop $it", place("Lisbon"), LocalTime(8 + it, 0))
         }
     show(ready(many), isOffline = true)
 

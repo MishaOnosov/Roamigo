@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthenticatedUser
 import com.swent.roamigo.model.authentication.FakeAuthRepository
 import com.swent.roamigo.model.friends.FakeFriendRepository
@@ -181,7 +180,7 @@ class InviteFriendsScreenTest {
       state.value =
           InviteFriendsUiState(
               loadState = InvitationLoadState.NOT_ALLOWED,
-              actionError = R.string.direct_invite_invalid,
+              actionError = InvitationActionError.INVALID,
           )
     }
     rule.onNodeWithTag(C.Tag.direct_invite_error).assertIsDisplayed()
@@ -300,7 +299,7 @@ class InviteFriendsScreenTest {
                 loadState = InvitationLoadState.READY,
                 friends = listOf(eligible, pending),
                 isFull = true,
-                actionError = R.string.direct_invite_invalid,
+                actionError = InvitationActionError.INVALID,
             )
         )
 

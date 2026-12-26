@@ -23,9 +23,11 @@ import com.swent.roamigo.model.trip.TripDraft
 import com.swent.roamigo.model.trip.voting.InMemoryVoteRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.Instant
-import java.time.temporal.ChronoUnit
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -44,14 +46,14 @@ class NavigationFlowTest {
   @Before
   fun setUp() {
     runBlocking {
-      val now = Instant.now()
+      val now = Clock.System.now()
       repository.createTrip(
           "trip-1",
           TripDraft(
               name = "Lisbon",
               destinations = listOf(TripLocation(38.7, -9.1, "Lisbon")),
-              startDate = now.minus(1, ChronoUnit.DAYS),
-              endDate = now.plus(3, ChronoUnit.DAYS),
+              startDate = now.minus(1.days),
+              endDate = now.plus(3.days),
               flexibleDates = false,
               travelMode = TravelMode.SOLO,
               travelerCount = 1,

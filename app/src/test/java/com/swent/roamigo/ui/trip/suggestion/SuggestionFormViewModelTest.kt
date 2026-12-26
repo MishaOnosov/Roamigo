@@ -2,10 +2,12 @@
 package com.swent.roamigo.ui.trip.suggestion
 
 import androidx.lifecycle.SavedStateHandle
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.authentication.AuthenticatedUser
 import com.swent.roamigo.model.authentication.FakeAuthRepository
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
+import com.swent.roamigo.model.time.truncatedToMicros
 import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.toFirebaseTimestamp
 import com.swent.roamigo.model.trip.ActivityType
@@ -27,11 +29,9 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.TRIP_ID
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.day
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.place
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.trip
+import com.swent.roamigo.ui.trip.activity.ActivityTexts
 import java.io.IOException
-import java.time.Instant
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +49,9 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -61,7 +64,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class SuggestionFormViewModelTest {
   private val dispatcher = StandardTestDispatcher()
-  private val zone = ZoneId.of("America/New_York")
+  private val zone = TimeZone.of("America/New_York")
   private val validFields = SuggestionFields("Market", place)
   private val repository = RecordingRepository()
 
@@ -101,7 +104,7 @@ class SuggestionFormViewModelTest {
   fun outsideTripProposalUsesTheLocalZoneAndMatchesFirestoreMicroseconds() = runTest {
     val form = form()
     val date = trip.endDate.plusDays(2)
-    val time = LocalTime.of(13, 45, 0, 123_456_789)
+    val time = LocalTime(13, 45, 0, 123_456_789)
     form.edit { validFields.copy(date = date, time = time, description = " Visit the market ") }
     assertTrue(form.uiState.value.outsideTrip)
     form.submit()
@@ -112,7 +115,7 @@ class SuggestionFormViewModelTest {
     assertEquals(expected, draft.startTime)
     assertEquals("Visit the market", draft.description)
     assertEquals(
-        expected.truncatedTo(ChronoUnit.MICROS),
+        expected.truncatedToMicros(),
         repository.result?.activity?.startTime?.toDomainInstant(),
     )
     assertEquals(repository.requests.last().id, form.consumeSaved())
@@ -133,7 +136,7 @@ class SuggestionFormViewModelTest {
                 description = "y".repeat(MAX_ACTIVITY_DESCRIPTION_LENGTH + 1),
             ) to listOf(ActivityFormError.NAME_TOO_LONG, ActivityFormError.DESCRIPTION_TOO_LONG),
             validFields.copy(date = day) to listOf(ActivityFormError.MISSING_TIME),
-            validFields.copy(time = LocalTime.NOON) to listOf(ActivityFormError.MISSING_DATE),
+            validFields.copy(time = LocalTime(12, 0)) to listOf(ActivityFormError.MISSING_DATE),
         )
     for ((fields, errors) in cases) {
       form.edit { fields }
@@ -147,7 +150,7 @@ class SuggestionFormViewModelTest {
   @Test
   fun clearingBothScheduleFieldsSubmitsWithoutATimestamp() = runTest {
     val form = form()
-    form.edit { validFields.copy(date = day, time = LocalTime.NOON) }
+    form.edit { validFields.copy(date = day, time = LocalTime(12, 0)) }
     form.edit { it.copy(date = null) }
     form.edit { it.copy(time = null) }
     form.submit()
@@ -212,7 +215,7 @@ class SuggestionFormViewModelTest {
     form.submit()
     runCurrent()
 
-    form.edit { it.copy(name = "Museum", date = day, time = LocalTime.NOON) }
+    form.edit { it.copy(name = "Museum", date = day, time = LocalTime(12, 0)) }
     repository.afterCreate = { it }
     form.submit()
     runCurrent()
@@ -231,14 +234,14 @@ class SuggestionFormViewModelTest {
     for (instance in listOf(form, form(handle.snapshot()))) {
       val state = instance.uiState.value
       assertEquals(SuggestionSubmission.ALREADY_SAVED, state.submission)
-      assertEquals(R.string.suggestion_already_saved, state.submission.message)
+      assertEquals(ActivityTexts.suggestionAlreadySaved, state.submission.message)
       assertNull(state.pendingResult)
       assertNull(instance.consumeSaved())
       assertFalse(state.canSubmit)
       assertTrue(state.canClose)
       assertTrue(state.needsDiscard)
       assertEquals(
-          validFields.copy(name = "Museum", date = day, time = LocalTime.NOON),
+          validFields.copy(name = "Museum", date = day, time = LocalTime(12, 0)),
           state.fields,
       )
       instance.submit()
@@ -350,7 +353,7 @@ class SuggestionFormViewModelTest {
     for (instance in listOf(first, form(handle.snapshot()))) {
       val state = instance.uiState.value
       assertEquals(SuggestionSubmission.INVALID_REQUEST, state.submission)
-      assertEquals(R.string.suggestion_invalid_request, state.submission.message)
+      assertEquals(ActivityTexts.suggestionInvalidRequest, state.submission.message)
       assertEquals(validFields, state.fields)
       assertFalse(state.canSubmit)
       assertTrue(state.canClose)
@@ -403,7 +406,7 @@ class SuggestionFormViewModelTest {
 
   @Test
   fun restoresScheduledDraftAndId() = runTest {
-    assertRestored(validFields.copy(date = day, time = LocalTime.NOON, description = "Lunch"))
+    assertRestored(validFields.copy(date = day, time = LocalTime(12, 0), description = "Lunch"))
   }
 
   private fun TestScope.assertRestored(fields: SuggestionFields) {
@@ -429,7 +432,7 @@ class SuggestionFormViewModelTest {
     for ((fields, expected) in
         listOf(
             validFields.copy(date = day) to ActivityFormError.MISSING_TIME,
-            validFields.copy(time = LocalTime.NOON) to ActivityFormError.MISSING_DATE,
+            validFields.copy(time = LocalTime(12, 0)) to ActivityFormError.MISSING_DATE,
         )) {
       val handle = SavedStateHandle()
       val first = form(handle)
@@ -615,7 +618,7 @@ class SuggestionFormViewModelTest {
               trip.name,
               memberIds = listOf(original.uid, replacement.uid),
           )
-          .copy(endDate = trip.endDate.atStartOfDay(zone).toInstant().toFirebaseTimestamp())
+          .copy(endDate = trip.endDate.atStartOfDayIn(zone).toFirebaseTimestamp())
   private var lookup: suspend () -> Trip? = { currentTrip }
 
   private fun boundForm(
@@ -660,9 +663,7 @@ class SuggestionFormViewModelTest {
     assertTrue(form.uiState.value.needsDiscard)
     assertTrue(repository.requests.isEmpty())
 
-    lookup = {
-      currentTrip.copy(endDate = today.atStartOfDay(zone).toInstant().toFirebaseTimestamp())
-    }
+    lookup = { currentTrip.copy(endDate = today.atStartOfDayIn(zone).toFirebaseTimestamp()) }
     form.submit()
     runCurrent()
     assertEquals(id, repository.requests.single().id)
@@ -674,9 +675,7 @@ class SuggestionFormViewModelTest {
     val form = boundForm()
     form.edit { validFields }
     lookup = {
-      currentTrip.copy(
-          endDate = today.minusDays(1).atStartOfDay(zone).toInstant().toFirebaseTimestamp()
-      )
+      currentTrip.copy(endDate = today.minusDays(1).atStartOfDayIn(zone).toFirebaseTimestamp())
     }
 
     form.submit()

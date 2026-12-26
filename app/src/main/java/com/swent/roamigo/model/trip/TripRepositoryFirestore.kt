@@ -14,9 +14,9 @@ import com.google.firebase.firestore.Source
 import com.google.firebase.functions.FirebaseFunctions
 import com.swent.roamigo.model.FUNCTIONS_REGION
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.toFirebaseTimestamp
 import com.swent.roamigo.model.validCountryCodeOrNull
-import java.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +38,7 @@ private const val TAG = "TripRepository"
 class TripRepositoryFirestore(
     private val db: FirebaseFirestore,
     private val queryCache: TripQueryCache? = null,
-    private val clock: Clock = Clock.systemUTC(),
+    private val clock: ZonedClock = ZonedClock.systemUTC(),
     private val decodingDispatcher: CoroutineDispatcher = Dispatchers.Default,
     functions: () -> FirebaseFunctions = { FirebaseFunctions.getInstance(FUNCTIONS_REGION) },
     private val currentUserId: () -> String?,
@@ -153,7 +153,7 @@ class TripRepositoryFirestore(
           queryCache?.recordPlanRefresh(
               userId,
               tripId,
-              clock.instant(),
+              clock.now(),
               itinerary.value.queryEmpty,
           ) {
             currentUserId() == userId
@@ -290,17 +290,6 @@ private fun FirebaseFirestoreException.toTripCreationException(): TripCreationEx
       FirebaseFirestoreException.Code.DEADLINE_EXCEEDED -> TripCreationException.Network(this)
       else -> TripCreationException.Unknown(this)
     }
-
-/**
- * Returns [id] if it can name a Firestore document, and throws otherwise. An ID with a slash would
- * address another collection.
- */
-internal fun validDocumentId(id: String): String {
-  require(id.isNotBlank() && '/' !in id && id != "." && id != "..") {
-    "Expected a non-blank Firestore document ID without path separators"
-  }
-  return id
-}
 
 /** The document's data, or an error naming the document when it has none. */
 internal fun DocumentSnapshot.requireData(): Map<String, Any?> =

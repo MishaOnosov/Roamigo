@@ -1,0 +1,162 @@
+// AI assistance was used for implementation support and code review.
+package com.swent.roamigo.ui.trips
+
+import com.swent.roamigo.model.Timestamp
+import com.swent.roamigo.model.time.DateFormatter
+import com.swent.roamigo.model.time.ZonedMoment
+import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.toLocalDate
+import com.swent.roamigo.model.toLocalDate
+import com.swent.roamigo.model.toLocalDateTime
+import com.swent.roamigo.model.trip.Activity
+import com.swent.roamigo.model.trip.ActivityType
+import com.swent.roamigo.model.trip.Trip
+import com.swent.roamigo.model.trip.TripStatus
+import com.swent.roamigo.model.trip.isCompletedOn
+import com.swent.roamigo.model.trip.isOrganizer
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
+
+/**
+ * Converts a highlighted trip into the presentation model used by the main trip card.
+ *
+ * @param activities the activities belonging to the trip.
+ * @param memberInitials the member initials displayed on the card.
+ * @param memberCount how many members the trip has.
+ * @param now the current date and time used to derive the trip status label.
+ * @return the presentation model for the highlighted trip.
+ * @receiver the trip being converted.
+ */
+fun Trip.toMainTripUiModel(
+    activities: List<Activity>,
+    memberInitials: List<String>,
+    memberCount: Int,
+    now: ZonedMoment,
+    currentUserId: String,
+): MainTripUiModel {
+  val start = startDate.toLocalDate(now.zone)
+
+  val end = endDate.toLocalDate(now.zone)
+
+  // Both the first and last calendar day belong to the trip.
+  val durationDays = start.daysUntil(end) + 1
+
+  val stopCount = activities.count { activity -> activity.activityType == ActivityType.ACCEPTED }
+
+  val badge =
+      when (status) {
+        TripStatus.ACTIVE -> MainTripBadge.InProgress
+
+        TripStatus.PLANNED,
+        TripStatus.COMPLETED -> {
+          val daysUntilStart = now.date.daysUntil(start)
+
+          when {
+            daysUntilStart < 0 -> MainTripBadge.InProgress
+            daysUntilStart == 0 -> MainTripBadge.StartsToday
+            else -> MainTripBadge.StartsIn(daysUntilStart)
+          }
+        }
+      }
+
+  return MainTripUiModel(
+      id = uid,
+      name = name,
+      dateRange = formatHomeTripDateRange(start, end, TRIPS_HOME_LOCALE),
+      durationDays = durationDays,
+      stopCount = stopCount,
+      memberInitials = memberInitials,
+      badge = badge,
+      canInvite = isOrganizer(currentUserId),
+      memberCount = memberCount,
+  )
+}
+
+/**
+ * Summarises the completed trips among these, from the trips alone.
+ *
+ * Trips created before destinations stored their country need a network lookup, which the Trips
+ * home does not make: the country count is then left out rather than shown too low.
+ */
+fun List<Trip>.toExploredWorldUiModel(now: ZonedMoment): ExploredWorldUiModel {
+  val completed = filter { it.isCompletedOn(now.date, now.zone) }
+  val countryCodes = completed.flatMap { trip -> trip.destinations.map { it.countryCode } }
+  return ExploredWorldUiModel(
+      completedTripCount = completed.size,
+      countryCount = countryCodes.toSet().size.takeIf { it > 0 && null !in countryCodes },
+  )
+}
+
+/**
+ * Converts an ongoing or upcoming trip into the secondary card's presentation model.
+ *
+ * @param memberCount the number of members belonging to the trip.
+ * @param now the local date and time used for trip dates and the ongoing indicator.
+ * @return the presentation model for the secondary trip.
+ * @receiver the trip being converted.
+ */
+fun Trip.toOtherTripUiModel(
+    memberCount: Int,
+    now: ZonedMoment,
+): OtherTripUiModel {
+  val start = startDate.toLocalDate(now.zone)
+
+  val end = endDate.toLocalDate(now.zone)
+
+  return OtherTripUiModel(
+      id = uid,
+      name = name,
+      dateRange = formatHomeTripDateRange(start, end, TRIPS_HOME_LOCALE),
+      memberCount = memberCount,
+      isInProgress = status == TripStatus.ACTIVE || !start.isAfter(now.date),
+  )
+}
+
+/**
+ * Converts an activity into the presentation model used by the "Next up" section.
+ *
+ * @param trip the trip used to derive the activity's trip-day number.
+ * @param start when the activity starts; only scheduled activities are shown as next.
+ * @param zoneId the time zone used when formatting the activity date and time.
+ * @return the presentation model for the activity.
+ * @receiver the activity being converted.
+ */
+fun Activity.toUiModel(
+    trip: Trip,
+    start: Timestamp,
+    zoneId: TimeZone,
+): ActivityCardUiModel {
+  val activityDateTime = start.toLocalDateTime(zoneId)
+
+  val tripStartDate = trip.startDate.toLocalDate(zoneId)
+
+  val dayNumber = tripStartDate.daysUntil(activityDateTime.date) + 1
+
+  val formatter =
+      DateFormatter.ofPattern(
+          "EEE d MMM, HH:mm",
+          TRIPS_HOME_LOCALE,
+      )
+
+  return ActivityCardUiModel(
+      id = uid,
+      name = name,
+      subtitle = "Day $dayNumber, ${formatter.format(activityDateTime)}",
+  )
+}
+
+/** Today's date as the Trips home header writes it, for example "Thursday, 3 December". */
+val TODAY_FORMATTER: DateFormatter = DateFormatter.ofPattern("EEEE, d MMMM", TRIPS_HOME_LOCALE)
+
+/**
+ * Selects the greeting displayed in the screen header for the current time of day.
+ *
+ * @param now the current local date and time.
+ * @return the greeting corresponding to the current time of day.
+ */
+fun greetingFor(now: ZonedMoment): String =
+    when (now.dateTime.hour) {
+      in 5..11 -> "Good morning"
+      in 12..17 -> "Good afternoon"
+      else -> "Good evening"
+    }

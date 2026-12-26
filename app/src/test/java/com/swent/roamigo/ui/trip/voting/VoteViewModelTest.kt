@@ -3,6 +3,7 @@ package com.swent.roamigo.ui.trip.voting
 
 import androidx.lifecycle.ViewModelStore
 import com.google.firebase.Timestamp
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.voting.BallotSnapshot
 import com.swent.roamigo.model.trip.voting.InMemoryVoteRepository
 import com.swent.roamigo.model.trip.voting.Vote
@@ -13,9 +14,7 @@ import com.swent.roamigo.model.trip.voting.VoteSnapshotSource
 import com.swent.roamigo.model.trip.voting.VoteSnapshotSource.*
 import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.model.trip.voting.calculateVoteResult
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,6 +35,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.TimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,7 +78,7 @@ class VoteViewModelTest {
 
   private fun createViewModel() {
     viewModel =
-        VoteViewModel(repository, "trip", "vote", "member", Clock.fixed(now, ZoneOffset.UTC))
+        VoteViewModel(repository, "trip", "vote", "member", ZonedClock.fixed(now, TimeZone.UTC))
     store.put("vote", viewModel)
   }
 
@@ -716,7 +716,7 @@ class VoteViewModelTest {
     viewModel.selectOption("a")
     viewModel.submitVote()
     advanceUntilIdle()
-    val expected = VoteBallot("member", "a", Timestamp(now.epochSecond, now.nano))
+    val expected = VoteBallot("member", "a", Timestamp(now.epochSeconds, now.nanosecondsOfSecond))
     assertEquals(Triple("trip", "vote", expected), repository.calls.single())
     assertEquals("a", ready().persistedOptionId)
     assertEquals(mapOf("a" to 1, "b" to 0), ready().voteCounts)

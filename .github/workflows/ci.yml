@@ -114,7 +114,8 @@ jobs:
             app/build/outputs/unit_test_code_coverage \
             app/build/test-results/testDebugUnitTest \
             app/build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes \
-            app/build/tmp/kotlin-classes/debug
+            app/build/tmp/kotlin-classes/debug \
+            shared/build/classes/kotlin/android/main
 
       - name: Upload checks outputs
         if: always()

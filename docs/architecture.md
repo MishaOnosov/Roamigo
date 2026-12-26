@@ -32,16 +32,62 @@ Three rules explain most of the design:
 
 ## Layers of the app
 
-Everything lives under `app/src/main/java/com/swent/roamigo`.
+The Android app lives under `app/src/main/java/com/swent/roamigo`. Code it shares with the iOS app is in the `shared` module, under the same package names: `commonMain` holds domain types and repository interfaces that need neither an Android library nor `java.time`, while their Firebase, HTTP and Android implementations stay in `app`. `iosMain/.../demo` has in-memory sample implementations for the iOS app until it talks to Firebase.
 
 | Package | Responsibility |
 |---|---|
 | `ui/<feature>` | One folder per feature (`trip`, `trips`, `map`, `photos`, `friends`, `profile`, `heatmap`, `placepicker`, `notifications`, `weather`, `authentication`, ...). Compose screens, routes and ViewModels. |
-| `ui/components`, `ui/theme` | Shared Compose components and the design system (colours, spacing, typography). |
+| `ui/components`, `ui/theme` | Shared Compose components and the design system (colours, spacing, typography). Most live in the `shared` module, see below. |
 | `ui/navigation` | The route names used by the navigation graph; the graph itself is wired in `ui/RoamigoApp.kt`. |
 | `model/<domain>` | Repository interfaces, their Firestore, Realtime Database or HTTP implementations, domain types and exceptions. Examples: `model/trip` (with `activity`, `voting` and `inviting`), `model/photo`, `model/location`, `model/friends`, `model/place`, `model/destination`, `model/weather`, `model/notification`, `model/authentication`. |
-| `resources` | `C.kt`, the single place for UI test tags. |
+| `resources` | `C.kt`, the single place for UI test tags. It lives in the `shared` module. |
 | `RoamigoApplication.kt` | Creates the long-lived repositories that several screens share (location, places, destinations, weather, photos). |
+
+### The `shared` module
+
+`shared/src/commonMain` holds what the Android app and the iOS app both use, under the same package names: model types, the theme's colours, shapes and spacing, and the reusable components in `ui/components`, with their text and images in `composeResources`. The sign-in, permissions and Trips home screens and their ViewModels are shared too (`ui/authentication`, `ui/permissions`, `ui/trips`), as are the test tags in `resources/C.kt`; the app keeps what needs Android, such as acquiring the Google credential in `AuthenticationAndroid.kt`. `iosMain/.../shared/RoamigoIosApp.kt` is the navigation of the iOS app. What remains in the app's `ui/components` is Android specific: wrappers that take Android resource ids or load a photo with Coil, and the `java.time` formatters. Test tags of shared components are declared beside them with the same values as in `C.kt`.
+
+The Friends, Profile, account deletion, notification inbox, travel heatmap and trip photo screens and ViewModels are shared too, with their text in `strings_social.xml`. What needs Android stays in the app and calls into them: `PhotosRoute` (camera, photo picker, permission, settings and toasts), `DeleteAccountRoute` (signing in with Google again) and `ExploredWorldRoute` (the trip count from Trip History).
+
+The trip screens and their ViewModels under `ui/trip` are shared as well: trip creation, the trip
+details and tab frame, the itinerary with its forecast, the votes, the members and the trip options. Their text is in
+`composeResources/values/strings_trip.xml`. The resource class is internal to `shared`, so UI state
+that names a text holds a `TripText`, and code in `app` uses `TripTexts`. What needs a platform is
+behind `expect` declarations in `ui/trip` (back handling, image loading, date patterns, screen size,
+logging) or a parameter (opening directions). The Material icons the screens use are drawn from
+`TripIcons`, because `material-icons-extended` is an Android dependency.
+
+Trip history, invitations and joining (`ui/trip/history`, `ui/trip/inviting`) are shared, with their
+text in `strings_manage.xml`; sharing and copying an invitation is behind `InvitationSharing`. The app
+keeps the same text in its `strings.xml` for its tests. On iOS, `IosManageScreens.kt` connects these
+screens, the members and the trip options to sample services. The iOS app registers the
+`roamigo://` link scheme, and `IosLinks` holds an opened invitation until the user is signed in.
+
+The activity forms, suggestion form, add places grid, day sorting and add sheet are shared too, with
+their text in `strings_activity.xml`. The shared `ActivityFormHost` and `SuggestionFormHost` take
+their place picker as a `FormPlacePicker`: the app passes the Mapbox picker from `ActivityFormRoute`
+and `SuggestionFormRoute`, and iOS passes its MapKit picker. The
+offline activity queue and its synchronisation stay in `app`.
+
+The maps and the place picker are shared except for the map itself. `TripMapFrame`,
+`TripOverviewMapContent` and `PlacePickerFlow` draw everything around it and take the map as a
+composable slot: the Android routes pass Mapbox, the iOS routes pass Apple's MapKit
+(`iosMain/.../ui/map/AppleMap.kt`) with native pins. Their text is in
+`composeResources/values/strings_map.xml`.
+
+On iOS the phone features live in `iosMain`: `CoreLocationRepository` (location is asked for only
+when the user turns sharing on or allows it elsewhere; sharing stays on the device and reaches no
+other member), `MapKitPlaceRepository` (place search), `LocalPhotoRepository` (photos kept in the
+app's documents folder and never uploaded), and `device/` (camera, photo picker, Apple Maps
+directions, share sheet and Settings).
+
+### Dates and times
+
+Dates and times are `kotlinx-datetime` and `kotlin.time` types, so that code using them can live in
+the `shared` module. `com.swent.roamigo.model.time` holds the short arithmetic forms, `ZonedClock`
+(a clock that knows its time zone) and `DateFormatter`, which writes localised text with the
+platform's own formatter. Parsing failures are `IllegalArgumentException`s. The components under
+`ui/components` still format with `java.time`, so their callers convert at the call site.
 
 ### Route, Screen and ViewModel
 

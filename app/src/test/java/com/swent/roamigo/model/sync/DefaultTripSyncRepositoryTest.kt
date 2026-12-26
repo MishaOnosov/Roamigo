@@ -7,6 +7,7 @@ import com.swent.roamigo.model.connectivity.FakeConnectivityRepository
 import com.swent.roamigo.model.photo.InMemoryPhotoQueue
 import com.swent.roamigo.model.photo.PhotoUploadStatus
 import com.swent.roamigo.model.photo.pendingPhoto
+import com.swent.roamigo.model.time.EPOCH
 import com.swent.roamigo.model.trip.InMemoryPreferencesStore
 import com.swent.roamigo.model.trip.activity.ActivityChange
 import com.swent.roamigo.model.trip.activity.ActivityCreationQueue
@@ -15,7 +16,7 @@ import com.swent.roamigo.model.trip.activity.ActivityDraft
 import com.swent.roamigo.model.trip.activity.ActivityOperationId
 import com.swent.roamigo.model.trip.activity.QueuedActivityCreation
 import com.swent.roamigo.model.trip.activity.QueuedActivityKey
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob

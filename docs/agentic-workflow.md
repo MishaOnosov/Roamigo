@@ -10,7 +10,7 @@ The rule behind everything: **a person owns every line that is merged**, whoever
 An agent should read these before it changes anything, in this order:
 
 1. [AGENTS.md](../AGENTS.md): product scope, architecture, Kotlin conventions, testing, Git and pull request rules, privacy.
-2. A nested `AGENTS.md` in the directory it is working in. Today these exist in `app/src/main/java/com/swent/roamigo/model/trip` (trip data and repositories) and `app/src/main/java/com/swent/roamigo/ui/trip/creation` (trip creation). Their rules apply to that directory and add to the root file. When a change reveals a rule that holds for one area, add a nested `AGENTS.md` there rather than growing the root file.
+2. A nested `AGENTS.md` in the directory it is working in. Today these exist in `app/src/main/java/com/swent/roamigo/model/trip` (trip data and repositories) and `shared/src/commonMain/kotlin/com/swent/roamigo/ui/trip/creation` (trip creation). Their rules apply to that directory and add to the root file. When a change reveals a rule that holds for one area, add a nested `AGENTS.md` there rather than growing the root file.
 3. The linked issue and its acceptance criteria, and the existing code around the change.
 4. [architecture.md](architecture.md), [testing.md](testing.md) and [review-checklist.md](review-checklist.md).
 

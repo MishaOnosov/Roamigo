@@ -3,7 +3,6 @@ package com.swent.roamigo.ui.authentication
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import com.swent.roamigo.R
 import com.swent.roamigo.ui.theme.RoamigoTheme
 
 @Preview(name = "Welcome", showBackground = true, widthDp = 390, heightDp = 796)
@@ -24,7 +23,7 @@ private fun AuthenticationScreenPreview() {
 @Composable
 private fun AuthenticationFailurePreview() {
   RoamigoTheme {
-    AuthenticationScreen(AuthenticationUiState(errorMessageRes = R.string.auth_sign_in_failed), {})
+    AuthenticationScreen(AuthenticationUiState(error = AuthenticationError.SIGN_IN_FAILED), {})
   }
 }
 
@@ -33,7 +32,7 @@ private fun AuthenticationFailurePreview() {
 private fun AuthenticationCancellationPreview() {
   RoamigoTheme {
     AuthenticationScreen(
-        AuthenticationUiState(errorMessageRes = R.string.auth_sign_in_cancelled),
+        AuthenticationUiState(error = AuthenticationError.SIGN_IN_CANCELLED),
         {},
     )
   }

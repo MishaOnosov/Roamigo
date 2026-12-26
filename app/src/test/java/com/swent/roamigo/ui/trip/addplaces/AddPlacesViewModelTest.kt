@@ -13,6 +13,9 @@ import com.swent.roamigo.model.place.PlaceRepository
 import com.swent.roamigo.model.place.PlaceSearchException
 import com.swent.roamigo.model.place.PopularPlace
 import com.swent.roamigo.model.place.PopularPlaceRepository
+import com.swent.roamigo.model.time.plusDays
+import com.swent.roamigo.model.time.toLocalDate
+import com.swent.roamigo.model.time.toLocalTime
 import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.FakeTripRepository
@@ -22,10 +25,6 @@ import com.swent.roamigo.model.trip.activity.ActivityCreationException
 import com.swent.roamigo.model.trip.activity.ActivityDraft
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.FakeActivityRepository
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -36,6 +35,10 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -48,8 +51,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AddPlacesViewModelTest {
   private val dispatcher = StandardTestDispatcher()
-  private val zone: ZoneId = ZoneOffset.UTC
-  private val monday = LocalDate.of(2027, 3, 1)
+  private val zone: TimeZone = TimeZone.UTC
+  private val monday = LocalDate(2027, 3, 1)
   private val days = listOf(monday, monday.plusDays(1), monday.plusDays(2))
 
   @Before fun setUp() = Dispatchers.setMain(dispatcher)
@@ -90,8 +93,8 @@ class AddPlacesViewModelTest {
               TripDraft(
                   "Paris",
                   listOf(TripLocation(48.85, 2.35, "Paris", "FR")),
-                  monday.atStartOfDay(zone).toInstant(),
-                  monday.plusDays(2).atStartOfDay(zone).toInstant(),
+                  monday.atStartOfDayIn(zone),
+                  monday.plusDays(2).atStartOfDayIn(zone),
                   false,
                   TravelMode.GROUP,
                   3,
@@ -158,9 +161,9 @@ class AddPlacesViewModelTest {
   private fun AddPlacesViewModel.tick(name: String) =
       toggle(uiState.value.tiles.first { it.name == name })
 
-  private fun Activity.day() = startTime!!.toDomainInstant().atZone(zone).toLocalDate()
+  private fun Activity.day() = startTime!!.toDomainInstant().toLocalDate(zone)
 
-  private fun Activity.time() = startTime!!.toDomainInstant().atZone(zone).toLocalTime()
+  private fun Activity.time() = startTime!!.toDomainInstant().toLocalTime(zone)
 
   @Test
   fun ticksGetFreeTimesOnTheirDayAndAreAllAddedAtOnce() = runTest {
@@ -221,12 +224,12 @@ class AddPlacesViewModelTest {
 
     val restored = model(repository, saved)
     val pick = restored.uiState.value.picks.single()
-    restored.updateTime(pick.tileId, LocalTime.of(16, 0))
+    restored.updateTime(pick.tileId, LocalTime(16, 0))
     restored.addAll()
     advanceUntilIdle()
 
     val stored = repository.stored().single()
-    assertEquals(LocalTime.of(16, 0), stored.time())
+    assertEquals(LocalTime(16, 0), stored.time())
     assertTrue(restored.uiState.value.done)
   }
 

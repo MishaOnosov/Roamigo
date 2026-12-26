@@ -21,6 +21,7 @@ import com.swent.roamigo.model.authentication.FakeAuthRepository
 import com.swent.roamigo.model.connectivity.FakeConnectivityRepository
 import com.swent.roamigo.model.photo.FakePhotoRepository
 import com.swent.roamigo.model.sync.ConnectivityTripSyncRepository
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.activity.FakeActivityRepository
 import com.swent.roamigo.model.trip.voting.InMemoryVoteRepository
@@ -29,11 +30,9 @@ import com.swent.roamigo.model.users.User
 import com.swent.roamigo.ui.map.TripMapUiState
 import com.swent.roamigo.ui.map.TripMapViewModel
 import com.swent.roamigo.ui.map.TripMapViewport
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -46,7 +45,8 @@ class TripSectionsTest {
   @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
 
   private val owner = TripScopeOwner("trip", "trip:me:0", CreationExtras.Empty)
-  private val clock = Clock.fixed(Instant.parse("2026-12-15T12:00:00Z"), ZoneId.of("Europe/Zurich"))
+  private val clock =
+      ZonedClock.fixed(Instant.parse("2026-12-15T12:00:00Z"), TimeZone.of("Europe/Zurich"))
 
   private fun showHost(waitingForTrip: Boolean, error: TripMapUiState.Error?, onRetry: () -> Unit) {
     composeRule.setContent {
@@ -138,7 +138,7 @@ class TripSectionsTest {
             sync = TripSyncViewModel("trip", ConnectivityTripSyncRepository(connectivity)),
             sentConfirmation = null,
             connectivity = connectivity,
-            today = LocalDate.now(clock),
+            today = clock.today(),
             zone = clock.zone,
             readOnly = true,
             votesReadOnly = true,

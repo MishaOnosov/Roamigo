@@ -4,8 +4,9 @@ package com.swent.roamigo.ui.friends
 import com.swent.roamigo.model.friends.FriendRequest
 import com.swent.roamigo.model.friends.FriendRequestStatus
 import com.swent.roamigo.model.friends.Friendship
+import com.swent.roamigo.model.time.EPOCH
 import com.swent.roamigo.model.users.User
-import java.time.Instant
+import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -125,7 +126,7 @@ class FriendsUiStateTest {
 
   @Test
   fun theTotalIsOnlyShownOnceItIsKnownAndFlagsWhenItCouldNotBeRead() {
-    val friendship = Friendship("r1", "me", "ann", java.time.Instant.EPOCH)
+    val friendship = Friendship("r1", "me", "ann", Instant.EPOCH)
     val state = FriendsState(friends = listOf(friendship))
     val known =
         state

@@ -3,7 +3,6 @@ package com.swent.roamigo.ui.trip.inviting
 
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.authentication.AuthenticatedUser
 import com.swent.roamigo.model.authentication.FakeAuthRepository
@@ -12,7 +11,7 @@ import com.swent.roamigo.model.trip.inviting.FakeTripInvitationService
 import com.swent.roamigo.model.trip.inviting.IncomingTripInvitation
 import com.swent.roamigo.model.trip.inviting.InvitationException
 import com.swent.roamigo.model.trip.inviting.TripInvitationService
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -396,7 +395,7 @@ class IncomingInvitationsViewModelTest {
 
         assertEquals(listOf(first.key), fake.directAccepted)
         assertEquals(listOf(replacement), vm.uiState.value.invitations)
-        assertEquals(R.string.direct_invite_invalid, vm.uiState.value.actionError)
+        assertEquals(InvitationActionError.INVALID, vm.uiState.value.actionError)
         assertNull(vm.uiState.value.response)
 
         // The obsolete generation is no longer displayed and must not reach the service.
@@ -412,7 +411,7 @@ class IncomingInvitationsViewModelTest {
         vm.refreshOnResume()
         runCurrent()
 
-        assertEquals(R.string.direct_invite_invalid, vm.uiState.value.actionError)
+        assertEquals(InvitationActionError.INVALID, vm.uiState.value.actionError)
 
         vm.refresh()
         runCurrent()
@@ -488,9 +487,9 @@ class IncomingInvitationsViewModelTest {
 
         val cases =
             listOf(
-                InvitationException.Conflict() to R.string.direct_invite_conflict,
-                InvitationException.NotAllowed() to R.string.direct_invite_not_allowed,
-                InvitationException.Unavailable() to R.string.direct_invite_action_failed,
+                InvitationException.Conflict() to InvitationActionError.CONFLICT,
+                InvitationException.NotAllowed() to InvitationActionError.NOT_ALLOWED,
+                InvitationException.Unavailable() to InvitationActionError.FAILED,
             )
 
         for ((exception, expectedMessage) in cases) {
@@ -543,7 +542,7 @@ class IncomingInvitationsViewModelTest {
         vm.accept(first.key)
         runCurrent()
 
-        assertEquals(R.string.direct_invite_full, vm.uiState.value.actionError)
+        assertEquals(InvitationActionError.FULL, vm.uiState.value.actionError)
         assertEquals(listOf(second), vm.uiState.value.invitations)
         assertEquals(InvitationLoadState.READY, vm.uiState.value.loadState)
         assertNull(vm.uiState.value.response)
@@ -646,7 +645,7 @@ class IncomingInvitationsViewModelTest {
         vm.decline(first.key)
         runCurrent()
 
-        assertEquals(R.string.direct_invite_action_failed, vm.uiState.value.actionError)
+        assertEquals(InvitationActionError.FAILED, vm.uiState.value.actionError)
         assertEquals(InvitationLoadState.READY, vm.uiState.value.loadState)
         assertEquals(listOf(first), vm.uiState.value.invitations)
         assertNull(vm.uiState.value.response)
@@ -884,7 +883,7 @@ class IncomingInvitationsViewModelTest {
         assertEquals(listOf(second), vm.uiState.value.invitations)
         assertEquals(request, vm.uiState.value.unconfirmedResponse)
         assertNull(vm.uiState.value.response)
-        assertEquals(R.string.direct_invite_action_failed, vm.uiState.value.actionError)
+        assertEquals(InvitationActionError.FAILED, vm.uiState.value.actionError)
         assertFalse(vm.uiState.value.canAct)
         assertTrue(vm.uiState.value.canRetryResponse)
 
@@ -893,7 +892,7 @@ class IncomingInvitationsViewModelTest {
         runCurrent()
 
         assertEquals(request, vm.uiState.value.unconfirmedResponse)
-        assertEquals(R.string.direct_invite_action_failed, vm.uiState.value.actionError)
+        assertEquals(InvitationActionError.FAILED, vm.uiState.value.actionError)
 
         val staleRequest = request.copy(key = first.key.copy(requestId = "obsolete"))
 
@@ -1050,7 +1049,7 @@ class IncomingInvitationsViewModelTest {
         assertEquals(listOf(first.key, first.key), attempts)
         assertEquals(listOf(replacement), fake.incomingInvitations)
         assertEquals(listOf(replacement), vm.uiState.value.invitations)
-        assertEquals(R.string.direct_invite_invalid, vm.uiState.value.actionError)
+        assertEquals(InvitationActionError.INVALID, vm.uiState.value.actionError)
         assertNull(vm.uiState.value.unconfirmedResponse)
         assertNull(vm.uiState.value.response)
         assertTrue(vm.uiState.value.canAct)

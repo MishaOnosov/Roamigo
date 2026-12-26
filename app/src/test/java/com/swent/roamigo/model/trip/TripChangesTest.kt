@@ -11,8 +11,8 @@ import com.google.firebase.functions.HttpsCallableReference
 import com.google.firebase.functions.HttpsCallableResult
 import com.swent.roamigo.model.TripLocation
 import java.io.IOException
-import java.time.Instant
 import kotlin.reflect.KClass
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -48,8 +48,8 @@ class TripChangesTest {
                   TripLocation(38.7, -9.1, "Lisbon", "PT", "geonames:2267057"),
                   TripLocation(41.1, -8.6, "Porto"),
               ),
-          startDate = Instant.ofEpochMilli(1_000),
-          endDate = Instant.ofEpochMilli(2_000),
+          startDate = Instant.fromEpochMilliseconds(1_000),
+          endDate = Instant.fromEpochMilliseconds(2_000),
       )
 
   private fun refusal(code: Code): FirebaseFunctionsException =

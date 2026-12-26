@@ -28,6 +28,9 @@ import com.swent.roamigo.model.authentication.emulatorGoogleCredential
 import com.swent.roamigo.model.destination.sampleDestination
 import com.swent.roamigo.model.destination.sampleDestinationRepository
 import com.swent.roamigo.model.friends.FriendRepositoryFirestore
+import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.model.time.plusDays
+import com.swent.roamigo.model.time.plusMonths
 import com.swent.roamigo.model.trip.TripMemberRole
 import com.swent.roamigo.model.trip.TripRepositoryFirestore
 import com.swent.roamigo.model.trip.voting.InMemoryVoteRepository
@@ -40,13 +43,15 @@ import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationCardTestTags
 import com.swent.roamigo.ui.trip.creation.components.TripCalendarTestTags
 import com.swent.roamigo.ui.trip.creation.searchSampleDestinations
-import java.time.YearMonth
-import java.time.ZoneId
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.onDay
+import kotlinx.datetime.yearMonth
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -101,9 +106,9 @@ class TripCreationEndToEndTest {
 
   @Test
   fun userSignsInCreatesTripChecksProfileAndSignsOut() {
-    val start = YearMonth.now().plusMonths(1).atDay(10)
+    val start = currentDay().yearMonth.plusMonths(1).onDay(10)
     val end = start.plusDays(2)
-    val zone = ZoneId.systemDefault()
+    val zone = TimeZone.currentSystemDefault()
     composeRule.setContent {
       RoamigoTheme {
         TestRoamigoApp(
@@ -173,11 +178,11 @@ class TripCreationEndToEndTest {
         assertEquals("GROUP", saved.getString("travelMode"))
         assertEquals(3L, saved.getLong("travelerCount"))
         assertEquals(
-            start.atStartOfDay(zone).toEpochSecond(),
+            start.atStartOfDayIn(zone).epochSeconds,
             saved.getTimestamp("startDate")!!.seconds,
         )
         assertEquals(
-            end.atStartOfDay(zone).toEpochSecond(),
+            end.atStartOfDayIn(zone).epochSeconds,
             saved.getTimestamp("endDate")!!.seconds,
         )
         assertNotNull(saved.getTimestamp("createdAt"))

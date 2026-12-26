@@ -27,6 +27,8 @@ import com.swent.roamigo.model.destination.sampleDestination
 import com.swent.roamigo.model.destination.sampleDestinationRepository
 import com.swent.roamigo.model.destination.sampleDestinations
 import com.swent.roamigo.model.friends.FakeFriendRepository
+import com.swent.roamigo.model.time.minusSeconds
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
@@ -45,7 +47,8 @@ import com.swent.roamigo.ui.trip.creation.chooseSampleDates
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationCardTestTags
 import com.swent.roamigo.ui.trip.creation.searchSampleDestinations
-import java.time.Instant
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -57,11 +60,12 @@ import org.junit.runner.RunWith
 class RoamigoAppInjectionTest {
   @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-  private fun timestamp(instant: Instant) = Timestamp(instant.epochSecond, instant.nano)
+  private fun timestamp(instant: Instant) =
+      Timestamp(instant.epochSeconds, instant.nanosecondsOfSecond)
 
   @Test
   fun usesTheProvidedNavControllerAndRepositories() {
-    val now = Instant.now()
+    val now = Clock.System.now()
     val trip =
         Trip(
             uid = "t1",
@@ -110,7 +114,7 @@ class RoamigoAppInjectionTest {
 
   @Test
   fun tripReadyObservesPhotoAddedAfterNavigation() {
-    val now = Instant.now()
+    val now = Clock.System.now()
     val trip =
         Trip(
             uid = "t1",

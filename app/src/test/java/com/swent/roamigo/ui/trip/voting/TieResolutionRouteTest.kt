@@ -13,19 +13,19 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.firebase.Timestamp
 import com.swent.roamigo.R
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.voting.*
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.TripActivityState
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -589,7 +589,7 @@ class TieResolutionRouteTest {
   fun tiesStayResolvableOnTheTripsLastDayAsToldByTheGivenClock() {
     // The test trip ends on 19 October 2026, a day the system clock has already passed.
     val trip = votingTestTrip().copy(memberIds = listOf("alex", "member"))
-    val lastDay = Clock.fixed(Instant.parse("2026-10-19T12:00:00Z"), ZoneOffset.UTC)
+    val lastDay = ZonedClock.fixed(Instant.parse("2026-10-19T12:00:00Z"), TimeZone.UTC)
     runBlocking { `when`(trips.getTrip("trip")).thenReturn(trip) }
     composeRule.setContent {
       RoamigoTheme {

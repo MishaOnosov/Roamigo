@@ -5,14 +5,14 @@ import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.model.destination.DestinationKind
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripDraft
 import com.swent.roamigo.model.trip.TripRepository
 import java.io.IOException
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,6 +22,9 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -59,7 +62,7 @@ class TripReadyViewModelTest {
   }
 
   private suspend fun munichTrip(): FakeTripRepository {
-    val start = LocalDate.of(2027, 1, 10).atStartOfDay(ZoneId.systemDefault()).toInstant()
+    val start = LocalDate(2027, 1, 10).atStartOfDayIn(TimeZone.currentSystemDefault())
     val city = TripLocation(48.14, 11.58, "Munich", "DE")
     return FakeTripRepository().apply {
       createTrip(
@@ -98,14 +101,14 @@ class TripReadyViewModelTest {
   fun loadsTheRequestedTripWithItsOrderedRouteAndDateRange() =
       runTest(dispatcher) {
         val repo = FakeTripRepository()
-        val zone = ZoneId.systemDefault()
-        val date = LocalDate.of(2027, 1, 10)
+        val zone = TimeZone.currentSystemDefault()
+        val date = LocalDate(2027, 1, 10)
         val draft =
             TripDraft(
                 "Route",
                 listOf(TripLocation(1.0, 2.0, "Lisbon"), TripLocation(3.0, 4.0, "Porto")),
-                date.atStartOfDay(zone).toInstant(),
-                date.plusDays(7).atStartOfDay(zone).toInstant(),
+                date.atStartOfDayIn(zone),
+                date.plusDays(7).atStartOfDayIn(zone),
                 false,
                 TravelMode.SOLO,
                 1,
@@ -147,7 +150,7 @@ class TripReadyViewModelTest {
   fun invalidDataAndReadFailureDisplayErrorThenRetrySucceeds() =
       runTest(dispatcher) {
         val repo = FakeTripRepository()
-        val date = LocalDate.of(2027, 1, 10).atStartOfDay(ZoneId.systemDefault()).toInstant()
+        val date = LocalDate(2027, 1, 10).atStartOfDayIn(TimeZone.currentSystemDefault())
         val original =
             repo.createTrip(
                 "trip",
@@ -181,7 +184,8 @@ class TripReadyViewModelTest {
         vm.retry()
         advanceUntilIdle()
         assertEquals(TripReadyState.Error, vm.state.value)
-        result = original.copy(endDate = com.google.firebase.Timestamp(date.epochSecond - 86400, 0))
+        result =
+            original.copy(endDate = com.google.firebase.Timestamp(date.epochSeconds - 86400, 0))
         vm.retry()
         advanceUntilIdle()
         assertEquals(TripReadyState.Error, vm.state.value)

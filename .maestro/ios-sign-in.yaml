@@ -1,0 +1,10 @@
+# Sign in to the sample-data iPhone app and reach Trips home.
+appId: com.swent.roamigo.iosApp
+---
+- launchApp:
+    stopApp: true
+- tapOn: "Continue with Google"
+- extendedWaitUntil:
+    visible: ".*(Trips|Allow|Skip|Not now|Continue).*"
+    timeout: 15000
+- takeScreenshot: after-sign-in

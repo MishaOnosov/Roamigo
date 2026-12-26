@@ -17,7 +17,9 @@ import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.SnapshotMetadata
 import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.Transaction
+import com.swent.roamigo.model.time.ZonedClock
 import java.util.concurrent.Executor
+import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
@@ -29,6 +31,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
@@ -388,15 +393,15 @@ class VoteRepositoryFirestoreTest {
             ),
         )) {
       resolutionCalls.clear()
-      val zone = java.time.ZoneId.of(zoneName)
-      val end = java.time.LocalDate.parse(endDate).atStartOfDay(zone).toInstant()
-      val tripSnapshot = serverTie(end = Timestamp(end.epochSecond, 0))
+      val zone = TimeZone.of(zoneName)
+      val end = LocalDate.parse(endDate).atStartOfDayIn(zone)
+      val tripSnapshot = serverTie(end = Timestamp(end.epochSeconds, 0))
       `when`(tripSnapshot.getString("status")).thenReturn("COMPLETED")
       fun at(instant: String) =
           VoteRepositoryFirestore(
               db,
               resolutionService,
-              java.time.Clock.fixed(java.time.Instant.parse(instant), zone),
+              ZonedClock.fixed(Instant.parse(instant), zone),
           )
       at(stillActive).resolveByOwner("trip-1", "vote-1", "option-1", "trip-owner")
       assertEquals(1, resolutionCalls.size)

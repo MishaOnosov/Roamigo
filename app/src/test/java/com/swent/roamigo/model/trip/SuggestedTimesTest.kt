@@ -1,7 +1,7 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.trip
 
-import java.time.LocalTime
+import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,7 +27,7 @@ class SuggestedTimesTest {
 
   @Test
   fun aCrowdedDayStillGetsItsOwnTimeAndAFullOneNoon() {
-    val crowded = (8..21).map { BusyTime(LocalTime.of(it, 0)) }
+    val crowded = (8..21).map { BusyTime(LocalTime(it, 0)) }
     val free = suggestTime(crowded)
 
     assertTrue(crowded.none { it.start == free })

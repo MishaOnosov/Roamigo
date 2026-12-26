@@ -1,0 +1,18 @@
+# Open an invitation link while signed in and see the join screen.
+appId: com.swent.roamigo.iosApp
+---
+- runFlow: ios-sign-in.yaml
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: ".*Lisbon.*"
+    timeout: 15000
+- openLink: "roamigo://invite/roamigo-demo-porto-2026"
+- runFlow:
+    when:
+      visible: "Open|Открыть"
+    commands:
+      - tapOn: "Open|Открыть"
+- extendedWaitUntil:
+    visible: "(?s).*Porto.*"
+    timeout: 15000
+- takeScreenshot: join

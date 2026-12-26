@@ -5,12 +5,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.swent.roamigo.model.connectivity.DefaultConnectivityRepository
 import com.swent.roamigo.ui.components.LocalTripVisibilityScope
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.navigation.activityId
@@ -112,12 +114,14 @@ internal fun NavGraphBuilder.tripDetailsGraph(env: NavGraphEnvironment) {
   }
   screen(Route.EDIT_TRIP) { entry ->
     env.SignedIn { userId ->
+      val context = LocalContext.current
       EditTripRoute(
           tripId = entry.tripId(),
           currentUserId = userId,
           tripRepository = env.tripRepository,
           destinationRepository = env.destinationRepository,
-          connectivityRepository = env.connectivityRepository,
+          connectivityRepository =
+              env.connectivityRepository ?: DefaultConnectivityRepository(context),
           deletionService = env.tripDeletionService,
           onClose = dropUnlessResumed { navController.popBackStack() },
           onSaved = {

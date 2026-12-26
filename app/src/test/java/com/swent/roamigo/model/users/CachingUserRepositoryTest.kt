@@ -1,11 +1,13 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.users
 
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
-import java.time.ZoneOffset
+import com.swent.roamigo.model.time.ZonedClock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -16,12 +18,10 @@ class CachingUserRepositoryTest {
   private val bob = User("bob", "Bob", null)
   private var now = Instant.parse("2026-11-05T10:00:00Z")
   private val clock =
-      object : Clock() {
-        override fun getZone() = ZoneOffset.UTC
+      object : ZonedClock {
+        override val zone = TimeZone.UTC
 
-        override fun withZone(zone: java.time.ZoneId?) = this
-
-        override fun instant(): Instant = now
+        override fun now(): Instant = now
       }
 
   /** Records which IDs reached the backend, and who is signed in. */
@@ -44,7 +44,7 @@ class CachingUserRepositoryTest {
 
   private fun cache(
       backend: Backend,
-      ttl: Duration = Duration.ofMinutes(10),
+      ttl: Duration = 10.minutes,
       maxEntries: Int = 1_000,
   ) = CachingUserRepository(backend, clock, ttl, maxEntries)
 
@@ -57,7 +57,7 @@ class CachingUserRepositoryTest {
     assertEquals(setOf(ann, bob), users.getUsers(setOf("ann", "bob")).toSet())
     assertEquals(listOf(setOf("ann", "bob")), backend.requests)
 
-    now = now.plus(Duration.ofMinutes(11))
+    now = now.plus(11.minutes)
     users.getUsers(setOf("ann"))
     assertEquals(listOf(setOf("ann", "bob"), setOf("ann")), backend.requests)
   }

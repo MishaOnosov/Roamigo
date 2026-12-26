@@ -1,7 +1,9 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.friends
 
-import java.time.Instant
+import com.swent.roamigo.model.time.plusNanos
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -65,7 +67,7 @@ class FriendRequestTest {
   fun answeredRequest_rejectsResponseBeforeCreation() {
     listOf(FriendRequestStatus.ACCEPTED, FriendRequestStatus.DECLINED).forEach { status ->
       assertThrows(IllegalArgumentException::class.java) {
-        request(status = status, respondedAt = createdAt.minusNanos(1))
+        request(status = status, respondedAt = createdAt - 1.nanoseconds)
       }
     }
   }

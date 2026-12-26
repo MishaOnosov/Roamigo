@@ -4,7 +4,6 @@ package com.swent.roamigo.ui
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.authentication.AuthenticatedUser
 import com.swent.roamigo.model.authentication.FakeAuthRepository
@@ -14,6 +13,7 @@ import com.swent.roamigo.model.notification.FakeNotificationRepository
 import com.swent.roamigo.model.notification.NotificationEvent
 import com.swent.roamigo.model.notification.NotificationRepository
 import com.swent.roamigo.ui.notifications.notificationFixture
+import com.swent.roamigo.ui.profile.ProfileError
 import com.swent.roamigo.ui.profile.ProfileViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -128,7 +128,7 @@ class ProfileViewModelTest {
         runCurrent()
         assertTrue(viewModel.uiState.value.signedOut)
         assertFalse(viewModel.uiState.value.signingOut)
-        assertNull(viewModel.uiState.value.errorMessageRes)
+        assertNull(viewModel.uiState.value.error)
         assertNull(repository.getCurrentUser())
 
         viewModel.signOut()
@@ -179,13 +179,13 @@ class ProfileViewModelTest {
         runCurrent()
         assertFalse(viewModel.uiState.value.signedOut)
         assertFalse(viewModel.uiState.value.signingOut)
-        assertEquals(R.string.profile_sign_out_failed, viewModel.uiState.value.errorMessageRes)
+        assertEquals(ProfileError.SIGN_OUT_FAILED, viewModel.uiState.value.error)
         assertEquals("alex", repository.getCurrentUser()?.uid)
         repository.signOutFailure = null
         viewModel.signOut()
         runCurrent()
         assertTrue(viewModel.uiState.value.signedOut)
-        assertNull(viewModel.uiState.value.errorMessageRes)
+        assertNull(viewModel.uiState.value.error)
         assertEquals(2, locations.stopAllSharingCalls)
       }
 
@@ -253,7 +253,7 @@ class ProfileViewModelTest {
         assertFalse(locations.isSharing("lisbon").first())
         assertTrue(model.uiState.value.signedOut)
         assertFalse(model.uiState.value.signingOut)
-        assertNull(model.uiState.value.errorMessageRes)
+        assertNull(model.uiState.value.error)
         assertNull(repository.getCurrentUser())
       }
 

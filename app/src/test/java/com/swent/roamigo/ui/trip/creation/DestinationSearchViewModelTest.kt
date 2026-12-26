@@ -3,11 +3,11 @@
 package com.swent.roamigo.ui.trip.creation
 
 import androidx.lifecycle.ViewModelStore
-import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.Destination
 import com.swent.roamigo.model.destination.DestinationConfigurationException
 import com.swent.roamigo.model.destination.DestinationKind
 import com.swent.roamigo.model.destination.FakeDestinationRepository
+import com.swent.roamigo.ui.trip.TripTexts
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -46,7 +46,7 @@ class DestinationSearchViewModelTest {
 
       assertEquals(DestinationSearchStatus.ERROR, viewModel.uiState.value.destinationSearchStatus)
       assertEquals(
-          R.string.destination_search_not_configured,
+          TripTexts.destinationSearchNotConfigured,
           viewModel.uiState.value.destinationSearchErrorRes,
       )
     } finally {
@@ -157,7 +157,7 @@ class DestinationSearchViewModelTest {
       advanceUntilIdle()
       assertEquals(DestinationSearchStatus.ERROR, viewModel.uiState.value.destinationSearchStatus)
       assertEquals(
-          R.string.destination_search_error,
+          TripTexts.destinationSearchError,
           viewModel.uiState.value.destinationSearchErrorRes,
       )
       assertEquals(listOf(first, second), viewModel.uiState.value.selectedDestinations)

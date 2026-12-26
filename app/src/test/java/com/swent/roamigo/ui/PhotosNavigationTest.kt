@@ -33,9 +33,10 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.photos.TestPhotoRepository
 import com.swent.roamigo.ui.theme.RoamigoTheme
+import com.swent.roamigo.ui.trips.TripsMessage
 import com.swent.roamigo.ui.trips.TripsUiState
 import java.io.IOException
-import java.time.Instant
+import kotlin.time.Clock
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -55,7 +56,7 @@ class PhotosNavigationTest {
       photoRepository: PhotoRepository = FakePhotoRepository(),
       memberIds: List<String> = listOf("owner", "member"),
   ) {
-    val now = Instant.now().epochSecond
+    val now = Clock.System.now().epochSeconds
     val trip = navigationTestTrip(tripId, tripName, memberIds)
     composeRule.setContent {
       navController = rememberNavController()
@@ -143,9 +144,7 @@ class PhotosNavigationTest {
     )
     assertEquals(
         R.string.trips_photos_load_error,
-        noHomeTripMessage(
-            TripsUiState(isLoading = false, errorMessage = R.string.trips_load_error)
-        ),
+        noHomeTripMessage(TripsUiState(isLoading = false, errorMessage = TripsMessage.LoadFailed)),
     )
     assertEquals(R.string.trips_photos_no_trip, noHomeTripMessage(TripsUiState(isLoading = false)))
   }

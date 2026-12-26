@@ -1,0 +1,10 @@
+# The world map tab, on Apple's map.
+appId: com.swent.roamigo.iosApp
+---
+- runFlow: ios-sign-in.yaml
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: ".*Lisbon.*"
+    timeout: 15000
+- tapOn: "Map"
+- takeScreenshot: map
