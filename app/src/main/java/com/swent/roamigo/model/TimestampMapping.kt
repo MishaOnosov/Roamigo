@@ -2,23 +2,25 @@
 package com.swent.roamigo.model
 
 import com.google.firebase.Timestamp
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZonedDateTime
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 /** Converts a domain date to the timestamp stored in Firestore. */
-internal fun Instant.toFirebaseTimestamp(): Timestamp = Timestamp(epochSecond, nano)
+internal fun Instant.toFirebaseTimestamp(): Timestamp = Timestamp(epochSeconds, nanosecondsOfSecond)
 
 /**
- * Converts a stored timestamp into the Java time value used by presentation code. Going through
+ * Converts a stored timestamp into the time value used by presentation code. Going through
  * [Timestamp.toDate] would discard sub-millisecond precision.
  */
 internal fun Timestamp.toDomainInstant(): Instant =
-    Instant.ofEpochSecond(seconds, nanoseconds.toLong())
+    Instant.fromEpochSeconds(seconds, nanoseconds.toLong())
 
 /** The stored timestamp as a date and time in [zone]. */
-internal fun Timestamp.atZone(zone: ZoneId): ZonedDateTime = toDomainInstant().atZone(zone)
+internal fun Timestamp.toLocalDateTime(zone: TimeZone): LocalDateTime =
+    toDomainInstant().toLocalDateTime(zone)
 
 /** The calendar day of the stored timestamp in [zone]. */
-internal fun Timestamp.toLocalDate(zone: ZoneId): LocalDate = atZone(zone).toLocalDate()
+internal fun Timestamp.toLocalDate(zone: TimeZone): LocalDate = toLocalDateTime(zone).date

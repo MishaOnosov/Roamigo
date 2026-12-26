@@ -1,16 +1,17 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.creation
 
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import com.swent.roamigo.model.time.DateFormatter
+import com.swent.roamigo.model.time.currentDay
 import java.util.Locale
+import kotlinx.datetime.LocalDate
 
 /** "Sun 12 Oct", with the year only when [withYear] is set. */
 internal fun tripDay(date: LocalDate, withYear: Boolean): String =
-    date.format(formatter(if (withYear) "EEE d MMM yyyy" else "EEE d MMM"))
+    formatter(if (withYear) "EEE d MMM yyyy" else "EEE d MMM").format(date)
 
 /** Whether the years of a trip must be written, because they are not all the current one. */
-internal fun needsYear(start: LocalDate, end: LocalDate, today: LocalDate = LocalDate.now()) =
+internal fun needsYear(start: LocalDate, end: LocalDate, today: LocalDate = currentDay()) =
     start.year != today.year || end.year != today.year
 
 /**
@@ -20,12 +21,12 @@ internal fun needsYear(start: LocalDate, end: LocalDate, today: LocalDate = Loca
 internal fun tripDateRange(
     start: LocalDate,
     end: LocalDate,
-    today: LocalDate = LocalDate.now(),
+    today: LocalDate = currentDay(),
     withWeekday: Boolean = true,
 ): String {
   val day = if (withWeekday) "EEE d" else "d"
   val last =
-      end.format(formatter(if (needsYear(start, end, today)) "$day MMM yyyy" else "$day MMM"))
+      formatter(if (needsYear(start, end, today)) "$day MMM yyyy" else "$day MMM").format(end)
   if (start == end) return last
   val firstPattern =
       when {
@@ -33,7 +34,7 @@ internal fun tripDateRange(
         start.month != end.month -> "$day MMM"
         else -> day
       }
-  return "${start.format(formatter(firstPattern))} – $last"
+  return "${formatter(firstPattern).format(start)} – $last"
 }
 
-private fun formatter(pattern: String) = DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH)
+private fun formatter(pattern: String) = DateFormatter.ofPattern(pattern, Locale.ENGLISH)

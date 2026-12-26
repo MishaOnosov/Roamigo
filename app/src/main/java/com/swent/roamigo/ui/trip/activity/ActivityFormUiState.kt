@@ -6,10 +6,10 @@ import com.swent.roamigo.R
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.place.PlaceSearchAreaState
 import com.swent.roamigo.model.trip.Activity
-import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
+import kotlin.time.Duration
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 
 /** What the activity form does: add a new activity to a trip, or change an existing one. */
 sealed interface ActivityFormMode {
@@ -194,7 +194,7 @@ data class ActivityFormUiState(
 
   /** Whether the activity ends after midnight, so the end needs its day as well as its time. */
   val endsOnAnotherDay: Boolean
-    get() = end != null && end.toLocalDate() != fields.date
+    get() = end != null && end.date != fields.date
 
   /** Whether a save is in progress. */
   val isSaving: Boolean

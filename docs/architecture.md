@@ -43,6 +43,14 @@ Everything lives under `app/src/main/java/com/swent/roamigo`.
 | `resources` | `C.kt`, the single place for UI test tags. |
 | `RoamigoApplication.kt` | Creates the long-lived repositories that several screens share (location, places, destinations, weather, photos). |
 
+### Dates and times
+
+Dates and times are `kotlinx-datetime` and `kotlin.time` types, so that code using them can live in
+the `shared` module. `com.swent.roamigo.model.time` holds the short arithmetic forms, `ZonedClock`
+(a clock that knows its time zone) and `DateFormatter`, which writes localised text with the
+platform's own formatter. Parsing failures are `IllegalArgumentException`s. The components under
+`ui/components` still format with `java.time`, so their callers convert at the call site.
+
 ### Route, Screen and ViewModel
 
 Each feature follows the same shape, described in detail in [AGENTS.md](../AGENTS.md#compose-routes-and-screens):

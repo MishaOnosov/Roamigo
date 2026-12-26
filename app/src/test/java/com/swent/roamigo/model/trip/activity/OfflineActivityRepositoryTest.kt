@@ -17,6 +17,8 @@ import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.sync.SentWorkLog
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.FakeTripRepository
@@ -25,9 +27,7 @@ import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripReadResult
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.TripStatus
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -66,7 +67,7 @@ class OfflineActivityRepositoryTest {
           null,
       )
   private val now = Instant.parse("2026-12-08T14:30:00Z")
-  private val timestamp = Timestamp(now.epochSecond, 0)
+  private val timestamp = Timestamp(now.epochSeconds, 0)
   private val trip =
       Trip(
           "trip",
@@ -552,7 +553,7 @@ class OfflineActivityRepositoryTest {
         connectivity,
         { user },
         { schedules.add(it) },
-        Clock.fixed(now, ZoneOffset.UTC),
+        ZonedClock.fixed(now, TimeZone.UTC),
     )
   }
 

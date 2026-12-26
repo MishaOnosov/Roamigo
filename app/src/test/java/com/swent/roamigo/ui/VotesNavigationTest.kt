@@ -51,6 +51,7 @@ import com.swent.roamigo.model.location.FakeLocationRepository
 import com.swent.roamigo.model.notification.FakeNotificationRepository
 import com.swent.roamigo.model.notification.Notification
 import com.swent.roamigo.model.notification.NotificationEvent
+import com.swent.roamigo.model.time.EPOCH
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.FakeTripRepository
@@ -86,8 +87,9 @@ import com.swent.roamigo.ui.trip.itinerary.ItineraryViewModel
 import com.swent.roamigo.ui.trip.suggestion.SuggestionFields
 import com.swent.roamigo.ui.trip.suggestion.SuggestionFormViewModel
 import java.io.IOException
-import java.time.Duration
-import java.time.Instant
+import java.util.concurrent.TimeUnit
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -191,7 +193,7 @@ class VotesNavigationTest {
       authRepository: AuthRepository = auth,
       expectedTitle: String = vote.question,
   ) {
-    val now = Instant.now().epochSecond
+    val now = Clock.System.now().epochSeconds
     val trip = navigationTestTrip(tripId, tripName, ended = historical)
     val otherTrip =
         trip.copy(
@@ -1478,7 +1480,7 @@ class VotesNavigationTest {
   /** Lets the Plan's vote listener reach its stop timeout after the Votes tab replaced it. */
   private fun releasePlanListener() {
     shadowOf(Looper.getMainLooper())
-        .idleFor(Duration.ofMillis(ItineraryViewModel.STOP_TIMEOUT_MILLIS + 1))
+        .idleFor(ItineraryViewModel.STOP_TIMEOUT_MILLIS + 1, TimeUnit.MILLISECONDS)
     composeRule.waitForIdle()
   }
 

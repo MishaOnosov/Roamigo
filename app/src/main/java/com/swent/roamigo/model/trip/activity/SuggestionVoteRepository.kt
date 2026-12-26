@@ -2,6 +2,7 @@
 package com.swent.roamigo.model.trip.activity
 
 import com.google.firebase.Timestamp
+import com.swent.roamigo.model.time.truncatedToMicros
 import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
@@ -9,7 +10,8 @@ import com.swent.roamigo.model.trip.validDocumentId
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteOption
 import com.swent.roamigo.model.trip.voting.VoteStatus
-import java.time.temporal.ChronoUnit
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * A persisted suggestion and its initial vote, which may already have advanced to a later round.
@@ -83,8 +85,8 @@ internal fun ActivityDraft.newSuggestionPair(
   val createdAt = Timestamp(now.seconds, now.nanoseconds / 1_000 * 1_000)
   val activity =
       copy(
-              startTime = startTime?.truncatedTo(ChronoUnit.MICROS),
-              endTime = endTime?.truncatedTo(ChronoUnit.MICROS),
+              startTime = startTime?.truncatedToMicros(),
+              endTime = endTime?.truncatedToMicros(),
           )
           .toActivity(suggestionId, tripId, authorId, createdAt, ActivityType.SUGGESTION)
           .copy(linkedVoteId = voteId)

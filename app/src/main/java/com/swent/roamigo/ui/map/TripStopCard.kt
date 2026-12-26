@@ -35,7 +35,8 @@ import com.swent.roamigo.ui.components.TripActionButtonMinHeight
 import com.swent.roamigo.ui.components.rememberDayFormatter
 import com.swent.roamigo.ui.components.rememberTimeFormatter
 import com.swent.roamigo.ui.theme.Spacing
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toJavaLocalDateTime
 
 /**
  * What the group knows about the selected [marker]: whether it is planned or only suggested, its
@@ -147,15 +148,19 @@ private fun StopDetails(marker: TripMarkerUiState) {
 private fun timeSpan(start: LocalDateTime, end: LocalDateTime?): String {
   val dayFormatter = rememberDayFormatter()
   val timeFormatter = rememberTimeFormatter()
-  val startDay = dayFormatter.format(start)
-  val startClock = timeFormatter.format(start)
+  val startDay = dayFormatter.format(start.toJavaLocalDateTime())
+  val startClock = timeFormatter.format(start.toJavaLocalDateTime())
   return when {
     end == null -> stringResource(R.string.trip_map_activity_time, startDay, startClock)
-    end.toLocalDate() == start.toLocalDate() ->
+    end.date == start.date ->
         stringResource(
             R.string.trip_map_activity_time,
             startDay,
-            stringResource(R.string.trip_map_time_range, startClock, timeFormatter.format(end)),
+            stringResource(
+                R.string.trip_map_time_range,
+                startClock,
+                timeFormatter.format(end.toJavaLocalDateTime()),
+            ),
         )
     else ->
         stringResource(
@@ -163,8 +168,8 @@ private fun timeSpan(start: LocalDateTime, end: LocalDateTime?): String {
             stringResource(R.string.trip_map_activity_time, startDay, startClock),
             stringResource(
                 R.string.trip_map_activity_time,
-                dayFormatter.format(end),
-                timeFormatter.format(end),
+                dayFormatter.format(end.toJavaLocalDateTime()),
+                timeFormatter.format(end.toJavaLocalDateTime()),
             ),
         )
   }

@@ -3,17 +3,16 @@ package com.swent.roamigo.ui.trip.sortday
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.plusSeconds
+import com.swent.roamigo.model.time.toLocalTime
 import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.activity.ActivityChangeException
 import com.swent.roamigo.model.trip.activity.ActivityDraft
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.FakeActivityRepository
-import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -24,6 +23,11 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,8 +40,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SortDayViewModelTest {
   private val dispatcher = StandardTestDispatcher()
-  private val zone: ZoneId = ZoneOffset.UTC
-  private val day = LocalDate.of(2027, 3, 1)
+  private val zone: TimeZone = TimeZone.UTC
+  private val day = LocalDate(2027, 3, 1)
 
   @Before fun setUp() = Dispatchers.setMain(dispatcher)
 
@@ -60,9 +64,9 @@ class SortDayViewModelTest {
       return delegate.updateActivity(tripId, activityId, draft, original, operationId)
     }
 
-    suspend fun starts(zone: ZoneId) =
+    suspend fun starts(zone: TimeZone) =
         delegate.observeActivities("trip").first().associate {
-          it.uid to it.startTime!!.toDomainInstant().atZone(zone).toLocalTime().toString()
+          it.uid to it.startTime!!.toDomainInstant().toLocalTime(zone).toString()
         }
 
     suspend fun length(id: String): Duration =
@@ -70,9 +74,7 @@ class SortDayViewModelTest {
             .observeActivities("trip")
             .first()
             .first { it.uid == id }
-            .let {
-              Duration.between(it.startTime!!.toDomainInstant(), it.endTime!!.toDomainInstant())
-            }
+            .let { (it.endTime!!.toDomainInstant() - it.startTime!!.toDomainInstant()) }
   }
 
   private fun repository() =
@@ -80,7 +82,7 @@ class SortDayViewModelTest {
         runBlocking {
           listOf(Triple("a", 0, 9), Triple("b", 5, 11), Triple("c", 1, 15)).forEach {
               (id, step, hour) ->
-            val start = day.atTime(LocalTime.of(hour, 0)).atZone(zone).toInstant()
+            val start = day.atTime(LocalTime(hour, 0)).toInstant(zone)
             repository.createActivity(
                 "trip",
                 id,
@@ -108,7 +110,7 @@ class SortDayViewModelTest {
     val model = model(repository)
 
     assertEquals(listOf("a", "c", "b"), model.ready.rows.map { it.id })
-    assertEquals(LocalTime.of(15, 0), model.ready.rows[1].was)
+    assertEquals(LocalTime(15, 0), model.ready.rows[1].was)
     assertTrue(repository.updates.isEmpty())
 
     model.apply()
@@ -116,7 +118,7 @@ class SortDayViewModelTest {
 
     assertEquals(mapOf("a" to "09:00", "b" to "15:00", "c" to "11:00"), repository.starts(zone))
     // Each activity keeps its own length.
-    assertEquals(Duration.ofMinutes(180), repository.length("b"))
+    assertEquals(180.minutes, repository.length("b"))
     assertTrue(model.ready.done)
   }
 

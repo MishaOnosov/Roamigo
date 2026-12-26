@@ -5,6 +5,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.moment
+import com.swent.roamigo.model.time.toLocalDate
+import com.swent.roamigo.model.toDomainInstant
+import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.voting.Vote
@@ -13,11 +19,6 @@ import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.TripActivityState
 import com.swent.roamigo.ui.trips.selectNextActivity
-import java.time.Clock
-import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZonedDateTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -28,6 +29,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toLocalDateTime
 
 /** The counts of the Details tab. A count is null while unknown or when it cannot be read. */
 data class TripDetailsUiState(
@@ -58,7 +61,7 @@ class TripDetailsViewModel(
     tripId: String,
     activityObservation: TripActivityObservation,
     voteRepository: VoteRepository,
-    private val clock: Clock,
+    private val clock: ZonedClock,
 ) : ViewModel() {
   @OptIn(ExperimentalCoroutinesApi::class)
   private val votes: Flow<Result<List<Vote>>> =
@@ -70,17 +73,17 @@ class TripDetailsViewModel(
             emit(result)
             // A closing time passing changes the counts without any change to the stored votes.
             while (true) {
-              val now = clock.instant()
+              val now = clock.now()
               val next =
                   result
                       .getOrNull()
                       .orEmpty()
                       .filter { it.status == VoteStatus.OPEN }
-                      .mapNotNull { it.closingTime?.toDate()?.toInstant() }
+                      .mapNotNull { it.closingTime?.toDomainInstant() }
                       .filter { it.isAfter(now) }
                       .minOrNull() ?: break
               // Rounded up, so that the closing time has passed when the delay ends.
-              delay(Duration.between(now, next).toMillis() + 1)
+              delay((next - now).inWholeMilliseconds + 1)
               emit(result)
             }
           }
@@ -91,17 +94,17 @@ class TripDetailsViewModel(
       activityObservation.activityState.transformLatest { state ->
         emit(state)
         while (true) {
-          val start = nextAccepted(state)?.startTime?.toDate()?.toInstant() ?: break
-          delay(Duration.between(clock.instant(), start).toMillis() + 1)
+          val start = nextAccepted(state)?.startTime?.toDomainInstant() ?: break
+          delay((start - clock.now()).inWholeMilliseconds + 1)
           emit(state)
         }
       }
 
   private fun nextAccepted(state: TripActivityState): Activity? =
-      state.snapshot?.let { selectNextActivity(it.activities, ZonedDateTime.now(clock)) }
+      state.snapshot?.let { selectNextActivity(it.activities, clock.moment()) }
 
   private fun Activity.toNextStop(): NextStop? {
-    val start = startTime?.toDate()?.toInstant() ?: return null
+    val start = startTime?.toDomainInstant() ?: return null
     return NextStop(
         id = uid,
         tripId = tripId,
@@ -109,7 +112,7 @@ class TripDetailsViewModel(
         placeName = location.name,
         latitude = location.latitude,
         longitude = location.longitude,
-        start = LocalDateTime.ofInstant(start, clock.zone),
+        start = start.toLocalDateTime(clock.zone),
     )
   }
 
@@ -137,18 +140,16 @@ class TripDetailsViewModel(
           .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), TripDetailsUiState())
 
   private fun Vote.isLive(): Boolean =
-      status == VoteStatus.OPEN &&
-          (closingTime?.toDate()?.toInstant()?.isAfter(clock.instant()) ?: true)
+      status == VoteStatus.OPEN && (closingTime?.toDomainInstant()?.isAfter(clock.now()) ?: true)
 
-  private fun Vote.closesToday(): Boolean =
-      closingTime?.toDate()?.toInstant()?.atZone(clock.zone)?.toLocalDate() == LocalDate.now(clock)
+  private fun Vote.closesToday(): Boolean = closingTime?.toLocalDate(clock.zone) == clock.today()
 
   companion object {
     fun factory(
         tripId: String,
         activityObservation: TripActivityObservation,
         voteRepository: VoteRepository,
-        clock: Clock,
+        clock: ZonedClock,
     ) = viewModelFactory {
       initializer { TripDetailsViewModel(tripId, activityObservation, voteRepository, clock) }
     }

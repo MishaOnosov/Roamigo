@@ -8,16 +8,13 @@ import android.net.Uri
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.time.DateTimeException
-import java.time.Instant
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
 import kotlin.math.max
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 
 /** The picked file is an image, but larger than the app accepts. */
 class PhotoTooLargeException(message: String) : IOException(message)
@@ -48,7 +45,7 @@ fun interface PhotoImporter {
 class ContentPhotoImporter(
     private val contentResolver: ContentResolver,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
     private val clock: () -> Long = System::currentTimeMillis,
     private val maxBytes: Long = MAX_BYTES,
     private val maxPixels: Long = MAX_PIXELS,
@@ -113,9 +110,9 @@ class ContentPhotoImporter(
         try {
           val offset = exif.getAttribute(OFFSET_TIME_ORIGINAL)?.trim()?.takeIf { it.isNotEmpty() }
           // Without an offset the camera only wrote its own clock, most likely the phone's.
-          val zone = offset?.let(ZoneOffset::of) ?: zone()
-          LocalDateTime.parse(taken.trim(), EXIF_FORMAT).atZone(zone).toInstant().toEpochMilli()
-        } catch (_: DateTimeException) {
+          val zone = offset?.let(::exifOffset) ?: zone()
+          parseExifDateTime(taken.trim()).toInstant(zone).toEpochMilliseconds()
+        } catch (_: IllegalArgumentException) {
           return null
         }
     // A camera whose clock was never set writes a date that says nothing.
@@ -134,9 +131,7 @@ class ContentPhotoImporter(
     // ExifInterface.TAG_OFFSET_TIME_ORIGINAL, which only exists as a constant since API 30.
     private const val OFFSET_TIME_ORIGINAL = "OffsetTimeOriginal"
 
-    private val EXIF_FORMAT = DateTimeFormatter.ofPattern("yyyy:MM:dd HH:mm:ss")
-
     // The first digital cameras with EXIF came later than this.
-    private val EARLIEST_MILLIS = Instant.parse("1990-01-01T00:00:00Z").toEpochMilli()
+    private val EARLIEST_MILLIS = Instant.parse("1990-01-01T00:00:00Z").toEpochMilliseconds()
   }
 }

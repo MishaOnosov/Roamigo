@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.ui.trip.creation.needsYear
 import com.swent.roamigo.ui.trip.creation.tripDay
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Test tags of [DateBoxes]. */
 internal object DateBoxesTestTags {

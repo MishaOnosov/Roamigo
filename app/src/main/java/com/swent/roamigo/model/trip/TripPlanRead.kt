@@ -1,7 +1,7 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.model.trip
 
-import java.time.Instant
+import kotlin.time.Instant
 
 /**
  * Results of refreshing one trip and its itinerary together.

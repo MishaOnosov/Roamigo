@@ -52,10 +52,10 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.waitFor
 import java.io.File
-import java.time.Instant
-import java.time.temporal.ChronoUnit
 import java.util.UUID
 import kotlin.random.Random
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
@@ -69,6 +69,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.plus
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -120,14 +121,14 @@ class PhotoSharingEndToEndTest {
       traveller = EmulatorMember.signIn(composeRule.activity, "traveller", "Alex")
       teammate = EmulatorMember.signIn(composeRule.activity, "teammate", "Maya")
       outsider = EmulatorMember.signIn(composeRule.activity, "outsider", "Eve")
-      val start = Instant.now().plus(1, ChronoUnit.DAYS)
+      val start = Clock.System.now().plus(1.days)
       traveller.trips.createTrip(
           tripId,
           TripDraft(
               name = "Lausanne weekend",
               destinations = listOf(TripLocation(46.5197, 6.6323, "Lausanne", "CH")),
               startDate = start,
-              endDate = start.plus(3, ChronoUnit.DAYS),
+              endDate = start.plus(3.days),
               flexibleDates = false,
               travelMode = TravelMode.GROUP,
               travelerCount = 3,

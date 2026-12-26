@@ -2,7 +2,10 @@
 // Destination-date handling updated with assistance from OpenAI Codex.
 package com.swent.roamigo.model.weather
 
-import java.time.LocalDate
+import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
+import kotlinx.datetime.LocalDate
 
 /**
  * How far ahead a forecast can be trusted. Beyond about two weeks it is little better than the

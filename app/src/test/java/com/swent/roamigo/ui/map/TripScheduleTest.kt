@@ -1,12 +1,13 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.map
 
-import java.time.LocalDate
+import com.swent.roamigo.model.time.plusDays
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class TripScheduleTest {
-  private val today = LocalDate.of(2026, 10, 9)
+  private val today = LocalDate(2026, 10, 9)
 
   private fun schedule(startOffset: Long, endOffset: Long) =
       tripScheduleOf(today.plusDays(startOffset), today.plusDays(endOffset), today)

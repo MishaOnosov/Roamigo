@@ -11,6 +11,7 @@ import com.swent.roamigo.model.authentication.FakeAuthRepository
 import com.swent.roamigo.model.friends.FakeFriendRepository
 import com.swent.roamigo.model.friends.Friendship
 import com.swent.roamigo.model.friends.otherUserId
+import com.swent.roamigo.model.time.EPOCH
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.MAX_GROUP_TRAVELER_COUNT
 import com.swent.roamigo.model.trip.TravelMode
@@ -25,7 +26,7 @@ import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.model.users.FakeUserRepository
 import com.swent.roamigo.model.users.User
 import com.swent.roamigo.model.users.UserRepository
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -172,7 +173,8 @@ class InviteFriendsViewModelTest {
         befriend("unknown", "blank")
         trip = trip.copy(memberIds = listOf("alice", "blank"))
         val key = DirectInvitationKey("invitation", "generation")
-        fake.sentInvitations += OutgoingTripInvitation(key, "trip", "unknown", Instant.MAX)
+        fake.sentInvitations +=
+            OutgoingTripInvitation(key, "trip", "unknown", Instant.DISTANT_FUTURE)
         val vm = model()
         runCurrent()
         assertEquals(ProfileAvailability.COMPLETE, vm.uiState.value.profileAvailability)
@@ -215,7 +217,7 @@ class InviteFriendsViewModelTest {
                 DirectInvitationKey("old", "r1"),
                 "trip",
                 "carol",
-                Instant.MAX,
+                Instant.DISTANT_FUTURE,
             )
 
         val vm = model()
@@ -450,7 +452,7 @@ class InviteFriendsViewModelTest {
 
         val key = DirectInvitationKey("invitation", "generation")
 
-        fake.sentInvitations += OutgoingTripInvitation(key, "trip", "bob", Instant.MAX)
+        fake.sentInvitations += OutgoingTripInvitation(key, "trip", "bob", Instant.DISTANT_FUTURE)
 
         val vm = model()
         runCurrent()
@@ -504,7 +506,7 @@ class InviteFriendsViewModelTest {
 
         val key = DirectInvitationKey("invitation", "generation")
 
-        fake.sentInvitations += OutgoingTripInvitation(key, "trip", "bob", Instant.MAX)
+        fake.sentInvitations += OutgoingTripInvitation(key, "trip", "bob", Instant.DISTANT_FUTURE)
 
         val vm = model()
         runCurrent()
@@ -566,7 +568,7 @@ class InviteFriendsViewModelTest {
 
         val key = DirectInvitationKey("invitation", "generation")
 
-        fake.sentInvitations += OutgoingTripInvitation(key, "trip", "bob", Instant.MAX)
+        fake.sentInvitations += OutgoingTripInvitation(key, "trip", "bob", Instant.DISTANT_FUTURE)
 
         val service =
             object : TripInvitationService by fake {

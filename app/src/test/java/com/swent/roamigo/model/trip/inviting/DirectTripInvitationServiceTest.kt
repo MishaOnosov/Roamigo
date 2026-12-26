@@ -4,7 +4,7 @@ package com.swent.roamigo.model.trip.inviting
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.functions.FirebaseFunctionsException
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,7 +33,7 @@ class DirectTripInvitationServiceTest {
   private val thirdId = "c".repeat(64)
 
   private val expiryMillis = 1_900_000_000_000L
-  private val expiry = Instant.ofEpochMilli(expiryMillis)
+  private val expiry = Instant.fromEpochMilliseconds(expiryMillis)
 
   private val calls = mutableListOf<Pair<String, Map<String, String>>>()
 

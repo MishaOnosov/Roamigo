@@ -30,9 +30,11 @@ import com.swent.roamigo.model.trip.toTripReadResult
 import com.swent.roamigo.model.trip.validDocumentId
 import com.swent.roamigo.model.trip.voting.toNewFirestoreData as toNewVoteFirestoreData
 import com.swent.roamigo.model.trip.voting.toVote
-import java.time.Duration
-import java.time.Instant
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +53,7 @@ import kotlinx.coroutines.withContext
  * How long the marker of an applied edit is kept, so that any realistic replay of the edit, even
  * after weeks offline, still finds it. The rules accept one day of device clock error around it.
  */
-internal val ACTIVITY_CHANGE_RETENTION: Duration = Duration.ofDays(30)
+internal val ACTIVITY_CHANGE_RETENTION: Duration = 30.days
 
 /**
  * Firestore activity, snapshot, and suggestion repository, following `docs/data-model.md`.
@@ -66,7 +68,7 @@ class ActivityRepositoryFirestore(
     private val db: FirebaseFirestore,
     private val queryCache: TripQueryCache? = null,
     private val observationDispatcher: CoroutineDispatcher = Dispatchers.Default,
-    private val clock: () -> Instant = Instant::now,
+    private val clock: () -> Instant = Clock.System::now,
     private val currentUserId: () -> String?,
 ) : ActivityRepository, SuggestionVoteRepository {
 

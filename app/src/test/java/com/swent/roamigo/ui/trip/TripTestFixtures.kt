@@ -2,11 +2,12 @@
 package com.swent.roamigo.ui.trip
 
 import com.google.firebase.Timestamp
+import com.swent.roamigo.model.time.EPOCH
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripStatus
-import java.time.Instant
 import java.util.Date
+import kotlin.time.Instant
 
 /**
  * A trip owned by "me" that starts at 23:30 UTC on 10 December 2026 (already the 11th in Zurich)
@@ -21,13 +22,13 @@ internal fun sharedStateTrip(
         name = "Lisbon",
         description = null,
         destinations = emptyList(),
-        startDate = Timestamp(Date.from(Instant.parse("2026-12-10T23:30:00Z"))),
-        endDate = Timestamp(Date.from(end)),
+        startDate = Timestamp(Date(Instant.parse("2026-12-10T23:30:00Z").toEpochMilliseconds())),
+        endDate = Timestamp(Date(end.toEpochMilliseconds())),
         flexibleDates = false,
         travelMode = TravelMode.GROUP,
         travelerCount = memberIds.size,
         ownerId = "me",
         memberIds = memberIds,
         status = TripStatus.ACTIVE,
-        createdAt = Timestamp(Instant.EPOCH.epochSecond, 0),
+        createdAt = Timestamp(Instant.EPOCH.epochSeconds, 0),
     )

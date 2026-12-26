@@ -7,9 +7,10 @@ import com.swent.roamigo.model.destination.DestinationKind
 import com.swent.roamigo.model.trip.MAX_DESTINATIONS
 import com.swent.roamigo.model.trip.MAX_TRIP_NAME_LENGTH
 import com.swent.roamigo.model.validCountryCodeOrNull
-import java.time.LocalDate
-import java.time.YearMonth
 import java.util.Locale
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.yearMonth
 
 /** What the form that edits a trip shows. */
 internal sealed interface EditTripUiState {
@@ -74,7 +75,7 @@ internal data class EditTripForm(
     val edited: EditTripDetails = stored,
     val startLocked: Boolean = false,
     val pickingEnd: Boolean = false,
-    val visibleMonth: YearMonth = YearMonth.from(stored.startDate),
+    val visibleMonth: YearMonth = stored.startDate.yearMonth,
     val plannedDays: List<LocalDate>? = emptyList(),
     val isSaving: Boolean = false,
     val failure: EditTripFailure? = null,

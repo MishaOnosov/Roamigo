@@ -35,7 +35,7 @@ import com.swent.roamigo.ui.trip.creation.components.DestinationSearchBar
 import com.swent.roamigo.ui.trip.creation.components.SelectedDestinations
 import com.swent.roamigo.ui.trip.creation.components.destinationCards
 import com.swent.roamigo.ui.trip.creation.fullWidthItem
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 // The only file that depends on the components of trip creation, which are used as they are.
 

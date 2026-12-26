@@ -1,9 +1,10 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.users
 
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
+import com.swent.roamigo.model.time.ZonedClock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 /**
  * Remembers the profiles [getUsers] fetched, so a screen that is opened again, or reloaded after
@@ -21,7 +22,7 @@ import java.time.Instant
  */
 class CachingUserRepository(
     private val delegate: UserRepository,
-    private val clock: Clock = Clock.systemUTC(),
+    private val clock: ZonedClock = ZonedClock.systemUTC(),
     private val ttl: Duration = DEFAULT_TTL,
     private val maxEntries: Int = DEFAULT_MAX_ENTRIES,
 ) : UserRepository by delegate {
@@ -42,15 +43,14 @@ class CachingUserRepository(
   override suspend fun getUsers(userIds: Set<String>): List<User> {
     repeat(MAX_ATTEMPTS) {
       val account = delegate.getCurrentUser().uid
-      val now = clock.instant()
+      val now = clock.now()
       val cached = mutableListOf<User>()
       val missing = mutableSetOf<String>()
       synchronized(lock) {
         entries.values.removeAll { it.account != account }
         for (id in userIds) {
           val entry = entries[id]
-          if (entry != null && Duration.between(entry.storedAt, now) < ttl) cached += entry.user
-          else missing += id
+          if (entry != null && (now - entry.storedAt) < ttl) cached += entry.user else missing += id
         }
       }
       if (missing.isEmpty()) return cached
@@ -67,7 +67,7 @@ class CachingUserRepository(
   }
 
   companion object {
-    val DEFAULT_TTL: Duration = Duration.ofMinutes(10)
+    val DEFAULT_TTL: Duration = 10.minutes
     const val DEFAULT_MAX_ENTRIES = 1_000
     private const val MAX_ATTEMPTS = 3
   }

@@ -30,6 +30,9 @@ import com.swent.roamigo.model.location.FakeLocationRepository
 import com.swent.roamigo.model.place.FakePlaceRepository
 import com.swent.roamigo.model.place.PlaceCandidate
 import com.swent.roamigo.model.place.PlaceProximity
+import com.swent.roamigo.model.time.DateFormatter
+import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripRepository
@@ -47,16 +50,17 @@ import com.swent.roamigo.ui.trip.activity.pickNoon
 import com.swent.roamigo.ui.trip.activity.pickPlace
 import com.swent.roamigo.ui.trip.activity.waitForTag
 import com.swent.roamigo.ui.trip.addplaces.AddPlacesTestTags
-import java.time.Duration
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -224,7 +228,7 @@ class ActivityFormNavigationTest {
 
   @Test
   fun addingFromAnEmptyDayOfThePlanStartsTheFormOnThatDay() {
-    val tomorrow = LocalDate.now().plusDays(1)
+    val tomorrow = currentDay().plusDays(1)
     openTrip()
     // Just after midnight the trip began yesterday, which leaves tomorrow below the fold.
     composeRule
@@ -242,7 +246,7 @@ class ActivityFormNavigationTest {
         .assert(
             SemanticsMatcher.expectValue(
                 SemanticsProperties.StateDescription,
-                tomorrow.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)),
+                DateFormatter.ofPattern("EEE, MMM d", Locale.US).format(tomorrow),
             )
         )
   }
@@ -305,7 +309,7 @@ class ActivityFormNavigationTest {
     composeRule.runOnIdle {
       auth.signOut()
       navController.navigate(
-          Route.newActivity(tripId, ActivityFormTrip(tripName, LocalDate.now(), LocalDate.now()))
+          Route.newActivity(tripId, ActivityFormTrip(tripName, currentDay(), currentDay()))
       )
     }
 
@@ -362,7 +366,7 @@ class ActivityFormNavigationTest {
           Route.editActivity(
               tripId,
               "removed",
-              ActivityFormTrip(tripName, LocalDate.now(), LocalDate.now()),
+              ActivityFormTrip(tripName, currentDay(), currentDay()),
           )
       )
     }
@@ -395,7 +399,7 @@ class ActivityFormNavigationTest {
     composeRule.waitForTag(C.Tag.itineraryActivity(lunch.uid))
     composeRule.onNodeWithText("Removed “Lunch”").assertDoesNotExist()
     // Run past the Undo window, so a timer that Undo failed to cancel would remove it now.
-    ShadowLooper.idleMainLooper(UNDO_WINDOW_ELAPSED.toMillis(), TimeUnit.MILLISECONDS)
+    ShadowLooper.idleMainLooper(UNDO_WINDOW_ELAPSED.inWholeMilliseconds, TimeUnit.MILLISECONDS)
     composeRule.runOnIdle {
       assertEquals(listOf(lunch), runBlocking { activities.observeActivities(tripId).first() })
     }
@@ -403,11 +407,11 @@ class ActivityFormNavigationTest {
 
   private companion object {
     // Longer than any accessibility-adjusted Undo window.
-    val UNDO_WINDOW_ELAPSED: Duration = Duration.ofMinutes(1)
+    val UNDO_WINDOW_ELAPSED: Duration = 1.minutes
   }
 
   private fun addLunchToday() = runBlocking {
-    val noon = LocalDate.now().atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant()
+    val noon = currentDay().atTime(12, 0).toInstant(TimeZone.currentSystemDefault())
     activities.createActivity(
         tripId,
         "lunch",

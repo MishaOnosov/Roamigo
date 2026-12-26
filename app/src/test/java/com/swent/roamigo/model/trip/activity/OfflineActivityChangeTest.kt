@@ -9,6 +9,8 @@ import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.sync.SentWorkLog
 import com.swent.roamigo.model.sync.sentEdits
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.FakeTripRepository
@@ -18,10 +20,7 @@ import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripReadResult
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.TripStatus
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +34,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -61,7 +61,7 @@ class OfflineActivityChangeTest {
           null,
       )
   private val clock = MutableClock(Instant.parse("2026-12-08T14:30:00Z"))
-  private val timestamp = Timestamp(clock.instant().epochSecond, 0)
+  private val timestamp = Timestamp(clock.now().epochSeconds, 0)
   private val trip =
       Trip(
           "trip",
@@ -156,7 +156,7 @@ class OfflineActivityChangeTest {
   @Test
   fun heldRemovalIsHiddenAndUndoBeforeItsDeadlineRestoresItAfterReopening() = runBlocking {
     seed("museum")
-    val deadline = clock.instant().plusSeconds(5)
+    val deadline = clock.now().plusSeconds(5)
     withQueue { queue ->
       repository(queue).holdRemoval("trip", "museum", "Museum", deadline)
       assertTrue(repository(queue).observeActivities("trip").first().isEmpty())
@@ -187,8 +187,8 @@ class OfflineActivityChangeTest {
     seed("museum")
     withQueue { queue ->
       val repository = repository(queue)
-      repository.holdRemoval("trip", "museum", "Museum", clock.instant().plusSeconds(5))
-      clock.now = clock.instant().plusSeconds(5)
+      repository.holdRemoval("trip", "museum", "Museum", clock.now().plusSeconds(5))
+      clock.now = clock.now().plusSeconds(5)
 
       assertFalse(repository.undoRemoval("trip", "museum"))
       online.value = true
@@ -207,7 +207,7 @@ class OfflineActivityChangeTest {
     withQueue { queue ->
       val repository = repository(queue)
       online.value = true
-      repository.holdRemoval("trip", "museum", "Museum", clock.instant())
+      repository.holdRemoval("trip", "museum", "Museum", clock.now())
       repository.deleteActivity("trip", "museum")
 
       assertEquals(listOf("delete:museum"), attempts)
@@ -222,7 +222,7 @@ class OfflineActivityChangeTest {
     withQueue { queue ->
       val repository = repository(queue)
       online.value = true
-      repository.holdRemoval("trip", "museum", "Museum", clock.instant())
+      repository.holdRemoval("trip", "museum", "Museum", clock.now())
       // The server commits the removal, then the account changes before the result is returned.
       failure = {
         user = "second"
@@ -251,8 +251,8 @@ class OfflineActivityChangeTest {
           else -> null
         }
       }
-      repository.holdRemoval("trip", "museum", "Museum", clock.instant())
-      repository.holdRemoval("trip", "park", "Park", clock.instant())
+      repository.holdRemoval("trip", "museum", "Museum", clock.now())
+      repository.holdRemoval("trip", "park", "Park", clock.now())
       schedules.clear()
 
       repository.deleteActivity("trip", "museum")
@@ -275,7 +275,7 @@ class OfflineActivityChangeTest {
       val repository = repository(queue)
       online.value = true
       serverRead = { TripReadResult.ServerConfirmed(it) }
-      val deadline = clock.instant().plusSeconds(5)
+      val deadline = clock.now().plusSeconds(5)
 
       repository.holdRemoval("trip", "museum", "Museum", deadline)
 
@@ -298,7 +298,7 @@ class OfflineActivityChangeTest {
     seed("museum")
     withQueue { queue ->
       val repository = repository(queue)
-      val deadline = clock.instant().plusSeconds(5)
+      val deadline = clock.now().plusSeconds(5)
       repository.holdRemoval("trip", "museum", "Museum", deadline)
       repository.holdRemoval("trip", "museum", "Museum", deadline.plusSeconds(60))
 
@@ -315,8 +315,8 @@ class OfflineActivityChangeTest {
     seed("museum")
     withQueue { queue ->
       val repository = repository(queue)
-      repository.holdRemoval("trip", "museum", "Museum", clock.instant().plusSeconds(5))
-      clock.now = clock.instant().plusSeconds(5)
+      repository.holdRemoval("trip", "museum", "Museum", clock.now().plusSeconds(5))
+      clock.now = clock.now().plusSeconds(5)
       // Offline after the deadline, the removal still waits for the connection.
       repository.deleteActivity("trip", "museum")
       assertTrue(attempts.isEmpty())
@@ -355,7 +355,7 @@ class OfflineActivityChangeTest {
     withQueue { queue ->
       val repository = repository(queue)
       repository.updateActivity("trip", "park", renamed(), draft)
-      val deadline = clock.instant().plusSeconds(5)
+      val deadline = clock.now().plusSeconds(5)
       repository.holdRemoval("trip", "museum", "Museum", deadline)
       // The sync already read the removal when the user undoes it, just before its deadline.
       failure = {
@@ -381,7 +381,7 @@ class OfflineActivityChangeTest {
     withQueue { queue ->
       val repository = repository(queue)
       repository.updateActivity("trip", "museum", renamed(), draft)
-      repository.holdRemoval("trip", "museum", "Renamed", clock.instant())
+      repository.holdRemoval("trip", "museum", "Renamed", clock.now())
 
       online.value = true
       repository.deleteActivity("trip", "museum")
@@ -404,9 +404,9 @@ class OfflineActivityChangeTest {
     withQueue { queue ->
       val repository = repository(queue)
       for (id in listOf("museum", "park", "zoo")) {
-        repository.holdRemoval("trip", id, "Museum", clock.instant().plusSeconds(5))
+        repository.holdRemoval("trip", id, "Museum", clock.now().plusSeconds(5))
       }
-      clock.now = clock.instant().plusSeconds(5)
+      clock.now = clock.now().plusSeconds(5)
       // Another member removed the museum, and the park is no longer removable by this member.
       upstream.deleteActivity("trip", "museum")
       failure = {
@@ -443,8 +443,8 @@ class OfflineActivityChangeTest {
       online.value = true
       upstream.deleteActivity("trip", "museum")
       upstream.deleteActivity("trip", "park")
-      repository.holdRemoval("trip", "museum", "Museum", clock.instant())
-      repository.holdRemoval("trip", "park", "Park", clock.instant())
+      repository.holdRemoval("trip", "museum", "Museum", clock.now())
+      repository.holdRemoval("trip", "park", "Park", clock.now())
 
       repository.deleteActivity("trip", "museum")
       failure = { if (it == "delete:park") ActivityChangeException.NotFound() else null }
@@ -499,7 +499,7 @@ class OfflineActivityChangeTest {
     upstream.createActivity("other", "elsewhere", draft)
     withQueue { queue ->
       val repository = repository(queue)
-      val deadline = clock.instant().plusSeconds(5)
+      val deadline = clock.now().plusSeconds(5)
       repository.holdRemoval("trip", "museum", "Museum", deadline)
       repository.holdRemoval("other", "elsewhere", "Museum", deadline)
 
@@ -535,14 +535,14 @@ class OfflineActivityChangeTest {
     withQueue { queue ->
       val repository = repository(queue)
       repository.updateActivity("trip", "museum", renamed(), draft)
-      repository.holdRemoval("trip", "museum", "Renamed", clock.instant().plusSeconds(5))
+      repository.holdRemoval("trip", "museum", "Renamed", clock.now().plusSeconds(5))
 
       // Undo forgets the removal only: the earlier edit still waits to be sent.
       assertTrue(repository.undoRemoval("trip", "museum"))
       assertEquals("Renamed", repository.observeActivities("trip").first().single().name)
       assertEquals(1, repository.observeSyncState("trip").first().pendingCount)
 
-      repository.holdRemoval("trip", "museum", "Renamed", clock.instant())
+      repository.holdRemoval("trip", "museum", "Renamed", clock.now())
       online.value = true
       assertFalse(sync(queue).replay("owner"))
       assertEquals(listOf("edit:museum", "delete:museum"), attempts)
@@ -562,7 +562,7 @@ class OfflineActivityChangeTest {
       val sent = SentWorkLog()
       repository.createActivity("trip", "cafe", draft.copy(name = "Cafe"))
       repository.updateActivity("trip", "museum", renamed(), draft, "museum-edit")
-      repository.holdRemoval("trip", "park", "Park", clock.instant())
+      repository.holdRemoval("trip", "park", "Park", clock.now())
       failure = {
         when (it) {
           "edit:museum" -> ActivityChangeException.Network()
@@ -592,8 +592,8 @@ class OfflineActivityChangeTest {
     withQueue { queue ->
       val repository = repository(queue)
       repository.createActivity("trip", "cafe", draft.copy(name = "Cafe"))
-      repository.holdRemoval("trip", "museum", "Museum", clock.instant())
-      repository.holdRemoval("trip", "park", "Park", clock.instant())
+      repository.holdRemoval("trip", "museum", "Museum", clock.now())
+      repository.holdRemoval("trip", "park", "Park", clock.now())
       failure = {
         when (it) {
           "create:cafe" -> ActivityCreationException.Validation(emptyList())
@@ -620,7 +620,7 @@ class OfflineActivityChangeTest {
       val refused = queue.enqueueChange(key, "refused", ActivityChange.Edit(renamed(), draft))
       queue.setChangeStatus(refused, ActivityCreationStatus.DraftRejected)
       val successful =
-          queue.enqueueChange(key, "removed", ActivityChange.Removal("Museum", clock.instant()))
+          queue.enqueueChange(key, "removed", ActivityChange.Removal("Museum", clock.now()))
       queue.setChangeStatus(successful, ActivityCreationStatus.Confirmed)
       queue.markServerObserved("owner", listOf(successful)) { true }
 
@@ -642,7 +642,7 @@ class OfflineActivityChangeTest {
       runBlocking {
         withQueue { queue ->
           val key = QueuedActivityKey("owner", "trip", "museum")
-          queue.enqueue(QueuedActivityCreation(key, draft, clock.instant()))
+          queue.enqueue(QueuedActivityCreation(key, draft, clock.now()))
           queue.setStatus(key, ActivityCreationStatus.Conflict)
           val edit = ActivityChange.Edit(renamed(), draft)
           val older = queue.enqueueChange(key, "older-refusal", edit)
@@ -781,7 +781,7 @@ class OfflineActivityChangeTest {
       repository.createActivity("trip", "cafe", draft.copy(name = "Cafe"))
       repository.updateActivity("trip", "museum", renamed(), draft, "museum-edit")
       repository.updateActivity("trip", "zoo", renamed(), draft)
-      repository.holdRemoval("trip", "park", "Park", clock.instant())
+      repository.holdRemoval("trip", "park", "Park", clock.now())
       val parkRemoval = queue.observeChanges("owner").first().single { it.key.activityId == "park" }
       queue.enqueueChange(
           QueuedActivityKey("owner", "other-trip", "tower"),
@@ -900,7 +900,7 @@ class OfflineActivityChangeTest {
     withQueue { queue ->
       val repository = repository(queue)
       repository.createActivity("trip", "park", draft.copy(name = "Park"))
-      repository.holdRemoval("trip", "park", "Park", clock.instant())
+      repository.holdRemoval("trip", "park", "Park", clock.now())
 
       online.value = true
       repository.deleteActivity("trip", "park")
@@ -920,7 +920,7 @@ class OfflineActivityChangeTest {
     withQueue { queue ->
       val repository = repository(queue)
       online.value = true
-      val deadline = clock.instant()
+      val deadline = clock.now()
       repository.holdRemoval("trip", "museum", "Museum", deadline)
       failure = { ActivityChangeException.NotAuthenticated() }
 
@@ -963,7 +963,7 @@ class OfflineActivityChangeTest {
       val repository = repository(queue)
       tripRead = TripReadResult.ServerConfirmed(trip.copy(memberIds = listOf("second")))
       val denied = runCatching {
-        repository.holdRemoval("trip", "museum", "Museum", clock.instant().plusSeconds(5))
+        repository.holdRemoval("trip", "museum", "Museum", clock.now().plusSeconds(5))
       }
       tripRead = TripReadResult.UnavailableOffline
       val uncached = runCatching { repository.deleteActivity("trip", "museum") }
@@ -983,7 +983,7 @@ class OfflineActivityChangeTest {
       repository.createActivity("trip", "park", draft.copy(name = "Park"))
       repository.updateActivity("trip", "park", renamed(), draft.copy(name = "Park"))
       repository.updateActivity("trip", "museum", draft.copy(description = "Moved"), draft)
-      repository.holdRemoval("trip", "park", "Renamed", clock.instant())
+      repository.holdRemoval("trip", "park", "Renamed", clock.now())
       repository.deleteActivity("trip", "park")
       assertEquals(listOf("museum"), repository.observeActivities("trip").first().map { it.uid })
 
@@ -1076,7 +1076,7 @@ class OfflineActivityChangeTest {
     withQueue { queue ->
       val repository = repository(queue)
       repository.updateActivity("trip", "museum", renamed(), draft)
-      repository.holdRemoval("trip", "museum", "Museum", clock.instant().plusSeconds(5))
+      repository.holdRemoval("trip", "museum", "Museum", clock.now().plusSeconds(5))
 
       user = "second"
       assertTrue(repository.observeHeldRemovals().first().isEmpty())
@@ -1095,7 +1095,7 @@ class OfflineActivityChangeTest {
       failure = { ActivityChangeException.Network() }
       assertTrue(sync(queue).replay("owner"))
       failure = { null }
-      clock.now = clock.instant().plusSeconds(5)
+      clock.now = clock.now().plusSeconds(5)
       assertFalse(sync(queue).replay("owner"))
       assertEquals(listOf("edit:museum", "edit:museum", "delete:museum"), attempts)
       assertTrue(storedActivities().isEmpty())
@@ -1593,7 +1593,7 @@ class OfflineActivityChangeTest {
     liveRead = server
     withQueue { queue ->
       val repository = repository(queue)
-      repository.holdRemoval("trip", "museum", "Museum", clock.instant())
+      repository.holdRemoval("trip", "museum", "Museum", clock.now())
       val shown = MutableStateFlow<List<Activity>?>(null)
       val collector = launch { repository.observeActivities("trip").collect { shown.value = it } }
       try {
@@ -1735,7 +1735,7 @@ class OfflineActivityChangeTest {
       repository.updateActivity("trip", "zoo", renamed(), draft, "zoo-edit")
       repository.createActivity("trip", "park", draft.copy(name = "Park"))
       repository.updateActivity("trip", "museum", renamed(), draft, "museum-edit")
-      clock.now = clock.instant().plusSeconds(1)
+      clock.now = clock.now().plusSeconds(1)
       repository.createActivity("trip", "garden", draft.copy(name = "Garden"))
 
       online.value = true
@@ -1863,11 +1863,9 @@ class OfflineActivityChangeTest {
         TripReadResult.SignedOut -> TripReadResult.SignedOut
       }
 
-  private class MutableClock(var now: Instant) : Clock() {
-    override fun getZone(): ZoneId = ZoneOffset.UTC
+  private class MutableClock(var now: Instant) : ZonedClock {
+    override val zone = TimeZone.UTC
 
-    override fun withZone(zone: ZoneId): Clock = this
-
-    override fun instant(): Instant = now
+    override fun now(): Instant = now
   }
 }

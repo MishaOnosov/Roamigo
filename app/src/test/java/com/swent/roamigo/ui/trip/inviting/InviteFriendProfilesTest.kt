@@ -6,7 +6,7 @@ import com.swent.roamigo.model.trip.inviting.OutgoingTripInvitation
 import com.swent.roamigo.model.users.FakeUserRepository
 import com.swent.roamigo.model.users.User
 import com.swent.roamigo.model.users.UserRepository
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -24,7 +24,7 @@ class InviteFriendProfilesTest {
             setOf("missing", "blank", "member", "pending", "eligible"),
             setOf("member"),
             listOf("member", "pending").associateWith {
-              OutgoingTripInvitation(key, "trip", it, Instant.MAX)
+              OutgoingTripInvitation(key, "trip", it, Instant.DISTANT_FUTURE)
             },
             listOf(
                     User("blank", " ", ""),

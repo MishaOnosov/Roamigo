@@ -4,6 +4,7 @@ package com.swent.roamigo.ui.trip.voting
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.Timestamp
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.voting.BallotSnapshot
 import com.swent.roamigo.model.trip.voting.Vote
 import com.swent.roamigo.model.trip.voting.VoteBallot
@@ -13,7 +14,6 @@ import com.swent.roamigo.model.trip.voting.VoteSnapshotSource
 import com.swent.roamigo.model.trip.voting.VoteStatus
 import com.swent.roamigo.model.trip.voting.calculateVoteResult
 import com.swent.roamigo.model.trip.voting.confirmedResult
-import java.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -43,7 +43,7 @@ class VoteViewModel(
     private val tripId: String,
     private val voteId: String,
     private val userId: String,
-    private val clock: Clock = Clock.systemUTC(),
+    private val clock: ZonedClock = ZonedClock.systemUTC(),
     private val observeParticipation: Boolean = false,
     private val canWrite: () -> Boolean = { true },
 ) : ViewModel() {
@@ -293,8 +293,9 @@ class VoteViewModel(
           return@launch
         }
         require(currentVote.options.any { it.uid == optionId })
-        val now = clock.instant()
-        val ballot = VoteBallot(userId, optionId, Timestamp(now.epochSecond, now.nano))
+        val now = clock.now()
+        val ballot =
+            VoteBallot(userId, optionId, Timestamp(now.epochSeconds, now.nanosecondsOfSecond))
         if (!canWrite()) {
           updateReady { it.copy(submissionState = VoteSubmissionState.Failed) }
           return@launch

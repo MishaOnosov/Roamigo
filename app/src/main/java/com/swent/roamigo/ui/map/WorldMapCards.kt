@@ -44,13 +44,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.DestinationPhoto
+import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.PhotoCreditsDialog
 import com.swent.roamigo.ui.components.markNotImplemented
 import com.swent.roamigo.ui.theme.Spacing
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
+import kotlin.time.Duration.Companion.days
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 
 /**
  * One card per trip. Choosing a card shows that trip on the map.
@@ -254,7 +255,7 @@ internal fun tripDates(marker: TripMarkerUiState, today: LocalDate): String? {
   val end = marker.endDate ?: return null
   val locale = LocalConfiguration.current.locales[0]
   val pattern = if (start.year == today.year && end.year == today.year) "d MMM" else "d MMM yyyy"
-  val formatter = DateTimeFormatter.ofPattern(pattern, locale)
+  val formatter = DateFormatter.ofPattern(pattern, locale)
   return if (start == end) formatter.format(start)
   else stringResource(R.string.world_map_date_range, formatter.format(start), formatter.format(end))
 }
@@ -262,7 +263,7 @@ internal fun tripDates(marker: TripMarkerUiState, today: LocalDate): String? {
 @Composable
 private fun tripDatesAndLength(marker: TripMarkerUiState, today: LocalDate): String? {
   val dates = tripDates(marker, today) ?: return null
-  val days = ChronoUnit.DAYS.between(marker.startDate, marker.endDate).toInt() + 1
+  val days = checkNotNull(marker.startDate).daysUntil(checkNotNull(marker.endDate)) + 1
   if (days < 1) return dates
   return stringResource(
       R.string.world_map_pair,

@@ -17,6 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.place.FakePlacePhotoRepository
 import com.swent.roamigo.model.place.PlacePhotoRepository
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.trip.activity.ActivityChangeException
 import com.swent.roamigo.model.trip.activity.ActivityChangeKind
 import com.swent.roamigo.model.trip.activity.ActivityDraft
@@ -34,12 +35,14 @@ import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.TripActivityState
 import java.io.IOException
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -53,7 +56,7 @@ class ItineraryRouteTest {
   // The trip header loads separately from the activities, so the plan can render before its dates.
   @Test
   fun thePlanOffersEveryTripDayOnceTheTripDatesArrive() {
-    val start = LocalDate.of(2030, 7, 10)
+    val start = LocalDate(2030, 7, 10)
     val end = start.plusDays(2)
     var dates by mutableStateOf<Pair<LocalDate, LocalDate>?>(null)
     composeRule.setContent {
@@ -83,7 +86,7 @@ class ItineraryRouteTest {
 
   @Test
   fun offlinePlanShowsRetryAndDisplaysAnEmptyPlanOnlyAfterRecovery() {
-    val start = LocalDate.of(2030, 7, 10)
+    val start = LocalDate(2030, 7, 10)
     val votes = InMemoryVoteRepository()
     var tripRetries = 0
     var activityRetries = 0
@@ -159,14 +162,14 @@ class ItineraryRouteTest {
 
   @Test
   fun theRoutePassesEachRowsPlaceAndCoordinatesToThePhotoRepository() {
-    val start = LocalDate.of(2030, 7, 10)
+    val start = LocalDate(2030, 7, 10)
     val dinner =
         sampleActivity(
             id = "dinner",
             tripId = "trip-id",
             name = "Dinner",
             location = TripLocation(38.7, -9.1, "Time Out Market"),
-            startTime = start.atTime(19, 0).atZone(ZoneId.systemDefault()).toInstant(),
+            startTime = start.atTime(19, 0).toInstant(TimeZone.currentSystemDefault()),
             createdByUserId = "member",
         )
     val photos = FakePlacePhotoRepository()
@@ -186,7 +189,7 @@ class ItineraryRouteTest {
             id = "dinner",
             tripId = "trip-id",
             startTime =
-                LocalDate.of(2030, 7, 10).atTime(19, 0).atZone(ZoneId.systemDefault()).toInstant(),
+                LocalDate(2030, 7, 10).atTime(19, 0).toInstant(TimeZone.currentSystemDefault()),
             createdByUserId = "sam",
         )
     val waiting =
@@ -203,8 +206,8 @@ class ItineraryRouteTest {
             activityObservation =
                 rememberPlanObservation(remember { FakeActivityRepository(listOf(dinner)) }),
             voteRepository = InMemoryVoteRepository(),
-            tripStartDate = LocalDate.of(2030, 7, 10),
-            tripEndDate = LocalDate.of(2030, 7, 12),
+            tripStartDate = LocalDate(2030, 7, 10),
+            tripEndDate = LocalDate(2030, 7, 12),
             onAddActivity = {},
             onOpenVotes = {},
             activityRepository = waiting,
@@ -222,7 +225,7 @@ class ItineraryRouteTest {
 
   @Test
   fun aFailedRemovalShowsTheActivityAgainAndIsToldOnce() {
-    val start = LocalDate.of(2030, 7, 10)
+    val start = LocalDate(2030, 7, 10)
     val plan = FakeActivityRepository()
     val lunch = runBlocking {
       plan.createActivity(
@@ -232,7 +235,7 @@ class ItineraryRouteTest {
               "Lunch",
               null,
               TripLocation(38.7, -9.1, "Market"),
-              start.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant(),
+              start.atTime(12, 0).toInstant(TimeZone.currentSystemDefault()),
               null,
           ),
       )
@@ -299,7 +302,7 @@ class ItineraryRouteTest {
       activityRemovals: ActivityRemovalViewModel? = null,
       syncRepository: ActivityRepository? = null,
   ) {
-    val start = LocalDate.of(2030, 7, 10)
+    val start = LocalDate(2030, 7, 10)
     composeRule.setContent {
       RoamigoTheme {
         ItineraryRoute(

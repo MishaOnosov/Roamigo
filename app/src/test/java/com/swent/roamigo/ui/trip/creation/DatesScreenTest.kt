@@ -28,14 +28,19 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.R
 import com.swent.roamigo.model.destination.sampleDestination
+import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.model.time.minusMonths
+import com.swent.roamigo.model.time.plusMonths
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.DateBoxesTestTags
 import com.swent.roamigo.ui.trip.creation.components.DateSummary
 import com.swent.roamigo.ui.trip.creation.components.DateSummaryTestTags
 import com.swent.roamigo.ui.trip.creation.components.TripCalendarTestTags
-import java.time.LocalDate
-import java.time.YearMonth
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.onDay
+import kotlinx.datetime.yearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -46,7 +51,7 @@ import org.junit.runner.RunWith
 class DatesScreenTest {
   @get:Rule val composeRule = createComposeRule()
 
-  private val futureMonth = YearMonth.now().plusMonths(1)
+  private val futureMonth = currentDay().yearMonth.plusMonths(1)
 
   @Test
   fun validDraftShowsOnlyDateControlsAndEnablesSettingThem() {
@@ -78,8 +83,8 @@ class DatesScreenTest {
 
   @Test
   fun monthNavigationForwardsActionsAndRendersUpdatedMonthsAcrossYearBoundary() {
-    val currentMonth = YearMonth.now()
-    val december = YearMonth.of(currentMonth.year + 1, 12)
+    val currentMonth = currentDay().yearMonth
+    val december = YearMonth(currentMonth.year + 1, 12)
     val january = december.plusMonths(1)
     var state by mutableStateOf(validDraft().copy(visibleMonth = currentMonth))
     var previousRequests = 0
@@ -90,33 +95,33 @@ class DatesScreenTest {
         onNextMonth = { nextRequests++ },
     )
 
-    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(currentMonth.atDay(1))).assertExists()
+    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(currentMonth.onDay(1))).assertExists()
     composeRule.onNodeWithTag(TripCalendarTestTags.PREVIOUS_MONTH).assertIsNotEnabled()
     composeRule.onNodeWithTag(TripCalendarTestTags.NEXT_MONTH).performClick()
     composeRule.runOnIdle {
       assertEquals(1, nextRequests)
       state = state.copy(visibleMonth = december)
     }
-    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(december.atDay(1))).assertExists()
+    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(december.onDay(1))).assertExists()
     composeRule.onNodeWithTag(TripCalendarTestTags.NEXT_MONTH).performClick()
     composeRule.runOnIdle {
       assertEquals(2, nextRequests)
       state = state.copy(visibleMonth = january)
     }
-    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(january.atDay(1))).assertExists()
+    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(january.onDay(1))).assertExists()
     composeRule.onNodeWithTag(TripCalendarTestTags.PREVIOUS_MONTH).performClick()
     composeRule.runOnIdle {
       assertEquals(1, previousRequests)
       state = state.copy(visibleMonth = december)
     }
-    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(december.atDay(1))).assertExists()
-    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(january.atDay(1))).assertDoesNotExist()
+    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(december.onDay(1))).assertExists()
+    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(january.onDay(1))).assertDoesNotExist()
   }
 
   @Test
   fun selectedDatesAcrossMonthsShowDateRangeAndInclusiveDuration() {
-    val start = futureMonth.atEndOfMonth()
-    val end = futureMonth.plusMonths(1).atDay(2)
+    val start = futureMonth.lastDay
+    val end = futureMonth.plusMonths(1).onDay(2)
     val state = validDraft().copy(startDate = start, endDate = end)
     showScreen(state = { state })
 
@@ -140,7 +145,7 @@ class DatesScreenTest {
 
   @Test
   fun bothEndsStayOnScreenWhileAnotherMonthIsShown() {
-    val start = futureMonth.atDay(28)
+    val start = futureMonth.onDay(28)
     var state by
         mutableStateOf(
             validDraft().copy(startDate = start, endDate = start, isSelectingEndDate = true)
@@ -172,23 +177,23 @@ class DatesScreenTest {
   @Test
   fun dateSelectionsAreForwardedWhileRangeIsIncomplete() {
     val selectedDates = mutableListOf<LocalDate>()
-    val start = futureMonth.atDay(8)
+    val start = futureMonth.onDay(8)
     val state = validDraft().copy(startDate = start, endDate = start, isSelectingEndDate = true)
     showScreen(state = { state }, onSelectDate = selectedDates::add)
 
     composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(start)).performClick()
-    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(futureMonth.atDay(12))).performClick()
-    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(futureMonth.atDay(4))).performClick()
+    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(futureMonth.onDay(12))).performClick()
+    composeRule.onNodeWithTag(TripCalendarTestTags.dayFor(futureMonth.onDay(4))).performClick()
 
     composeRule.runOnIdle {
-      assertEquals(listOf(start, futureMonth.atDay(12), futureMonth.atDay(4)), selectedDates)
+      assertEquals(listOf(start, futureMonth.onDay(12), futureMonth.onDay(4)), selectedDates)
     }
     composeRule.onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).assertIsNotEnabled()
   }
 
   @Test
   fun pastCalendarDaysAreDisabledAndDoNotEmitSelection() {
-    val pastMonth = YearMonth.now().minusMonths(1)
+    val pastMonth = currentDay().yearMonth.minusMonths(1)
     val selectedDates = mutableListOf<LocalDate>()
     showScreen(
         state = { validDraft().copy(visibleMonth = pastMonth) },
@@ -196,7 +201,7 @@ class DatesScreenTest {
     )
 
     composeRule
-        .onNodeWithTag(TripCalendarTestTags.dayFor(pastMonth.atDay(1)))
+        .onNodeWithTag(TripCalendarTestTags.dayFor(pastMonth.onDay(1)))
         .assertIsNotEnabled()
         .performClick()
 
@@ -251,7 +256,7 @@ class DatesScreenTest {
     composeRule.onNodeWithTag(DatesScreenTestTags.CLEAR).performClick()
 
     composeRule.runOnIdle {
-      assertEquals(listOf(futureMonth.atDay(5) to futureMonth.atDay(11)), ranges)
+      assertEquals(listOf(futureMonth.onDay(5) to futureMonth.onDay(11)), ranges)
       assertEquals(1, cleared)
     }
   }
@@ -285,8 +290,8 @@ class DatesScreenTest {
       CreateTripUiState(
           selectedDestinations = listOf(sampleDestination("Lisbon")),
           visibleMonth = futureMonth,
-          startDate = futureMonth.atDay(5),
-          endDate = futureMonth.atDay(8),
+          startDate = futureMonth.onDay(5),
+          endDate = futureMonth.onDay(8),
       )
 
   private fun hasRole(role: Role) = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)

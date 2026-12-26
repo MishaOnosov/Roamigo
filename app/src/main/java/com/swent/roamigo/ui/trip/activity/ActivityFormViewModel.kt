@@ -8,10 +8,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.swent.roamigo.model.TripLocation
-import com.swent.roamigo.model.atZone
 import com.swent.roamigo.model.place.PlaceSearchAreaState
 import com.swent.roamigo.model.place.placeSearchAreaOf
 import com.swent.roamigo.model.toDomainInstant
+import com.swent.roamigo.model.toLocalDateTime
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.activity.ActivityChangeException
@@ -22,12 +22,9 @@ import com.swent.roamigo.model.trip.activity.MAX_ACTIVITY_NAME_LENGTH
 import com.swent.roamigo.model.trip.activity.toActivity
 import com.swent.roamigo.model.trip.activity.toDraft
 import com.swent.roamigo.model.trip.defaultActivityDay
-import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
 import java.util.UUID
+import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +32,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.todayIn
 
 /**
  * Holds one activity form in [mode]. Navigation is left to the caller through [consumeResult].
@@ -56,7 +59,7 @@ class ActivityFormViewModel(
     private val mode: ActivityFormMode,
     trip: ActivityFormTrip,
     private val savedState: SavedStateHandle,
-    private val zone: ZoneId = ZoneId.systemDefault(),
+    private val zone: TimeZone = TimeZone.currentSystemDefault(),
 ) : ViewModel() {
   private val editedActivity = (mode as? ActivityFormMode.Edit)?.activity
 
@@ -75,7 +78,7 @@ class ActivityFormViewModel(
                     defaultActivityDay(
                         trip.startDate,
                         trip.endDate,
-                        LocalDate.now(zone),
+                        Clock.System.todayIn(zone),
                         plannedDays = emptySet(),
                         tapped = mode.defaultDate,
                     )
@@ -301,7 +304,7 @@ class ActivityFormViewModel(
 
   // Read from the draft, so the shown end is the one that would be stored, across DST changes too.
   private fun ActivityFormFields.end(): LocalDateTime? =
-      draftAt(place ?: NO_PLACE, zone, editedActivity).endTime?.atZone(zone)?.toLocalDateTime()
+      draftAt(place ?: NO_PLACE, zone, editedActivity).endTime?.toLocalDateTime(zone)
 
   companion object {
     /** Builds the form's ViewModel; the place picker gets its own repository from the Route. */
@@ -310,7 +313,7 @@ class ActivityFormViewModel(
         tripRepository: TripRepository,
         mode: ActivityFormMode,
         trip: ActivityFormTrip,
-        zone: ZoneId = ZoneId.systemDefault(),
+        zone: TimeZone = TimeZone.currentSystemDefault(),
     ) = viewModelFactory {
       initializer {
         ActivityFormViewModel(
@@ -337,7 +340,7 @@ private fun SavedStateHandle.storeFields(fields: ActivityFormFields) {
   storeDraft(
       FormDraftFields(fields.name, fields.place, fields.date, fields.time, fields.description)
   )
-  this[KEY_DURATION] = fields.duration?.toString()
+  this[KEY_DURATION] = fields.duration?.toIsoString()
 }
 
 private fun SavedStateHandle.restoreFields(): ActivityFormFields? {
@@ -359,26 +362,22 @@ private fun SavedStateHandle.restoreFields(): ActivityFormFields? {
  * Without a time the draft has no start, which validation reports instead of assuming midnight. The
  * end is the start plus the chosen duration, so moving the start moves the end too.
  */
-internal fun ActivityFormFields.toDraft(zone: ZoneId, edited: Activity?): ActivityDraft? =
+internal fun ActivityFormFields.toDraft(zone: TimeZone, edited: Activity?): ActivityDraft? =
     place?.let {
       draftAt(it, zone, edited)
     }
 
 private fun ActivityFormFields.draftAt(
     location: TripLocation,
-    zone: ZoneId,
+    zone: TimeZone,
     edited: Activity?,
 ): ActivityDraft {
   val editedStart = edited?.startTime?.toDomainInstant()
-  val editedStartAt = editedStart?.atZone(zone)
+  val editedStartAt = editedStart?.toLocalDateTime(zone)
   // In a daylight-saving overlap the same local time exists twice, and rebuilding it would pick the
   // earlier one, so an unchanged start keeps its stored instant.
   val start =
-      if (
-          editedStartAt != null &&
-              date == editedStartAt.toLocalDate() &&
-              time == editedStartAt.toLocalTime()
-      ) {
+      if (editedStartAt != null && date == editedStartAt.date && time == editedStartAt.time) {
         editedStart
       } else {
         proposedStart(date, time, zone)
@@ -397,9 +396,7 @@ private fun ActivityFormFields.draftAt(
 private fun Activity.length(): Duration? {
   val start = startTime ?: return null
   val end = endTime ?: return null
-  return Duration.between(start.toDomainInstant(), end.toDomainInstant()).takeIf {
-    !it.isNegative && !it.isZero
-  }
+  return (end.toDomainInstant() - start.toDomainInstant()).takeIf { it.isPositive() }
 }
 
 // The stored activity matches when it is exactly what the repository would create from [draft].
@@ -407,12 +404,12 @@ private fun Activity.matches(draft: ActivityDraft): Boolean =
     this == draft.toActivity(uid, tripId, createdByUserId, creationTime)
 
 /** Shows this activity in the form; an activity without a start is shown on [fallbackDate]. */
-private fun Activity.toFields(zone: ZoneId, fallbackDate: LocalDate): ActivityFormFields {
-  val start = startTime?.atZone(zone)
+private fun Activity.toFields(zone: TimeZone, fallbackDate: LocalDate): ActivityFormFields {
+  val start = startTime?.toLocalDateTime(zone)
   return ActivityFormFields(
       name = name,
-      date = if (start == null) fallbackDate else start.toLocalDate(),
-      time = start?.toLocalTime(),
+      date = start?.date ?: fallbackDate,
+      time = start?.time,
       duration = length(),
       place = location,
       description = description.orEmpty(),

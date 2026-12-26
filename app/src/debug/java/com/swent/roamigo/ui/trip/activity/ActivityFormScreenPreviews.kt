@@ -5,13 +5,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 
 private val previewTrip =
-    ActivityFormTrip("Lisbon → Porto", LocalDate.of(2026, 10, 10), LocalDate.of(2026, 10, 15))
+    ActivityFormTrip("Lisbon → Porto", LocalDate(2026, 10, 10), LocalDate(2026, 10, 15))
 
 @Composable
 private fun ActivityFormPreview(state: ActivityFormUiState) {
@@ -38,7 +38,7 @@ private fun ActivityFormCreatePreview() {
       ActivityFormUiState(
           isEdit = false,
           trip = previewTrip,
-          fields = ActivityFormFields(date = LocalDate.of(2026, 10, 13)),
+          fields = ActivityFormFields(date = LocalDate(2026, 10, 13)),
       )
   )
 }
@@ -53,12 +53,12 @@ private fun ActivityFormEditPreview() {
           fields =
               ActivityFormFields(
                   name = "Dinner at Time Out Market",
-                  date = LocalDate.of(2026, 10, 13),
-                  time = LocalTime.of(19, 30),
-                  duration = Duration.ofMinutes(90),
+                  date = LocalDate(2026, 10, 13),
+                  time = LocalTime(19, 30),
+                  duration = 90.minutes,
                   place = TripLocation(38.7071, -9.1456, "Time Out Market, Lisbon"),
               ),
-          end = LocalDateTime.of(2026, 10, 13, 21, 0),
+          end = LocalDateTime(2026, 10, 13, 21, 0),
       )
   )
 }
@@ -70,7 +70,7 @@ private fun ActivityFormErrorsLandscapePreview() {
       ActivityFormUiState(
           isEdit = false,
           trip = previewTrip,
-          fields = ActivityFormFields(date = LocalDate.of(2026, 10, 18)),
+          fields = ActivityFormFields(date = LocalDate(2026, 10, 18)),
           errors = listOf(ActivityFormError.BLANK_NAME, ActivityFormError.MISSING_PLACE),
           failure = ActivityFormFailure.NETWORK,
       )

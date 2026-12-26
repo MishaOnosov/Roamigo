@@ -61,6 +61,7 @@ import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.model.weather.WeatherRepository
@@ -81,7 +82,6 @@ import com.swent.roamigo.ui.trips.components.OtherTripCard
 import com.swent.roamigo.ui.trips.components.PhotoTextColor
 import com.swent.roamigo.ui.trips.components.SectionTitle
 import com.swent.roamigo.ui.trips.components.TripsHeader
-import java.time.Clock
 
 /**
  * Connects repository-backed trip data to the stateless [TripsScreen].
@@ -126,7 +126,7 @@ fun TripsRoute(
     onMapClick: () -> Unit = rememberNotImplementedAction(),
     onFriendsClick: () -> Unit = rememberNotImplementedAction(),
     onProfileClick: () -> Unit = rememberNotImplementedAction(),
-    clock: Clock = Clock.systemDefaultZone(),
+    clock: ZonedClock = ZonedClock.systemDefaultZone(),
     refreshRequested: Boolean = false,
     onRefreshConsumed: () -> Unit = {},
     onHistoryClick: () -> Unit = rememberNotImplementedAction(),

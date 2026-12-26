@@ -8,16 +8,19 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.swent.roamigo.model.time.EPOCH
+import com.swent.roamigo.model.time.plusDays
 import java.io.File
-import java.time.Instant
-import java.time.LocalDate
 import java.util.Locale
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -53,8 +56,8 @@ class DataStoreWeatherCacheTest {
   private fun forecast(at: String = "2026-11-23T10:00:00Z") =
       Forecast(
           listOf(
-              DailyForecast(LocalDate.of(2026, 11, 28), WeatherCondition.PARTLY_CLOUDY, 15, 9, 20),
-              DailyForecast(LocalDate.of(2026, 11, 29), WeatherCondition.SNOW, -1, -6, null),
+              DailyForecast(LocalDate(2026, 11, 28), WeatherCondition.PARTLY_CLOUDY, 15, 9, 20),
+              DailyForecast(LocalDate(2026, 11, 29), WeatherCondition.SNOW, -1, -6, null),
           ),
           Instant.parse(at),
       )
@@ -124,7 +127,7 @@ class DataStoreWeatherCacheTest {
 
   @Test
   fun keepsOnlyTheLatestDaysOfAPlace() = runTest {
-    val start = LocalDate.of(2026, 12, 1)
+    val start = LocalDate(2026, 12, 1)
     val days =
         (0 until DataStoreWeatherCache.MAX_DAYS + 5).map {
           day(start.plusDays(it.toLong()).toString())
@@ -325,9 +328,7 @@ class DataStoreWeatherCacheTest {
 
     val both = requireNotNull(cache.getAll(38.72, -9.14))
     val onlyTheNewer =
-        requireNotNull(
-            cache.get(38.72, -9.14, LocalDate.of(2026, 11, 29), LocalDate.of(2026, 11, 29))
-        )
+        requireNotNull(cache.get(38.72, -9.14, LocalDate(2026, 11, 29), LocalDate(2026, 11, 29)))
 
     assertEquals(at("2026-11-23T10:00:00Z"), both.fetchedAt)
     assertEquals(at("2026-11-23T12:00:00Z"), onlyTheNewer.fetchedAt)
@@ -337,7 +338,7 @@ class DataStoreWeatherCacheTest {
   fun givesNothingWhenNoSavedDayFallsInTheRequestedRange() = runTest {
     cache.put(38.72, -9.14, Forecast(listOf(day("2026-11-28")), at("2026-11-23T10:00:00Z")))
 
-    assertNull(cache.get(38.72, -9.14, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 5)))
+    assertNull(cache.get(38.72, -9.14, LocalDate(2026, 12, 1), LocalDate(2026, 12, 5)))
   }
 
   @Test
@@ -391,4 +392,4 @@ class DataStoreWeatherCacheTest {
 
 /** Every saved day of the place, whatever its date. */
 private suspend fun DataStoreWeatherCache.getAll(latitude: Double, longitude: Double) =
-    get(latitude, longitude, LocalDate.MIN, LocalDate.MAX)
+    get(latitude, longitude, LocalDate(-999_999, 1, 1), LocalDate(999_999, 12, 31))

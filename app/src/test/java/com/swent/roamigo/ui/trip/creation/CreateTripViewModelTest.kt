@@ -8,14 +8,15 @@ import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.destination.FakeDestinationRepository
 import com.swent.roamigo.model.destination.destinationFixture
 import com.swent.roamigo.model.destination.sampleDestination
+import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.model.time.plusDays
+import com.swent.roamigo.model.time.plusMonths
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripCreationException
 import com.swent.roamigo.model.trip.TripDraft
 import com.swent.roamigo.model.trip.TripRepository
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +27,10 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.yearMonth
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -98,7 +103,7 @@ class CreateTripViewModelTest {
         SavedStateHandle(
             mapOf(
                 CreateTripSavedStateKeys.SUBMISSION_ID to "stale-id",
-                CreateTripSavedStateKeys.SUBMISSION_ZONE to ZoneId.systemDefault().id,
+                CreateTripSavedStateKeys.SUBMISSION_ZONE to TimeZone.currentSystemDefault().id,
             )
         )
     val viewModel = draftViewModel(repository, saved)
@@ -183,9 +188,9 @@ class CreateTripViewModelTest {
   @Test
   fun creationMapsOrderedSuggestionsDatesAndOptionsAndPersistsAuthenticatedOwner() = runTest {
     val repository = RecordingRepository()
-    val zone = ZoneId.of("Europe/Zurich")
+    val zone = TimeZone.of("Europe/Zurich")
     val viewModel = createTestCreateTripViewModel(repository, zone, FakeDestinationRepository())
-    val start = LocalDate.of(LocalDate.now().year + 1, 3, 27)
+    val start = LocalDate(currentDay().year + 1, 3, 27)
     val end = start.plusDays(4)
     listOf("Prague", "Lisbon", "Barcelona", "Porto")
         .map(::sampleDestination)
@@ -209,8 +214,8 @@ class CreateTripViewModelTest {
             .map { it.copy(destinationId = sampleDestination(it.name).stableId) },
         draft.destinations,
     )
-    assertEquals(start.atStartOfDay(zone).toInstant(), draft.startDate)
-    assertEquals(end.atStartOfDay(zone).toInstant(), draft.endDate)
+    assertEquals(start.atStartOfDayIn(zone), draft.startDate)
+    assertEquals(end.atStartOfDayIn(zone), draft.endDate)
     // The flow no longer asks for these: every new trip is a group trip that members join later.
     assertFalse(draft.flexibleDates)
     assertEquals(TravelMode.GROUP, draft.travelMode)
@@ -267,7 +272,7 @@ class CreateTripViewModelTest {
     viewModel.toggleDestination(sampleDestination("Porto"))
     viewModel.removeDestination(sampleDestination("Lisbon"))
     viewModel.updateDestinationQuery("Porto")
-    viewModel.selectDate(LocalDate.now().plusDays(10))
+    viewModel.selectDate(currentDay().plusDays(10))
     viewModel.showNextMonth()
     viewModel.showPreviousMonth()
     viewModel.createTrip()
@@ -392,7 +397,7 @@ class CreateTripViewModelTest {
   fun recreatedFromSavedStateAloneGetsSelectionsBack() {
     val saved = SavedStateHandle()
     val first = draftViewModel(savedStateHandle = saved)
-    val start = LocalDate.now().plusMonths(2)
+    val start = currentDay().plusMonths(2)
     first.toggleDestination(sampleDestination("Lisbon"))
     first.toggleDestination(sampleDestination("Porto"))
     first.selectDate(start)
@@ -406,7 +411,7 @@ class CreateTripViewModelTest {
     assertEquals(start, after.startDate)
     assertEquals(start.plusDays(4), after.endDate)
     assertFalse(after.isSelectingEndDate)
-    assertEquals(java.time.YearMonth.from(start), after.visibleMonth)
+    assertEquals(start.yearMonth, after.visibleMonth)
     assertFalse(after.draftRestoreFailed)
   }
 
@@ -414,7 +419,7 @@ class CreateTripViewModelTest {
   fun recreatedFromSavedStateKeepsAHalfSelectedRange() {
     val saved = SavedStateHandle()
     val first = draftViewModel(savedStateHandle = saved)
-    val start = LocalDate.now().plusDays(10)
+    val start = currentDay().plusDays(10)
     first.selectDate(start)
 
     val restored = draftViewModel(savedStateHandle = processDeath(saved))

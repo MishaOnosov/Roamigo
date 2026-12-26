@@ -16,7 +16,7 @@ import com.google.firebase.firestore.Transaction
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.ui.navigationTestTrip
 import java.io.IOException
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -47,8 +47,8 @@ class TripRepositoryFirestoreTest {
       TripDraft(
           name = "Lisbon weekend",
           destinations = listOf(TripLocation(38.7223, -9.1393, "Lisbon")),
-          startDate = Instant.ofEpochSecond(1_900_000_000),
-          endDate = Instant.ofEpochSecond(1_900_086_400),
+          startDate = Instant.fromEpochSeconds(1_900_000_000),
+          endDate = Instant.fromEpochSeconds(1_900_086_400),
           flexibleDates = false,
           travelMode = TravelMode.SOLO,
           travelerCount = 1,

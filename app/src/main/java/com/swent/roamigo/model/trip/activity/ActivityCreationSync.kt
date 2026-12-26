@@ -14,7 +14,7 @@ import androidx.work.WorkerParameters
 import androidx.work.await
 import androidx.work.workDataOf
 import com.swent.roamigo.model.sync.SentWorkLog
-import java.time.Clock
+import com.swent.roamigo.model.time.ZonedClock
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
 
@@ -29,7 +29,7 @@ internal class ActivityCreationSync(
     private val remote: (String) -> ActivityRepository,
     private val currentUserId: () -> String?,
     private val sent: SentWorkLog,
-    private val clock: Clock = Clock.systemUTC(),
+    private val clock: ZonedClock = ZonedClock.systemUTC(),
 ) {
   /** Returns whether another attempt is needed. Durable rows keep their original identity. */
   suspend fun replay(userId: String): Boolean {
@@ -96,7 +96,7 @@ internal class ActivityCreationSync(
     if (!stillOwnedBy(userId)) return null
     val change = entry.change
     // A removal is never sent while the user can still undo it.
-    if (change is ActivityChange.Removal && clock.instant() < change.deadline) return true
+    if (change is ActivityChange.Removal && clock.now() < change.deadline) return true
     // The list was read before: the removal may have been undone since.
     if (change is ActivityChange.Removal && !queue.isStillWaiting(entry)) return false
     val status =

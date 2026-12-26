@@ -11,8 +11,8 @@ import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.TripDraft
 import com.swent.roamigo.model.trip.TripMemberRole
 import com.swent.roamigo.model.trip.TripRepositoryFirestore
-import java.time.Instant
 import java.util.UUID
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
@@ -42,8 +42,8 @@ class DirectTripInvitationServiceEmulatorTest {
       TripDraft(
           name = "Lisbon with friends",
           destinations = listOf(TripLocation(38.7223, -9.1393, "Lisbon")),
-          startDate = Instant.ofEpochSecond(1_900_000_000),
-          endDate = Instant.ofEpochSecond(1_900_300_000),
+          startDate = Instant.fromEpochSeconds(1_900_000_000),
+          endDate = Instant.fromEpochSeconds(1_900_300_000),
           flexibleDates = false,
           travelMode = TravelMode.SOLO,
           travelerCount = 1,

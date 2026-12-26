@@ -6,18 +6,20 @@ import androidx.lifecycle.viewModelScope
 import com.swent.roamigo.model.destination.DestinationPhoto
 import com.swent.roamigo.model.destination.DestinationRepository
 import com.swent.roamigo.model.destination.findPhotoOf
+import com.swent.roamigo.model.time.isBefore
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.isOrganizer
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
 
 /** What the trip-ready screen shows: loading, an error, or the new trip. */
 sealed interface TripReadyState {
@@ -65,7 +67,7 @@ class TripReadyViewModel(
     loadJob = viewModelScope.launch {
       try {
         val trip = repository.getTrip(tripId)
-        val zone = ZoneId.systemDefault()
+        val zone = TimeZone.currentSystemDefault()
         val start = trip?.startDate?.toLocalDate(zone)
         val end = trip?.endDate?.toLocalDate(zone)
         mutableState.value =
@@ -84,7 +86,7 @@ class TripReadyViewModel(
                   trip = trip,
                   startDate = start,
                   endDate = end,
-                  days = ChronoUnit.DAYS.between(start, end) + 1,
+                  days = start.daysUntil(end) + 1L,
                   canInvite = trip.isOrganizer(currentUserId),
               )
             }

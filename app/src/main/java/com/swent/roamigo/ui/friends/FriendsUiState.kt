@@ -2,11 +2,12 @@
 package com.swent.roamigo.ui.friends
 
 import com.swent.roamigo.model.friends.otherUserId
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.users.User
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /**
  * Represents an established friend displayed on the Friends screen.
@@ -165,7 +166,7 @@ internal fun sharedTrips(
     trips: List<Trip>,
     friendIds: Set<String>,
     today: LocalDate,
-    zone: ZoneId,
+    zone: TimeZone,
 ): Map<String, SharedTrip> {
   return friendIds
       .mapNotNull { friendId ->

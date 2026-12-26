@@ -1,7 +1,8 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.model.friends
 
-import java.time.Instant
+import com.swent.roamigo.model.time.isBefore
+import kotlin.time.Instant
 
 /** The persisted state of a friend request; incoming and outgoing depend on the current user. */
 enum class FriendRequestStatus {

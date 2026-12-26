@@ -4,7 +4,7 @@ package com.swent.roamigo.model.trip
 
 import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -204,8 +204,8 @@ class FakeTripRepositoryTest {
                   TripLocation(41.1579, -8.6291, "Porto"),
                   TripLocation(41.3874, 2.1686, "Barcelona"),
               ),
-          startDate = Instant.ofEpochSecond(1000),
-          endDate = Instant.ofEpochSecond(2000),
+          startDate = Instant.fromEpochSeconds(1000),
+          endDate = Instant.fromEpochSeconds(2000),
           flexibleDates = true,
           travelMode = TravelMode.GROUP,
           travelerCount = 3,

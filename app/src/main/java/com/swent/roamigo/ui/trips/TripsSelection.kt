@@ -1,6 +1,9 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trips
 
+import com.swent.roamigo.model.time.ZonedMoment
+import com.swent.roamigo.model.time.isBefore
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.Activity
@@ -9,7 +12,7 @@ import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripStatus
 import com.swent.roamigo.model.trip.isCompletedOn
 import com.swent.roamigo.model.trip.sortedByStartDate
-import java.time.ZonedDateTime
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Selects the trip that should be highlighted on the Trips Home screen.
@@ -23,9 +26,9 @@ import java.time.ZonedDateTime
  */
 internal fun selectMainTrip(
     trips: List<Trip>,
-    now: ZonedDateTime,
+    now: ZonedMoment,
 ): Trip? {
-  val eligibleTrips = trips.filter { !it.isCompletedOn(now.toLocalDate(), now.zone) }
+  val eligibleTrips = trips.filter { !it.isCompletedOn(now.date, now.zone) }
   val activeTrip =
       eligibleTrips
           .filter { trip -> trip.status == TripStatus.ACTIVE }
@@ -39,7 +42,7 @@ internal fun selectMainTrip(
       .filter { trip ->
         val tripStartDate = trip.startDate.toLocalDate(now.zone)
 
-        tripStartDate.isBefore(now.toLocalDate())
+        tripStartDate.isBefore(now.date)
       }
       .maxByOrNull { trip -> trip.startDate.seconds }
       ?: eligibleTrips.minByOrNull { trip -> trip.startDate.seconds }
@@ -57,13 +60,13 @@ internal fun selectMainTrip(
  */
 internal fun selectNextActivity(
     activities: List<Activity>,
-    now: ZonedDateTime,
+    now: ZonedMoment,
 ): Activity? =
     activities
         .mapNotNull { activity -> activity.startTime?.let { start -> activity to start } }
         .filter { (activity, start) ->
           activity.activityType == ActivityType.ACCEPTED &&
-              !start.toDomainInstant().isBefore(now.toInstant())
+              !start.toDomainInstant().isBefore(now.instant)
         }
         .minByOrNull { (_, start) -> start }
         ?.first
@@ -81,10 +84,8 @@ internal fun selectNextActivity(
 internal fun selectOtherTrips(
     trips: List<Trip>,
     mainTrip: Trip?,
-    now: ZonedDateTime,
+    now: ZonedMoment,
 ): List<Trip> =
     trips
-        .filter { trip ->
-          trip.uid != mainTrip?.uid && !trip.isCompletedOn(now.toLocalDate(), now.zone)
-        }
+        .filter { trip -> trip.uid != mainTrip?.uid && !trip.isCompletedOn(now.date, now.zone) }
         .sortedByStartDate()

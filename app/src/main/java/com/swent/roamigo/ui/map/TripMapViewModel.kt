@@ -16,8 +16,7 @@ import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.ui.photos.PhotographerNamesState
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.TripActivityState
-import java.time.Instant
-import java.time.ZoneId
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -29,6 +28,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.TimeZone
 
 /**
  * Loads a trip and implements [TripActivityObservation], sharing its activities across all trip
@@ -52,7 +52,7 @@ class TripMapViewModel(
     private val activityRepository: ActivityRepository,
     private val userRepository: UserRepository,
     private val photoRepository: PhotoRepository,
-    private val zone: ZoneId = ZoneId.systemDefault(),
+    private val zone: TimeZone = TimeZone.currentSystemDefault(),
 ) : ViewModel(), TripActivityObservation {
   private val _uiState = MutableStateFlow<TripMapUiState>(TripMapUiState.Loading)
   val uiState: StateFlow<TripMapUiState> = _uiState.asStateFlow()

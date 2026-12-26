@@ -11,10 +11,12 @@ import com.swent.roamigo.model.friends.FriendRepository
 import com.swent.roamigo.model.friends.FriendRepositoryException
 import com.swent.roamigo.model.friends.FriendRequest
 import com.swent.roamigo.model.friends.Friendship
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.users.FakeUserRepository
 import com.swent.roamigo.model.users.User
 import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.model.users.UserRepositoryException
+import kotlin.time.Clock
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -105,9 +107,9 @@ class FriendsViewModelTest {
       runTest(dispatcher) {
         val accepted = bob.sendFriendRequest("alice")
         alice.acceptFriendRequest("bob", accepted.uid)
-        val now = java.time.Instant.now()
+        val now = Clock.System.now()
         fun stamp(days: Long) =
-            com.google.firebase.Timestamp(now.plusSeconds(days * 86_400).epochSecond, 0)
+            com.google.firebase.Timestamp(now.plusSeconds(days * 86_400).epochSeconds, 0)
         val shared =
             com.swent.roamigo.model.trip.Trip(
                 uid = "t1",
@@ -158,9 +160,9 @@ class FriendsViewModelTest {
   }
 
   private fun tripWith(member: String, name: String): com.swent.roamigo.model.trip.Trip {
-    val now = java.time.Instant.now()
+    val now = Clock.System.now()
     fun stamp(days: Long) =
-        com.google.firebase.Timestamp(now.plusSeconds(days * 86_400).epochSecond, 0)
+        com.google.firebase.Timestamp(now.plusSeconds(days * 86_400).epochSeconds, 0)
     return com.swent.roamigo.model.trip.Trip(
         uid = name,
         name = name,

@@ -11,7 +11,9 @@ import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
-import java.time.Instant
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -145,7 +147,7 @@ private fun Map<String, Any?>.toNotification(id: String, recipient: String): Not
       uid = validIdentifier(id),
       recipientUserId = recipient,
       event = event,
-      createdAt = Instant.ofEpochSecond(createdAt.seconds, createdAt.nanoseconds.toLong()),
+      createdAt = Instant.fromEpochSeconds(createdAt.seconds, createdAt.nanoseconds.toLong()),
       isRead = requireNotNull(this["isRead"] as? Boolean) { "Invalid notification read status" },
   )
 }

@@ -5,7 +5,7 @@ import com.google.firebase.Timestamp
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripStatus
-import java.time.Instant
+import kotlin.time.Instant
 
 internal fun votingTestTrip(id: String = "trip"): Trip {
   val start = Instant.parse("2026-10-12T00:00:00Z")
@@ -15,14 +15,14 @@ internal fun votingTestTrip(id: String = "trip"): Trip {
       "Lisbon & Porto",
       null,
       emptyList(),
-      Timestamp(start.epochSecond, 0),
-      Timestamp(end.epochSecond, 0),
+      Timestamp(start.epochSeconds, 0),
+      Timestamp(end.epochSeconds, 0),
       false,
       TravelMode.GROUP,
       3,
       "alex",
       listOf("alex"),
       TripStatus.PLANNED,
-      Timestamp(start.epochSecond, 0),
+      Timestamp(start.epochSeconds, 0),
   )
 }

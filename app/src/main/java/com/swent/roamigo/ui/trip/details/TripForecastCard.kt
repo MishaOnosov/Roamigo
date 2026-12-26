@@ -59,11 +59,12 @@ import com.swent.roamigo.ui.theme.Warning
 import com.swent.roamigo.ui.weather.formattedAs
 import com.swent.roamigo.ui.weather.iconRes
 import com.swent.roamigo.ui.weather.labelRes
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
 import java.util.Locale
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.delay
+import kotlinx.datetime.LocalDate
 
 /** What the trip screen needs to draw the forecast card. */
 @Immutable
@@ -106,10 +107,10 @@ internal fun rememberTripForecast(
 @Composable
 internal fun rememberNow(): Instant {
   val now by
-      produceState(Instant.now()) {
+      produceState(Clock.System.now()) {
         while (true) {
           delay(NOW_REFRESH_MILLIS)
-          value = Instant.now()
+          value = Clock.System.now()
         }
       }
   return now
@@ -421,12 +422,12 @@ private fun joinedForLocale(items: List<String>, locale: Locale): String {
 
 @Composable
 private fun ageOf(fetchedAt: Instant, now: Instant): String =
-    if (Duration.between(fetchedAt, now).toMillis() < DateUtils.MINUTE_IN_MILLIS) {
+    if ((now - fetchedAt).inWholeMilliseconds < DateUtils.MINUTE_IN_MILLIS) {
       stringResource(R.string.weather_just_now)
     } else {
       DateUtils.getRelativeTimeSpanString(
-              fetchedAt.toEpochMilli(),
-              now.toEpochMilli(),
+              fetchedAt.toEpochMilliseconds(),
+              now.toEpochMilliseconds(),
               DateUtils.MINUTE_IN_MILLIS,
           )
           .toString()

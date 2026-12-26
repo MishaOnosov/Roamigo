@@ -6,9 +6,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.swent.roamigo.model.atZone
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.destination.Destination
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.isBefore
+import com.swent.roamigo.model.time.minusMonths
+import com.swent.roamigo.model.time.plusMonths
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.toLocalDate
 import com.swent.roamigo.model.trip.ActivityType
@@ -21,10 +25,7 @@ import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.isCompletedOn
 import com.swent.roamigo.model.trip.isOrganizer
 import com.swent.roamigo.ui.trip.members.TripDeletion
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.YearMonth
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +34,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.yearMonth
 
 /**
  * Edits the name, cities and dates of [tripId], which only its organiser may do.
@@ -47,7 +52,7 @@ internal class EditTripViewModel(
     private val tripRepository: TripRepository,
     private val connectivityRepository: ConnectivityRepository,
     deletionService: TripDeletionService?,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: ZonedClock = ZonedClock.systemDefaultZone(),
 ) : ViewModel() {
   private val _uiState = MutableStateFlow<EditTripUiState>(EditTripUiState.Loading)
   val uiState: StateFlow<EditTripUiState> = _uiState.asStateFlow()
@@ -89,7 +94,7 @@ internal class EditTripViewModel(
     if (trip == null || !trip.isOrganizer(currentUserId)) {
       return EditTripUiState.Unavailable(EditTripUnavailable.NOT_ALLOWED)
     }
-    val today = LocalDate.now(clock)
+    val today = clock.today()
     if (trip.isCompletedOn(today, clock.zone)) {
       return EditTripUiState.Unavailable(EditTripUnavailable.ENDED)
     }
@@ -106,7 +111,7 @@ internal class EditTripViewModel(
                 ),
             startLocked = start.isBefore(today),
             // The calendar does not go back before the current month.
-            visibleMonth = YearMonth.from(maxOf(start, today)),
+            visibleMonth = maxOf(start, today).yearMonth,
             plannedDays = readPlannedDays(),
         )
     )
@@ -131,7 +136,7 @@ internal class EditTripViewModel(
         }
     return activities
         .filter { it.activityType == ActivityType.ACCEPTED }
-        .mapNotNull { it.startTime?.atZone(clock.zone)?.toLocalDate() }
+        .mapNotNull { it.startTime?.toLocalDate(clock.zone) }
   }
 
   /** Changes the name of the trip. */
@@ -147,7 +152,7 @@ internal class EditTripViewModel(
 
   /** Shows the month before, never one before the current month. */
   fun showPreviousMonth() = edit { form ->
-    if (form.visibleMonth > YearMonth.now(clock)) {
+    if (form.visibleMonth > clock.today().yearMonth) {
       form.copy(visibleMonth = form.visibleMonth.minusMonths(1))
     } else form
   }
@@ -160,7 +165,7 @@ internal class EditTripViewModel(
    * way its first day is fixed, so a tap chooses the last one. Days in the past are ignored.
    */
   fun selectDate(date: LocalDate) {
-    if (date.isBefore(LocalDate.now(clock))) return
+    if (date.isBefore(clock.today())) return
     edit { form ->
       val dates = form.edited
       when {
@@ -237,7 +242,7 @@ internal class EditTripViewModel(
     )
   }
 
-  private fun LocalDate.toInstant(): Instant = atStartOfDay(clock.zone).toInstant()
+  private fun LocalDate.toInstant(): Instant = atStartOfDayIn(clock.zone)
 
   /**
    * Applies [change] to the form unless it is being saved. The last failure no longer holds then,
@@ -260,7 +265,7 @@ internal class EditTripViewModel(
         tripRepository: TripRepository,
         connectivityRepository: ConnectivityRepository,
         deletionService: TripDeletionService?,
-        clock: Clock,
+        clock: ZonedClock,
     ) = viewModelFactory {
       initializer {
         EditTripViewModel(

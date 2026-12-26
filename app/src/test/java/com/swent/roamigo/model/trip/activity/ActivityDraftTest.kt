@@ -2,15 +2,18 @@
 package com.swent.roamigo.model.trip.activity
 
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.minusSeconds
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.trip.MAX_LOCATION_NAME_LENGTH
-import java.time.Instant
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ActivityDraftTest {
 
-  private val start = Instant.ofEpochSecond(1_900_000_000)
+  private val start = Instant.fromEpochSeconds(1_900_000_000)
 
   private val draft =
       ActivityDraft(
@@ -132,7 +135,7 @@ class ActivityDraftTest {
 
   @Test
   fun endBeforeStartIsRejected() {
-    val invalid = draft.copy(endTime = start.minusNanos(1))
+    val invalid = draft.copy(endTime = start - 1.nanoseconds)
 
     assertEquals(listOf(ActivityDraftError.EndBeforeStart), invalid.validate(startRequired = true))
   }
@@ -187,7 +190,7 @@ class ActivityDraftTest {
     assertTrue(draft.validate(startRequired = false).isEmpty())
     assertEquals(
         listOf(ActivityDraftError.EndBeforeStart),
-        draft.copy(endTime = start.minusNanos(1)).validate(startRequired = false),
+        draft.copy(endTime = start - 1.nanoseconds).validate(startRequired = false),
     )
   }
 }

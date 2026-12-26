@@ -7,9 +7,15 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.swent.roamigo.model.atZone
 import com.swent.roamigo.model.place.PlacePhoto
 import com.swent.roamigo.model.place.PlacePhotoRepository
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.isBefore
+import com.swent.roamigo.model.time.plusDays
+import com.swent.roamigo.model.time.toLocalDate
+import com.swent.roamigo.model.time.toLocalTime
+import com.swent.roamigo.model.toDomainInstant
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.activity.ActivityRepository
@@ -21,9 +27,7 @@ import com.swent.roamigo.model.trip.voting.resolveSuggestionVoteLineages
 import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.TripActivityState
 import java.io.IOException
-import java.time.Clock
-import java.time.LocalDate
-import java.time.ZonedDateTime
+import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +44,7 @@ import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /**
  * Observes a trip's accepted activities and groups them by local day for the Plan tab, and counts
@@ -60,7 +65,7 @@ class ItineraryViewModel(
     private val tripId: String,
     private val activityObservation: TripActivityObservation,
     private val voteRepository: VoteRepository,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: ZonedClock = ZonedClock.systemDefaultZone(),
     private val hiddenActivityIds: Flow<Set<String>> = flowOf(emptySet()),
     private val placePhotos: PlacePhotoRepository? = null,
     private val activityRepository: ActivityRepository? = null,
@@ -244,7 +249,7 @@ class ItineraryViewModel(
     // Accepted activities always have a start; skip legacy documents that do not.
     val start = activity.startTime ?: return@mapNotNull null
     if (activity.activityType != ActivityType.ACCEPTED) return@mapNotNull null
-    PlanEntry(activity, start.atZone(clock.zone))
+    PlanEntry(activity, start.toDomainInstant())
   }
 
   private fun readyState(
@@ -256,9 +261,9 @@ class ItineraryViewModel(
       work: LocalWork,
   ): ItineraryUiState.Ready {
     val entries = activities.toPlanEntries()
-    val byDay = entries.groupBy { it.start.toLocalDate() }
+    val byDay = entries.groupBy { it.start.toLocalDate(clock.zone) }
     val days = (tripDays + byDay.keys).distinct().sorted()
-    val today = LocalDate.now(clock)
+    val today = clock.today()
     val selected =
         (chosen ?: shownDay)?.takeIf { it in days }
             ?: today.takeIf { it in tripDays }
@@ -281,7 +286,7 @@ class ItineraryViewModel(
 
   private fun List<PlanEntry>.toRows(work: LocalWork): List<ItineraryActivity> =
       sortedWith(
-              compareBy<PlanEntry> { it.start.toInstant() }
+              compareBy<PlanEntry> { it.start }
                   // Activities at the same time stay in the order they were added.
                   .thenBy { it.activity.creationTime }
                   .thenBy { it.activity.uid }
@@ -291,7 +296,7 @@ class ItineraryViewModel(
                 id = it.activity.uid,
                 name = it.activity.name,
                 location = it.activity.location,
-                startTime = it.start.toLocalTime(),
+                startTime = it.start.toLocalTime(clock.zone),
                 syncFailure = work.rejections[it.activity.uid]?.failure,
                 status = work.statusOf(it.activity.uid),
             )
@@ -313,7 +318,7 @@ class ItineraryViewModel(
       val openSuggestionIds: Set<String>,
   )
 
-  private data class PlanEntry(val activity: Activity, val start: ZonedDateTime)
+  private data class PlanEntry(val activity: Activity, val start: Instant)
 
   /** Why the latest change of an activity was refused, and every refused change of it. */
   private data class Rejection(val failure: ActivitySyncFailure, val operationIds: Set<String>)

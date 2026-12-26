@@ -17,7 +17,7 @@ import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.SnapshotMetadata
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -112,21 +112,21 @@ class NotificationRepositoryFirestoreTest {
                     tripName = "Lisbon",
                     inviterName = "Olivia",
                 ),
-                Instant.ofEpochSecond(3),
+                Instant.fromEpochSeconds(3),
                 false,
             ),
             Notification(
                 "vote",
                 "recipient",
                 NotificationEvent.TripVoteCreated("trip-id", "vote-id"),
-                Instant.ofEpochSecond(2),
+                Instant.fromEpochSeconds(2),
                 true,
             ),
             Notification(
                 "older-vote",
                 "recipient",
                 NotificationEvent.TripVoteCreated("trip-id", "older-vote-id"),
-                Instant.ofEpochSecond(1, 123),
+                Instant.fromEpochSeconds(1, 123),
                 false,
             ),
         ),

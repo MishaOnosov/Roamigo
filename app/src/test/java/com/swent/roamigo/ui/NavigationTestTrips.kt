@@ -6,7 +6,7 @@ import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripStatus
-import java.time.Instant
+import kotlin.time.Clock
 
 private const val HOUR_SECONDS = 3_600L
 private const val DAY_SECONDS = 86_400L
@@ -21,7 +21,7 @@ internal fun navigationTestTrip(
     memberIds: List<String> = listOf("owner", "member"),
     ended: Boolean = false,
 ): Trip {
-  val now = Instant.now().epochSecond
+  val now = Clock.System.now().epochSeconds
   return Trip(
       id,
       name,

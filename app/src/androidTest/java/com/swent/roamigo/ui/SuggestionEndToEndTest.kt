@@ -56,6 +56,7 @@ import com.swent.roamigo.model.friends.FriendRepositoryFirestore
 import com.swent.roamigo.model.place.FakePlaceRepository
 import com.swent.roamigo.model.place.Place
 import com.swent.roamigo.model.place.PlaceCandidate
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.TripDraft
 import com.swent.roamigo.model.trip.TripRepositoryFirestore
@@ -75,11 +76,17 @@ import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.activity.ActivityFormTestTags
 import com.swent.roamigo.waitFor
 import com.swent.roamigo.waitUntilGone
-import java.time.LocalDate
-import java.time.ZoneId
 import java.util.UUID
+import kotlin.time.Clock
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.tasks.await
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toJavaLocalDateTime
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.todayIn
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -112,9 +119,9 @@ class SuggestionEndToEndTest {
   private val description = "Try the food stalls together"
   private val place = Place("Time Out Market", "Lisbon", 38.707, -9.146, "PT")
   private val candidate = PlaceCandidate("market", place.name, place.address)
-  private val zone = ZoneId.systemDefault()
-  private val tripDay = LocalDate.now(zone)
-  private val scheduledStart = tripDay.atTime(9, 0).atZone(zone)
+  private val zone = TimeZone.currentSystemDefault()
+  private val tripDay = Clock.System.todayIn(zone)
+  private val scheduledStart = tripDay.atTime(9, 0).toInstant(zone)
 
   private fun setUpTrip() {
     setContent()
@@ -125,8 +132,8 @@ class SuggestionEndToEndTest {
           TripDraft(
               name = tripName,
               destinations = listOf(TripLocation(38.7223, -9.1393, "Lisbon", "PT")),
-              startDate = tripDay.atStartOfDay(zone).toInstant(),
-              endDate = tripDay.plusDays(2).atStartOfDay(zone).toInstant(),
+              startDate = tripDay.atStartOfDayIn(zone),
+              endDate = tripDay.plusDays(2).atStartOfDayIn(zone),
               flexibleDates = false,
               travelMode = TravelMode.GROUP,
               travelerCount = 2,
@@ -240,7 +247,7 @@ class SuggestionEndToEndTest {
     assertEquals(activityName, accepted.getString("name"))
     assertEquals(teammateId, accepted.getString("createdByUserId"))
     assertEquals(
-        scheduledStart.toInstant(),
+        scheduledStart,
         accepted.getTimestamp("startTime")?.toDate()?.toInstant(),
     )
     assertEquals(suggestion.get("location"), accepted.get("location"))
@@ -259,7 +266,11 @@ class SuggestionEndToEndTest {
     val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
     val time = bestPatternFormatter(context.resources.configuration.locales[0], skeleton)
     assertDisplayedAfterScroll(hasTestTag(row))
-    for (label in listOf(activityName, time.format(scheduledStart))) {
+    for (label in
+        listOf(
+            activityName,
+            time.format(scheduledStart.toLocalDateTime(zone).toJavaLocalDateTime()),
+        )) {
       assertDisplayedAfterScroll(
           hasAnyAncestor(hasTestTag(row)) and hasText(label),
           useUnmergedTree = true,

@@ -25,8 +25,8 @@ import com.swent.roamigo.model.trip.TripRepositoryFirestore
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import java.time.Instant
 import java.util.UUID
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
@@ -75,8 +75,8 @@ class PhotoUploaderFirestoreEmulatorTest {
             TripDraft(
                 name = "Iberian tour",
                 destinations = listOf(TripLocation(38.7223, -9.1393, "Lisbon")),
-                startDate = Instant.ofEpochSecond(1_900_000_000),
-                endDate = Instant.ofEpochSecond(1_900_300_000),
+                startDate = Instant.fromEpochSeconds(1_900_000_000),
+                endDate = Instant.fromEpochSeconds(1_900_300_000),
                 flexibleDates = false,
                 travelMode = TravelMode.GROUP,
                 travelerCount = 2,

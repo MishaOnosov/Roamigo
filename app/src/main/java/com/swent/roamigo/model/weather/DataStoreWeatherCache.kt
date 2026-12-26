@@ -7,16 +7,20 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.toLocalDate
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -73,7 +77,7 @@ class DataStoreWeatherCache(
           }
         }
         // The destination can be a day behind UTC, so yesterday is still worth keeping.
-        val firstKept = forecast.fetchedAt.atZone(ZoneOffset.UTC).toLocalDate().minusDays(1)
+        val firstKept = forecast.fetchedAt.toLocalDate(TimeZone.UTC).minusDays(1)
         val merged =
             byDate.values
                 .filter { it.day.date >= firstKept }
@@ -97,7 +101,7 @@ class DataStoreWeatherCache(
 
   /** Whether [saved] is a forecast fetched shortly after [than], as a request finishing late is. */
   private fun isNewerForecast(saved: Instant, than: Instant): Boolean =
-      saved.isAfter(than) && Duration.between(than, saved) <= MAX_RACE
+      saved.isAfter(than) && (saved - than) <= MAX_RACE
 
   // BigDecimal gives plain digits, and no "-0.00" for a point just west of the meridian.
   private fun key(latitude: Double, longitude: Double) =
@@ -118,7 +122,7 @@ class DataStoreWeatherCache(
                         .put("c", saved.day.condition.name)
                         .put("h", saved.day.highCelsius)
                         .put("l", saved.day.lowCelsius)
-                        .put("t", saved.fetchedAt.toEpochMilli())
+                        .put("t", saved.fetchedAt.toEpochMilliseconds())
                         .apply { saved.day.rainChancePercent?.let { put("r", it) } }
                   }
               ),
@@ -144,7 +148,7 @@ class DataStoreWeatherCache(
                       rainChancePercent =
                           if (day.has("r")) day.getInt("r").coerceIn(0, 100) else null,
                   ),
-                  Instant.ofEpochMilli(day.optLong("t", entryTime)),
+                  Instant.fromEpochMilliseconds(day.optLong("t", entryTime)),
               )
             }
             .distinctBy { it.day.date }
@@ -175,7 +179,7 @@ class DataStoreWeatherCache(
      * Requests that run together finish within the time the network allows, far less than this. A
      * saved day fetched more than this after a new one is a clock that went back, not a late reply.
      */
-    val MAX_RACE: Duration = Duration.ofDays(1)
+    val MAX_RACE: Duration = 1.days
     private const val PREFIX = "forecast:"
   }
 }

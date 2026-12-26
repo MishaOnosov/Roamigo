@@ -2,7 +2,7 @@
 package com.swent.roamigo.model.trip.inviting
 
 import com.google.firebase.functions.FirebaseFunctionsException
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -36,7 +36,7 @@ class TripInvitationServiceTest {
 
     assertEquals(listOf("createTripInvitation" to mapOf("tripId" to "trip-1")), calls)
     assertEquals(
-        InvitationLink("tok-0123456789abcdef", Instant.ofEpochMilli(1_700_000_000_000L)),
+        InvitationLink("tok-0123456789abcdef", Instant.fromEpochMilliseconds(1_700_000_000_000L)),
         link,
     )
   }

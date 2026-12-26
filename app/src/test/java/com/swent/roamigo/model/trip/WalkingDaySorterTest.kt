@@ -2,7 +2,7 @@
 package com.swent.roamigo.model.trip
 
 import com.swent.roamigo.model.TripLocation
-import java.time.LocalTime
+import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -65,7 +65,7 @@ class WalkingDaySorterTest {
 
   @Test
   fun aPlaceWithoutCoordinatesDoesNotMove() {
-    val unknown = DayStop("x", "x", TripLocation(Double.NaN, 2.0, "x"), LocalTime.of(11, 0))
+    val unknown = DayStop("x", "x", TripLocation(Double.NaN, 2.0, "x"), LocalTime(11, 0))
     val day = listOf(stop("A", 0, "09:00"), unknown, stop("B", 5, "13:00"), stop("C", 1, "15:00"))
 
     assertEquals("11:00 x", sorter.sort(day).plan()[1])

@@ -35,9 +35,11 @@ import com.swent.roamigo.model.trip.voting.InMemoryVoteRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.Instant
-import java.time.temporal.ChronoUnit
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.datetime.plus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -150,14 +152,14 @@ class RoamigoAppIncomingInvitationsTest {
             started.complete(Unit)
             commit.await()
             val id = service.acceptDirectInvitation(key)
-            val start = Instant.now().plus(1, ChronoUnit.DAYS)
+            val start = Clock.System.now().plus(1.days)
             trips.createTrip(
                 id,
                 TripDraft(
                     name = invitation.tripName,
                     destinations = listOf(TripLocation(38.7223, -9.1393, "Lisbon", "PT")),
                     startDate = start,
-                    endDate = start.plus(3, ChronoUnit.DAYS),
+                    endDate = start.plus(3.days),
                     flexibleDates = false,
                     travelMode = TravelMode.GROUP,
                     travelerCount = 2,
@@ -347,7 +349,7 @@ class RoamigoAppIncomingInvitationsTest {
                     invitation.tripName,
                     invitation.inviterName,
                 ),
-            createdAt = Instant.now(),
+            createdAt = Clock.System.now(),
             isRead = false,
         )
 

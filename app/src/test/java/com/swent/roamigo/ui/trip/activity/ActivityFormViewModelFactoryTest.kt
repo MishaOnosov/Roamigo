@@ -10,7 +10,7 @@ import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.TRIP_ID
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.day
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.place
 import com.swent.roamigo.ui.trip.activity.ActivityFormFixtures.trip
-import java.time.LocalTime
+import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -50,7 +50,7 @@ class ActivityFormViewModelFactoryTest {
     val first = Robolectric.buildActivity(ComponentActivity::class.java).setup()
     formIn(first.get()).apply {
       updateName("Dinner")
-      updateTime(LocalTime.of(19, 30))
+      updateTime(LocalTime(19, 30))
       updatePlace(place)
     }
     val saved = Bundle()
@@ -61,7 +61,7 @@ class ActivityFormViewModelFactoryTest {
     val second = Robolectric.buildActivity(ComponentActivity::class.java).setup(saved)
     val restored = formIn(second.get()).uiState.value
     assertEquals(
-        ActivityFormFields(name = "Dinner", date = day, time = LocalTime.of(19, 30), place = place),
+        ActivityFormFields(name = "Dinner", date = day, time = LocalTime(19, 30), place = place),
         restored.fields,
     )
     assertTrue(restored.isDirty)

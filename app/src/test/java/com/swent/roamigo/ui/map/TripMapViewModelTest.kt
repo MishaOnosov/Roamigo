@@ -7,6 +7,8 @@ import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.photo.FakePhotoRepository
 import com.swent.roamigo.model.photo.PhotoRepository
+import com.swent.roamigo.model.time.EPOCH
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.FakeTripRepository
@@ -27,9 +29,7 @@ import com.swent.roamigo.model.users.UserRepository
 import com.swent.roamigo.ui.photos.PhotographerNamesState
 import com.swent.roamigo.ui.trip.TripActivityState
 import java.io.IOException
-import java.time.Instant
-import java.time.LocalDateTime
-import java.time.ZoneId
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,6 +47,8 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -562,7 +564,7 @@ class TripMapViewModelTest {
   @Test
   fun activityStart_isShownInTheGivenZone() = runTest {
     // Its quarter-hour offset matches no developer's or CI's zone, so the default cannot pass.
-    val kathmandu = ZoneId.of("Asia/Kathmandu")
+    val kathmandu = TimeZone.of("Asia/Kathmandu")
     // 1 January 2026 at 12:00 UTC.
     val lunch = activity("lunch").copy(startTime = Timestamp(1_767_268_800, 0))
     val viewModel =
@@ -575,7 +577,7 @@ class TripMapViewModelTest {
     advanceUntilIdle()
 
     val state = viewModel.uiState.value as TripMapUiState.Loaded
-    assertEquals(LocalDateTime.of(2026, 1, 1, 17, 45), state.activityMarkers.single().start)
+    assertEquals(LocalDateTime(2026, 1, 1, 17, 45), state.activityMarkers.single().start)
   }
 
   @Test
@@ -1866,7 +1868,7 @@ class TripMapViewModelTest {
       userRepository: UserRepository = FakeUserRepository(ALICE),
       activityRepository: ActivityRepository = FakeActivityRepository(),
       photoRepository: PhotoRepository = FakePhotoRepository(),
-      zone: ZoneId = ZoneId.systemDefault(),
+      zone: TimeZone = TimeZone.currentSystemDefault(),
   ): TripMapViewModel =
       TripMapViewModel(
               tripId = TRIP_ID,

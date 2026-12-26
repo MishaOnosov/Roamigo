@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.R
+import com.swent.roamigo.model.time.DateFormatter
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButton
@@ -58,8 +60,6 @@ import com.swent.roamigo.ui.trip.creation.components.TripButton
 import com.swent.roamigo.ui.trip.itinerary.TripLoadError
 import com.swent.roamigo.ui.trip.voting.components.VoteErrorContent
 import com.swent.roamigo.ui.trips.components.PhotoTextColor
-import java.time.Clock
-import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun TripDetailsRoute(
@@ -76,7 +76,7 @@ internal fun TripDetailsRoute(
     onVotesClick: () -> Unit,
     onPhotosClick: () -> Unit,
     onMapClick: () -> Unit,
-    clock: Clock,
+    clock: ZonedClock,
     modifier: Modifier = Modifier,
     canPlan: Boolean = true,
 ) {
@@ -258,12 +258,12 @@ private fun NextStopCard(stop: NextStop, uriNavigator: UriNavigator) {
         Text(
             stringResource(
                 R.string.trip_overview_next_stop,
-                DateTimeFormatter.ofPattern("EEE d MMM", locale).format(stop.start),
+                DateFormatter.ofPattern("EEE d MMM", locale).format(stop.start),
             ),
             style = MaterialTheme.typography.labelMedium,
         )
         Text(
-            DateTimeFormatter.ofPattern("HH:mm", locale).format(stop.start),
+            DateFormatter.ofPattern("HH:mm", locale).format(stop.start),
             style = MaterialTheme.typography.displayMedium,
         )
         Text(stop.name, style = MaterialTheme.typography.headlineSmall)

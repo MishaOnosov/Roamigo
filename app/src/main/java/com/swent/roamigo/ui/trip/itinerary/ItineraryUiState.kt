@@ -4,8 +4,8 @@ package com.swent.roamigo.ui.trip.itinerary
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.place.PlacePhoto
 import com.swent.roamigo.model.trip.activity.ActivitySyncFailure
-import java.time.LocalDate
-import java.time.LocalTime
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 /**
  * What the Plan tab shows: the trip days, the accepted activities of the selected one, and how many

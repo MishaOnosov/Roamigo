@@ -71,6 +71,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.R
 import com.swent.roamigo.model.place.PlacePhotoRepository
+import com.swent.roamigo.model.time.DateFormatter
+import com.swent.roamigo.model.time.DateStyle
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.ActivitySyncFailure
 import com.swent.roamigo.model.trip.voting.VoteRepository
@@ -85,10 +87,10 @@ import com.swent.roamigo.ui.trip.TripActivityObservation
 import com.swent.roamigo.ui.trip.details.ForecastUiState
 import com.swent.roamigo.ui.trip.details.TripForecastCard
 import com.swent.roamigo.ui.trip.details.TripForecastUi
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toJavaLocalTime
 
 /**
  * Shows the live plan of [tripId].
@@ -478,7 +480,7 @@ private fun ItineraryContent(
           )
         }
       }
-      itemsIndexed(state.days, key = { _, day -> day.toEpochDay() }) { index, day ->
+      itemsIndexed(state.days, key = { _, day -> day.toEpochDays() }) { index, day ->
         DaySection(
             day = day,
             activities = state.activitiesByDay[day].orEmpty(),
@@ -555,10 +557,9 @@ private fun DaySection(
     modifier: Modifier = Modifier,
 ) {
   val locale = LocalConfiguration.current.locales[0]
-  val shortDay = remember(locale) { DateTimeFormatter.ofPattern("EEE d", locale) }.format(day)
+  val shortDay = remember(locale) { DateFormatter.ofPattern("EEE d", locale) }.format(day)
   val fullDay =
-      remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
-          .format(day)
+      remember(locale) { DateFormatter.ofLocalizedDate(DateStyle.FULL, locale) }.format(day)
   val timeFormatter = rememberTimeFormatter()
   Column(
       modifier.fillMaxWidth().padding(horizontal = Spacing.screenPadding),
@@ -608,7 +609,7 @@ private fun DaySection(
           } else {
             ActivitySquare(
                 activity,
-                timeFormatter.format(activity.startTime),
+                timeFormatter.format(activity.startTime.toJavaLocalTime()),
                 square,
                 onOpenActivity?.let { open -> { open(activity.id) } },
             )

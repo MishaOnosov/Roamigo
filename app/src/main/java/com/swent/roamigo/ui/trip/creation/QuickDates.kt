@@ -3,9 +3,12 @@ package com.swent.roamigo.ui.trip.creation
 
 import androidx.annotation.StringRes
 import com.swent.roamigo.R
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.temporal.TemporalAdjusters
+import com.swent.roamigo.model.time.isBefore
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.nextOrSame
 
 /** The date ranges that can be chosen with one tap. */
 internal enum class QuickDates(@StringRes val label: Int) {
@@ -18,7 +21,7 @@ internal enum class QuickDates(@StringRes val label: Int) {
    * that day is not already past. On a Sunday, this weekend is only that day.
    */
   fun range(today: LocalDate, chosenStart: LocalDate?): Pair<LocalDate, LocalDate> {
-    val sunday = today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
+    val sunday = today.nextOrSame(DayOfWeek.SUNDAY)
     return when (this) {
       THIS_WEEKEND -> maxOf(today, sunday.minusDays(1)) to sunday
       NEXT_WEEKEND -> sunday.plusDays(6) to sunday.plusDays(7)

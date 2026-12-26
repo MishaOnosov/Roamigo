@@ -3,15 +3,16 @@ package com.swent.roamigo.model.weather
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.model.network.ROAMIGO_USER_AGENT
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.plusDays
 import java.io.IOException
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
 import java.util.concurrent.Executors
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -30,8 +31,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class OpenMeteoWeatherRepositoryTest {
   private val now = Instant.parse("2026-11-23T10:00:00Z")
-  private val clock = Clock.fixed(now, ZoneOffset.UTC)
-  private val today = LocalDate.of(2026, 11, 23)
+  private val clock = ZonedClock.fixed(now, TimeZone.UTC)
+  private val today = LocalDate(2026, 11, 23)
 
   private fun daily(
       times: String = """["2026-11-28","2026-11-29"]""",
@@ -49,7 +50,7 @@ class OpenMeteoWeatherRepositoryTest {
   ) = OpenMeteoWeatherRepository(client = stubClient(json, status, onRequest), clock = clock)
 
   private suspend fun OpenMeteoWeatherRepository.trip() =
-      forecast(38.7223, -9.1393, LocalDate.of(2026, 11, 28), LocalDate.of(2026, 11, 29))
+      forecast(38.7223, -9.1393, LocalDate(2026, 11, 28), LocalDate(2026, 11, 29))
 
   @Test
   fun asksForTheDailyForecastOfTheTripDates() = runTest {
@@ -81,8 +82,8 @@ class OpenMeteoWeatherRepositoryTest {
     assertEquals(false, forecast.fromCache)
     assertEquals(
         listOf(
-            DailyForecast(LocalDate.of(2026, 11, 28), WeatherCondition.SUNNY, 16, 10, 5),
-            DailyForecast(LocalDate.of(2026, 11, 29), WeatherCondition.CLOUDY, 16, 9, 80),
+            DailyForecast(LocalDate(2026, 11, 28), WeatherCondition.SUNNY, 16, 10, 5),
+            DailyForecast(LocalDate(2026, 11, 29), WeatherCondition.CLOUDY, 16, 9, 80),
         ),
         forecast.days,
     )
@@ -123,8 +124,7 @@ class OpenMeteoWeatherRepositoryTest {
               rain = "[0]",
           )
       val forecast =
-          repository(json)
-              .forecast(1.0, 1.0, LocalDate.of(2026, 11, 28), LocalDate.of(2026, 11, 28))
+          repository(json).forecast(1.0, 1.0, LocalDate(2026, 11, 28), LocalDate(2026, 11, 28))
       assertEquals("code $code", condition, forecast.days.single().condition)
     }
   }
@@ -151,9 +151,9 @@ class OpenMeteoWeatherRepositoryTest {
         )
 
     val forecast =
-        repository(json).forecast(1.0, 1.0, LocalDate.of(2026, 11, 28), LocalDate.of(2026, 12, 1))
+        repository(json).forecast(1.0, 1.0, LocalDate(2026, 11, 28), LocalDate(2026, 12, 1))
 
-    assertEquals(listOf(LocalDate.of(2026, 11, 28)), forecast.days.map { it.date })
+    assertEquals(listOf(LocalDate(2026, 11, 28)), forecast.days.map { it.date })
   }
 
   @Test
@@ -161,7 +161,7 @@ class OpenMeteoWeatherRepositoryTest {
     var request: Request? = null
 
     repository(daily(), onRequest = { request = it })
-        .forecast(1.0, 1.0, LocalDate.of(2026, 11, 20), LocalDate.of(2026, 12, 30))
+        .forecast(1.0, 1.0, LocalDate(2026, 11, 20), LocalDate(2026, 12, 30))
 
     val url = requireNotNull(request).url
     // One day more than the window on each side, for a destination whose date differs.
@@ -172,9 +172,9 @@ class OpenMeteoWeatherRepositoryTest {
   @Test
   fun capsTheRequestAtTheUtcLimitWhenTheDeviceHasPassedMidnight() = runTest {
     val afterMidnight =
-        Clock.fixed(
+        ZonedClock.fixed(
             Instant.parse("2026-11-23T23:30:00Z"),
-            ZoneId.of("Europe/Zurich"),
+            TimeZone.of("Europe/Zurich"),
         )
     val lastAllowed = today.plusDays(15)
     val requests = mutableListOf<Request>()
@@ -211,7 +211,7 @@ class OpenMeteoWeatherRepositoryTest {
 
     val forecast =
         repository(daily(), onRequest = { calls++ })
-            .forecast(1.0, 1.0, LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 27))
+            .forecast(1.0, 1.0, LocalDate(2026, 12, 20), LocalDate(2026, 12, 27))
 
     assertEquals(emptyList<DailyForecast>(), forecast.days)
     assertEquals(0, calls)
@@ -262,7 +262,7 @@ class OpenMeteoWeatherRepositoryTest {
 
     val forecast = repository(json).trip()
 
-    assertEquals(listOf(LocalDate.of(2026, 11, 29)), forecast.days.map { it.date })
+    assertEquals(listOf(LocalDate(2026, 11, 29)), forecast.days.map { it.date })
   }
 
   @Test
@@ -271,7 +271,7 @@ class OpenMeteoWeatherRepositoryTest {
 
     val forecast = repository(json).trip()
 
-    assertEquals(listOf(LocalDate.of(2026, 11, 29)), forecast.days.map { it.date })
+    assertEquals(listOf(LocalDate(2026, 11, 29)), forecast.days.map { it.date })
   }
 
   @Test
@@ -330,14 +330,14 @@ class OpenMeteoWeatherRepositoryTest {
     val lisbon = lineIslands.replace("50400", "0")
     val trip: suspend (String) -> List<LocalDate> = { json ->
       repository(json)
-          .forecast(1.0, 1.0, LocalDate.of(2026, 11, 22), LocalDate.of(2026, 11, 24))
+          .forecast(1.0, 1.0, LocalDate(2026, 11, 22), LocalDate(2026, 11, 24))
           .days
           .map { it.date }
     }
 
-    assertEquals(listOf(LocalDate.of(2026, 11, 24)), trip(lineIslands))
+    assertEquals(listOf(LocalDate(2026, 11, 24)), trip(lineIslands))
     assertEquals(
-        listOf(LocalDate.of(2026, 11, 23), LocalDate.of(2026, 11, 24)),
+        listOf(LocalDate(2026, 11, 23), LocalDate(2026, 11, 24)),
         trip(lisbon),
     )
   }
@@ -349,13 +349,13 @@ class OpenMeteoWeatherRepositoryTest {
         """{"utc_offset_seconds":-43200,"daily":{"time":["2026-11-21","2026-11-22","2026-11-23"],"weather_code":[0,0,0],"temperature_2m_max":[10,10,10],"temperature_2m_min":[5,5,5]}}"""
 
     val forecast =
-        repository(json).forecast(1.0, 1.0, LocalDate.of(2026, 11, 21), LocalDate.of(2026, 11, 23))
+        repository(json).forecast(1.0, 1.0, LocalDate(2026, 11, 21), LocalDate(2026, 11, 23))
 
     assertEquals(
-        listOf(LocalDate.of(2026, 11, 22), LocalDate.of(2026, 11, 23)),
+        listOf(LocalDate(2026, 11, 22), LocalDate(2026, 11, 23)),
         forecast.days.map { it.date },
     )
-    assertEquals(LocalDate.of(2026, 11, 22), forecast.destinationToday)
+    assertEquals(LocalDate(2026, 11, 22), forecast.destinationToday)
   }
 
   @Test
@@ -416,7 +416,7 @@ class OpenMeteoWeatherRepositoryTest {
     val forecast = repository(json).trip()
 
     assertEquals(
-        listOf(LocalDate.of(2026, 11, 28), LocalDate.of(2026, 11, 29)),
+        listOf(LocalDate(2026, 11, 28), LocalDate(2026, 11, 29)),
         forecast.days.map { it.date },
     )
     assertEquals(WeatherCondition.CLOUDY, forecast.days[1].condition)
@@ -437,9 +437,8 @@ class OpenMeteoWeatherRepositoryTest {
     var calls = 0
     val repository = repository(daily(), onRequest = { calls++ })
 
-    val backwards =
-        repository.forecast(1.0, 1.0, LocalDate.of(2026, 11, 29), LocalDate.of(2026, 11, 28))
-    val past = repository.forecast(1.0, 1.0, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 10))
+    val backwards = repository.forecast(1.0, 1.0, LocalDate(2026, 11, 29), LocalDate(2026, 11, 28))
+    val past = repository.forecast(1.0, 1.0, LocalDate(2026, 11, 1), LocalDate(2026, 11, 10))
 
     assertEquals(emptyList<DailyForecast>(), backwards.days)
     assertEquals(emptyList<DailyForecast>(), past.days)
@@ -490,7 +489,7 @@ class OpenMeteoWeatherRepositoryTest {
     var request: Request? = null
 
     repository(daily(), onRequest = { request = it })
-        .forecast(0.0001, -0.0004, LocalDate.of(2026, 11, 28), LocalDate.of(2026, 11, 29))
+        .forecast(0.0001, -0.0004, LocalDate(2026, 11, 28), LocalDate(2026, 11, 29))
 
     assertEquals("0.000", requireNotNull(request).url.queryParameter("latitude"))
     assertEquals("0.000", requireNotNull(request).url.queryParameter("longitude"))
@@ -502,10 +501,10 @@ class OpenMeteoWeatherRepositoryTest {
         """{"utc_offset_seconds":50400,"daily":{"time":["2026-11-24"],"weather_code":[0],"temperature_2m_max":[10],"temperature_2m_min":[5]}}"""
 
     val forecast =
-        repository(json).forecast(1.0, 1.0, LocalDate.of(2026, 11, 23), LocalDate.of(2026, 11, 24))
+        repository(json).forecast(1.0, 1.0, LocalDate(2026, 11, 23), LocalDate(2026, 11, 24))
 
     // 10:00Z is already the 24th at UTC+14.
-    assertEquals(LocalDate.of(2026, 11, 24), forecast.destinationToday)
+    assertEquals(LocalDate(2026, 11, 24), forecast.destinationToday)
     assertEquals(today, repository(daily()).trip().destinationToday)
   }
 

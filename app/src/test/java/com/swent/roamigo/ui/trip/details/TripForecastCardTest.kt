@@ -21,12 +21,14 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.swent.roamigo.model.time.plusDays
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.weather.DailyForecast
 import com.swent.roamigo.model.weather.WeatherCondition
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -42,12 +44,12 @@ class TripForecastCardTest {
 
   private val days =
       listOf(
-          DailyForecast(LocalDate.of(2026, 11, 28), WeatherCondition.SUNNY, 16, 10, 5),
-          DailyForecast(LocalDate.of(2026, 11, 29), WeatherCondition.PARTLY_CLOUDY, 15, 9, 20),
-          DailyForecast(LocalDate.of(2026, 11, 30), WeatherCondition.RAIN, 13, 9, 80),
-          DailyForecast(LocalDate.of(2026, 12, 1), WeatherCondition.RAIN, 14, 10, 65),
-          DailyForecast(LocalDate.of(2026, 12, 2), WeatherCondition.CLOUDY, 12, 8, null),
-          DailyForecast(LocalDate.of(2026, 12, 3), WeatherCondition.SNOW, -1, -6, 70),
+          DailyForecast(LocalDate(2026, 11, 28), WeatherCondition.SUNNY, 16, 10, 5),
+          DailyForecast(LocalDate(2026, 11, 29), WeatherCondition.PARTLY_CLOUDY, 15, 9, 20),
+          DailyForecast(LocalDate(2026, 11, 30), WeatherCondition.RAIN, 13, 9, 80),
+          DailyForecast(LocalDate(2026, 12, 1), WeatherCondition.RAIN, 14, 10, 65),
+          DailyForecast(LocalDate(2026, 12, 2), WeatherCondition.CLOUDY, 12, 8, null),
+          DailyForecast(LocalDate(2026, 12, 3), WeatherCondition.SNOW, -1, -6, 70),
       )
 
   private fun show(state: ForecastUiState) {
@@ -156,7 +158,7 @@ class TripForecastCardTest {
 
   @Test
   fun explainsWhenTheForecastWillComeForATripTooFarAhead() {
-    show(ForecastUiState.TooFar(LocalDate.of(2026, 12, 6)))
+    show(ForecastUiState.TooFar(LocalDate(2026, 12, 6)))
 
     composeRule.onNodeWithText("The forecast comes 14 days before your trip.").assertIsDisplayed()
     composeRule
@@ -232,7 +234,7 @@ class TripForecastCardTest {
         (0 until 9).map {
           val rain = it == 0 || it == 8
           DailyForecast(
-              LocalDate.of(2026, 11, 28).plusDays(it.toLong()),
+              LocalDate(2026, 11, 28).plusDays(it.toLong()),
               if (rain) WeatherCondition.RAIN else WeatherCondition.SUNNY,
               9,
               5,

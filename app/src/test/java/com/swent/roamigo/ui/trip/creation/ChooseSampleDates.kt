@@ -5,13 +5,14 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.ui.trip.creation.components.CreateTripScaffoldTestTags
 import com.swent.roamigo.ui.trip.creation.components.TripCalendarTestTags
-import java.time.LocalDate
 
 /** Dates a test can submit: a few days ahead, so they never fall in the past. */
 internal fun CreateTripViewModel.selectSampleDates() {
-  val start = LocalDate.now().plusDays(7)
+  val start = currentDay().plusDays(7)
   selectDate(start)
   selectDate(start.plusDays(2))
 }
@@ -20,7 +21,7 @@ internal fun CreateTripViewModel.selectSampleDates() {
 internal fun ComposeTestRule.chooseSampleDates() {
   onNodeWithTag(PlanTripTestTags.DATES_FIELD).performClick()
   repeat(2) {
-    onNodeWithTag(TripCalendarTestTags.dayFor(LocalDate.now())).performScrollTo().performClick()
+    onNodeWithTag(TripCalendarTestTags.dayFor(currentDay())).performScrollTo().performClick()
   }
   onNodeWithTag(CreateTripScaffoldTestTags.PRIMARY_ACTION).performClick()
 }

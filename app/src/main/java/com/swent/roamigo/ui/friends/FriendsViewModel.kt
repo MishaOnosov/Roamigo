@@ -12,12 +12,11 @@ import com.swent.roamigo.model.friends.FriendRepositoryException
 import com.swent.roamigo.model.friends.FriendRequest
 import com.swent.roamigo.model.friends.Friendship
 import com.swent.roamigo.model.friends.otherUserId
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.users.User
 import com.swent.roamigo.model.users.UserRepository
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -104,7 +103,7 @@ class FriendsViewModel(
     private val authRepository: AuthRepository,
     private val currentUserId: String,
     private val tripRepository: TripRepository,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: ZonedClock = ZonedClock.systemDefaultZone(),
 ) : ViewModel() {
   private val _uiState = MutableStateFlow(FriendsState())
   val uiState: StateFlow<FriendsState> = _uiState.asStateFlow()
@@ -339,7 +338,7 @@ class FriendsViewModel(
   }
 
   private fun publishSharedTripNames(trips: List<Trip>) {
-    val shared = sharedTrips(trips, sharedFriendIds, LocalDate.now(clock), clock.zone)
+    val shared = sharedTrips(trips, sharedFriendIds, clock.today(), clock.zone)
     _uiState.update { it.copy(sharedTrips = shared) }
   }
 

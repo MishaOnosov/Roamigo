@@ -71,6 +71,10 @@ import com.swent.roamigo.model.sync.TripSentWork
 import com.swent.roamigo.model.sync.TripSyncRepository
 import com.swent.roamigo.model.sync.TripSyncState
 import com.swent.roamigo.model.sync.sentEdits
+import com.swent.roamigo.model.time.EPOCH
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.FakeTripRepository
@@ -114,11 +118,9 @@ import com.swent.roamigo.ui.trip.itinerary.PendingActivityRemoval
 import com.swent.roamigo.ui.trip.voting.interactionVote
 import java.io.File
 import java.io.IOException
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -127,6 +129,12 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.todayIn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -563,7 +571,7 @@ class TripRouteTest {
 
   @Test
   fun openingACompletedTripStopsAnyRestoredLocationShare() {
-    val trip = trip(endDate = LocalDate.now(ZoneId.systemDefault()).minusDays(1))
+    val trip = trip(endDate = Clock.System.todayIn(TimeZone.currentSystemDefault()).minusDays(1))
     val locationRepository = FakeLocationRepository(hasPermission = true)
     runBlocking { locationRepository.startSharing(trip.uid) }
 
@@ -677,9 +685,9 @@ class TripRouteTest {
 
   @Test
   fun aTripThatEndsWhileItsMapIsOpenStopsSharingAndListeningToMembers() {
-    val zone = ZoneId.systemDefault()
-    val lastDay = LocalDate.now(zone)
-    val clock = MutableClock(lastDay.atTime(23, 59).atZone(zone).toInstant(), zone)
+    val zone = TimeZone.currentSystemDefault()
+    val lastDay = Clock.System.todayIn(zone)
+    val clock = MutableClock(lastDay.atTime(23, 59).toInstant(zone), zone)
     val trip = trip(endDate = lastDay)
     val locations = FakeLocationRepository(hasPermission = true)
     runBlocking { locations.startSharing(trip.uid) }
@@ -716,8 +724,8 @@ class TripRouteTest {
     composeRule.onNodeWithTag(C.Tag.trip_ended_banner).assertDoesNotExist()
     composeRule.runOnIdle { assertEquals(1, locations.memberLocations.subscriptionCount.value) }
 
-    clock.instant = lastDay.plusDays(1).atStartOfDay(zone).toInstant()
-    composeRule.mainClock.advanceTimeBy(Duration.ofMinutes(2).toMillis())
+    clock.instant = lastDay.plusDays(1).atStartOfDayIn(zone)
+    composeRule.mainClock.advanceTimeBy(2.minutes.inWholeMilliseconds)
 
     composeRule.onNodeWithTag(C.Tag.trip_ended_banner).assertIsDisplayed()
     composeRule.runOnIdle {
@@ -812,9 +820,9 @@ class TripRouteTest {
 
   @Test
   fun anOpenBallotDialogCannotSubmitAfterTheTripEndsBeforeTheNextFrame() {
-    val zone = ZoneId.systemDefault()
-    val lastDay = LocalDate.now(zone).plusDays(1)
-    val clock = MutableClock(lastDay.atTime(23, 59).atZone(zone).toInstant(), zone)
+    val zone = TimeZone.currentSystemDefault()
+    val lastDay = Clock.System.todayIn(zone).plusDays(1)
+    val clock = MutableClock(lastDay.atTime(23, 59).toInstant(zone), zone)
     fun dialogText(text: String) =
         composeRule.onNode(hasText(text) and hasAnyAncestor(hasTestTag(C.Tag.vote_dialog)))
     val vote = interactionVote().copy(tripId = "trip-id", createdByUserId = "member")
@@ -842,12 +850,12 @@ class TripRouteTest {
         )
     composeRule.runOnIdle {
       assertEquals(1, votes.submissions.size)
-      clock.instant = lastDay.plusDays(1).atStartOfDay(zone).toInstant()
+      clock.instant = lastDay.plusDays(1).atStartOfDayIn(zone)
       submit()
       openClose()
     }
     composeRule.runOnIdle { assertEquals(1, votes.submissions.size) }
-    composeRule.mainClock.advanceTimeBy(Duration.ofMinutes(2).toMillis())
+    composeRule.mainClock.advanceTimeBy(2.minutes.inWholeMilliseconds)
     composeRule.onNodeWithTag(C.Tag.vote_dialog).assertDoesNotExist()
     composeRule.onNodeWithTag(C.Tag.vote_close_dialog).assertDoesNotExist()
   }
@@ -1229,7 +1237,7 @@ class TripRouteTest {
 
   private fun showRoute(
       fromHistory: Boolean,
-      clock: Clock = Clock.systemDefaultZone(),
+      clock: ZonedClock = ZonedClock.systemDefaultZone(),
       ended: Boolean = fromHistory,
       historyMode: () -> Boolean = { fromHistory },
       onCreateVote: () -> Unit = {},
@@ -1268,8 +1276,8 @@ class TripRouteTest {
     val trip =
         trip(
             endDate =
-                if (ended) LocalDate.now(ZoneId.systemDefault()).minusDays(1)
-                else LocalDate.now(ZoneId.systemDefault()).plusDays(1),
+                if (ended) Clock.System.todayIn(TimeZone.currentSystemDefault()).minusDays(1)
+                else Clock.System.todayIn(TimeZone.currentSystemDefault()).plusDays(1),
             destinations = destinations,
             ownerId = ownerId,
         )
@@ -1665,9 +1673,9 @@ class TripRouteTest {
   fun lastTimeIsKeptWhileOfflineAndSyncingUntilAServerConfirmedRefresh() {
     val connectivity = FakeConnectivityRepository(isOnlineInitially = false)
     val sync = FakeTripSyncRepository(TripSyncState.Offline(1))
-    val zone = ZoneId.systemDefault()
-    val previous = today().atTime(9, 15).atZone(zone).toInstant()
-    val refreshed = today().atTime(17, 40).atZone(zone).toInstant()
+    val zone = TimeZone.currentSystemDefault()
+    val previous = today().atTime(9, 15).toInstant(zone)
+    val refreshed = today().atTime(17, 40).toInstant(zone)
     var confirmed = false
     showRoute(
         fromHistory = false,
@@ -1924,14 +1932,14 @@ class TripRouteTest {
     composeRule.runOnIdle { assertTrue(opened.isEmpty()) }
   }
 
-  private fun today(): LocalDate = LocalDate.now(ZoneId.systemDefault())
+  private fun today(): LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault())
 
   private fun lunchOn(day: LocalDate) =
       ActivityDraft(
           "Lunch",
           null,
           TripLocation(38.7, -9.1, "Time Out Market"),
-          day.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant(),
+          day.atTime(12, 0).toInstant(TimeZone.currentSystemDefault()),
           null,
       )
 
@@ -2167,7 +2175,7 @@ class TripRouteTest {
     addActivityInSheet().performClick()
 
     // The trip is running, so the form starts on today.
-    val today = LocalDate.now(ZoneId.systemDefault())
+    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
     composeRule.runOnIdle {
       assertEquals(
           listOf(
@@ -2182,7 +2190,7 @@ class TripRouteTest {
   fun addingFromAnEmptyDayOfThePlanOpensTheFormOnThatDay() {
     val days = mutableListOf<LocalDate?>()
     showRoute(fromHistory = false, onCreateActivity = { _, day -> days += day })
-    val tomorrow = LocalDate.now(ZoneId.systemDefault()).plusDays(1)
+    val tomorrow = Clock.System.todayIn(TimeZone.currentSystemDefault()).plusDays(1)
 
     composeRule.onNodeWithTag(C.Tag.itineraryAdd(tomorrow)).performClick()
 
@@ -2378,27 +2386,27 @@ class TripRouteTest {
       )
 
   private fun trip(
-      endDate: LocalDate = LocalDate.now(ZoneId.systemDefault()).plusDays(1),
+      endDate: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault()).plusDays(1),
       destinations: List<TripLocation> = listOf(TripLocation(38.7, -9.1, "Lisbon")),
       ownerId: String = "member",
   ): Trip {
-    val zone = ZoneId.systemDefault()
-    val start = LocalDate.now(zone).minusDays(1).atStartOfDay(zone).toInstant()
-    val end = endDate.atStartOfDay(zone).toInstant()
+    val zone = TimeZone.currentSystemDefault()
+    val start = Clock.System.todayIn(zone).minusDays(1).atStartOfDayIn(zone)
+    val end = endDate.atStartOfDayIn(zone)
     return Trip(
         uid = "trip-id",
         name = "Lisbon & Porto",
         description = null,
         destinations = destinations,
-        startDate = Timestamp(start.epochSecond, start.nano),
-        endDate = Timestamp(end.epochSecond, end.nano),
+        startDate = Timestamp(start.epochSeconds, start.nanosecondsOfSecond),
+        endDate = Timestamp(end.epochSeconds, end.nanosecondsOfSecond),
         flexibleDates = false,
         travelMode = TravelMode.GROUP,
         travelerCount = 2,
         ownerId = ownerId,
         memberIds = listOf("member", ownerId).distinct(),
         status = TripStatus.ACTIVE,
-        createdAt = Timestamp(Instant.EPOCH.epochSecond, 0),
+        createdAt = Timestamp(Instant.EPOCH.epochSeconds, 0),
     )
   }
 
@@ -2410,10 +2418,7 @@ class TripRouteTest {
 }
 
 /** A clock whose time a test moves forward, e.g. past midnight. */
-private class MutableClock(var instant: Instant, private val zone: ZoneId) : Clock() {
-  override fun getZone(): ZoneId = zone
+private class MutableClock(var instant: Instant, override val zone: TimeZone) : ZonedClock {
 
-  override fun withZone(zone: ZoneId): Clock = MutableClock(instant, zone)
-
-  override fun instant(): Instant = instant
+  override fun now(): Instant = instant
 }

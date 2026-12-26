@@ -17,7 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -68,21 +68,21 @@ class TripStopCardTest {
 
   @Test
   fun anActivityEndingTheSameDayShowsItsEndTime() {
-    show(marker(TripMarkerKind.ACTIVITY, end = LocalDateTime.of(2026, 12, 12, 19, 0)))
+    show(marker(TripMarkerKind.ACTIVITY, end = LocalDateTime(2026, 12, 12, 19, 0)))
 
     composeRule.onNodeWithText("Sat, 12 Dec, 17:30–19:00").assertIsDisplayed()
   }
 
   @Test
   fun anActivityEndingAnotherDayShowsItsEndDay() {
-    show(marker(TripMarkerKind.ACTIVITY, end = LocalDateTime.of(2026, 12, 13, 10, 0)))
+    show(marker(TripMarkerKind.ACTIVITY, end = LocalDateTime(2026, 12, 13, 10, 0)))
 
     composeRule.onNodeWithText("Sat, 12 Dec, 17:30 – Sun, 13 Dec, 10:00").assertIsDisplayed()
   }
 
   @Test
   fun aSuggestionProposesItsWholeTimeSpan() {
-    show(marker(TripMarkerKind.SUGGESTION, end = LocalDateTime.of(2026, 12, 12, 19, 0)))
+    show(marker(TripMarkerKind.SUGGESTION, end = LocalDateTime(2026, 12, 12, 19, 0)))
 
     composeRule.onNodeWithText("Proposed for Sat, 12 Dec, 17:30–19:00").assertIsDisplayed()
   }
@@ -143,7 +143,7 @@ class TripStopCardTest {
   private fun marker(
       kind: TripMarkerKind,
       locationName: String = "Belém",
-      start: LocalDateTime? = LocalDateTime.of(2026, 12, 12, 17, 30),
+      start: LocalDateTime? = LocalDateTime(2026, 12, 12, 17, 30),
       end: LocalDateTime? = null,
       description: String? = null,
   ) =

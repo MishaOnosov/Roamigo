@@ -9,10 +9,10 @@ import androidx.test.core.app.ApplicationProvider
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
-import java.time.Instant
-import java.time.ZoneId
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -44,13 +44,13 @@ class ContentPhotoImporterTest {
       ContentPhotoImporter(
           resolver,
           Dispatchers.Unconfined,
-          zone = { ZoneId.of("Europe/Lisbon") },
+          zone = { TimeZone.of("Europe/Lisbon") },
           clock = { millisAt("2027-06-01T00:00:00Z") },
           maxBytes = maxBytes,
           maxPixels = maxPixels,
       )
 
-  private fun millisAt(instant: String) = Instant.parse(instant).toEpochMilli()
+  private fun millisAt(instant: String) = Instant.parse(instant).toEpochMilliseconds()
 
   private fun jpeg(attributes: Map<String, String> = emptyMap()): ByteArray {
     val file = File(folder.root, "source.jpg")

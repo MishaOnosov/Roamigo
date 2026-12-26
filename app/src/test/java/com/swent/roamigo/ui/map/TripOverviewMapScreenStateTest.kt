@@ -12,12 +12,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -38,8 +38,8 @@ class TripOverviewMapScreenStateTest {
           locationName = "Paris",
           latitude = 48.85,
           longitude = 2.35,
-          startDate = LocalDate.of(2026, 12, 28),
-          endDate = LocalDate.of(2027, 1, 3),
+          startDate = LocalDate(2026, 12, 28),
+          endDate = LocalDate(2027, 1, 3),
       )
   private val state = mutableStateOf(TripOverviewMapUiState())
   private val selected = mutableListOf<String>()
@@ -62,7 +62,7 @@ class TripOverviewMapScreenStateTest {
               onSelectTrip = { selected += it },
               onCloseTrip = { closed++ },
               onRetry = { retries++ },
-              clock = Clock.fixed(Instant.parse("2026-12-23T12:00:00Z"), ZoneOffset.UTC),
+              clock = ZonedClock.fixed(Instant.parse("2026-12-23T12:00:00Z"), TimeZone.UTC),
           )
         }
       }

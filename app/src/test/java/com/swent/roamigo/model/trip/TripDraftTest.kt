@@ -2,7 +2,7 @@
 package com.swent.roamigo.model.trip
 
 import com.swent.roamigo.model.TripLocation
-import java.time.Instant
+import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -14,8 +14,8 @@ class TripDraftTest {
       TripDraft(
           name = "Lisbon weekend",
           destinations = listOf(lisbon),
-          startDate = Instant.ofEpochSecond(1000),
-          endDate = Instant.ofEpochSecond(2000),
+          startDate = Instant.fromEpochSeconds(1000),
+          endDate = Instant.fromEpochSeconds(2000),
           flexibleDates = false,
           travelMode = TravelMode.GROUP,
           travelerCount = 3,
@@ -146,7 +146,7 @@ class TripDraftTest {
 
   @Test
   fun draftEndingBeforeItStartsIsInvalid() {
-    val draft = validDraft.copy(endDate = Instant.ofEpochSecond(999))
+    val draft = validDraft.copy(endDate = Instant.fromEpochSeconds(999))
 
     assertEquals(listOf(TripDraftError.EndBeforeStart), draft.validate())
   }
@@ -192,8 +192,8 @@ class TripDraftTest {
         TripDraft(
             name = "",
             destinations = emptyList(),
-            startDate = Instant.ofEpochSecond(2000),
-            endDate = Instant.ofEpochSecond(1000),
+            startDate = Instant.fromEpochSeconds(2000),
+            endDate = Instant.fromEpochSeconds(1000),
             flexibleDates = true,
             travelMode = TravelMode.SOLO,
             travelerCount = 4,

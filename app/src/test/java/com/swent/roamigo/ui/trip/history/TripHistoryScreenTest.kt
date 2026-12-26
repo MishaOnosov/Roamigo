@@ -14,7 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.heatmap.TravelHeatmapUiState
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.junit.Assert
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -33,8 +33,8 @@ class TripHistoryScreenTest {
           id = "rome",
           name = "Summer in Italy",
           destinations = listOf("Rome", "Florence"),
-          startDate = LocalDate.of(2016, 6, 5),
-          endDate = LocalDate.of(2016, 6, 12),
+          startDate = LocalDate(2016, 6, 5),
+          endDate = LocalDate(2016, 6, 12),
           travelerCount = 3,
       )
 
@@ -94,22 +94,22 @@ class TripHistoryScreenTest {
         rome.copy(
             id = "newer",
             name = "Berlin",
-            startDate = LocalDate.of(2026, 11, 3),
-            endDate = LocalDate.of(2026, 11, 5),
+            startDate = LocalDate(2026, 11, 3),
+            endDate = LocalDate(2026, 11, 5),
         )
     val older =
         rome.copy(
             id = "older",
             name = "Madrid",
-            startDate = LocalDate.of(2024, 4, 1),
-            endDate = LocalDate.of(2024, 4, 4),
+            startDate = LocalDate(2024, 4, 1),
+            endDate = LocalDate(2024, 4, 4),
         )
     val sameYear =
         rome.copy(
             id = "same",
             name = "Seville",
-            startDate = LocalDate.of(2026, 2, 1),
-            endDate = LocalDate.of(2026, 2, 3),
+            startDate = LocalDate(2026, 2, 1),
+            endDate = LocalDate(2026, 2, 3),
         )
 
     show(TripHistoryUiState.Success(listOf(newer, sameYear, older)))
@@ -129,8 +129,8 @@ class TripHistoryScreenTest {
         rome.copy(
             id = "ny",
             name = "Alps",
-            startDate = LocalDate.of(2025, 12, 28),
-            endDate = LocalDate.of(2026, 1, 3),
+            startDate = LocalDate(2025, 12, 28),
+            endDate = LocalDate(2026, 1, 3),
         )
 
     show(TripHistoryUiState.Success(listOf(overNewYear)))

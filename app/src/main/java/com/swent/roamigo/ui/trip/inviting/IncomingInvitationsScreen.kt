@@ -43,16 +43,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
+import com.swent.roamigo.model.time.DateFormatter
+import com.swent.roamigo.model.time.DateStyle
 import com.swent.roamigo.model.trip.inviting.DirectInvitationKey
 import com.swent.roamigo.model.trip.inviting.IncomingTripInvitation
 import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.Spacing
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.UUID
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 private val invitationCardGap = 10.dp
 
@@ -151,14 +152,12 @@ internal fun IncomingInvitationsScreen(
     onDismissResponse: (UnconfirmedInvitationResponse) -> Unit,
     modifier: Modifier = Modifier,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
-    zoneId: ZoneId = ZoneId.systemDefault(),
+    zoneId: TimeZone = TimeZone.currentSystemDefault(),
 ) {
   val locale = LocalConfiguration.current.locales[0]
   val formatter =
       remember(locale, zoneId) {
-        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-            .withLocale(locale)
-            .withZone(zoneId)
+        DateFormatter.ofLocalizedDateTime(DateStyle.MEDIUM, DateStyle.SHORT, locale)
       }
 
   Scaffold(
@@ -234,7 +233,7 @@ internal fun IncomingInvitationsScreen(
       ) { invitation ->
         IncomingInvitationCard(
             invitation = invitation,
-            expiresAt = formatter.format(invitation.expiresAt),
+            expiresAt = formatter.format(invitation.expiresAt.toLocalDateTime(zoneId)),
             enabled = state.canAct,
             processing = state.processingKey == invitation.key,
             onAccept = { onAccept(invitation.key) },

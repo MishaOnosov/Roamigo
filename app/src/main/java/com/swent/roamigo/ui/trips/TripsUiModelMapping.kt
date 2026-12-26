@@ -2,8 +2,12 @@
 package com.swent.roamigo.ui.trips
 
 import com.google.firebase.Timestamp
-import com.swent.roamigo.model.atZone
+import com.swent.roamigo.model.time.DateFormatter
+import com.swent.roamigo.model.time.ZonedMoment
+import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toLocalDate
+import com.swent.roamigo.model.toLocalDateTime
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.Trip
@@ -11,11 +15,9 @@ import com.swent.roamigo.model.trip.TripStatus
 import com.swent.roamigo.model.trip.isCompletedOn
 import com.swent.roamigo.model.trip.isOrganizer
 import com.swent.roamigo.ui.trip.formatTripDateRange
-import java.time.ZoneId
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 import java.util.Locale
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
 
 /**
  * Converts a highlighted trip into the presentation model used by the main trip card.
@@ -31,20 +33,15 @@ internal fun Trip.toMainTripUiModel(
     activities: List<Activity>,
     memberInitials: List<String>,
     memberCount: Int,
-    now: ZonedDateTime,
+    now: ZonedMoment,
     currentUserId: String,
 ): MainTripUiModel {
-  val start = startDate.atZone(now.zone)
+  val start = startDate.toLocalDate(now.zone)
 
-  val end = endDate.atZone(now.zone)
+  val end = endDate.toLocalDate(now.zone)
 
   // Both the first and last calendar day belong to the trip.
-  val durationDays =
-      ChronoUnit.DAYS.between(
-              start.toLocalDate(),
-              end.toLocalDate(),
-          )
-          .toInt() + 1
+  val durationDays = start.daysUntil(end) + 1
 
   val stopCount = activities.count { activity -> activity.activityType == ActivityType.ACCEPTED }
 
@@ -54,16 +51,12 @@ internal fun Trip.toMainTripUiModel(
 
         TripStatus.PLANNED,
         TripStatus.COMPLETED -> {
-          val daysUntilStart =
-              ChronoUnit.DAYS.between(
-                  now.toLocalDate(),
-                  start.toLocalDate(),
-              )
+          val daysUntilStart = now.date.daysUntil(start)
 
           when {
             daysUntilStart < 0 -> MainTripBadge.InProgress
-            daysUntilStart == 0L -> MainTripBadge.StartsToday
-            else -> MainTripBadge.StartsIn(daysUntilStart.toInt())
+            daysUntilStart == 0 -> MainTripBadge.StartsToday
+            else -> MainTripBadge.StartsIn(daysUntilStart)
           }
         }
       }
@@ -71,7 +64,7 @@ internal fun Trip.toMainTripUiModel(
   return MainTripUiModel(
       id = uid,
       name = name,
-      dateRange = formatTripDateRange(start.toLocalDate(), end.toLocalDate(), TRIPS_HOME_LOCALE),
+      dateRange = formatTripDateRange(start, end, TRIPS_HOME_LOCALE),
       durationDays = durationDays,
       stopCount = stopCount,
       memberInitials = memberInitials,
@@ -87,8 +80,8 @@ internal fun Trip.toMainTripUiModel(
  * Trips created before destinations stored their country need a network lookup, which the Trips
  * home does not make: the country count is then left out rather than shown too low.
  */
-internal fun List<Trip>.toExploredWorldUiModel(now: ZonedDateTime): ExploredWorldUiModel {
-  val completed = filter { it.isCompletedOn(now.toLocalDate(), now.zone) }
+internal fun List<Trip>.toExploredWorldUiModel(now: ZonedMoment): ExploredWorldUiModel {
+  val completed = filter { it.isCompletedOn(now.date, now.zone) }
   val countryCodes = completed.flatMap { trip -> trip.destinations.map { it.countryCode } }
   return ExploredWorldUiModel(
       completedTripCount = completed.size,
@@ -106,7 +99,7 @@ internal fun List<Trip>.toExploredWorldUiModel(now: ZonedDateTime): ExploredWorl
  */
 internal fun Trip.toOtherTripUiModel(
     memberCount: Int,
-    now: ZonedDateTime,
+    now: ZonedMoment,
 ): OtherTripUiModel {
   val start = startDate.toLocalDate(now.zone)
 
@@ -117,7 +110,7 @@ internal fun Trip.toOtherTripUiModel(
       name = name,
       dateRange = formatTripDateRange(start, end, TRIPS_HOME_LOCALE),
       memberCount = memberCount,
-      isInProgress = status == TripStatus.ACTIVE || !start.isAfter(now.toLocalDate()),
+      isInProgress = status == TripStatus.ACTIVE || !start.isAfter(now.date),
   )
 }
 
@@ -133,21 +126,16 @@ internal fun Trip.toOtherTripUiModel(
 internal fun Activity.toUiModel(
     trip: Trip,
     start: Timestamp,
-    zoneId: ZoneId,
+    zoneId: TimeZone,
 ): ActivityCardUiModel {
-  val activityDateTime = start.atZone(zoneId)
+  val activityDateTime = start.toLocalDateTime(zoneId)
 
   val tripStartDate = trip.startDate.toLocalDate(zoneId)
 
-  val dayNumber =
-      ChronoUnit.DAYS.between(
-              tripStartDate,
-              activityDateTime.toLocalDate(),
-          )
-          .toInt() + 1
+  val dayNumber = tripStartDate.daysUntil(activityDateTime.date) + 1
 
   val formatter =
-      DateTimeFormatter.ofPattern(
+      DateFormatter.ofPattern(
           "EEE d MMM, HH:mm",
           TRIPS_HOME_LOCALE,
       )
@@ -155,7 +143,7 @@ internal fun Activity.toUiModel(
   return ActivityCardUiModel(
       id = uid,
       name = name,
-      subtitle = "Day $dayNumber, ${activityDateTime.format(formatter)}",
+      subtitle = "Day $dayNumber, ${formatter.format(activityDateTime)}",
   )
 }
 
@@ -166,8 +154,8 @@ internal fun Activity.toUiModel(
 internal val TRIPS_HOME_LOCALE: Locale = Locale.ENGLISH
 
 /** Today's date as the Trips home header writes it, for example "Thursday, 3 December". */
-internal val TODAY_FORMATTER: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("EEEE, d MMMM", TRIPS_HOME_LOCALE)
+internal val TODAY_FORMATTER: DateFormatter =
+    DateFormatter.ofPattern("EEEE, d MMMM", TRIPS_HOME_LOCALE)
 
 /**
  * Selects the greeting displayed in the screen header for the current time of day.
@@ -175,8 +163,8 @@ internal val TODAY_FORMATTER: DateTimeFormatter =
  * @param now the current local date and time.
  * @return the greeting corresponding to the current time of day.
  */
-internal fun greetingFor(now: ZonedDateTime): String =
-    when (now.hour) {
+internal fun greetingFor(now: ZonedMoment): String =
+    when (now.dateTime.hour) {
       in 5..11 -> "Good morning"
       in 12..17 -> "Good afternoon"
       else -> "Good evening"

@@ -4,7 +4,7 @@ package com.swent.roamigo.model.trip.activity
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.hasValidCoordinates
 import com.swent.roamigo.model.trip.MAX_LOCATION_NAME_LENGTH
-import java.time.Instant
+import kotlin.time.Instant
 
 // firestore.rules cannot import these values, so its activity creation rule repeats them.
 

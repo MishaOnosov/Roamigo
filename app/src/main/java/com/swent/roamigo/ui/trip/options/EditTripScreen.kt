@@ -55,6 +55,8 @@ import com.swent.roamigo.ui.components.rememberDayFormatter
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.trip.activity.FormTextField
 import com.swent.roamigo.ui.trip.activity.PickerField
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.toJavaLocalDate
 
 /** Below this screen height, divided by the font scale, Delete scrolls with the fields. */
 private const val SHORT_HEIGHT_DP = 600
@@ -167,11 +169,11 @@ internal fun EditTripScreen(
 @Composable
 internal fun EditTripDetails.dateSummary(): String {
   val formatter = rememberDayFormatter()
-  val days = (endDate.toEpochDay() - startDate.toEpochDay() + 1).toInt()
+  val days = startDate.daysUntil(endDate) + 1
   return stringResource(
       R.string.trip_edit_date_range,
-      startDate.format(formatter),
-      endDate.format(formatter),
+      formatter.format(startDate.toJavaLocalDate()),
+      formatter.format(endDate.toJavaLocalDate()),
       pluralStringResource(R.plurals.c2_trip_days, days, days),
   )
 }

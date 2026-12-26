@@ -3,10 +3,11 @@ package com.swent.roamigo.ui.photos
 
 import com.swent.roamigo.model.photo.PendingPhoto
 import com.swent.roamigo.model.photo.TripPhoto
+import com.swent.roamigo.model.time.toLocalDate
 import java.io.File
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /** The sheet explaining the camera permission, if one is open. */
 enum class CameraStep {
@@ -86,7 +87,7 @@ data class PhotosUiState(
     val previewLocation: PhotoLocationStatus? = null,
     val importing: Boolean = false,
     val requestedDay: LocalDate? = null,
-    val zone: ZoneId = ZoneId.systemDefault(),
+    val zone: TimeZone = TimeZone.currentSystemDefault(),
 ) {
   /** The days with at least one photo, waiting ones included, oldest first. */
   val days: List<LocalDate> =
@@ -116,7 +117,7 @@ data class PhotosUiState(
       selectedDay == null || dayOf(takenAtMillis) == selectedDay
 
   private fun dayOf(takenAtMillis: Long): LocalDate =
-      Instant.ofEpochMilli(takenAtMillis).atZone(zone).toLocalDate()
+      Instant.fromEpochMilliseconds(takenAtMillis).toLocalDate(zone)
 }
 
 /** One-off requests to the screen, which owns the Android parts: permission, camera, settings. */

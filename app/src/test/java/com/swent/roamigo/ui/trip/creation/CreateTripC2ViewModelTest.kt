@@ -4,8 +4,13 @@ package com.swent.roamigo.ui.trip.creation
 
 import com.swent.roamigo.model.destination.FakeDestinationRepository
 import com.swent.roamigo.model.destination.sampleDestination
-import java.time.LocalDate
-import java.time.YearMonth
+import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
+import com.swent.roamigo.model.time.plusMonths
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.onDay
+import kotlinx.datetime.yearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -16,7 +21,7 @@ class CreateTripC2ViewModelTest {
   @Test
   fun aWholeRangeIsSetAtOnceAndShownAndCanBeCleared() {
     val viewModel = model()
-    val start = YearMonth.now().plusMonths(2).atDay(3)
+    val start = currentDay().yearMonth.plusMonths(2).onDay(3)
     viewModel.selectDate(start.minusDays(1))
 
     viewModel.selectRange(start, start.plusDays(6))
@@ -25,7 +30,7 @@ class CreateTripC2ViewModelTest {
     assertEquals(start, chosen.startDate)
     assertEquals(start.plusDays(6), chosen.endDate)
     assertFalse(chosen.isSelectingEndDate)
-    assertEquals(YearMonth.from(start), chosen.visibleMonth)
+    assertEquals(start.yearMonth, chosen.visibleMonth)
 
     viewModel.clearDates()
 
@@ -36,7 +41,7 @@ class CreateTripC2ViewModelTest {
   @Test
   fun aPastOrReversedRangeIsIgnored() {
     val viewModel = model()
-    val today = LocalDate.now()
+    val today = currentDay()
 
     viewModel.selectRange(today.minusDays(1), today.plusDays(1))
     viewModel.selectRange(today.plusDays(3), today.plusDays(2))
@@ -76,7 +81,7 @@ class CreateTripC2ViewModelTest {
             repository = com.swent.roamigo.model.trip.FakeTripRepository(),
             destinationRepository = FakeDestinationRepository(),
         )
-    val currentMonth = YearMonth.now()
+    val currentMonth = currentDay().yearMonth
 
     viewModel.showPreviousMonth()
     assertEquals(currentMonth, viewModel.uiState.value.visibleMonth)
@@ -85,7 +90,7 @@ class CreateTripC2ViewModelTest {
     viewModel.showPreviousMonth()
     assertEquals(currentMonth, viewModel.uiState.value.visibleMonth)
 
-    val start = LocalDate.of(YearMonth.now().year + 1, 12, 31)
+    val start = LocalDate(currentDay().yearMonth.year + 1, 12, 31)
     val end = start.plusDays(2)
     viewModel.selectDate(start)
     viewModel.selectDate(end)
@@ -103,7 +108,7 @@ class CreateTripC2ViewModelTest {
             repository = com.swent.roamigo.model.trip.FakeTripRepository(),
             destinationRepository = FakeDestinationRepository(),
         )
-    val firstStart = YearMonth.now().plusMonths(1).atDay(8)
+    val firstStart = currentDay().yearMonth.plusMonths(1).onDay(8)
     viewModel.selectDate(firstStart)
     viewModel.selectDate(firstStart.plusDays(4))
     viewModel.selectDate(firstStart.minusDays(2))
@@ -122,7 +127,7 @@ class CreateTripC2ViewModelTest {
             destinationRepository = FakeDestinationRepository(),
         )
     viewModel.toggleDestination(sampleDestination("Lisbon"))
-    viewModel.selectDate(LocalDate.now())
+    viewModel.selectDate(currentDay())
 
     assertTrue(viewModel.uiState.value.isSelectingEndDate)
     assertFalse(viewModel.uiState.value.canCreateTrip)
@@ -130,7 +135,7 @@ class CreateTripC2ViewModelTest {
 
   @Test
   fun pastDatesAreRejectedAndCannotMakeTheDraftCreatable() {
-    val pastDate = LocalDate.now().minusDays(1)
+    val pastDate = currentDay().minusDays(1)
     val viewModel =
         createTestCreateTripViewModel(
             repository = com.swent.roamigo.model.trip.FakeTripRepository(),
@@ -144,7 +149,7 @@ class CreateTripC2ViewModelTest {
     val stateWithPastStart =
         originalState.copy(
             startDate = pastDate,
-            endDate = LocalDate.now().plusDays(1),
+            endDate = currentDay().plusDays(1),
             selectedDestinations = listOf(sampleDestination("Lisbon")),
         )
     assertFalse(stateWithPastStart.canCreateTrip)

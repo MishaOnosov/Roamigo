@@ -5,10 +5,12 @@ import androidx.lifecycle.SavedStateHandle
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.trip.activity.ActivityDraft
 import com.swent.roamigo.model.trip.activity.ActivityDraftError
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 
 /** Draft values as typed or picked. A suggestion may omit the date independently of the time. */
 internal data class FormDraftFields(
@@ -64,8 +66,8 @@ internal fun SavedStateHandle.restoreDraft(): FormDraftFields? {
 internal val NO_PLACE = TripLocation(Double.NaN, Double.NaN, "")
 
 /** Combines the local selection only when both parts are present. */
-internal fun proposedStart(date: LocalDate?, time: LocalTime?, zone: ZoneId): Instant? =
-    if (date == null || time == null) null else date.atTime(time).atZone(zone).toInstant()
+internal fun proposedStart(date: LocalDate?, time: LocalTime?, zone: TimeZone): Instant? =
+    if (date == null || time == null) null else date.atTime(time).toInstant(zone)
 
 /** Applies the text normalization shared by activity and suggestion submissions. */
 internal fun formDraft(

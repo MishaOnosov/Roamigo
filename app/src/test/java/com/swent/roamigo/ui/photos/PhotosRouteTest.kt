@@ -44,14 +44,15 @@ import com.swent.roamigo.model.photo.PhotoTooLargeException
 import com.swent.roamigo.model.photo.PhotoUploadStatus
 import com.swent.roamigo.model.photo.pendingPhoto
 import com.swent.roamigo.model.photo.tripPhoto
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import java.io.File
-import java.time.Instant
-import java.time.ZoneId
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -661,7 +662,7 @@ class PhotosRouteTest {
         listOf(tripPhoto("b", takenAtMillis = 40 * day), tripPhoto("a", takenAtMillis = 20 * day))
     )
     show()
-    val date = Instant.ofEpochMilli(20 * day).atZone(ZoneId.systemDefault()).toLocalDate()
+    val date = Instant.fromEpochMilliseconds(20 * day).toLocalDate(TimeZone.currentSystemDefault())
 
     tap(C.Tag.photos_filter_day_prefix + date)
     composeRule.onNodeWithTag(C.Tag.photos_uploaded_prefix + "b").assertDoesNotExist()

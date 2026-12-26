@@ -6,7 +6,7 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
 import com.swent.roamigo.model.FUNCTIONS_REGION
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -155,7 +155,8 @@ internal class TripInvitationServiceFunctions(
   override suspend fun createLink(tripId: String): InvitationLink {
     val data = call("createTripInvitation", mapOf("tripId" to tripId))
     // An answer without a usable expiry still gives a working link; the screen just cannot date it.
-    val expiresAt = (data["expirationTime"] as? Number)?.toLong()?.let(Instant::ofEpochMilli)
+    val expiresAt =
+        (data["expirationTime"] as? Number)?.toLong()?.let(Instant::fromEpochMilliseconds)
     return InvitationLink(token = data.string("token"), expiresAt = expiresAt)
   }
 
@@ -376,7 +377,7 @@ internal class TripInvitationServiceFunctions(
       throw InvitationException.Unavailable()
     }
 
-    return Instant.ofEpochMilli(millis.toLong())
+    return Instant.fromEpochMilliseconds(millis.toLong())
   }
 
   private suspend fun call(name: String, arguments: Map<String, String>): Map<*, *> =

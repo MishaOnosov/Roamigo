@@ -46,16 +46,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.R
+import com.swent.roamigo.model.time.DateFormatter
+import com.swent.roamigo.model.time.DateStyle
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.DestructiveConfirmationDialog
 import com.swent.roamigo.ui.components.DestructiveTextButton
 import com.swent.roamigo.ui.theme.Spacing
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.UUID
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
 
 private val sheetCornerRadius = 28.dp
 private val codeCornerRadius = 12.dp
@@ -269,14 +270,17 @@ fun InviteSheetContent(
 
 /** The description of a link, with the day it stops working when the backend said. */
 @Composable
-private fun expiryText(expiresAt: Instant?, zone: ZoneId = ZoneId.systemDefault()): String {
+private fun expiryText(
+    expiresAt: Instant?,
+    zone: TimeZone = TimeZone.currentSystemDefault(),
+): String {
   if (expiresAt == null) return stringResource(R.string.invite_description)
   val locale = LocalLocale.current.platformLocale
-  val formatter =
-      remember(locale, zone) {
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).withZone(zone)
-      }
-  return stringResource(R.string.invite_description_until, formatter.format(expiresAt))
+  val formatter = remember(locale, zone) { DateFormatter.ofLocalizedDate(DateStyle.MEDIUM, locale) }
+  return stringResource(
+      R.string.invite_description_until,
+      formatter.format(expiresAt.toLocalDate(zone)),
+  )
 }
 
 @Composable

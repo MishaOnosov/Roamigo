@@ -1,7 +1,7 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.model.weather
 
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Keeps the last forecast of a place, so that a trip still shows one without a connection. */
 interface WeatherCache {

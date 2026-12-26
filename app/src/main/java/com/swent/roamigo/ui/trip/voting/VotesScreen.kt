@@ -56,6 +56,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.swent.roamigo.R
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.model.trip.voting.VoteRepository
 import com.swent.roamigo.model.trip.voting.VoteSnapshotSource
@@ -72,12 +73,11 @@ import com.swent.roamigo.ui.trip.voting.components.VotesActions
 import com.swent.roamigo.ui.trip.voting.components.VotesHeading
 import com.swent.roamigo.ui.trip.voting.components.VotesHintCard
 import com.swent.roamigo.ui.trip.voting.components.VotesList
-import java.time.Clock
-import java.time.ZoneId
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
 
 /**
  * Connects [voteRepository] state and actions to [VotesScreen].
@@ -105,7 +105,7 @@ fun VotesRoute(
     hintStore: VotesHintStore = NoVotesHint,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     tripRepository: TripRepository,
-    clock: Clock = Clock.systemDefaultZone(),
+    clock: ZonedClock = ZonedClock.systemDefaultZone(),
     activityObservation: TripActivityObservation? = null,
     votesViewModelFactory: ViewModelProvider.Factory =
         VotesViewModel.factory(
@@ -355,7 +355,7 @@ fun VotesScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     highlightedVoteId: String? = null,
     authorNames: Map<String, String> = emptyMap(),
-    zone: ZoneId = ZoneId.systemDefault(),
+    zone: TimeZone = TimeZone.currentSystemDefault(),
     onRetryActivities: () -> Unit = {},
     onSuggestPlace: (() -> Unit)? = null,
     memberIds: Set<String>? = null,

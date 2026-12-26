@@ -18,6 +18,7 @@ import com.swent.roamigo.R
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.connectivity.DefaultConnectivityRepository
 import com.swent.roamigo.model.destination.DestinationRepository
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.TripDeletionService
 import com.swent.roamigo.model.trip.TripRepository
 import com.swent.roamigo.resources.C
@@ -25,7 +26,6 @@ import com.swent.roamigo.ui.components.DiscardChangesDialog
 import com.swent.roamigo.ui.trip.creation.CreateTripViewModel
 import com.swent.roamigo.ui.trip.members.TripDeletionDialog
 import com.swent.roamigo.ui.trip.members.TripDeletionUiState
-import java.time.Clock
 
 /** The part of the form shown. The cities and the dates each get the whole screen. */
 internal enum class EditTripStep {
@@ -52,7 +52,7 @@ internal fun EditTripRoute(
     onClose: () -> Unit,
     onSaved: () -> Unit,
     onTripDeleted: () -> Unit,
-    clock: Clock = Clock.systemDefaultZone(),
+    clock: ZonedClock = ZonedClock.systemDefaultZone(),
 ) {
   val context = LocalContext.current
   val connectivity =

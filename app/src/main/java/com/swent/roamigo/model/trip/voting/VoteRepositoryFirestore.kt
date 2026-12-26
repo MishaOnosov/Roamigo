@@ -11,12 +11,11 @@ import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
 import com.swent.roamigo.model.snapshotFlow
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.activity.SUGGESTION_VOTE_PREFIX
 import com.swent.roamigo.model.trip.isBeforeLocalDate
 import com.swent.roamigo.model.trip.memberIdsFromFirestore
 import com.swent.roamigo.model.trip.tripDocument
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -36,7 +35,7 @@ import kotlinx.coroutines.withContext
 class VoteRepositoryFirestore(
     private val db: FirebaseFirestore,
     private val resolutionService: VoteResolutionService = VoteResolutionServiceFunctions(),
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: ZonedClock = ZonedClock.systemDefaultZone(),
     private val collectionDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : VoteRepository {
   override suspend fun createVote(vote: Vote) {
@@ -96,7 +95,7 @@ class VoteRepositoryFirestore(
 
   private fun requireWritableTrip(snapshot: DocumentSnapshot) {
     val end = requireNotNull(snapshot.getTimestamp("endDate"))
-    require(!end.isBeforeLocalDate(LocalDate.now(clock), clock.zone))
+    require(!end.isBeforeLocalDate(clock.today(), clock.zone))
   }
 
   override suspend fun createRevote(vote: Vote) {

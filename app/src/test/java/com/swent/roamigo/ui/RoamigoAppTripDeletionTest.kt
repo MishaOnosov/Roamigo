@@ -16,6 +16,8 @@ import com.swent.roamigo.model.authentication.FakeAuthRepository
 import com.swent.roamigo.model.destination.sampleDestinationRepository
 import com.swent.roamigo.model.friends.FakeFriendRepository
 import com.swent.roamigo.model.location.FakeLocationRepository
+import com.swent.roamigo.model.time.minusSeconds
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.trip.FakeTripDeletionService
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.TravelMode
@@ -27,7 +29,8 @@ import com.swent.roamigo.model.trip.voting.InMemoryVoteRepository
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.navigation.Route
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.Instant
+import kotlin.time.Clock
+import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -43,10 +46,10 @@ import org.robolectric.annotation.Config
 class RoamigoAppTripDeletionTest {
   @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-  private val now = Instant.now()
+  private val now = Clock.System.now()
   private lateinit var navController: NavHostController
 
-  private fun timestamp(instant: Instant) = Timestamp(instant.epochSecond, 0)
+  private fun timestamp(instant: Instant) = Timestamp(instant.epochSeconds, 0)
 
   private val trip =
       Trip(

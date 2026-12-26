@@ -28,16 +28,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
 import com.swent.roamigo.model.TripLocation
-import com.swent.roamigo.model.atZone
 import com.swent.roamigo.model.hasValidCoordinates
+import com.swent.roamigo.model.time.toLocalDate
 import com.swent.roamigo.model.toLocalDate
+import com.swent.roamigo.model.toLocalDateTime
 import com.swent.roamigo.model.trip.Activity
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.ui.theme.Spacing
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 /** Test tags for identifying trip markers in UI tests. */
 object TripMarkerTestTags {
@@ -98,7 +100,7 @@ data class TripMarkerUiState(
 fun TripLocation.toTripMarkerUiState(
     trip: Trip,
     id: String = "${trip.uid}_${this.name}_${this.latitude}_${this.longitude}",
-    zone: ZoneId = ZoneId.systemDefault(),
+    zone: TimeZone = TimeZone.currentSystemDefault(),
 ): TripMarkerUiState =
     TripMarkerUiState(
         id = id,
@@ -126,7 +128,7 @@ fun Trip.toTripMarkerUiStates(): List<TripMarkerUiState> = destinations.map { lo
  */
 fun Activity.toTripMarkerUiState(
     id: String = "${this.tripId}_activity_${this.uid}",
-    zone: ZoneId = ZoneId.systemDefault(),
+    zone: TimeZone = TimeZone.currentSystemDefault(),
 ): TripMarkerUiState =
     TripMarkerUiState(
         id = id,
@@ -141,8 +143,8 @@ fun Activity.toTripMarkerUiState(
               ActivityType.ACCEPTED -> TripMarkerKind.ACTIVITY
               ActivityType.SUGGESTION -> TripMarkerKind.SUGGESTION
             },
-        start = this.startTime?.atZone(zone)?.toLocalDateTime(),
-        end = this.endTime?.atZone(zone)?.toLocalDateTime(),
+        start = this.startTime?.toLocalDateTime(zone),
+        end = this.endTime?.toLocalDateTime(zone),
     )
 
 /**
@@ -150,7 +152,7 @@ fun Activity.toTripMarkerUiState(
  * coordinates are out of range or not numbers is left out rather than drawn at a wrong place.
  */
 fun List<Activity>.toTripMarkerUiStates(
-    zone: ZoneId = ZoneId.systemDefault()
+    zone: TimeZone = TimeZone.currentSystemDefault()
 ): List<TripMarkerUiState> = mapNotNull { activity ->
   activity.takeIf { it.location.hasValidCoordinates() }?.toTripMarkerUiState(zone = zone)
 }

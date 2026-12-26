@@ -9,18 +9,18 @@ import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.authentication.AuthenticatedUser
 import com.swent.roamigo.model.authentication.FakeAuthRepository
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.plusMillis
+import com.swent.roamigo.model.time.plusSeconds
 import com.swent.roamigo.model.trip.activity.ActivityChangeException
 import com.swent.roamigo.model.trip.activity.ActivityDraft
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.FakeActivityRepository
 import com.swent.roamigo.model.trip.activity.HeldActivityRemoval
 import java.io.IOException
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZoneOffset
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.suspendCoroutine
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -38,6 +38,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.TimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -69,7 +70,7 @@ class ActivityRemovalViewModelTest {
             "Lunch",
             null,
             TripLocation(38.7, -9.1, "Market"),
-            Instant.ofEpochSecond(1_900_000_000),
+            Instant.fromEpochSeconds(1_900_000_000),
             null,
         ),
     )
@@ -690,12 +691,10 @@ class ActivityRemovalViewModelTest {
   private val now = Instant.parse("2026-12-08T14:30:00Z")
   // Follows the test scheduler, so the saved deadlines and the Undo timers use the same time.
   private val clock =
-      object : Clock() {
-        override fun getZone(): ZoneId = ZoneOffset.UTC
+      object : ZonedClock {
+        override val zone = TimeZone.UTC
 
-        override fun withZone(zone: ZoneId): Clock = this
-
-        override fun instant(): Instant = now.plusMillis(dispatcher.scheduler.currentTime)
+        override fun now(): Instant = now.plusMillis(dispatcher.scheduler.currentTime)
       }
 
   /**

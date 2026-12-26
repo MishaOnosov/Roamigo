@@ -5,20 +5,25 @@ package com.swent.roamigo.ui.trip.details
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.time.isBefore
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.model.weather.DailyForecast
 import com.swent.roamigo.model.weather.ForecastWindow
 import com.swent.roamigo.model.weather.WeatherRepository
 import com.swent.roamigo.model.weather.WeatherUnavailableException
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /** What the forecast card shows. */
 sealed interface ForecastUiState {
@@ -54,13 +59,13 @@ class TripForecastViewModel(
     private val startDate: LocalDate,
     private val endDate: LocalDate,
     private val repository: WeatherRepository,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: ZonedClock = ZonedClock.systemDefaultZone(),
 ) : ViewModel() {
   private val _state = MutableStateFlow<ForecastUiState>(ForecastUiState.Loading)
   val state: StateFlow<ForecastUiState> = _state.asStateFlow()
   private var job: Job? = null
-  private var loadedAt: Instant = clock.instant()
-  private var loadedOn: LocalDate = LocalDate.now(clock)
+  private var loadedAt: Instant = clock.now()
+  private var loadedOn: LocalDate = clock.today()
 
   init {
     load()
@@ -77,9 +82,9 @@ class TripForecastViewModel(
    * What is shown stays until the new answer arrives, and a failed refresh keeps a forecast.
    */
   fun refresh() {
-    val now = clock.instant()
-    val dayChanged = LocalDate.now(clock) != loadedOn
-    val stale = Duration.between(loadedAt, now) >= REFRESH_AFTER
+    val now = clock.now()
+    val dayChanged = clock.today() != loadedOn
+    val stale = (now - loadedAt) >= REFRESH_AFTER
     val current = _state.value
     when {
       current == ForecastUiState.Loading -> Unit
@@ -95,8 +100,8 @@ class TripForecastViewModel(
     val before = _state.value
     if (!keepWhileLoading) _state.value = ForecastUiState.Loading
     job = viewModelScope.launch {
-      val startedAt = clock.instant()
-      val today = LocalDate.now(clock)
+      val startedAt = clock.now()
+      val today = clock.today()
       val margin = ForecastWindow.DESTINATION_DATE_MARGIN_DAYS
       // Near the edges only the forecast can tell us which date it is at the destination.
       val next =
@@ -154,7 +159,7 @@ class TripForecastViewModel(
       }
 
   private companion object {
-    val REFRESH_AFTER: Duration = Duration.ofHours(1)
+    val REFRESH_AFTER: Duration = 1.hours
   }
 }
 

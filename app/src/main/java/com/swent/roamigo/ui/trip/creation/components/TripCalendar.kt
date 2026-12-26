@@ -37,14 +37,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
 import com.swent.roamigo.R
+import com.swent.roamigo.model.time.DateFormatter
+import com.swent.roamigo.model.time.DateStyle
+import com.swent.roamigo.model.time.currentDay
+import com.swent.roamigo.model.time.firstDayOfWeek
+import com.swent.roamigo.model.time.isAfter
+import com.swent.roamigo.model.time.isBefore
+import com.swent.roamigo.model.time.narrowDayName
 import com.swent.roamigo.ui.trip.creation.CreateTripUiState
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.time.format.TextStyle
-import java.time.temporal.WeekFields
 import java.util.Locale
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.onDay
+import kotlinx.datetime.plus
+import kotlinx.datetime.yearMonth
 
 /** Test tags of the trip calendar. */
 internal object TripCalendarTestTags {
@@ -64,20 +71,26 @@ internal fun CalendarCard(
     onSelectDate: (LocalDate) -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
-  val monthFormatter = remember { DateTimeFormatter.ofPattern("LLLL yyyy", Locale.ENGLISH) }
+  val monthFormatter = remember { DateFormatter.ofPattern("LLLL yyyy", Locale.ENGLISH) }
   val dayDescriptionFormatter = remember {
-    DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.ENGLISH)
+    DateFormatter.ofLocalizedDate(DateStyle.FULL, Locale.ENGLISH)
   }
-  val daysInMonth = state.visibleMonth.lengthOfMonth()
+  val daysInMonth = state.visibleMonth.numberOfDays
   val locale = LocalConfiguration.current.locales[0]
-  val firstDayOfWeek = WeekFields.of(locale).firstDayOfWeek
+  val firstDayOfWeek = firstDayOfWeek(locale)
   val firstDayOffset =
-      Math.floorMod(state.visibleMonth.atDay(1).dayOfWeek.value - firstDayOfWeek.value, 7)
+      Math.floorMod(
+          state.visibleMonth.firstDay.dayOfWeek.isoDayNumber - firstDayOfWeek.isoDayNumber,
+          7,
+      )
   val weeks = (firstDayOffset + daysInMonth + 6) / 7
   val weekdayLabels =
       remember(locale) {
         (0..6).map { offset ->
-          firstDayOfWeek.plus(offset.toLong()).getDisplayName(TextStyle.NARROW, Locale.ENGLISH)
+          narrowDayName(
+              DayOfWeek.entries[(firstDayOfWeek.ordinal + offset) % 7],
+              Locale.ENGLISH,
+          )
         }
       }
 
@@ -99,11 +112,11 @@ internal fun CalendarCard(
           description = stringResource(R.string.c2_previous_month),
           tag = TripCalendarTestTags.PREVIOUS_MONTH,
           icon = R.drawable.ic_c2_chevron_left,
-          enabled = state.visibleMonth.isAfter(YearMonth.now()),
+          enabled = state.visibleMonth.isAfter(currentDay().yearMonth),
           onClick = onPreviousMonth,
       )
       Text(
-          text = state.visibleMonth.atDay(1).format(monthFormatter),
+          text = monthFormatter.format(state.visibleMonth.firstDay),
           style = MaterialTheme.typography.titleSmall,
           color = colors.onBackground,
       )
@@ -127,12 +140,12 @@ internal fun CalendarCard(
         repeat(7) { dayOfWeek ->
           val dayNumber = week * 7 + dayOfWeek - firstDayOffset + 1
           if (dayNumber in 1..daysInMonth) {
-            val date = state.visibleMonth.atDay(dayNumber)
+            val date = state.visibleMonth.onDay(dayNumber)
             CalendarDay(
                 date = date,
                 startDate = state.startDate,
                 endDate = state.endDate,
-                dateDescription = date.format(dayDescriptionFormatter),
+                dateDescription = dayDescriptionFormatter.format(date),
                 onClick = onSelectDate,
                 modifier = Modifier.weight(1f),
             )
@@ -185,7 +198,7 @@ private fun CalendarDay(
     onClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  val isPast = date.isBefore(LocalDate.now())
+  val isPast = date.isBefore(currentDay())
   val isEndpoint = !isPast && (date == startDate || date == endDate)
   val inRange =
       !isPast && startDate != null && endDate != null && date > startDate && date < endDate
@@ -207,7 +220,7 @@ private fun CalendarDay(
               .border(
                   BorderStroke(
                       1.5.dp,
-                      if (date == LocalDate.now() && !isEndpoint) colors.primary
+                      if (date == currentDay() && !isEndpoint) colors.primary
                       else Color.Transparent,
                   ),
                   RoundedCornerShape(10.dp),
@@ -221,7 +234,7 @@ private fun CalendarDay(
       contentAlignment = Alignment.Center,
   ) {
     Text(
-        text = date.dayOfMonth.toString(),
+        text = date.day.toString(),
         color =
             when {
               isEndpoint -> colors.onPrimary

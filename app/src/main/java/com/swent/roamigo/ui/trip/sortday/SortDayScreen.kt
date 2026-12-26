@@ -40,7 +40,9 @@ import com.swent.roamigo.ui.components.PrimaryButton
 import com.swent.roamigo.ui.components.rememberDayFormatter
 import com.swent.roamigo.ui.components.rememberTimeFormatter
 import com.swent.roamigo.ui.theme.Spacing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toJavaLocalTime
 
 /** Test tags of [SortDayScreen]. */
 internal object SortDayTestTags {
@@ -72,7 +74,10 @@ internal fun SortDayScreen(
         verticalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
       Text(
-          stringResource(R.string.sort_day_title, rememberDayFormatter().format(day)),
+          stringResource(
+              R.string.sort_day_title,
+              rememberDayFormatter().format(day.toJavaLocalDate()),
+          ),
           Modifier.semantics { heading() },
           style = MaterialTheme.typography.headlineMedium,
       )
@@ -133,7 +138,7 @@ private fun Proposal(state: SortDayUiState.Ready, onApply: () -> Unit) {
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
           Text(
-              timeFormatter.format(row.time),
+              timeFormatter.format(row.time.toJavaLocalTime()),
               style = MaterialTheme.typography.labelLarge,
               color = MaterialTheme.colorScheme.primary,
           )
@@ -141,7 +146,10 @@ private fun Proposal(state: SortDayUiState.Ready, onApply: () -> Unit) {
           val note =
               when {
                 row.was != null ->
-                    stringResource(R.string.sort_day_was, timeFormatter.format(row.was))
+                    stringResource(
+                        R.string.sort_day_was,
+                        timeFormatter.format(row.was.toJavaLocalTime()),
+                    )
                 index == 0 && state.changes -> stringResource(R.string.sort_day_stays_first)
                 else -> null
               }

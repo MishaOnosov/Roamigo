@@ -31,6 +31,7 @@ import com.swent.roamigo.model.destination.sampleDestination
 import com.swent.roamigo.model.destination.sampleDestinationRepository
 import com.swent.roamigo.model.friends.FakeFriendRepository
 import com.swent.roamigo.model.location.FakeLocationRepository
+import com.swent.roamigo.model.time.currentDay
 import com.swent.roamigo.model.trip.FakeTripRepository
 import com.swent.roamigo.model.trip.TravelMode
 import com.swent.roamigo.model.trip.TripDraft
@@ -48,8 +49,7 @@ import com.swent.roamigo.ui.trip.creation.components.DateSummaryTestTags
 import com.swent.roamigo.ui.trip.creation.components.DestinationCardTestTags
 import com.swent.roamigo.ui.trip.creation.components.TripCalendarTestTags
 import com.swent.roamigo.ui.trip.creation.searchSampleDestinations
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -312,7 +312,7 @@ class RoamigoAppTest {
     composeRule.onNodeWithTag(DatesScreenTestTags.SCREEN).assertIsDisplayed()
     // Picking a start date leaves the range waiting for its end date.
     composeRule
-        .onNodeWithTag(TripCalendarTestTags.dayFor(LocalDate.now()))
+        .onNodeWithTag(TripCalendarTestTags.dayFor(currentDay()))
         .performScrollTo()
         .performClick()
     composeRule

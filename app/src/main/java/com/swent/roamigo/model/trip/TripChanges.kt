@@ -4,7 +4,7 @@ package com.swent.roamigo.model.trip
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
 import com.swent.roamigo.model.TripLocation
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
@@ -68,8 +68,8 @@ internal class TripChangeFunctions(private val functions: () -> FirebaseFunction
             "expectedVersion" to edit.expectedVersion,
             "name" to edit.name,
             "destinations" to edit.destinations.map { it.toCallableData() },
-            "startDate" to edit.startDate.toEpochMilli(),
-            "endDate" to edit.endDate.toEpochMilli(),
+            "startDate" to edit.startDate.toEpochMilliseconds(),
+            "endDate" to edit.endDate.toEpochMilliseconds(),
         )
       }
 

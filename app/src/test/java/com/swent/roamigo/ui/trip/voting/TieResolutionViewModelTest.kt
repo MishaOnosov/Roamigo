@@ -4,6 +4,7 @@ package com.swent.roamigo.ui.trip.voting
 import androidx.lifecycle.ViewModelStore
 import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
+import com.swent.roamigo.model.time.ZonedClock
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.Trip
 import com.swent.roamigo.model.trip.TripRepository
@@ -13,11 +14,7 @@ import com.swent.roamigo.model.trip.activity.initialSuggestionVoteId
 import com.swent.roamigo.model.trip.activity.newSuggestionPair
 import com.swent.roamigo.model.trip.voting.*
 import com.swent.roamigo.ui.trip.TripActivityState
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +22,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.*
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -36,7 +36,7 @@ class TieResolutionViewModelTest {
   private val dispatcher = StandardTestDispatcher()
   private val repository = mock(VoteRepository::class.java)
   private val trips = mock(TripRepository::class.java)
-  private val clock = Clock.fixed(Instant.parse("2026-10-15T00:00:00Z"), ZoneOffset.UTC)
+  private val clock = ZonedClock.fixed(Instant.parse("2026-10-15T00:00:00Z"), TimeZone.UTC)
   private val options =
       listOf(VoteOption("a", "Market"), VoteOption("b", "Restaurant"), VoteOption("c", "Pizza"))
   private val vote =
@@ -608,7 +608,7 @@ class TieResolutionViewModelTest {
             "trip",
             "alex",
             false,
-            Clock.fixed(Instant.parse("2026-10-25T00:00:00Z"), ZoneOffset.UTC),
+            ZonedClock.fixed(Instant.parse("2026-10-25T00:00:00Z"), TimeZone.UTC),
         )
     advanceUntilIdle()
     ended.startRevote(closed)
@@ -623,13 +623,13 @@ class TieResolutionViewModelTest {
 
   @Test
   fun permissionUsesViewerCalendarAcrossDstAndIgnoresNonAuthoritativeStatus() = runTest {
-    val zone = ZoneId.of("Europe/Zurich")
-    val end = LocalDate.of(2026, 10, 25).atStartOfDay(zone).toInstant()
+    val zone = TimeZone.of("Europe/Zurich")
+    val end = LocalDate(2026, 10, 25).atStartOfDayIn(zone)
     `when`(trips.getTrip("trip"))
         .thenReturn(
             votingTestTrip()
                 .copy(
-                    endDate = Timestamp(end.epochSecond, 0),
+                    endDate = Timestamp(end.epochSeconds, 0),
                     status = TripStatus.COMPLETED,
                 )
         )
@@ -640,7 +640,7 @@ class TieResolutionViewModelTest {
             "trip",
             "alex",
             false,
-            Clock.fixed(Instant.parse(instant), zone),
+            ZonedClock.fixed(Instant.parse(instant), zone),
         )
     val lastHour = at("2026-10-25T22:30:00Z")
     val followingDate = at("2026-10-25T23:00:00Z")
@@ -805,15 +805,13 @@ class TieResolutionViewModelTest {
 
   @Test
   fun activeViewModelRejectsOwnerAndRevoteWritesAfterFinalLocalDayAcrossDst() = runTest {
-    val zone = ZoneId.of("Europe/Zurich")
+    val zone = TimeZone.of("Europe/Zurich")
     var instant = Instant.parse("2026-10-25T22:30:00Z")
     val movingClock =
-        object : Clock() {
-          override fun getZone() = zone
+        object : ZonedClock {
+          override val zone = zone
 
-          override fun withZone(zone: ZoneId): Clock = Clock.fixed(instant, zone)
-
-          override fun instant() = instant
+          override fun now() = instant
         }
     `when`(trips.getTrip("trip"))
         .thenReturn(
@@ -821,7 +819,7 @@ class TieResolutionViewModelTest {
                 .copy(
                     endDate =
                         Timestamp(
-                            LocalDate.of(2026, 10, 25).atStartOfDay(zone).toEpochSecond(),
+                            LocalDate(2026, 10, 25).atStartOfDayIn(zone).epochSeconds,
                             0,
                         )
                 )

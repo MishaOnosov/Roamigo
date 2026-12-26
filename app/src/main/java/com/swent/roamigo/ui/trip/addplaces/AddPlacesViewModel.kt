@@ -9,7 +9,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.swent.roamigo.model.TripLocation
-import com.swent.roamigo.model.atZone
 import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.hasValidCoordinates
 import com.swent.roamigo.model.place.MIN_PLACE_QUERY_LENGTH
@@ -20,6 +19,7 @@ import com.swent.roamigo.model.place.PlaceSearchArea
 import com.swent.roamigo.model.place.PopularPlaceRepository
 import com.swent.roamigo.model.place.placeSearchAreaOf
 import com.swent.roamigo.model.toDomainInstant
+import com.swent.roamigo.model.toLocalDateTime
 import com.swent.roamigo.model.trip.ActivityType
 import com.swent.roamigo.model.trip.BusyTime
 import com.swent.roamigo.model.trip.MAX_LOCATION_NAME_LENGTH
@@ -30,9 +30,6 @@ import com.swent.roamigo.model.trip.activity.ActivityDraft
 import com.swent.roamigo.model.trip.activity.ActivityRepository
 import com.swent.roamigo.model.trip.activity.MAX_ACTIVITY_NAME_LENGTH
 import com.swent.roamigo.model.trip.suggestTime
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -43,6 +40,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -160,7 +162,7 @@ class AddPlacesViewModel(
     private val popularPlaces: PopularPlaceRepository? = null,
     private val placePhotos: PlacePhotoRepository? = null,
     private val connectivity: ConnectivityRepository? = null,
-    private val zone: ZoneId = ZoneId.systemDefault(),
+    private val zone: TimeZone = TimeZone.currentSystemDefault(),
 ) : ViewModel() {
   private val _uiState =
       MutableStateFlow(
@@ -213,12 +215,11 @@ class AddPlacesViewModel(
                 snapshot.activities
                     .filter { it.activityType == ActivityType.ACCEPTED }
                     .mapNotNull { activity ->
-                      val start = activity.startTime?.atZone(zone) ?: return@mapNotNull null
+                      val start =
+                          activity.startTime?.toLocalDateTime(zone) ?: return@mapNotNull null
                       val end =
-                          activity.endTime?.atZone(zone)?.takeIf {
-                            it.toLocalDate() == start.toLocalDate()
-                          }
-                      start.toLocalDate() to BusyTime(start.toLocalTime(), end?.toLocalTime())
+                          activity.endTime?.toLocalDateTime(zone)?.takeIf { it.date == start.date }
+                      start.date to BusyTime(start.time, end?.time)
                     }
                     .groupBy({ it.first }, { it.second })
           }
@@ -439,7 +440,7 @@ class AddPlacesViewModel(
   }
 
   private suspend fun save(pick: PlacePick) {
-    val start = pick.day.atTime(pick.time).atZone(zone).toInstant()
+    val start = pick.day.atTime(pick.time).toInstant(zone)
     val draft =
         ActivityDraft(
             pick.location.name.take(MAX_ACTIVITY_NAME_LENGTH).trim(),

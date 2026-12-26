@@ -31,9 +31,9 @@ import com.swent.roamigo.model.trip.inviting.FakeTripInvitationService
 import com.swent.roamigo.model.trip.inviting.IncomingTripInvitation
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
-import java.time.Instant
-import java.time.ZoneOffset
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -83,7 +83,7 @@ class IncomingInvitationsScreenTest {
             onDecline = { declined += it },
             onRetryResponse = { retried += it },
             onDismissResponse = { dismissed += it },
-            zoneId = ZoneOffset.UTC,
+            zoneId = TimeZone.UTC,
         )
       }
     }
@@ -480,7 +480,7 @@ class IncomingInvitationsScreenTest {
             onDismissResponse = { dismissed += it },
             modifier =
                 Modifier.semantics { contentDescription = "Incoming invitations destination" },
-            zoneId = ZoneOffset.UTC,
+            zoneId = TimeZone.UTC,
         )
       }
     }

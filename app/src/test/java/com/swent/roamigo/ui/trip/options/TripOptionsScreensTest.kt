@@ -19,12 +19,14 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.swent.roamigo.R
+import com.swent.roamigo.model.time.minusDays
+import com.swent.roamigo.model.time.plusDays
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.theme.RoamigoTheme
 import com.swent.roamigo.ui.trip.creation.CreateTripUiState
 import com.swent.roamigo.ui.trip.creation.DestinationSearchStatus
 import com.swent.roamigo.ui.trip.creation.components.DestinationScreenTestTags
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +38,7 @@ class TripOptionsScreensTest {
   @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
 
   private val clicks = mutableListOf<String>()
-  private val start = LocalDate.of(2030, 10, 12)
+  private val start = LocalDate(2030, 10, 12)
   private val stored =
       EditTripDetails("Lisbon & Porto", listOf(lisbon, porto), start, start.plusDays(7))
 
