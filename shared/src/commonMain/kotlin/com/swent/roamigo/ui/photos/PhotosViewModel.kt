@@ -8,6 +8,7 @@ import com.swent.roamigo.model.connectivity.ConnectivityRepository
 import com.swent.roamigo.model.photo.PHOTO_LOCATION_TIMEOUT
 import com.swent.roamigo.model.photo.PendingPhoto
 import com.swent.roamigo.model.photo.PhotoCoordinates
+import com.swent.roamigo.model.photo.PhotoFile
 import com.swent.roamigo.model.photo.PhotoImporter
 import com.swent.roamigo.model.photo.PhotoLocationResult
 import com.swent.roamigo.model.photo.PhotoLocator
@@ -15,7 +16,10 @@ import com.swent.roamigo.model.photo.PhotoRepository
 import com.swent.roamigo.model.photo.PhotoTooLargeException
 import com.swent.roamigo.model.photo.PhotoUploadStatus
 import com.swent.roamigo.model.photo.TripPhoto
-import java.io.File
+import com.swent.roamigo.model.photo.filePath
+import com.swent.roamigo.model.photo.isOnDisk
+import com.swent.roamigo.model.photo.photoFileOf
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
@@ -63,13 +67,13 @@ class PhotosViewModel(
     private val importer: PhotoImporter,
     private val currentUserId: String? = null,
     private val savedStateHandle: SavedStateHandle,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) : ViewModel() {
 
   private data class Local(
       val cameraStep: CameraStep = CameraStep.NONE,
-      val preview: File? = null,
+      val preview: PhotoFile? = null,
       val saving: Boolean = false,
       val saveFailed: Boolean = false,
       val location: PhotoLocationStatus? = null,
@@ -102,9 +106,9 @@ class PhotosViewModel(
 
   // The file the camera is writing into, until it reports back. It is kept in the saved state
   // because Android may kill the app while the camera is open.
-  private var captureFile: File?
+  private var captureFile: PhotoFile?
     get() = savedPhotoFile(CAPTURE_FILE_KEY)
-    set(value) = savedStateHandle.set(CAPTURE_FILE_KEY, value?.path)
+    set(value) = savedStateHandle.set(CAPTURE_FILE_KEY, value?.filePath)
 
   // The photo being copied from the gallery and the file it is copied into. They are kept in the
   // saved state to start the copy again if the process is killed before it ends.
@@ -288,7 +292,7 @@ class PhotosViewModel(
     takenAtMillis = clock()
     fetchStartedAtMillis = takenAtMillis
     local.update { it.copy(preview = file, saveFailed = false) }
-    savedStateHandle[PREVIEW_FILE_KEY] = file.path
+    savedStateHandle[PREVIEW_FILE_KEY] = file.filePath
     savedStateHandle[TAKEN_AT_KEY] = takenAtMillis
     savedStateHandle[FETCH_STARTED_AT_KEY] = fetchStartedAtMillis
     setLocation(PhotoLocationStatus.Locating)
@@ -405,9 +409,9 @@ class PhotosViewModel(
     }
   }
 
-  private fun startImport(source: String, target: File) {
+  private fun startImport(source: String, target: PhotoFile) {
     savedStateHandle[IMPORT_SOURCE_KEY] = source
-    savedStateHandle[IMPORT_FILE_KEY] = target.path
+    savedStateHandle[IMPORT_FILE_KEY] = target.filePath
     local.update { it.copy(importing = true) }
     val generation = ++importGeneration
     importJob = viewModelScope.launch {
@@ -437,10 +441,10 @@ class PhotosViewModel(
   }
 
   /** [takenAt] is null when the photo has no readable date: it then counts as taken now. */
-  private fun showGalleryPhoto(file: File, takenAt: Long?) {
+  private fun showGalleryPhoto(file: PhotoFile, takenAt: Long?) {
     takenAtMillis = takenAt ?: clock()
     local.update { it.copy(preview = file, saveFailed = false, dateUnknown = takenAt == null) }
-    savedStateHandle[PREVIEW_FILE_KEY] = file.path
+    savedStateHandle[PREVIEW_FILE_KEY] = file.filePath
     savedStateHandle[TAKEN_AT_KEY] = takenAtMillis
     savedStateHandle[DATE_UNKNOWN_KEY] = takenAt == null
     setLocation(PhotoLocationStatus.GalleryPhoto)
@@ -451,8 +455,8 @@ class PhotosViewModel(
    * The photo file saved under [key], or null. Saved state can be seeded by an intent, so a path is
    * only used when it is one of the app's own photos.
    */
-  private fun savedPhotoFile(key: String): File? =
-      savedStateHandle.get<String>(key)?.let(::File)?.takeIf(repository::isPhotoFile)
+  private fun savedPhotoFile(key: String): PhotoFile? =
+      savedStateHandle.get<String>(key)?.let(::photoFileOf)?.takeIf(repository::isPhotoFile)
 
   private fun restoreImport() {
     val source = savedStateHandle.get<String>(IMPORT_SOURCE_KEY) ?: return
@@ -566,7 +570,7 @@ class PhotosViewModel(
   /** Brings back the preview that was open when the process was killed, and its position. */
   private fun restorePreview() {
     val file = savedPhotoFile(PREVIEW_FILE_KEY)
-    if (file == null || !file.exists()) {
+    if (file == null || !file.isOnDisk()) {
       // Without its photo the position belongs to nothing.
       PREVIEW_KEYS.forEach { savedStateHandle.remove<Any>(it) }
       return

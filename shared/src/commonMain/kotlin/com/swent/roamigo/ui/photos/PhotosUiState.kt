@@ -2,9 +2,9 @@
 package com.swent.roamigo.ui.photos
 
 import com.swent.roamigo.model.photo.PendingPhoto
+import com.swent.roamigo.model.photo.PhotoFile
 import com.swent.roamigo.model.photo.TripPhoto
 import com.swent.roamigo.model.time.toLocalDate
-import java.io.File
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -80,7 +80,7 @@ data class PhotosUiState(
     val viewing: TripPhoto? = null,
     val currentUserId: String? = null,
     val cameraStep: CameraStep = CameraStep.NONE,
-    val preview: File? = null,
+    val preview: PhotoFile? = null,
     val saving: Boolean = false,
     val saveFailed: Boolean = false,
     val previewDateUnknown: Boolean = false,
@@ -126,7 +126,7 @@ sealed interface PhotosEffect {
   data object RequestCameraPermission : PhotosEffect
 
   /** Open the camera, which writes the photo into [file]. */
-  data class LaunchCamera(val file: File) : PhotosEffect
+  data class LaunchCamera(val file: PhotoFile) : PhotosEffect
 
   /** Open the system photo picker. */
   data object PickPhoto : PhotosEffect

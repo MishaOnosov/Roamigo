@@ -1,8 +1,6 @@
 // Implemented with assistance from Claude (Anthropic).
 package com.swent.roamigo.ui.photos
 
-import android.text.format.DateFormat as AndroidDateFormat
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,9 +28,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AddPhotoAlternate
-import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -55,35 +50,63 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import com.swent.roamigo.R
 import com.swent.roamigo.model.photo.PendingPhoto
+import com.swent.roamigo.model.photo.PhotoFile
 import com.swent.roamigo.model.photo.PhotoUploadStatus
 import com.swent.roamigo.model.photo.TripPhoto
 import com.swent.roamigo.model.time.DateFormatter
-import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_social_add_photo
+import com.swent.roamigo.shared.resources.ic_social_photo_camera
+import com.swent.roamigo.shared.resources.photo_viewer_you
+import com.swent.roamigo.shared.resources.photos_add_from_gallery
+import com.swent.roamigo.shared.resources.photos_empty_description
+import com.swent.roamigo.shared.resources.photos_empty_title
+import com.swent.roamigo.shared.resources.photos_failed_offline_hint
+import com.swent.roamigo.shared.resources.photos_failed_summary
+import com.swent.roamigo.shared.resources.photos_filter_all
+import com.swent.roamigo.shared.resources.photos_gallery_error
+import com.swent.roamigo.shared.resources.photos_gallery_loading
+import com.swent.roamigo.shared.resources.photos_import_cancel
+import com.swent.roamigo.shared.resources.photos_importing
+import com.swent.roamigo.shared.resources.photos_item_description
+import com.swent.roamigo.shared.resources.photos_offline_empty
+import com.swent.roamigo.shared.resources.photos_pending_error
+import com.swent.roamigo.shared.resources.photos_retry
+import com.swent.roamigo.shared.resources.photos_retry_all
+import com.swent.roamigo.shared.resources.photos_status_failed
+import com.swent.roamigo.shared.resources.photos_status_uploading
+import com.swent.roamigo.shared.resources.photos_status_waiting
+import com.swent.roamigo.shared.resources.photos_take_photo
+import com.swent.roamigo.shared.resources.photos_title
+import com.swent.roamigo.shared.resources.photos_uploaded_description
+import com.swent.roamigo.shared.resources.photos_uploaded_on_map
+import com.swent.roamigo.shared.resources.photos_uploading
+import com.swent.roamigo.shared.resources.photos_waiting_offline
+import com.swent.roamigo.shared.resources.photos_waiting_online
+import com.swent.roamigo.shared.resources.social_trip_person_count
+import com.swent.roamigo.shared.resources.social_trip_photo_count
+import com.swent.roamigo.shared.resources.social_trip_photo_summary
 import com.swent.roamigo.ui.components.TripActionButton
+import com.swent.roamigo.ui.social.currentScreenLocale
 import com.swent.roamigo.ui.theme.Spacing
 import com.swent.roamigo.ui.theme.Success
 import com.swent.roamigo.ui.theme.SuccessSurface
 import com.swent.roamigo.ui.theme.Warning
-import java.io.File
-import java.text.DateFormat
-import java.util.Date
 import kotlin.time.Duration.Companion.days
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /**
  * The photos of a trip: the ones saved on this device and not uploaded yet, then the ones the trip
@@ -106,7 +129,7 @@ import kotlinx.datetime.LocalDate
 @Composable
 fun PhotosScreen(
     state: PhotosUiState,
-    fileOf: (PendingPhoto) -> File,
+    fileOf: (PendingPhoto) -> PhotoFile,
     onTakePhotoClick: () -> Unit,
     onAddFromGalleryClick: () -> Unit,
     onImportCancelClick: () -> Unit,
@@ -123,7 +146,7 @@ fun PhotosScreen(
     readOnly: Boolean = false,
 ) {
   Scaffold(
-      modifier = modifier.testTag(C.Tag.photos_screen),
+      modifier = modifier.testTag(PhotosTestTags.photos_screen),
       containerColor = MaterialTheme.colorScheme.background,
   ) { padding ->
     BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
@@ -177,12 +200,12 @@ fun PhotosScreen(
         if (!readOnly && !compact) {
           TripActionButton(
               onClick = onTakePhotoClick,
-              modifier = Modifier.testTag(C.Tag.photos_take_photo),
+              modifier = Modifier.testTag(PhotosTestTags.photos_take_photo),
               loading = state.importing,
           ) {
-            Icon(Icons.Outlined.PhotoCamera, contentDescription = null)
+            Icon(vectorResource(Res.drawable.ic_social_photo_camera), contentDescription = null)
             Text(
-                stringResource(R.string.photos_take_photo),
+                stringResource(Res.string.photos_take_photo),
                 modifier = Modifier.padding(start = Spacing.small),
             )
           }
@@ -216,8 +239,8 @@ private fun PhotosHeader(
   ) {
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
       Text(
-          stringResource(R.string.photos_title),
-          modifier = Modifier.testTag(C.Tag.photos_title).semantics { heading() },
+          stringResource(Res.string.photos_title),
+          modifier = Modifier.testTag(PhotosTestTags.photos_title).semantics { heading() },
           style =
               if (compact) MaterialTheme.typography.titleMedium
               else MaterialTheme.typography.titleLarge,
@@ -227,11 +250,15 @@ private fun PhotosHeader(
       if (photoCount != null && memberCount != null) {
         Text(
             stringResource(
-                R.string.trip_photo_summary,
-                pluralStringResource(R.plurals.trip_photo_count, photoCount, photoCount),
-                pluralStringResource(R.plurals.trip_person_count, memberCount, memberCount),
+                Res.string.social_trip_photo_summary,
+                pluralStringResource(Res.plurals.social_trip_photo_count, photoCount, photoCount),
+                pluralStringResource(
+                    Res.plurals.social_trip_person_count,
+                    memberCount,
+                    memberCount,
+                ),
             ),
-            modifier = Modifier.testTag(C.Tag.photos_summary),
+            modifier = Modifier.testTag(PhotosTestTags.photos_summary),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -241,7 +268,7 @@ private fun PhotosHeader(
       FilledTonalIconButton(
           onClick = it,
           enabled = !state.importing,
-          modifier = Modifier.size(48.dp).testTag(C.Tag.photos_add_from_gallery),
+          modifier = Modifier.size(48.dp).testTag(PhotosTestTags.photos_add_from_gallery),
           colors =
               IconButtonDefaults.filledTonalIconButtonColors(
                   containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -249,8 +276,8 @@ private fun PhotosHeader(
               ),
       ) {
         Icon(
-            Icons.Outlined.AddPhotoAlternate,
-            contentDescription = stringResource(R.string.photos_add_from_gallery),
+            vectorResource(Res.drawable.ic_social_add_photo),
+            contentDescription = stringResource(Res.string.photos_add_from_gallery),
         )
       }
     }
@@ -258,11 +285,11 @@ private fun PhotosHeader(
       FilledIconButton(
           onClick = it,
           enabled = !state.importing,
-          modifier = Modifier.size(48.dp).testTag(C.Tag.photos_take_photo),
+          modifier = Modifier.size(48.dp).testTag(PhotosTestTags.photos_take_photo),
       ) {
         Icon(
-            Icons.Outlined.PhotoCamera,
-            contentDescription = stringResource(R.string.photos_take_photo),
+            vectorResource(Res.drawable.ic_social_photo_camera),
+            contentDescription = stringResource(Res.string.photos_take_photo),
         )
       }
     }
@@ -276,14 +303,14 @@ private fun DayFilters(
     selected: LocalDate?,
     onSelect: (LocalDate?) -> Unit,
 ) {
-  val locale = LocalConfiguration.current.locales[0]
+  val locale = currentScreenLocale()
   // Gallery photos may be older than the trip, so the year is told as soon as there are several.
   val severalYears = days.first().year != days.last().year
   val formatter =
       remember(locale, severalYears) {
         val skeleton = if (severalYears) "yMMMd" else "EEEMMMd"
         DateFormatter.ofPattern(
-            AndroidDateFormat.getBestDateTimePattern(locale, skeleton),
+            localizedDatePattern(locale, skeleton),
             locale,
         )
       }
@@ -296,14 +323,14 @@ private fun DayFilters(
   }
   LazyRow(
       state = listState,
-      modifier = Modifier.fillMaxWidth().testTag(C.Tag.photos_filters).selectableGroup(),
+      modifier = Modifier.fillMaxWidth().testTag(PhotosTestTags.photos_filters).selectableGroup(),
       horizontalArrangement = Arrangement.spacedBy(Spacing.small),
   ) {
     item(key = "all") {
       FilterChoice(
-          stringResource(R.string.photos_filter_all),
+          stringResource(Res.string.photos_filter_all),
           selected == null,
-          C.Tag.photos_filter_all,
+          PhotosTestTags.photos_filter_all,
       ) {
         onSelect(null)
       }
@@ -312,7 +339,7 @@ private fun DayFilters(
       FilterChoice(
           formatter.format(day),
           day == selected,
-          C.Tag.photos_filter_day_prefix + day,
+          PhotosTestTags.photos_filter_day_prefix + day,
       ) {
         onSelect(day)
       }
@@ -343,21 +370,21 @@ private fun FilterChoice(text: String, selected: Boolean, tag: String, onClick: 
 @Composable
 private fun ImportingRow(onCancelClick: () -> Unit) {
   Row(
-      Modifier.fillMaxWidth().testTag(C.Tag.photos_importing),
+      Modifier.fillMaxWidth().testTag(PhotosTestTags.photos_importing),
       horizontalArrangement = Arrangement.spacedBy(Spacing.small),
       verticalAlignment = Alignment.CenterVertically,
   ) {
     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
     Text(
-        stringResource(R.string.photos_importing),
+        stringResource(Res.string.photos_importing),
         modifier = Modifier.weight(1f),
         style = MaterialTheme.typography.bodyMedium,
     )
     TextButton(
         onClick = onCancelClick,
-        modifier = Modifier.heightIn(min = 48.dp).testTag(C.Tag.photos_import_cancel),
+        modifier = Modifier.heightIn(min = 48.dp).testTag(PhotosTestTags.photos_import_cancel),
     ) {
-      Text(stringResource(R.string.photos_import_cancel))
+      Text(stringResource(Res.string.photos_import_cancel))
     }
   }
 }
@@ -379,7 +406,7 @@ private fun FailedUploadsBanner(state: PhotosUiState, onRetryAllClick: () -> Uni
   val failed = state.photos.filter { it.status == PhotoUploadStatus.FAILED }
   if (failed.isEmpty()) return
   Surface(
-      modifier = Modifier.fillMaxWidth().testTag(C.Tag.photos_failed_banner),
+      modifier = Modifier.fillMaxWidth().testTag(PhotosTestTags.photos_failed_banner),
       shape = RoundedCornerShape(16.dp),
       color = MaterialTheme.colorScheme.surfaceVariant,
   ) {
@@ -390,12 +417,12 @@ private fun FailedUploadsBanner(state: PhotosUiState, onRetryAllClick: () -> Uni
     ) {
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-            pluralStringResource(R.plurals.photos_failed_summary, failed.size, failed.size),
+            pluralStringResource(Res.plurals.photos_failed_summary, failed.size, failed.size),
             style = MaterialTheme.typography.titleSmall,
         )
         if (!state.isOnline) {
           Text(
-              stringResource(R.string.photos_failed_offline_hint),
+              stringResource(Res.string.photos_failed_offline_hint),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -403,9 +430,9 @@ private fun FailedUploadsBanner(state: PhotosUiState, onRetryAllClick: () -> Uni
       }
       OutlinedButton(
           onClick = onRetryAllClick,
-          modifier = Modifier.heightIn(min = 48.dp).testTag(C.Tag.photos_retry_all),
+          modifier = Modifier.heightIn(min = 48.dp).testTag(PhotosTestTags.photos_retry_all),
       ) {
-        Text(stringResource(R.string.photos_retry_all))
+        Text(stringResource(Res.string.photos_retry_all))
       }
     }
   }
@@ -425,14 +452,14 @@ private fun PhotosBanner(state: PhotosUiState, canTakePhotos: Boolean) {
   val (text, color) =
       when {
         count == 0 && !state.isOnline && canTakePhotos ->
-            stringResource(R.string.photos_offline_empty) to waitingColor()
+            stringResource(Res.string.photos_offline_empty) to waitingColor()
         count == 0 -> return
         !state.isOnline ->
-            pluralStringResource(R.plurals.photos_waiting_offline, count, count) to waitingColor()
+            pluralStringResource(Res.plurals.photos_waiting_offline, count, count) to waitingColor()
         uploading ->
-            pluralStringResource(R.plurals.photos_uploading, count, count) to uploadingColor()
+            pluralStringResource(Res.plurals.photos_uploading, count, count) to uploadingColor()
         else ->
-            pluralStringResource(R.plurals.photos_waiting_online, count, count) to waitingColor()
+            pluralStringResource(Res.plurals.photos_waiting_online, count, count) to waitingColor()
       }
   Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
     Row(
@@ -442,14 +469,14 @@ private fun PhotosBanner(state: PhotosUiState, canTakePhotos: Boolean) {
       Box(Modifier.size(8.dp).background(color, CircleShape))
       Text(
           text,
-          modifier = Modifier.testTag(C.Tag.photos_banner),
+          modifier = Modifier.testTag(PhotosTestTags.photos_banner),
           style = MaterialTheme.typography.labelMedium,
           color = color,
       )
     }
     if (uploading && state.isOnline) {
       LinearProgressIndicator(
-          Modifier.fillMaxWidth().testTag(C.Tag.photos_progress),
+          Modifier.fillMaxWidth().testTag(PhotosTestTags.photos_progress),
           color = color,
           trackColor = MaterialTheme.colorScheme.surfaceVariant,
       )
@@ -460,16 +487,16 @@ private fun PhotosBanner(state: PhotosUiState, canTakePhotos: Boolean) {
 @Composable
 private fun EmptyPhotos() {
   Column(
-      Modifier.testTag(C.Tag.photos_empty),
+      Modifier.testTag(PhotosTestTags.photos_empty),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(Spacing.small),
   ) {
     Text(
-        stringResource(R.string.photos_empty_title),
+        stringResource(Res.string.photos_empty_title),
         style = MaterialTheme.typography.titleLarge,
     )
     Text(
-        stringResource(R.string.photos_empty_description),
+        stringResource(Res.string.photos_empty_description),
         style = MaterialTheme.typography.bodyMedium,
         textAlign = TextAlign.Center,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -480,13 +507,13 @@ private fun EmptyPhotos() {
 @Composable
 private fun GalleryLoading() {
   Column(
-      Modifier.testTag(C.Tag.photos_gallery_loading),
+      Modifier.testTag(PhotosTestTags.photos_gallery_loading),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(Spacing.small),
   ) {
     CircularProgressIndicator()
     Text(
-        stringResource(R.string.photos_gallery_loading),
+        stringResource(Res.string.photos_gallery_loading),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -496,7 +523,7 @@ private fun GalleryLoading() {
 @Composable
 private fun PhotosContent(
     state: PhotosUiState,
-    fileOf: (PendingPhoto) -> File,
+    fileOf: (PendingPhoto) -> PhotoFile,
     photographerNames: Map<String, String>,
     photographerNamesState: PhotographerNamesState,
     onRetryClick: (String) -> Unit,
@@ -538,9 +565,9 @@ private fun PhotosContent(
     if (state.pendingFailed) {
       item(key = "pending-error", span = { GridItemSpan(maxLineSpan) }) {
         ReadError(
-            R.string.photos_pending_error,
-            C.Tag.photos_pending_error,
-            C.Tag.photos_pending_retry,
+            Res.string.photos_pending_error,
+            PhotosTestTags.photos_pending_error,
+            PhotosTestTags.photos_pending_retry,
             onPendingRetryClick,
         )
       }
@@ -554,9 +581,9 @@ private fun PhotosContent(
     if (state.galleryFailed) {
       item(key = "gallery-error", span = { GridItemSpan(maxLineSpan) }) {
         ReadError(
-            R.string.photos_gallery_error,
-            C.Tag.photos_gallery_error,
-            C.Tag.photos_gallery_retry,
+            Res.string.photos_gallery_error,
+            PhotosTestTags.photos_gallery_error,
+            PhotosTestTags.photos_gallery_retry,
             onGalleryRetryClick,
         )
       }
@@ -579,7 +606,7 @@ private fun PhotosContent(
 /** Says that photos could not be read, with a button to read them again. */
 @Composable
 private fun ReadError(
-    @StringRes message: Int,
+    message: StringResource,
     messageTag: String,
     retryTag: String,
     onRetryClick: () -> Unit,
@@ -596,7 +623,7 @@ private fun ReadError(
         color = MaterialTheme.colorScheme.error,
     )
     TextButton(onClick = onRetryClick, modifier = Modifier.testTag(retryTag)) {
-      Text(stringResource(R.string.photos_retry))
+      Text(stringResource(Res.string.photos_retry))
     }
   }
 }
@@ -605,18 +632,19 @@ private fun ReadError(
 private fun UploadedTile(photo: TripPhoto, photographer: String, onClick: (String) -> Unit) {
   val time = photo.takenAtText()
   Column(
-      Modifier.clickable { onClick(photo.id) }.testTag(C.Tag.photos_uploaded_prefix + photo.id),
+      Modifier.clickable { onClick(photo.id) }
+          .testTag(PhotosTestTags.photos_uploaded_prefix + photo.id),
       verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
     TripPhotoImage(
         photo = photo,
-        contentDescription = stringResource(R.string.photos_uploaded_description, time),
+        contentDescription = stringResource(Res.string.photos_uploaded_description, time),
         modifier = Modifier.photoTile(),
     )
     TileCaption(photographer) {
       Text(
           if (photo.position == null) time
-          else stringResource(R.string.photos_uploaded_on_map, time),
+          else stringResource(Res.string.photos_uploaded_on_map, time),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -649,32 +677,29 @@ private fun Modifier.photoTile() =
 
 /** A photo of the signed-in user that the server does not have yet. */
 @Composable
-private fun PendingTile(photo: PendingPhoto, file: File, onRetryClick: (String) -> Unit) {
-  val time =
-      remember(photo.takenAtMillis) {
-        DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(photo.takenAtMillis))
-      }
+private fun PendingTile(photo: PendingPhoto, file: PhotoFile, onRetryClick: (String) -> Unit) {
+  val time = remember(photo.takenAtMillis) { photoTimeText(photo.takenAtMillis) }
   val (statusRes, color) =
       when (photo.status) {
-        PhotoUploadStatus.WAITING -> R.string.photos_status_waiting to waitingColor()
-        PhotoUploadStatus.UPLOADING -> R.string.photos_status_uploading to uploadingColor()
-        PhotoUploadStatus.FAILED -> R.string.photos_status_failed to MaterialTheme.colorScheme.error
+        PhotoUploadStatus.WAITING -> Res.string.photos_status_waiting to waitingColor()
+        PhotoUploadStatus.UPLOADING -> Res.string.photos_status_uploading to uploadingColor()
+        PhotoUploadStatus.FAILED ->
+            Res.string.photos_status_failed to MaterialTheme.colorScheme.error
       }
   Column(
-      Modifier.testTag(C.Tag.photos_item_prefix + photo.id),
+      Modifier.testTag(PhotosTestTags.photos_item_prefix + photo.id),
       verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
-    AsyncImage(
-        model = file,
-        contentDescription = stringResource(R.string.photos_item_description, time),
+    PhotoFileImage(
+        file = file,
+        contentDescription = stringResource(Res.string.photos_item_description, time),
         modifier = Modifier.photoTile(),
-        contentScale = ContentScale.Crop,
         alpha = if (photo.status == PhotoUploadStatus.UPLOADING) 0.75f else 0.55f,
     )
-    TileCaption(stringResource(R.string.photo_viewer_you)) {
+    TileCaption(stringResource(Res.string.photo_viewer_you)) {
       Text(
           stringResource(statusRes, time),
-          modifier = Modifier.testTag(C.Tag.photos_status_prefix + photo.id),
+          modifier = Modifier.testTag(PhotosTestTags.photos_status_prefix + photo.id),
           style = MaterialTheme.typography.bodySmall,
           color = color,
       )
@@ -682,9 +707,10 @@ private fun PendingTile(photo: PendingPhoto, file: File, onRetryClick: (String) 
     if (photo.status == PhotoUploadStatus.FAILED) {
       TextButton(
           onClick = { onRetryClick(photo.id) },
-          modifier = Modifier.heightIn(min = 48.dp).testTag(C.Tag.photos_retry_prefix + photo.id),
+          modifier =
+              Modifier.heightIn(min = 48.dp).testTag(PhotosTestTags.photos_retry_prefix + photo.id),
       ) {
-        Text(stringResource(R.string.photos_retry))
+        Text(stringResource(Res.string.photos_retry))
       }
     }
   }

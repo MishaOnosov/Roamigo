@@ -19,10 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -33,15 +29,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import com.swent.roamigo.R
-import com.swent.roamigo.resources.C
+import com.swent.roamigo.model.photo.PhotoFile
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_social_close
+import com.swent.roamigo.shared.resources.ic_social_photo_camera
+import com.swent.roamigo.shared.resources.ic_social_photo_library
+import com.swent.roamigo.shared.resources.photo_preview_cancel
+import com.swent.roamigo.shared.resources.photo_preview_choose_another
+import com.swent.roamigo.shared.resources.photo_preview_date_unknown
+import com.swent.roamigo.shared.resources.photo_preview_description
+import com.swent.roamigo.shared.resources.photo_preview_from_gallery
+import com.swent.roamigo.shared.resources.photo_preview_gallery_description
+import com.swent.roamigo.shared.resources.photo_preview_note_offline
+import com.swent.roamigo.shared.resources.photo_preview_note_online
+import com.swent.roamigo.shared.resources.photo_preview_offline
+import com.swent.roamigo.shared.resources.photo_preview_retake
+import com.swent.roamigo.shared.resources.photo_preview_save_failed
+import com.swent.roamigo.shared.resources.photo_preview_save_offline
+import com.swent.roamigo.shared.resources.photo_preview_save_online
+import com.swent.roamigo.shared.resources.photo_preview_share_gallery
 import com.swent.roamigo.ui.theme.Spacing
-import java.io.File
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /**
  * The photo just taken, to keep or retake. Offline, it says the photo will only be saved on this
@@ -60,7 +71,7 @@ import java.io.File
  */
 @Composable
 fun PhotoPreview(
-    file: File,
+    file: PhotoFile,
     isOnline: Boolean,
     saving: Boolean,
     saveFailed: Boolean,
@@ -73,16 +84,17 @@ fun PhotoPreview(
     fromGallery: Boolean = false,
     dateUnknown: Boolean = false,
 ) {
-  BoxWithConstraints(modifier.fillMaxSize().background(Color.Black).testTag(C.Tag.photo_preview)) {
-    AsyncImage(
-        model = file,
+  BoxWithConstraints(
+      modifier.fillMaxSize().background(Color.Black).testTag(PhotosTestTags.photo_preview)
+  ) {
+    PhotoFileImage(
+        file = file,
         contentDescription =
             stringResource(
-                if (fromGallery) R.string.photo_preview_gallery_description
-                else R.string.photo_preview_description
+                if (fromGallery) Res.string.photo_preview_gallery_description
+                else Res.string.photo_preview_description
             ),
-        modifier = Modifier.fillMaxSize().testTag(C.Tag.photo_preview_image),
-        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize().testTag(PhotosTestTags.photo_preview_image),
     )
     if (maxHeight < COMPACT_HEIGHT) {
       CompactOverlay(
@@ -208,12 +220,15 @@ private fun CompactOverlay(
 
 @Composable
 private fun OfflinePill() {
-  Pill(stringResource(R.string.photo_preview_offline), C.Tag.photo_preview_offline)
+  Pill(stringResource(Res.string.photo_preview_offline), PhotosTestTags.photo_preview_offline)
 }
 
 @Composable
 private fun GalleryPill() {
-  Pill(stringResource(R.string.photo_preview_from_gallery), C.Tag.photo_preview_from_gallery)
+  Pill(
+      stringResource(Res.string.photo_preview_from_gallery),
+      PhotosTestTags.photo_preview_from_gallery,
+  )
 }
 
 /** The location status, what saving will do, and the last failure, if any. */
@@ -229,23 +244,26 @@ private fun StatusPills(
     onRetake: () -> Unit,
 ) {
   if (dateUnknown) {
-    Pill(stringResource(R.string.photo_preview_date_unknown), C.Tag.photo_preview_date_unknown)
+    Pill(
+        stringResource(Res.string.photo_preview_date_unknown),
+        PhotosTestTags.photo_preview_date_unknown,
+    )
   }
   location?.let { PhotoLocationPill(it, onOpenMap, onRetake, enabled = !saving) }
   // The button that shares a gallery photo already says what the online note would.
   if (!fromGallery || !isOnline) {
     Pill(
         stringResource(
-            if (isOnline) R.string.photo_preview_note_online
-            else R.string.photo_preview_note_offline
+            if (isOnline) Res.string.photo_preview_note_online
+            else Res.string.photo_preview_note_offline
         ),
-        C.Tag.photo_preview_note,
+        PhotosTestTags.photo_preview_note,
     )
   }
   if (saveFailed) {
     Pill(
-        stringResource(R.string.photo_preview_save_failed),
-        C.Tag.photo_preview_error,
+        stringResource(Res.string.photo_preview_save_failed),
+        PhotosTestTags.photo_preview_error,
         color = MaterialTheme.colorScheme.error,
     )
   }
@@ -256,7 +274,7 @@ private fun StatusPills(
 private fun CloseButton(saving: Boolean, onClose: () -> Unit) {
   TextButton(
       onClick = onClose,
-      modifier = Modifier.testTag(C.Tag.photo_preview_close),
+      modifier = Modifier.testTag(PhotosTestTags.photo_preview_close),
       enabled = !saving,
       colors =
           ButtonDefaults.textButtonColors(
@@ -266,9 +284,9 @@ private fun CloseButton(saving: Boolean, onClose: () -> Unit) {
               disabledContentColor = Color.White.copy(alpha = 0.5f),
           ),
   ) {
-    Icon(Icons.Filled.Close, contentDescription = null)
+    Icon(vectorResource(Res.drawable.ic_social_close), contentDescription = null)
     Text(
-        stringResource(R.string.photo_preview_cancel),
+        stringResource(Res.string.photo_preview_cancel),
         modifier = Modifier.padding(start = Spacing.small),
     )
   }
@@ -285,20 +303,23 @@ private fun SaveButton(
   Button(
       onClick = onSave,
       enabled = !saving,
-      modifier = modifier.testTag(C.Tag.photo_preview_save),
+      modifier = modifier.testTag(PhotosTestTags.photo_preview_save),
       shape = MaterialTheme.shapes.small,
   ) {
     Icon(
-        if (fromGallery) Icons.Outlined.PhotoLibrary else Icons.Outlined.PhotoCamera,
+        vectorResource(
+            if (fromGallery) Res.drawable.ic_social_photo_library
+            else Res.drawable.ic_social_photo_camera
+        ),
         contentDescription = null,
     )
     Spacer(Modifier.width(Spacing.small))
     Text(
         stringResource(
             when {
-              !isOnline -> R.string.photo_preview_save_offline
-              fromGallery -> R.string.photo_preview_share_gallery
-              else -> R.string.photo_preview_save_online
+              !isOnline -> Res.string.photo_preview_save_offline
+              fromGallery -> Res.string.photo_preview_share_gallery
+              else -> Res.string.photo_preview_save_online
             }
         )
     )
@@ -315,7 +336,7 @@ private fun RetakeButton(
   Button(
       onClick = onRetake,
       enabled = !saving,
-      modifier = modifier.testTag(C.Tag.photo_preview_retake),
+      modifier = modifier.testTag(PhotosTestTags.photo_preview_retake),
       shape = MaterialTheme.shapes.small,
       colors =
           ButtonDefaults.buttonColors(
@@ -325,8 +346,8 @@ private fun RetakeButton(
   ) {
     Text(
         stringResource(
-            if (fromGallery) R.string.photo_preview_choose_another
-            else R.string.photo_preview_retake
+            if (fromGallery) Res.string.photo_preview_choose_another
+            else Res.string.photo_preview_retake
         )
     )
   }

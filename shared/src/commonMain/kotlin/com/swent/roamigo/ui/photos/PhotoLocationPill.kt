@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocationOff
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -21,9 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
@@ -31,9 +26,21 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
-import com.swent.roamigo.resources.C
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.ic_social_location_off
+import com.swent.roamigo.shared.resources.ic_social_location_on
+import com.swent.roamigo.shared.resources.photo_preview_location_attached
+import com.swent.roamigo.shared.resources.photo_preview_location_gallery
+import com.swent.roamigo.shared.resources.photo_preview_location_locating
+import com.swent.roamigo.shared.resources.photo_preview_location_next_photo
+import com.swent.roamigo.shared.resources.photo_preview_location_off
+import com.swent.roamigo.shared.resources.photo_preview_location_open_map
+import com.swent.roamigo.shared.resources.photo_preview_location_retake
+import com.swent.roamigo.shared.resources.photo_preview_location_unavailable
 import com.swent.roamigo.ui.theme.Spacing
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /**
  * Tells whether the photo will be geotagged. [PhotoLocationStatus.Off] can be tapped, to go and
@@ -57,9 +64,9 @@ fun PhotoLocationPill(
   val action: Pair<String, () -> Unit>? =
       when (status) {
         PhotoLocationStatus.Off ->
-            stringResource(R.string.photo_preview_location_open_map) to onOpenMap
+            stringResource(Res.string.photo_preview_location_open_map) to onOpenMap
         PhotoLocationStatus.NextPhotoOnly ->
-            stringResource(R.string.photo_preview_location_retake) to onRetake
+            stringResource(Res.string.photo_preview_location_retake) to onRetake
         else -> null
       }
   val shape = RoundedCornerShape(50)
@@ -67,7 +74,7 @@ fun PhotoLocationPill(
   val contentColor = Color.White.copy(alpha = if (enabled) 1f else 0.5f)
   Row(
       modifier
-          .testTag(C.Tag.photo_preview_location)
+          .testTag(PhotosTestTags.photo_preview_location)
           .then(
               if (action == null) {
                 Modifier
@@ -97,11 +104,11 @@ fun PhotoLocationPill(
     val icon =
         when (status) {
           PhotoLocationStatus.Locating -> null
-          is PhotoLocationStatus.Attached -> Icons.Filled.LocationOn
+          is PhotoLocationStatus.Attached -> Res.drawable.ic_social_location_on
           PhotoLocationStatus.Unavailable,
           PhotoLocationStatus.Off,
           PhotoLocationStatus.NextPhotoOnly,
-          PhotoLocationStatus.GalleryPhoto -> Icons.Filled.LocationOff
+          PhotoLocationStatus.GalleryPhoto -> Res.drawable.ic_social_location_off
         }
     if (icon == null) {
       CircularProgressIndicator(Modifier.size(16.dp), color = contentColor, strokeWidth = 2.dp)
@@ -112,12 +119,12 @@ fun PhotoLocationPill(
         text =
             stringResource(
                 when (status) {
-                  PhotoLocationStatus.Locating -> R.string.photo_preview_location_locating
-                  is PhotoLocationStatus.Attached -> R.string.photo_preview_location_attached
-                  PhotoLocationStatus.Unavailable -> R.string.photo_preview_location_unavailable
-                  PhotoLocationStatus.Off -> R.string.photo_preview_location_off
-                  PhotoLocationStatus.NextPhotoOnly -> R.string.photo_preview_location_next_photo
-                  PhotoLocationStatus.GalleryPhoto -> R.string.photo_preview_location_gallery
+                  PhotoLocationStatus.Locating -> Res.string.photo_preview_location_locating
+                  is PhotoLocationStatus.Attached -> Res.string.photo_preview_location_attached
+                  PhotoLocationStatus.Unavailable -> Res.string.photo_preview_location_unavailable
+                  PhotoLocationStatus.Off -> Res.string.photo_preview_location_off
+                  PhotoLocationStatus.NextPhotoOnly -> Res.string.photo_preview_location_next_photo
+                  PhotoLocationStatus.GalleryPhoto -> Res.string.photo_preview_location_gallery
                 }
             ),
         style = MaterialTheme.typography.bodySmall,
@@ -128,6 +135,11 @@ fun PhotoLocationPill(
 
 /** Decorative: the text next to it is the label. */
 @Composable
-private fun PillIcon(icon: ImageVector, tint: Color) {
-  Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+private fun PillIcon(icon: DrawableResource, tint: Color) {
+  Icon(
+      vectorResource(icon),
+      contentDescription = null,
+      tint = tint,
+      modifier = Modifier.size(16.dp),
+  )
 }

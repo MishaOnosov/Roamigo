@@ -47,6 +47,8 @@ The Android app lives under `app/src/main/java/com/swent/roamigo`. Code it share
 
 `shared/src/commonMain` holds what the Android app and the iOS app both use, under the same package names: model types, the theme's colours, shapes and spacing, and the reusable components in `ui/components`, with their text and images in `composeResources`. What remains in the app's `ui/components` is Android specific: wrappers that take Android resource ids or load a photo with Coil, and the `java.time` formatters. Test tags of shared components are declared beside them with the same values as in `C.kt`.
 
+The Friends, Profile, account deletion, notification inbox, travel heatmap and trip photo screens and ViewModels are shared too, with their text in `strings_social.xml`. What needs Android stays in the app and calls into them: `PhotosRoute` (camera, photo picker, permission, settings and toasts), `DeleteAccountRoute` (signing in with Google again) and `ExploredWorldRoute` (the trip count from Trip History). On iOS, taking or picking a photo is not available yet.
+
 ### Dates and times
 
 Dates and times are `kotlinx-datetime` and `kotlin.time` types, so that code using them can live in

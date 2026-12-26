@@ -1,7 +1,6 @@
 // Implemented with assistance from Claude (Anthropic) and OpenAI Codex.
 package com.swent.roamigo.model.photo
 
-import java.io.File
 import kotlinx.coroutines.flow.Flow
 
 /** What the screens need to take trip photos and follow their upload. */
@@ -24,13 +23,13 @@ interface PhotoRepository {
   fun tripPhotos(tripId: String): Flow<List<TripPhoto>>
 
   /** An empty file in the app's photo folder, to write a new photo into. */
-  fun newPhotoFile(): File
+  fun newPhotoFile(): PhotoFile
 
   /** Whether [file] is in the folder that [newPhotoFile] creates files in. */
-  fun isPhotoFile(file: File): Boolean
+  fun isPhotoFile(file: PhotoFile): Boolean
 
   /** The file of a waiting photo, e.g. to show it. */
-  fun fileOf(photo: PendingPhoto): File
+  fun fileOf(photo: PendingPhoto): PhotoFile
 
   /**
    * Keeps [file], a photo just taken or picked from the gallery, as a photo of the trip and
@@ -44,13 +43,13 @@ interface PhotoRepository {
    */
   suspend fun savePhoto(
       tripId: String,
-      file: File,
+      file: PhotoFile,
       takenAtMillis: Long,
       coordinates: PhotoCoordinates?,
   )
 
   /** Deletes [file], e.g. a photo the user did not keep. */
-  fun discard(file: File)
+  fun discard(file: PhotoFile)
 
   /** Puts a failed photo back among the waiting ones and schedules its upload. */
   suspend fun retry(photoId: String)

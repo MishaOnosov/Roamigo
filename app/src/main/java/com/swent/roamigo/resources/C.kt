@@ -4,6 +4,7 @@ package com.swent.roamigo.resources
 import com.swent.roamigo.ui.friends.FriendsTestTags
 import com.swent.roamigo.ui.heatmap.HeatmapTestTags
 import com.swent.roamigo.ui.notifications.NotificationsTestTags
+import com.swent.roamigo.ui.photos.PhotosTestTags
 import com.swent.roamigo.ui.profile.ProfileTestTags
 import kotlinx.datetime.LocalDate
 
@@ -336,58 +337,58 @@ object C {
     const val trip_map_activity_directions = "trip_map_activity_directions"
     const val trip_map_stop_close = "trip_map_stop_close"
     const val trip_map_legend = "trip_map_legend"
-    const val photos_screen = "photos_screen"
-    const val photos_title = "photos_title"
-    const val photos_banner = "photos_banner"
-    const val photos_summary = "photos_summary"
-    const val photos_progress = "photos_progress"
-    const val photos_failed_banner = "photos_failed_banner"
-    const val photos_retry_all = "photos_retry_all"
-    const val photos_empty = "photos_empty"
-    const val photos_take_photo = "photos_take_photo"
-    const val photos_item_prefix = "photos_item_"
-    const val photos_status_prefix = "photos_status_"
-    const val photos_retry_prefix = "photos_retry_"
-    const val photos_add_from_gallery = "photos_add_from_gallery"
-    const val photos_importing = "photos_importing"
-    const val photos_import_cancel = "photos_import_cancel"
-    const val photos_filters = "photos_filters"
-    const val photos_filter_all = "photos_filter_all"
-    const val photos_filter_day_prefix = "photos_filter_day_"
-    const val photos_uploaded_prefix = "photos_uploaded_"
-    const val photos_gallery_loading = "photos_gallery_loading"
-    const val photos_gallery_error = "photos_gallery_error"
-    const val photos_pending_error = "photos_pending_error"
-    const val photos_pending_retry = "photos_pending_retry"
-    const val photos_gallery_retry = "photos_gallery_retry"
+    const val photos_screen = PhotosTestTags.photos_screen
+    const val photos_title = PhotosTestTags.photos_title
+    const val photos_banner = PhotosTestTags.photos_banner
+    const val photos_summary = PhotosTestTags.photos_summary
+    const val photos_progress = PhotosTestTags.photos_progress
+    const val photos_failed_banner = PhotosTestTags.photos_failed_banner
+    const val photos_retry_all = PhotosTestTags.photos_retry_all
+    const val photos_empty = PhotosTestTags.photos_empty
+    const val photos_take_photo = PhotosTestTags.photos_take_photo
+    const val photos_item_prefix = PhotosTestTags.photos_item_prefix
+    const val photos_status_prefix = PhotosTestTags.photos_status_prefix
+    const val photos_retry_prefix = PhotosTestTags.photos_retry_prefix
+    const val photos_add_from_gallery = PhotosTestTags.photos_add_from_gallery
+    const val photos_importing = PhotosTestTags.photos_importing
+    const val photos_import_cancel = PhotosTestTags.photos_import_cancel
+    const val photos_filters = PhotosTestTags.photos_filters
+    const val photos_filter_all = PhotosTestTags.photos_filter_all
+    const val photos_filter_day_prefix = PhotosTestTags.photos_filter_day_prefix
+    const val photos_uploaded_prefix = PhotosTestTags.photos_uploaded_prefix
+    const val photos_gallery_loading = PhotosTestTags.photos_gallery_loading
+    const val photos_gallery_error = PhotosTestTags.photos_gallery_error
+    const val photos_pending_error = PhotosTestTags.photos_pending_error
+    const val photos_pending_retry = PhotosTestTags.photos_pending_retry
+    const val photos_gallery_retry = PhotosTestTags.photos_gallery_retry
 
-    const val photo_viewer = "photo_viewer"
-    const val photo_viewer_image = "photo_viewer_image"
-    const val photo_viewer_close = "photo_viewer_close"
-    const val photo_viewer_caption = "photo_viewer_caption"
-    const val photo_viewer_previous = "photo_viewer_previous"
-    const val photo_viewer_next = "photo_viewer_next"
-    const val photo_viewer_position = "photo_viewer_position"
+    const val photo_viewer = PhotosTestTags.photo_viewer
+    const val photo_viewer_image = PhotosTestTags.photo_viewer_image
+    const val photo_viewer_close = PhotosTestTags.photo_viewer_close
+    const val photo_viewer_caption = PhotosTestTags.photo_viewer_caption
+    const val photo_viewer_previous = PhotosTestTags.photo_viewer_previous
+    const val photo_viewer_next = PhotosTestTags.photo_viewer_next
+    const val photo_viewer_position = PhotosTestTags.photo_viewer_position
 
-    const val camera_rationale_sheet = "camera_rationale_sheet"
-    const val camera_rationale_continue = "camera_rationale_continue"
-    const val camera_rationale_not_now = "camera_rationale_not_now"
-    const val camera_denied_sheet = "camera_denied_sheet"
-    const val camera_denied_got_it = "camera_denied_got_it"
-    const val camera_blocked_sheet = "camera_blocked_sheet"
-    const val camera_blocked_open_settings = "camera_blocked_open_settings"
-    const val camera_blocked_not_now = "camera_blocked_not_now"
+    const val camera_rationale_sheet = PhotosTestTags.camera_rationale_sheet
+    const val camera_rationale_continue = PhotosTestTags.camera_rationale_continue
+    const val camera_rationale_not_now = PhotosTestTags.camera_rationale_not_now
+    const val camera_denied_sheet = PhotosTestTags.camera_denied_sheet
+    const val camera_denied_got_it = PhotosTestTags.camera_denied_got_it
+    const val camera_blocked_sheet = PhotosTestTags.camera_blocked_sheet
+    const val camera_blocked_open_settings = PhotosTestTags.camera_blocked_open_settings
+    const val camera_blocked_not_now = PhotosTestTags.camera_blocked_not_now
 
-    const val photo_preview = "photo_preview"
-    const val photo_preview_image = "photo_preview_image"
-    const val photo_preview_close = "photo_preview_close"
-    const val photo_preview_offline = "photo_preview_offline"
-    const val photo_preview_from_gallery = "photo_preview_from_gallery"
-    const val photo_preview_note = "photo_preview_note"
-    const val photo_preview_save = "photo_preview_save"
-    const val photo_preview_retake = "photo_preview_retake"
-    const val photo_preview_error = "photo_preview_error"
-    const val photo_preview_date_unknown = "photo_preview_date_unknown"
-    const val photo_preview_location = "photo_preview_location"
+    const val photo_preview = PhotosTestTags.photo_preview
+    const val photo_preview_image = PhotosTestTags.photo_preview_image
+    const val photo_preview_close = PhotosTestTags.photo_preview_close
+    const val photo_preview_offline = PhotosTestTags.photo_preview_offline
+    const val photo_preview_from_gallery = PhotosTestTags.photo_preview_from_gallery
+    const val photo_preview_note = PhotosTestTags.photo_preview_note
+    const val photo_preview_save = PhotosTestTags.photo_preview_save
+    const val photo_preview_retake = PhotosTestTags.photo_preview_retake
+    const val photo_preview_error = PhotosTestTags.photo_preview_error
+    const val photo_preview_date_unknown = PhotosTestTags.photo_preview_date_unknown
+    const val photo_preview_location = PhotosTestTags.photo_preview_location
   }
 }
