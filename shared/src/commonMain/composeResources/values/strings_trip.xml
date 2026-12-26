@@ -284,7 +284,6 @@
         <item quantity="one">Show %1$d voter for %2$s</item>
         <item quantity="other">Show %1$d voters for %2$s</item>
     </plurals>
-    <string name="friends_unknown_traveler">Unknown traveler</string>
     <string name="vote_voter_overflow">+%1$d</string>
     <string name="vote_voters_title">Voters for %1$s</string>
     <string name="votes_suggest">Suggest</string>
