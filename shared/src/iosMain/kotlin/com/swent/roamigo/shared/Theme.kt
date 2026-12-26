@@ -5,8 +5,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -19,10 +17,6 @@ import com.swent.roamigo.ui.theme.DarkColorScheme
 import com.swent.roamigo.ui.theme.LightColorScheme
 import com.swent.roamigo.ui.theme.Shapes
 import org.jetbrains.compose.resources.Font
-
-/** Keeps white text readable even over a white photo. */
-internal val photoShade =
-    Brush.verticalGradient(listOf(Color(0x9906171F), Color(0x9906171F), Color(0xE606171F)))
 
 @Composable
 private fun nunito(): FontFamily =
