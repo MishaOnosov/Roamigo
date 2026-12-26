@@ -34,6 +34,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.savedstate.read
 import com.swent.roamigo.demo.DemoActivityRepository
 import com.swent.roamigo.demo.DemoAuthRepository
 import com.swent.roamigo.demo.DemoCredential
@@ -65,8 +66,14 @@ import com.swent.roamigo.ui.photos.PhotosRoute
 import com.swent.roamigo.ui.profile.DeleteAccountRoute
 import com.swent.roamigo.ui.profile.ProfileRoute
 import androidx.compose.runtime.produceState
+import com.swent.roamigo.demo.DemoVoteRepository
+import com.swent.roamigo.ui.trip.creation.CreateTripRoute
+import com.swent.roamigo.ui.trip.creation.TripReadyRoute
+import com.swent.roamigo.ui.trip.voting.CreateVoteRoute
+import com.swent.roamigo.ui.trip.voting.VoteRoute
 import com.swent.roamigo.ui.authentication.AuthenticationRoute
 import com.swent.roamigo.ui.components.AppBottomBar
+import com.swent.roamigo.ui.components.rememberNotImplementedAction
 import com.swent.roamigo.ui.components.LocalHasPendingFriendRequests
 import com.swent.roamigo.ui.components.LocalOpenHomeTripPhotos
 import com.swent.roamigo.ui.permissions.PermissionsScreen
@@ -91,6 +98,7 @@ internal class IosDependencies {
   val connectivityRepository = DemoConnectivityRepository()
   val photoRepository = DemoPhotoRepository()
   val accountDeletionService = DemoAccountDeletionService()
+  val voteRepository = DemoVoteRepository()
 }
 
 /** The destinations of the iOS app. */
@@ -111,6 +119,12 @@ private object IosRoute {
   const val FRIENDS_SEARCH = "friends_search"
   const val NOTIFICATIONS = "notifications"
   const val DELETE_ACCOUNT = "delete_account"
+  const val TRIP = "trip/{tripId}"
+  const val TRIP_READY = "trip_ready/{tripId}"
+  const val VOTE = "trip/{tripId}/vote/{voteId}"
+  const val NEW_VOTE = "trip/{tripId}/new_vote"
+
+  fun trip(tripId: String) = "trip/$tripId"
 }
 
 /** The iOS app: its navigation over sample data, starting at sign-in. */
@@ -163,12 +177,7 @@ private fun IosNavHost(navController: NavHostController, dependencies: IosDepend
       }
     }
     composable(IosRoute.TRIPS) { TripsHome(navController, dependencies) }
-    composable(IosRoute.NEW_TRIP) {
-      Box(Modifier.fillMaxSize()) {
-        WhereToNextScreen()
-        BackButton(back, Modifier.statusBarsPadding().padding(8.dp), onPhoto = true)
-      }
-    }
+    tripScreens(navController, dependencies)
 
     // Tabs and screens that are not ported yet: replace a placeholder with the real screen here.
     composable(IosRoute.MAP) { TabPlaceholder(navController, IosRoute.MAP) }
@@ -176,11 +185,99 @@ private fun IosNavHost(navController: NavHostController, dependencies: IosDepend
     socialScreens(navController, dependencies)
     listOf(
             IosRoute.TRIP_HISTORY,
-            IosRoute.TRIP_DETAILS,
             IosRoute.JOIN,
             IosRoute.INVITE,
         )
         .forEach { route -> composable(route) { Placeholder(onBack = back) } }
+  }
+}
+
+/** A trip's page, its votes, and creating a new trip. */
+private fun NavGraphBuilder.tripScreens(
+    navController: NavHostController,
+    dependencies: IosDependencies,
+) {
+  val back: () -> Unit = { navController.popBackStack() }
+  val toTrips: () -> Unit = { navController.popBackStack(IosRoute.TRIPS, inclusive = false) }
+  val toSignIn: () -> Unit = {
+    navController.navigate(IosRoute.AUTHENTICATION) { popUpTo(IosRoute.TRIPS) { inclusive = true } }
+  }
+  fun userId() = dependencies.authRepository.getCurrentUser()?.uid.orEmpty()
+  val background: @Composable () -> Modifier = {
+    Modifier.background(MaterialTheme.colorScheme.background).statusBarsPadding()
+  }
+
+  composable(IosRoute.TRIP) { entry ->
+    val tripId = entry.arguments?.read { getString("tripId") }.orEmpty()
+    Box(background()) {
+      IosTripPage(
+          tripId = tripId,
+          dependencies = dependencies,
+          onBack = back,
+          onTripsClick = toTrips,
+          onMapClick = { navController.openTab(IosRoute.MAP) },
+          onPhotosClick = { navController.openTab(IosRoute.PHOTOS) },
+          onFriendsClick = { navController.openTab(IosRoute.FRIENDS) },
+          onOpenVote = { navController.navigate("trip/$tripId/vote/$it") },
+          onCreateVote = { navController.navigate("trip/$tripId/new_vote") },
+      )
+    }
+  }
+  composable(IosRoute.VOTE) { entry ->
+    Box(background()) {
+      VoteRoute(
+          voteRepository = dependencies.voteRepository,
+          tripId = entry.arguments?.read { getString("tripId") }.orEmpty(),
+          voteId = entry.arguments?.read { getString("voteId") }.orEmpty(),
+          currentUserId = userId(),
+          onBack = back,
+          userRepository = dependencies.userRepository,
+      )
+    }
+  }
+  composable(IosRoute.NEW_VOTE) { entry ->
+    Box(background()) {
+      CreateVoteRoute(
+          voteRepository = dependencies.voteRepository,
+          tripId = entry.arguments?.read { getString("tripId") }.orEmpty(),
+          currentUserId = userId(),
+          onBack = back,
+          onVoteCreated = { back() },
+      )
+    }
+  }
+  composable(IosRoute.NEW_TRIP) { entry ->
+    CreateTripRoute(
+        tripRepository = dependencies.tripRepository,
+        destinationRepository = dependencies.destinationRepository,
+        friendRepository = dependencies.friendRepository,
+        userRepository = dependencies.userRepository,
+        currentUserId = userId(),
+        savedStateHandle = entry.savedStateHandle,
+        onClose = back,
+        onSignIn = toSignIn,
+        onTripCreated = { tripId, _, _ ->
+          navController.navigate("trip_ready/$tripId") { popUpTo(IosRoute.TRIPS) }
+        },
+    )
+  }
+  composable(IosRoute.TRIP_READY) { entry ->
+    val tripId = entry.arguments?.read { getString("tripId") }.orEmpty()
+    val notImplemented = rememberNotImplementedAction()
+    val openTrip = {
+      navController.navigate(IosRoute.trip(tripId)) { popUpTo(IosRoute.TRIPS) }
+    }
+    TripReadyRoute(
+        tripRepository = dependencies.tripRepository,
+        tripId = tripId,
+        photo = null,
+        onInviteClick = notImplemented,
+        onShareLocationClick = notImplemented,
+        onOpenItineraryClick = openTrip,
+        onBackToTripsClick = toTrips,
+        currentUserId = userId(),
+        destinationRepository = dependencies.destinationRepository,
+    )
   }
 }
 
@@ -262,7 +359,7 @@ private fun NavGraphBuilder.socialScreens(
           onBack = back,
           onSessionEnded = toSignIn,
           // What a notification opens is part of the trip screens, which are not on iOS yet.
-          onOpenNotification = { navController.navigate(IosRoute.TRIP_DETAILS) },
+          onOpenNotification = { toTrips() },
       )
     }
   }
@@ -330,7 +427,7 @@ private fun TripsHome(navController: NavHostController, dependencies: IosDepende
       onFriendsClick = { navController.openTab(IosRoute.FRIENDS) },
       onProfileClick = { open(IosRoute.PROFILE) },
       onHistoryClick = { open(IosRoute.TRIP_HISTORY) },
-      onOpenTrip = { open(IosRoute.TRIP_DETAILS) },
+      onOpenTrip = { open(IosRoute.trip(it)) },
       onExploredWorldClick = { open(IosRoute.EXPLORED_WORLD) },
   )
 }

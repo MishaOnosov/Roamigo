@@ -1,0 +1,194 @@
+// AI assistance was used for implementation support.
+package com.swent.roamigo.shared
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.swent.roamigo.model.time.ZonedClock
+import com.swent.roamigo.model.toLocalDate
+import com.swent.roamigo.model.trip.Trip
+import com.swent.roamigo.model.trip.TripReadResult
+import com.swent.roamigo.model.trip.activity.ActivitySnapshot
+import com.swent.roamigo.ui.components.rememberNotImplementedAction
+import com.swent.roamigo.ui.map.TripMemberProfiles
+import com.swent.roamigo.ui.map.memberDisplayInfo
+import com.swent.roamigo.ui.trip.TripActivityObservation
+import com.swent.roamigo.ui.trip.TripActivityState
+import com.swent.roamigo.ui.trip.TripHeaderUiState
+import com.swent.roamigo.ui.trip.TripScreen
+import com.swent.roamigo.ui.trip.TripSection
+import com.swent.roamigo.ui.trip.details.TripDetailsRoute
+import com.swent.roamigo.ui.trip.itinerary.ItineraryRoute
+import com.swent.roamigo.ui.trip.itinerary.TripLoadError
+import com.swent.roamigo.ui.trip.voting.VotesRoute
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+
+/** What the iOS trip page shows, read from the sample repositories. */
+private data class IosTripData(
+    val trip: Trip? = null,
+    val members: TripMemberProfiles? = null,
+    val missing: Boolean = false,
+)
+
+/** Holds one trip and its activities for the tabs of the iOS trip page. */
+private class IosTripModel(tripId: String, private val dependencies: IosDependencies) :
+    ViewModel(), TripActivityObservation {
+  private val data = MutableStateFlow(IosTripData())
+  val uiState: StateFlow<IosTripData> = data.asStateFlow()
+
+  private val activities = MutableStateFlow<TripActivityState>(TripActivityState.Loading)
+  override val activityState: StateFlow<TripActivityState> = activities.asStateFlow()
+
+  private val id = tripId
+
+  init {
+    viewModelScope.launch {
+      val trip = dependencies.tripRepository.getTrip(id)
+      if (trip == null) {
+        data.value = IosTripData(missing = true)
+      } else {
+        val users = dependencies.userRepository.getUsers(trip.memberIds.toSet())
+        val profiles =
+            trip.memberIds.associateWith { userId ->
+              memberDisplayInfo(userId, users.firstOrNull { it.uid == userId })
+            }
+        data.value = IosTripData(trip, TripMemberProfiles(profiles))
+      }
+    }
+    viewModelScope.launch {
+      dependencies.activityRepository.observeActivitySnapshots(id).collect { result ->
+        val snapshot: ActivitySnapshot? =
+            when (result) {
+              is TripReadResult.ServerConfirmed -> result.value
+              is TripReadResult.Cached -> result.value
+              else -> null
+            }
+        activities.value =
+            snapshot?.let { TripActivityState.Current(it) } ?: TripActivityState.Unavailable(null)
+      }
+    }
+  }
+
+  // The sample activities never fail to load.
+  override fun retryActivities() = Unit
+}
+
+/**
+ * The page of one trip on iOS, with its Details, Plan and Votes tabs. The Android page also shares
+ * location and syncs offline changes, which iOS does not do yet.
+ */
+@Composable
+internal fun IosTripPage(
+    tripId: String,
+    dependencies: IosDependencies,
+    onBack: () -> Unit,
+    onTripsClick: () -> Unit,
+    onMapClick: () -> Unit,
+    onPhotosClick: () -> Unit,
+    onFriendsClick: () -> Unit,
+    onOpenVote: (String) -> Unit,
+    onCreateVote: () -> Unit,
+) {
+  val model: IosTripModel =
+      viewModel(factory = viewModelFactory { initializer { IosTripModel(tripId, dependencies) } })
+  val data by model.uiState.collectAsStateWithLifecycle()
+  var tab by rememberSaveable { mutableStateOf(TripSection.Detail) }
+  val notImplemented = rememberNotImplementedAction()
+  val clock = ZonedClock.systemDefaultZone()
+  val today = clock.today()
+  val trip = data.trip
+  val header =
+      trip?.let {
+        TripHeaderUiState(
+            name = it.name,
+            startDate = it.startDate.toLocalDate(clock.zone),
+            endDate = it.endDate.toLocalDate(clock.zone),
+            memberCount = it.memberIds.size,
+            members = data.members?.members?.values?.toList().orEmpty(),
+        )
+      }
+  val ended = header != null && today > header.endDate
+  val error = if (data.missing) TripLoadError.NOT_FOUND else null
+  val userId = dependencies.authRepository.getCurrentUser()?.uid.orEmpty()
+
+  TripScreen(
+      tripId = tripId,
+      trip = header,
+      selectedTab = tab,
+      isSharing = false,
+      syncState = null,
+      lastConfirmedAt = null,
+      today = today,
+      zone = clock.zone,
+      onBack = onBack,
+      onTabSelected = { tab = it },
+      onPauseSharing = {},
+      onMembersClick = notImplemented,
+      onTripsClick = onTripsClick,
+      onMapClick = onMapClick,
+      onPhotosClick = onPhotosClick,
+      onFriendsClick = onFriendsClick,
+      showEndedBanner = ended,
+      sentConfirmation = null,
+      onConfirmationShown = {},
+  ) {
+    when (tab) {
+      TripSection.Itinerary ->
+          ItineraryRoute(
+              tripId = tripId,
+              activityObservation = model,
+              voteRepository = dependencies.voteRepository,
+              tripStartDate = header?.startDate,
+              tripEndDate = header?.endDate,
+              // Adding and editing activities is not on iOS yet.
+              onAddActivity = null,
+              onOpenVotes = { tab = TripSection.Votes },
+              tripError = error,
+          )
+      TripSection.Votes ->
+          VotesRoute(
+              voteRepository = dependencies.voteRepository,
+              tripId = tripId,
+              currentUserId = userId,
+              onOpenVote = onOpenVote,
+              onOpenLiveVote = onOpenVote,
+              onCreateVote = onCreateVote,
+              readOnly = ended,
+              tripRepository = dependencies.tripRepository,
+              activityObservation = model,
+              members = data.members,
+          )
+      else ->
+          TripDetailsRoute(
+              tripId = tripId,
+              activityObservation = model,
+              voteRepository = dependencies.voteRepository,
+              memberCount = header?.memberCount,
+              tripError = error,
+              onRetryTrip = {},
+              isSharing = false,
+              onMembersClick = notImplemented,
+              onInviteClick = null,
+              onPlacesClick = { tab = TripSection.Itinerary },
+              onVotesClick = { tab = TripSection.Votes },
+              onPhotosClick = onPhotosClick,
+              onMapClick = onMapClick,
+              clock = clock,
+              canPlan = !ended,
+              onOpenDirections = { notImplemented() },
+          )
+    }
+  }
+}
