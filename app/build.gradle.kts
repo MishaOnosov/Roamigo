@@ -129,6 +129,12 @@ sonar {
     property("sonar.projectName", "Roamigo")
     property("sonar.organization", "mishaonosov")
     property("sonar.host.url", "https://sonarcloud.io")
+    // Analysed from the repository root, so that the shared module is seen too. Its iOS code is
+    // analysed but cannot be measured: JaCoCo does not run on the iPhone simulator.
+    property("sonar.projectBaseDir", rootProject.projectDir.path)
+    // The Android plugin adds the app's own folders to these.
+    property("sonar.sources", "shared/src/commonMain,shared/src/androidMain,shared/src/iosMain")
+    property("sonar.tests", "shared/src/iosTest")
     // Comma-separated paths to the various directories containing the *.xml JUnit report files.
     // Each path may be absolute or relative to the project base directory.
     property(
@@ -162,6 +168,7 @@ sonar {
                 "**/com/swent/roamigo/model/users/User.kt",
                 "**/com/swent/roamigo/ui/theme/Theme.kt",
                 "**/*Previews.kt",
+                "shared/src/iosMain/**",
             )
             .joinToString(","),
     )
@@ -297,9 +304,19 @@ tasks.register("jacocoTestReport", JacocoReport::class) {
     fileTree(layout.buildDirectory.dir(dir)) { exclude(fileFilter) }
   }
 
+  // The shared module's Android classes are exercised by the app's unit tests.
+  val shared = rootProject.layout.projectDirectory.dir("shared")
+  val sharedTree =
+      fileTree(shared.dir("build/classes/kotlin/android/main")) {
+        exclude(fileFilter)
+        // Generated text and image accessors, not code anyone wrote.
+        exclude("com/swent/roamigo/shared/resources/**")
+      }
+
   val mainSrc = listOf("src/main/java", "src/main/kotlin").map { layout.projectDirectory.dir(it) }
-  sourceDirectories.setFrom(files(mainSrc))
-  classDirectories.setFrom(files(debugTrees))
+  val sharedSrc = listOf("src/commonMain/kotlin", "src/androidMain/kotlin").map { shared.dir(it) }
+  sourceDirectories.setFrom(files(mainSrc + sharedSrc))
+  classDirectories.setFrom(files(debugTrees) + files(sharedTree))
   executionData.setFrom(
       fileTree(project.layout.buildDirectory.get()) {
         include("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")
