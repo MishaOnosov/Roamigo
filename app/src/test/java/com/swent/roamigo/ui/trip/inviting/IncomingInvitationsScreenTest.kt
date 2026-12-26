@@ -194,7 +194,7 @@ class IncomingInvitationsScreenTest {
         ready(first)
             .copy(
                 loadState = InvitationLoadState.FAILED,
-                actionError = R.string.direct_invite_full,
+                actionError = InvitationActionError.FULL,
             )
 
     show()
@@ -256,7 +256,7 @@ class IncomingInvitationsScreenTest {
         ready(second)
             .copy(
                 unconfirmedResponse = request,
-                actionError = R.string.direct_invite_action_failed,
+                actionError = InvitationActionError.FAILED,
             )
     show()
 
@@ -298,7 +298,7 @@ class IncomingInvitationsScreenTest {
     state.value =
         ready(first)
             .copy(
-                actionError = R.string.direct_invite_action_failed,
+                actionError = InvitationActionError.FAILED,
                 unconfirmedResponse = request,
             )
 

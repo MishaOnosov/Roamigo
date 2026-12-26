@@ -1,7 +1,30 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.inviting
 
-import androidx.annotation.StringRes
+import com.swent.roamigo.ui.trip.TripIcons
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.invite_retry
+import com.swent.roamigo.shared.resources.join_already_member
+import com.swent.roamigo.shared.resources.join_back
+import com.swent.roamigo.shared.resources.join_back_to_trips
+import com.swent.roamigo.shared.resources.join_button
+import com.swent.roamigo.shared.resources.join_check_failed
+import com.swent.roamigo.shared.resources.join_decline
+import com.swent.roamigo.shared.resources.join_failed
+import com.swent.roamigo.shared.resources.join_full
+import com.swent.roamigo.shared.resources.join_invalid
+import com.swent.roamigo.shared.resources.join_invalid_description
+import com.swent.roamigo.shared.resources.join_invited
+import com.swent.roamigo.shared.resources.join_invited_by
+import com.swent.roamigo.shared.resources.join_joining
+import com.swent.roamigo.shared.resources.join_loading
+import com.swent.roamigo.shared.resources.join_not_allowed
+import com.swent.roamigo.shared.resources.join_open_trip
+import com.swent.roamigo.shared.resources.join_summary_private
+import com.swent.roamigo.shared.resources.join_summary_private_detail
+import com.swent.roamigo.shared.resources.join_summary_shared
+import com.swent.roamigo.shared.resources.join_summary_shared_detail
+import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,10 +39,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,13 +53,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.R
 import com.swent.roamigo.model.trip.inviting.InvitationPreview
 import com.swent.roamigo.model.trip.inviting.TripInvitationService
 import com.swent.roamigo.resources.C
@@ -101,8 +119,8 @@ fun JoinTripScreen(
         modifier = Modifier.align(Alignment.TopStart).testTag(C.Tag.join_back),
     ) {
       Icon(
-          Icons.AutoMirrored.Filled.ArrowBack,
-          contentDescription = stringResource(R.string.join_back),
+          TripIcons.AutoMirroredFilledArrowBack,
+          contentDescription = stringResource(Res.string.join_back),
           tint =
               if (preview != null) MaterialTheme.colorScheme.onPrimary
               else LocalContentColor.current,
@@ -125,20 +143,20 @@ private fun BoxScope.PlainBody(state: JoinTripUiState, onRetry: () -> Unit, onCl
     when (state) {
       JoinTripUiState.Loading -> {
         CircularProgressIndicator(Modifier.testTag(C.Tag.join_loading))
-        Message(R.string.join_loading)
+        Message(Res.string.join_loading)
       }
       // The route leaves this screen as soon as the trip is joined.
       is JoinTripUiState.Joined -> CircularProgressIndicator(Modifier.testTag(C.Tag.join_loading))
       JoinTripUiState.Invalid -> {
-        Message(R.string.join_invalid, title = true)
-        Message(R.string.join_invalid_description)
-        TripActionButton(onClick = onClose) { Text(stringResource(R.string.join_back_to_trips)) }
+        Message(Res.string.join_invalid, title = true)
+        Message(Res.string.join_invalid_description)
+        TripActionButton(onClick = onClose) { Text(stringResource(Res.string.join_back_to_trips)) }
       }
-      JoinTripUiState.NotAllowed -> Message(R.string.join_not_allowed, title = true)
+      JoinTripUiState.NotAllowed -> Message(Res.string.join_not_allowed, title = true)
       JoinTripUiState.Failed -> {
-        Message(R.string.join_check_failed)
+        Message(Res.string.join_check_failed)
         TripActionButton(onClick = onRetry, modifier = Modifier.testTag(C.Tag.join_retry)) {
-          Text(stringResource(R.string.invite_retry))
+          Text(stringResource(Res.string.invite_retry))
         }
       }
       else -> Unit
@@ -168,7 +186,7 @@ private fun InvitationBody(
           contentAlignment = Alignment.Center,
       ) {
         Icon(
-            Icons.Filled.Check,
+            TripIcons.FilledCheck,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.size(26.dp),
@@ -176,8 +194,8 @@ private fun InvitationBody(
       }
       Text(
           text =
-              preview.inviterName?.let { stringResource(R.string.join_invited_by, it) }
-                  ?: stringResource(R.string.join_invited),
+              preview.inviterName?.let { stringResource(Res.string.join_invited_by, it) }
+                  ?: stringResource(Res.string.join_invited),
           style = MaterialTheme.typography.headlineMedium,
           fontWeight = FontWeight.Bold,
           color = MaterialTheme.colorScheme.onPrimary,
@@ -193,34 +211,34 @@ private fun InvitationBody(
         verticalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
       SummaryRow(
-          Icons.Filled.Check,
-          R.string.join_summary_shared,
-          R.string.join_summary_shared_detail,
+          TripIcons.FilledCheck,
+          Res.string.join_summary_shared,
+          Res.string.join_summary_shared_detail,
       )
       SummaryRow(
-          Icons.Filled.Lock,
-          R.string.join_summary_private,
-          R.string.join_summary_private_detail,
+          InvitingIcons.FilledLock,
+          Res.string.join_summary_private,
+          Res.string.join_summary_private_detail,
       )
-      if (preview.alreadyMember) Message(R.string.join_already_member)
+      if (preview.alreadyMember) Message(Res.string.join_already_member)
       when {
-        state is JoinTripUiState.Full -> Message(R.string.join_full)
-        state is JoinTripUiState.Ready && state.joinFailed -> Message(R.string.join_failed)
+        state is JoinTripUiState.Full -> Message(Res.string.join_full)
+        state is JoinTripUiState.Ready && state.joinFailed -> Message(Res.string.join_failed)
       }
       if (state !is JoinTripUiState.Full) {
         val joining = state is JoinTripUiState.Joining
         JoinButton(
             when {
-              joining -> R.string.join_joining
-              preview.alreadyMember -> R.string.join_open_trip
-              else -> R.string.join_button
+              joining -> Res.string.join_joining
+              preview.alreadyMember -> Res.string.join_open_trip
+              else -> Res.string.join_button
             },
             loading = joining,
             onClick = if (joining) ({}) else onJoin,
         )
         if (!preview.alreadyMember) {
           TripActionButton(onClick = onClose, outlined = true, loading = joining) {
-            Text(stringResource(R.string.join_decline))
+            Text(stringResource(Res.string.join_decline))
           }
         }
       }
@@ -229,7 +247,7 @@ private fun InvitationBody(
 }
 
 @Composable
-private fun SummaryRow(icon: ImageVector, @StringRes title: Int, @StringRes detail: Int) {
+private fun SummaryRow(icon: ImageVector, title: StringResource, detail: StringResource) {
   Surface(
       modifier = Modifier.fillMaxWidth(),
       shape = MaterialTheme.shapes.medium,
@@ -258,7 +276,7 @@ private fun SummaryRow(icon: ImageVector, @StringRes title: Int, @StringRes deta
 }
 
 @Composable
-private fun Message(messageRes: Int, title: Boolean = false) {
+private fun Message(messageRes: StringResource, title: Boolean = false) {
   Text(
       text = stringResource(messageRes),
       modifier = Modifier.testTag(C.Tag.join_message),
@@ -272,7 +290,7 @@ private fun Message(messageRes: Int, title: Boolean = false) {
 }
 
 @Composable
-private fun JoinButton(labelRes: Int, loading: Boolean, onClick: () -> Unit) {
+private fun JoinButton(labelRes: StringResource, loading: Boolean, onClick: () -> Unit) {
   TripActionButton(
       onClick = onClick,
       modifier = Modifier.testTag(C.Tag.join_button),

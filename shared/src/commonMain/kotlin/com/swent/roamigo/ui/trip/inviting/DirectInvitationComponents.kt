@@ -1,7 +1,12 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.inviting
 
-import androidx.annotation.StringRes
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.direct_invite_load_failed
+import com.swent.roamigo.shared.resources.direct_invite_loading
+import com.swent.roamigo.shared.resources.direct_invite_not_allowed
+import com.swent.roamigo.shared.resources.direct_invite_refresh
+import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
@@ -21,20 +26,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.TripActionButtonMinHeight
 import com.swent.roamigo.ui.theme.Spacing
 
 /** Displays accessible loading feedback for an invitation list. */
 @Composable
-internal fun InvitationProgress(modifier: Modifier = Modifier) {
-  val label = stringResource(R.string.direct_invite_loading)
+fun InvitationProgress(modifier: Modifier = Modifier) {
+  val label = stringResource(Res.string.direct_invite_loading)
 
   Box(
       modifier.fillMaxWidth().padding(Spacing.medium),
@@ -48,8 +52,8 @@ internal fun InvitationProgress(modifier: Modifier = Modifier) {
 
 /** Displays a localized invitation error with its corresponding test tag. */
 @Composable
-internal fun InvitationError(
-    @StringRes error: Int,
+fun InvitationError(
+    error: StringResource,
     modifier: Modifier = Modifier,
     tag: String = C.Tag.direct_invite_error,
 ) {
@@ -65,7 +69,7 @@ internal fun InvitationError(
  * A full-width pill-shaped invitation action with consistent styling and real disabled feedback.
  */
 @Composable
-internal fun InvitationButton(
+fun InvitationButton(
     onClick: () -> Unit,
     enabled: Boolean,
     modifier: Modifier = Modifier,
@@ -105,7 +109,7 @@ internal fun InvitationButton(
  * button, used inside the invite sheet; otherwise it is an outlined pill.
  */
 @Composable
-internal fun InvitationRefresh(
+fun InvitationRefresh(
     enabled: Boolean,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
@@ -118,7 +122,7 @@ internal fun InvitationRefresh(
         modifier = modifier.testTag(C.Tag.direct_invite_refresh),
     ) {
       Text(
-          stringResource(R.string.direct_invite_refresh),
+          stringResource(Res.string.direct_invite_refresh),
           style = MaterialTheme.typography.labelLarge,
       )
     }
@@ -130,7 +134,7 @@ internal fun InvitationRefresh(
       outlined = true,
       modifier = modifier.testTag(C.Tag.direct_invite_refresh),
   ) {
-    Text(stringResource(R.string.direct_invite_refresh))
+    Text(stringResource(Res.string.direct_invite_refresh))
   }
 }
 
@@ -138,19 +142,19 @@ internal fun InvitationRefresh(
  * Adds the shared loading, error or empty-state items. The caller must hide the entire list when
  * its account session ends.
  */
-internal fun LazyListScope.invitationStateItems(
+fun LazyListScope.invitationStateItems(
     loadState: InvitationLoadState,
     isEmpty: Boolean,
-    @StringRes emptyText: Int,
+    emptyText: StringResource,
 ) {
   when (loadState) {
     InvitationLoadState.LOADING -> item(key = "loading") { InvitationProgress() }
 
     InvitationLoadState.FAILED ->
-        item(key = "load-error") { InvitationError(R.string.direct_invite_load_failed) }
+        item(key = "load-error") { InvitationError(Res.string.direct_invite_load_failed) }
 
     InvitationLoadState.NOT_ALLOWED ->
-        item(key = "not-allowed") { InvitationError(R.string.direct_invite_not_allowed) }
+        item(key = "not-allowed") { InvitationError(Res.string.direct_invite_not_allowed) }
 
     InvitationLoadState.READY ->
         if (isEmpty) {
@@ -162,16 +166,16 @@ internal fun LazyListScope.invitationStateItems(
 }
 
 /** Adds action-specific feedback independently of the list's loading state. */
-internal fun LazyListScope.invitationActionErrorItem(
-    @StringRes actionError: Int?,
+fun LazyListScope.invitationActionErrorItem(
+    actionError: InvitationActionError?,
 ) {
   actionError?.let { error ->
-    item(key = "action-error") { InvitationError(error, tag = C.Tag.direct_invite_action_error) }
+    item(key = "action-error") { InvitationError(error.message, tag = C.Tag.direct_invite_action_error) }
   }
 }
 
 /** Refresh remains unavailable while loading or processing an invitation. */
-internal fun LazyListScope.invitationRefreshItem(
+fun LazyListScope.invitationRefreshItem(
     loadState: InvitationLoadState,
     isProcessing: Boolean,
     onRefresh: () -> Unit,

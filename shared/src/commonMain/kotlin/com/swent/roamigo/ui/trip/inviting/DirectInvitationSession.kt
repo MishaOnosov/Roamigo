@@ -1,13 +1,18 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.inviting
 
-import androidx.annotation.StringRes
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.direct_invite_action_failed
+import com.swent.roamigo.shared.resources.direct_invite_conflict
+import com.swent.roamigo.shared.resources.direct_invite_full
+import com.swent.roamigo.shared.resources.direct_invite_invalid
+import com.swent.roamigo.shared.resources.direct_invite_not_allowed
+import org.jetbrains.compose.resources.StringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.trip.inviting.InvitationException
 import kotlinx.coroutines.CancellationException
@@ -21,7 +26,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
 /** Describes the availability of account-specific invitation data. */
-internal enum class InvitationLoadState {
+enum class InvitationLoadState {
   /** Invitation data is being retrieved. */
   LOADING,
   /** Data is ready for interaction. */
@@ -37,7 +42,7 @@ internal enum class InvitationLoadState {
 /**
  * Owns one account's operations, serializing loads and writes so older reads cannot undo writes.
  */
-internal class DirectInvitationSession(
+class DirectInvitationSession(
     private val auth: AuthRepository,
     private val userId: String,
     parent: CoroutineScope,
@@ -86,15 +91,23 @@ internal class DirectInvitationSession(
   }
 }
 
+/** Why sending, accepting, declining or revoking an invitation failed. */
+enum class InvitationActionError(val message: StringResource) {
+  FULL(Res.string.direct_invite_full),
+  INVALID(Res.string.direct_invite_invalid),
+  CONFLICT(Res.string.direct_invite_conflict),
+  NOT_ALLOWED(Res.string.direct_invite_not_allowed),
+  FAILED(Res.string.direct_invite_action_failed),
+}
+
 /** Do not infer whether a refused operation is an expired session from the backend message. */
-@StringRes
-internal fun invitationActionError(error: Exception): Int =
+fun invitationActionError(error: Exception): InvitationActionError =
     when (error) {
-      is InvitationException.Full -> R.string.direct_invite_full
-      is InvitationException.Invalid -> R.string.direct_invite_invalid
-      is InvitationException.Conflict -> R.string.direct_invite_conflict
-      is InvitationException.NotAllowed -> R.string.direct_invite_not_allowed
-      else -> R.string.direct_invite_action_failed
+      is InvitationException.Full -> InvitationActionError.FULL
+      is InvitationException.Invalid -> InvitationActionError.INVALID
+      is InvitationException.Conflict -> InvitationActionError.CONFLICT
+      is InvitationException.NotAllowed -> InvitationActionError.NOT_ALLOWED
+      else -> InvitationActionError.FAILED
     }
 
 /**
@@ -102,7 +115,7 @@ internal fun invitationActionError(error: Exception): Int =
  * another trip, starts a new account binding.
  */
 @Composable
-internal fun rememberInvitationAccount(
+fun rememberInvitationAccount(
     authRepository: AuthRepository,
     currentUserId: String,
     onEnded: () -> Unit,
@@ -121,7 +134,7 @@ internal fun rememberInvitationAccount(
 
 /** Closes invitation UI when its ViewModel reports that the account session has ended. */
 @Composable
-internal fun <T> InvitationSessionEndEffect(
+fun <T> InvitationSessionEndEffect(
     state: Flow<T>,
     onEnded: () -> Unit,
     loadState: (T) -> InvitationLoadState,

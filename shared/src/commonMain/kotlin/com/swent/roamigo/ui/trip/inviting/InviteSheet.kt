@@ -1,15 +1,31 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.inviting
 
-import android.content.ClipData
-import android.content.ClipDescription
-import android.content.ClipboardManager
-import android.content.Context
-import android.content.Intent
-import android.os.Build
-import android.os.PersistableBundle
-import android.widget.Toast
-import androidx.annotation.StringRes
+import com.swent.roamigo.ui.social.currentScreenLocale
+import kotlin.random.Random
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.direct_invite_title
+import com.swent.roamigo.shared.resources.invite_cancel
+import com.swent.roamigo.shared.resources.invite_code_label
+import com.swent.roamigo.shared.resources.invite_copied
+import com.swent.roamigo.shared.resources.invite_copy_code
+import com.swent.roamigo.shared.resources.invite_description
+import com.swent.roamigo.shared.resources.invite_description_until
+import com.swent.roamigo.shared.resources.invite_failed
+import com.swent.roamigo.shared.resources.invite_friends_tab
+import com.swent.roamigo.shared.resources.invite_new_link
+import com.swent.roamigo.shared.resources.invite_not_allowed
+import com.swent.roamigo.shared.resources.invite_retry
+import com.swent.roamigo.shared.resources.invite_share
+import com.swent.roamigo.shared.resources.invite_share_message
+import com.swent.roamigo.shared.resources.invite_stop
+import com.swent.roamigo.shared.resources.invite_stop_confirm
+import com.swent.roamigo.shared.resources.invite_stop_failed
+import com.swent.roamigo.shared.resources.invite_stop_message
+import com.swent.roamigo.shared.resources.invite_stop_title
+import com.swent.roamigo.shared.resources.invite_stopped
+import com.swent.roamigo.shared.resources.invite_title
+import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,15 +53,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.R
 import com.swent.roamigo.model.time.DateFormatter
 import com.swent.roamigo.model.time.DateStyle
 import com.swent.roamigo.model.time.toLocalDate
@@ -54,7 +67,6 @@ import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.DestructiveConfirmationDialog
 import com.swent.roamigo.ui.components.DestructiveTextButton
 import com.swent.roamigo.ui.theme.Spacing
-import java.util.UUID
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 
@@ -75,13 +87,23 @@ fun InviteRoute(
 ) {
   // Standalone callers use a fresh key for each opening. The production sheet
   // provides its own ViewModelStoreOwner so both tab models are released on close.
-  val openingId = rememberSaveable { UUID.randomUUID().toString() }
+  val openingId = rememberSaveable { Random.nextLong().toString() }
 
   val viewModel: InviteViewModel =
       viewModel(key = "invite_${tripId}_$openingId") { InviteViewModel(tripId, service) }
 
   val state by viewModel.uiState.collectAsStateWithLifecycle()
-  val context = LocalContext.current
+  val sharing = rememberInvitationSharing()
+  val ready = state as? InviteUiState.Ready
+  val message =
+      stringResource(
+          Res.string.invite_share_message,
+          ready?.link.orEmpty(),
+          ready?.token.orEmpty(),
+      )
+  val shareTitle = stringResource(Res.string.invite_share)
+  val codeLabel = stringResource(Res.string.invite_code_label)
+  val copied = stringResource(Res.string.invite_copied)
   var showFriends by rememberSaveable { mutableStateOf(false) }
 
   ModalBottomSheet(
@@ -93,7 +115,7 @@ fun InviteRoute(
     Column(Modifier.fillMaxWidth()) {
       if (friendsContent != null) {
         Text(
-            stringResource(R.string.direct_invite_title),
+            stringResource(Res.string.direct_invite_title),
             modifier = Modifier.padding(horizontal = Spacing.screenPadding),
             style = MaterialTheme.typography.titleLarge,
         )
@@ -123,7 +145,7 @@ fun InviteRoute(
               modifier = Modifier.heightIn(min = segmentedTabHeight).testTag(C.Tag.invite_link_tab),
           ) {
             Text(
-                stringResource(R.string.invite_share),
+                stringResource(Res.string.invite_share),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -138,7 +160,7 @@ fun InviteRoute(
                   Modifier.heightIn(min = segmentedTabHeight).testTag(C.Tag.invite_friends_tab),
           ) {
             Text(
-                stringResource(R.string.invite_friends_tab),
+                stringResource(Res.string.invite_friends_tab),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -151,8 +173,10 @@ fun InviteRoute(
       } else {
         InviteSheetContent(
             state = state,
-            onShare = { ready -> if (sessionActive()) shareInvitation(context, ready) },
-            onCopyCode = { ready -> if (sessionActive()) copyCode(context, ready.token) },
+            onShare = { if (sessionActive()) sharing.share(message, shareTitle) },
+            onCopyCode = { ready ->
+              if (sessionActive()) sharing.copyCode(ready.token, codeLabel, copied)
+            },
             onStopSharing = { if (sessionActive()) viewModel.stopSharing() },
             onCreateLink = { if (sessionActive()) viewModel.load() },
             showTitle = friendsContent == null,
@@ -185,7 +209,7 @@ fun InviteSheetContent(
   ) {
     if (showTitle) {
       Text(
-          stringResource(R.string.invite_title),
+          stringResource(Res.string.invite_title),
           style = MaterialTheme.typography.titleLarge,
       )
     }
@@ -197,7 +221,7 @@ fun InviteSheetContent(
       is InviteUiState.Ready -> {
         if (state.stopFailed) {
           Text(
-              stringResource(R.string.invite_stop_failed),
+              stringResource(Res.string.invite_stop_failed),
               modifier = Modifier.testTag(C.Tag.invite_stop_failed),
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.error,
@@ -219,7 +243,7 @@ fun InviteSheetContent(
               verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
           ) {
             Text(
-                stringResource(R.string.invite_code_label),
+                stringResource(Res.string.invite_code_label),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -230,34 +254,34 @@ fun InviteSheetContent(
             )
           }
         }
-        ActionButton(R.string.invite_share, C.Tag.invite_share) { onShare(state) }
-        ActionButton(R.string.invite_copy_code, C.Tag.invite_copy, outlined = true) {
+        ActionButton(Res.string.invite_share, C.Tag.invite_share) { onShare(state) }
+        ActionButton(Res.string.invite_copy_code, C.Tag.invite_copy, outlined = true) {
           onCopyCode(state)
         }
         DestructiveTextButton(
-            label = stringResource(R.string.invite_stop),
+            label = stringResource(Res.string.invite_stop),
             modifier = Modifier.fillMaxWidth().testTag(C.Tag.invite_stop),
             onClick = { confirmingStop = true },
         )
       }
       InviteUiState.Stopped -> {
-        MutedText(R.string.invite_stopped)
-        ActionButton(R.string.invite_new_link, C.Tag.invite_new_link, onClick = onCreateLink)
+        MutedText(Res.string.invite_stopped)
+        ActionButton(Res.string.invite_new_link, C.Tag.invite_new_link, onClick = onCreateLink)
       }
       is InviteUiState.Failed -> {
-        MutedText(if (state.notAllowed) R.string.invite_not_allowed else R.string.invite_failed)
+        MutedText(if (state.notAllowed) Res.string.invite_not_allowed else Res.string.invite_failed)
         if (!state.notAllowed) {
-          ActionButton(R.string.invite_retry, C.Tag.invite_retry, onClick = onCreateLink)
+          ActionButton(Res.string.invite_retry, C.Tag.invite_retry, onClick = onCreateLink)
         }
       }
     }
   }
   if (confirmingStop) {
     DestructiveConfirmationDialog(
-        title = stringResource(R.string.invite_stop_title),
-        message = stringResource(R.string.invite_stop_message),
-        confirmLabel = stringResource(R.string.invite_stop_confirm),
-        dismissLabel = stringResource(R.string.invite_cancel),
+        title = stringResource(Res.string.invite_stop_title),
+        message = stringResource(Res.string.invite_stop_message),
+        confirmLabel = stringResource(Res.string.invite_stop_confirm),
+        dismissLabel = stringResource(Res.string.invite_cancel),
         onConfirm = {
           confirmingStop = false
           onStopSharing()
@@ -274,17 +298,17 @@ private fun expiryText(
     expiresAt: Instant?,
     zone: TimeZone = TimeZone.currentSystemDefault(),
 ): String {
-  if (expiresAt == null) return stringResource(R.string.invite_description)
-  val locale = LocalLocale.current.platformLocale
+  if (expiresAt == null) return stringResource(Res.string.invite_description)
+  val locale = currentScreenLocale()
   val formatter = remember(locale, zone) { DateFormatter.ofLocalizedDate(DateStyle.MEDIUM, locale) }
   return stringResource(
-      R.string.invite_description_until,
+      Res.string.invite_description_until,
       formatter.format(expiresAt.toLocalDate(zone)),
   )
 }
 
 @Composable
-private fun MutedText(@StringRes text: Int) =
+private fun MutedText(text: StringResource) =
     Text(
         stringResource(text),
         style = MaterialTheme.typography.bodyMedium,
@@ -293,7 +317,7 @@ private fun MutedText(@StringRes text: Int) =
 
 @Composable
 private fun ActionButton(
-    @StringRes label: Int,
+    label: StringResource,
     tag: String,
     outlined: Boolean = false,
     onClick: () -> Unit,
@@ -307,31 +331,3 @@ private fun ActionButton(
     ) {
       Text(stringResource(label))
     }
-
-private fun shareInvitation(context: Context, ready: InviteUiState.Ready) {
-  val message = context.getString(R.string.invite_share_message, ready.link, ready.token)
-  val send =
-      Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, message)
-      }
-  // The chooser always resolves, even with no app to share to; the system then says so itself and
-  // the code stays on screen to copy.
-  context.startActivity(Intent.createChooser(send, context.getString(R.string.invite_share)))
-}
-
-private fun copyCode(context: Context, token: String) {
-  val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
-  val clip = ClipData.newPlainText(context.getString(R.string.invite_code_label), token)
-  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-    // The code lets anyone join the trip, so the clipboard preview and keyboards should not show
-    // it.
-    clip.description.extras =
-        PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
-  }
-  clipboard.setPrimaryClip(clip)
-  // Android 13 and later confirms a copy itself.
-  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-    Toast.makeText(context, R.string.invite_copied, Toast.LENGTH_SHORT).show()
-  }
-}

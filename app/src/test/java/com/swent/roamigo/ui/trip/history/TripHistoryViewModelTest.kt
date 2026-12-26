@@ -2,6 +2,7 @@
 package com.swent.roamigo.ui.trip.history
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.google.firebase.Timestamp
 import com.swent.roamigo.model.TripLocation
 import com.swent.roamigo.model.time.ZonedClock
@@ -214,7 +215,7 @@ class TripHistoryViewModelTest {
             clock,
         )
 
-    val viewModel = factory.create(TripHistoryViewModel::class.java)
+    val viewModel = factory.create(TripHistoryViewModel::class.java, CreationExtras.Empty)
     advanceUntilIdle()
 
     val state = viewModel.uiState.value as TripHistoryUiState.Success
@@ -229,7 +230,8 @@ class TripHistoryViewModelTest {
   fun factoryRejectsUnexpectedViewModelClass() {
     class OtherViewModel : ViewModel()
 
-    TripHistoryViewModel.factory(FakeTripRepository(), clock).create(OtherViewModel::class.java)
+    TripHistoryViewModel.factory(FakeTripRepository(), clock)
+        .create(OtherViewModel::class.java, CreationExtras.Empty)
   }
 
   @Test

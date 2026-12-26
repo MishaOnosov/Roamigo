@@ -1,6 +1,20 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.inviting
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.direct_invite_friends_description
+import com.swent.roamigo.shared.resources.direct_invite_full
+import com.swent.roamigo.shared.resources.direct_invite_member
+import com.swent.roamigo.shared.resources.direct_invite_no_friends
+import com.swent.roamigo.shared.resources.direct_invite_pending
+import com.swent.roamigo.shared.resources.direct_invite_profiles_partial
+import com.swent.roamigo.shared.resources.direct_invite_profiles_unavailable
+import com.swent.roamigo.shared.resources.direct_invite_revoke
+import com.swent.roamigo.shared.resources.direct_invite_revoke_for
+import com.swent.roamigo.shared.resources.direct_invite_send_to
+import com.swent.roamigo.shared.resources.direct_invite_working
+import com.swent.roamigo.shared.resources.friends_unknown_traveler
+import com.swent.roamigo.shared.resources.home_trips_invite
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -30,7 +44,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.swent.roamigo.R
 import com.swent.roamigo.model.authentication.AuthRepository
 import com.swent.roamigo.model.friends.FriendRepository
 import com.swent.roamigo.model.trip.TripRepository
@@ -45,7 +58,7 @@ private val inviteAvatarSize = 36.dp
 
 /** One sheet owns both tab ViewModels and observes a single account session. */
 @Composable
-internal fun DirectInvitationSheetRoute(
+fun DirectInvitationSheetRoute(
     tripId: String,
     service: TripInvitationService,
     friendRepository: FriendRepository,
@@ -108,7 +121,7 @@ internal fun DirectInvitationSheetRoute(
 
 /** Renders only presentation state; rows pass the exact invitation generation back to the model. */
 @Composable
-internal fun InviteFriendsScreen(
+fun InviteFriendsScreen(
     state: InviteFriendsUiState,
     onRefresh: () -> Unit,
     onSend: (String) -> Unit,
@@ -130,7 +143,7 @@ internal fun InviteFriendsScreen(
 
     item {
       Text(
-          stringResource(R.string.direct_invite_friends_description),
+          stringResource(Res.string.direct_invite_friends_description),
           color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
@@ -140,15 +153,15 @@ internal fun InviteFriendsScreen(
     invitationStateItems(
         loadState = state.loadState,
         isEmpty = state.friends.isEmpty(),
-        emptyText = R.string.direct_invite_no_friends,
+        emptyText = Res.string.direct_invite_no_friends,
     )
 
     if (state.loadState == InvitationLoadState.READY) {
       val profileMessage =
           when (state.profileAvailability) {
             ProfileAvailability.COMPLETE -> null
-            ProfileAvailability.PARTIAL -> R.string.direct_invite_profiles_partial
-            ProfileAvailability.UNAVAILABLE -> R.string.direct_invite_profiles_unavailable
+            ProfileAvailability.PARTIAL -> Res.string.direct_invite_profiles_partial
+            ProfileAvailability.UNAVAILABLE -> Res.string.direct_invite_profiles_unavailable
           }
       profileMessage?.let { message ->
         item(key = "profile-feedback") {
@@ -158,7 +171,7 @@ internal fun InviteFriendsScreen(
     }
 
     if (state.isFull) {
-      item(key = "full") { Text(stringResource(R.string.direct_invite_full)) }
+      item(key = "full") { Text(stringResource(Res.string.direct_invite_full)) }
     }
 
     invitationRefreshItem(
@@ -190,7 +203,7 @@ private fun InviteFriendItem(
     onSend: () -> Unit,
     onRevoke: () -> Unit,
 ) {
-  val name = friend.name ?: stringResource(R.string.friends_unknown_traveler)
+  val name = friend.name ?: stringResource(Res.string.friends_unknown_traveler)
 
   Row(
       Modifier.fillMaxWidth().testTag(C.Tag.invite_friend_row_prefix + friend.userId),
@@ -210,9 +223,9 @@ private fun InviteFriendItem(
 
       val status =
           when {
-            processing -> R.string.direct_invite_working
-            friend.isMember -> R.string.direct_invite_member
-            friend.pendingKey != null -> R.string.direct_invite_pending
+            processing -> Res.string.direct_invite_working
+            friend.isMember -> Res.string.direct_invite_member
+            friend.pendingKey != null -> Res.string.direct_invite_pending
             else -> null
           }
 
@@ -227,7 +240,7 @@ private fun InviteFriendItem(
 
     if (!friend.isMember) {
       if (friend.pendingKey != null) {
-        val label = stringResource(R.string.direct_invite_revoke_for, name)
+        val label = stringResource(Res.string.direct_invite_revoke_for, name)
 
         OutlinedButton(
             onClick = onRevoke,
@@ -239,10 +252,10 @@ private fun InviteFriendItem(
                   contentDescription = label
                 },
         ) {
-          Text(stringResource(R.string.direct_invite_revoke))
+          Text(stringResource(Res.string.direct_invite_revoke))
         }
       } else {
-        val label = stringResource(R.string.direct_invite_send_to, name)
+        val label = stringResource(Res.string.direct_invite_send_to, name)
 
         Button(
             onClick = onSend,
@@ -253,7 +266,7 @@ private fun InviteFriendItem(
                   contentDescription = label
                 },
         ) {
-          Text(stringResource(R.string.trips_invite))
+          Text(stringResource(Res.string.home_trips_invite))
         }
       }
     }

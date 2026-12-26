@@ -1,6 +1,11 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.history
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.trip_history_countries_explored
+import com.swent.roamigo.shared.resources.trip_history_empty
+import com.swent.roamigo.shared.resources.trip_history_load_error
+import com.swent.roamigo.shared.resources.trip_history_retry
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,8 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -24,13 +27,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.swent.roamigo.R
 import com.swent.roamigo.resources.C
 import com.swent.roamigo.ui.components.AppBottomBar
 import com.swent.roamigo.ui.components.rememberNotImplementedAction
@@ -110,7 +112,7 @@ fun TripHistoryScreen(
               Text(
                   text =
                       state.message.takeIf { it.isNotBlank() }
-                          ?: stringResource(R.string.trip_history_load_error),
+                          ?: stringResource(Res.string.trip_history_load_error),
                   color = MaterialTheme.colorScheme.error,
                   textAlign = TextAlign.Center,
               )
@@ -119,7 +121,7 @@ fun TripHistoryScreen(
                   onClick = onRetryClick,
                   modifier = Modifier.testTag(C.Tag.trip_history_retry),
               ) {
-                Text(stringResource(R.string.trip_history_retry))
+                Text(stringResource(Res.string.trip_history_retry))
               }
             }
           }
@@ -145,7 +147,7 @@ fun TripHistoryScreen(
                   contentAlignment = Alignment.Center,
               ) {
                 Text(
-                    text = stringResource(R.string.trip_history_empty),
+                    text = stringResource(Res.string.trip_history_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               }
@@ -185,13 +187,13 @@ private fun ExploredSummary(countries: Int) {
       horizontalArrangement = Arrangement.spacedBy(Spacing.small),
   ) {
     Icon(
-        Icons.Outlined.Public,
+        HistoryIcons.OutlinedPublic,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Text(
         text =
-            pluralStringResource(R.plurals.trip_history_countries_explored, countries, countries),
+            pluralStringResource(Res.plurals.trip_history_countries_explored, countries, countries),
         style = MaterialTheme.typography.titleSmall,
         modifier = Modifier.testTag(C.Tag.trip_history_explored),
     )

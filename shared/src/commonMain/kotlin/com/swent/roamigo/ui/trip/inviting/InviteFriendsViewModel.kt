@@ -1,7 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.inviting
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -27,12 +26,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /** Presentation state for the organizer's direct invitation tab. */
-internal data class InviteFriendsUiState(
+data class InviteFriendsUiState(
     val loadState: InvitationLoadState = InvitationLoadState.LOADING,
     val friends: List<InviteFriendRow> = emptyList(),
     val isFull: Boolean = false,
     val processingUserId: String? = null,
-    @StringRes val actionError: Int? = null,
+    val actionError: InvitationActionError? = null,
 ) {
   /** Profile availability among potential new invitation recipients. */
   val profileAvailability: ProfileAvailability
@@ -46,7 +45,7 @@ internal data class InviteFriendsUiState(
 }
 
 /** Presents one trip's direct invitations for the account that opened the sheet. */
-internal class InviteFriendsViewModel(
+class InviteFriendsViewModel(
     private val tripId: String,
     private val currentUserId: String,
     private val service: TripInvitationService,

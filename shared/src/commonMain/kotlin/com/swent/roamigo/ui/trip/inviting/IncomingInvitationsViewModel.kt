@@ -1,7 +1,6 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.inviting
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -19,7 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /** A confirmed response, retained until the UI acknowledges it or the session ends. */
-internal sealed interface IncomingInvitationResponse {
+sealed interface IncomingInvitationResponse {
   val key: DirectInvitationKey
 
   /** The invitation was accepted and the user can open the trip [tripId]. */
@@ -31,23 +30,23 @@ internal sealed interface IncomingInvitationResponse {
 }
 
 /** The original response action, needed when its server outcome is unknown. */
-internal enum class IncomingInvitationAction {
+enum class IncomingInvitationAction {
   ACCEPT,
   DECLINE,
 }
 
 /** An exact invitation generation whose response could not be confirmed. */
-internal data class UnconfirmedInvitationResponse(
+data class UnconfirmedInvitationResponse(
     val key: DirectInvitationKey,
     val action: IncomingInvitationAction,
 )
 
 /** Presentation state for the signed-in recipient's incoming invitations. */
-internal data class IncomingInvitationsUiState(
+data class IncomingInvitationsUiState(
     val loadState: InvitationLoadState = InvitationLoadState.LOADING,
     val invitations: List<IncomingTripInvitation> = emptyList(),
     val processingKey: DirectInvitationKey? = null,
-    @StringRes val actionError: Int? = null,
+    val actionError: InvitationActionError? = null,
     val response: IncomingInvitationResponse? = null,
     val unconfirmedResponse: UnconfirmedInvitationResponse? = null,
     val responseOrigin: String? = null,
@@ -67,7 +66,7 @@ internal data class IncomingInvitationsUiState(
 }
 
 /** Manages incoming invitations for the account that opened the screen. */
-internal class IncomingInvitationsViewModel(
+class IncomingInvitationsViewModel(
     currentUserId: String,
     private val service: TripInvitationService,
     authRepository: AuthRepository,

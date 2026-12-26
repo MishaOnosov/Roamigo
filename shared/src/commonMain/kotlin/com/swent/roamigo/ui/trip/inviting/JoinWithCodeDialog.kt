@@ -1,6 +1,13 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.inviting
 
+import com.swent.roamigo.shared.resources.Res
+import com.swent.roamigo.shared.resources.invite_cancel
+import com.swent.roamigo.shared.resources.join_code_error
+import com.swent.roamigo.shared.resources.join_code_hint
+import com.swent.roamigo.shared.resources.join_code_label
+import com.swent.roamigo.shared.resources.join_code_submit
+import com.swent.roamigo.shared.resources.join_code_title
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
@@ -14,8 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import com.swent.roamigo.R
+import org.jetbrains.compose.resources.stringResource
 import com.swent.roamigo.model.trip.inviting.InvitationLinks
 import com.swent.roamigo.resources.C
 
@@ -34,10 +40,10 @@ fun JoinWithCodeDialog(
   AlertDialog(
       onDismissRequest = onDismiss,
       modifier = modifier.testTag(C.Tag.join_code_dialog),
-      title = { Text(stringResource(R.string.join_code_title)) },
+      title = { Text(stringResource(Res.string.join_code_title)) },
       text = {
         Column {
-          Text(stringResource(R.string.join_code_hint))
+          Text(stringResource(Res.string.join_code_hint))
           OutlinedTextField(
               value = text,
               onValueChange = {
@@ -45,10 +51,10 @@ fun JoinWithCodeDialog(
                 showError = false
               },
               modifier = Modifier.fillMaxWidth().testTag(C.Tag.join_code_field),
-              label = { Text(stringResource(R.string.join_code_label)) },
+              label = { Text(stringResource(Res.string.join_code_label)) },
               singleLine = true,
               isError = showError,
-              supportingText = { if (showError) Text(stringResource(R.string.join_code_error)) },
+              supportingText = { if (showError) Text(stringResource(Res.string.join_code_error)) },
           )
         }
       },
@@ -60,11 +66,11 @@ fun JoinWithCodeDialog(
             },
             modifier = Modifier.testTag(C.Tag.join_code_submit),
         ) {
-          Text(stringResource(R.string.join_code_submit))
+          Text(stringResource(Res.string.join_code_submit))
         }
       },
       dismissButton = {
-        TextButton(onClick = onDismiss) { Text(stringResource(R.string.invite_cancel)) }
+        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.invite_cancel)) }
       },
   )
 }

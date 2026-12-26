@@ -1,6 +1,8 @@
 // AI assistance was used for implementation support and code review.
 package com.swent.roamigo.ui.trip.history
 
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -74,21 +76,14 @@ class TripHistoryViewModel(
     fun factory(
         tripRepository: TripRepository,
         clock: ZonedClock = ZonedClock.systemDefaultZone(),
-    ): ViewModelProvider.Factory =
-        object : ViewModelProvider.Factory {
-          @Suppress("UNCHECKED_CAST")
-          override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            require(modelClass.isAssignableFrom(TripHistoryViewModel::class.java)) {
-              "Unknown ViewModel class: ${modelClass.name}"
-            }
-            return TripHistoryViewModel(tripRepository, clock) as T
-          }
-        }
+    ): ViewModelProvider.Factory = viewModelFactory {
+      initializer { TripHistoryViewModel(tripRepository, clock) }
+    }
   }
 }
 
 /** Selects completed trips independently of their stored status. */
-internal fun selectCompletedTrips(
+fun selectCompletedTrips(
     trips: List<Trip>,
     today: LocalDate,
     zone: TimeZone,

@@ -3,6 +3,7 @@ package com.swent.roamigo.ui.trip.inviting
 
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.swent.roamigo.model.trip.inviting.FakeTripInvitationService
 import com.swent.roamigo.model.trip.inviting.InvitationException
 import com.swent.roamigo.model.trip.inviting.samplePreview
@@ -249,7 +250,7 @@ class JoinTripViewModelTest {
     val factory = JoinTripViewModel.factory("tok", service)
 
     assertThrows(IllegalArgumentException::class.java) {
-      factory.create(InviteViewModel::class.java)
+      factory.create(InviteViewModel::class.java, CreationExtras.Empty)
     }
   }
 }

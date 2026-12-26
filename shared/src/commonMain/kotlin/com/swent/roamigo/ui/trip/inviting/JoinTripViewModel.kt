@@ -1,6 +1,8 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.ui.trip.inviting
 
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -124,12 +126,8 @@ class JoinTripViewModel(
   companion object {
     /** Builds the ViewModel of the invitation [token] with its [service]. */
     fun factory(token: String, service: TripInvitationService): ViewModelProvider.Factory =
-        object : ViewModelProvider.Factory {
-          @Suppress("UNCHECKED_CAST")
-          override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            require(modelClass.isAssignableFrom(JoinTripViewModel::class.java))
-            return JoinTripViewModel(token, service) as T
-          }
+        viewModelFactory {
+          initializer { JoinTripViewModel(token, service) }
         }
   }
 }
