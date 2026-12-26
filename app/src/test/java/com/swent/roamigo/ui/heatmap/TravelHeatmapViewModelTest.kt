@@ -1,6 +1,7 @@
 package com.swent.roamigo.ui.heatmap
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.CreationExtras
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -198,7 +199,7 @@ class TravelHeatmapViewModelTest {
   fun factoryCreatesCorrectViewModel() = runTest {
     val factory = TravelHeatmapViewModel.factory(VisitedCountryCounts { mapOf("CH" to 2) })
 
-    val vm = factory.create(TravelHeatmapViewModel::class.java)
+    val vm = factory.create(TravelHeatmapViewModel::class, CreationExtras.Empty)
 
     advanceUntilIdle()
 
@@ -214,7 +215,7 @@ class TravelHeatmapViewModelTest {
 
     val factory = TravelHeatmapViewModel.factory(VisitedCountryCounts { emptyMap() })
 
-    val result = runCatching { factory.create(OtherViewModel::class.java) }
+    val result = runCatching { factory.create(OtherViewModel::class, CreationExtras.Empty) }
 
     assertTrue(result.exceptionOrNull() is IllegalArgumentException)
   }

@@ -16,23 +16,6 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 
-/** The picked file is an image, but larger than the app accepts. */
-class PhotoTooLargeException(message: String) : IOException(message)
-
-/** Copies a photo the user picked on the phone into the app, so it can be shared like a new one. */
-fun interface PhotoImporter {
-  /**
-   * Copies the image at [source] into [target]. Safe to call from the main thread.
-   *
-   * @param source the content URI the system photo picker returned.
-   * @return when the photo was taken, in epoch milliseconds, or null if the file does not say so.
-   * @throws PhotoTooLargeException if the image is too large to be shared.
-   * @throws IOException if [source] cannot be read, or is not an image. [target] may then hold a
-   *   part of it, and is the caller's to delete.
-   */
-  suspend fun import(source: String, target: File): Long?
-}
-
 /**
  * [PhotoImporter] that reads content URIs.
  *

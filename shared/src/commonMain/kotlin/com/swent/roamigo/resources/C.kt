@@ -1,6 +1,11 @@
 // AI assistance was used for implementation support.
 package com.swent.roamigo.resources
 
+import com.swent.roamigo.ui.friends.FriendsTestTags
+import com.swent.roamigo.ui.heatmap.HeatmapTestTags
+import com.swent.roamigo.ui.notifications.NotificationsTestTags
+import com.swent.roamigo.ui.photos.PhotosTestTags
+import com.swent.roamigo.ui.profile.ProfileTestTags
 import kotlinx.datetime.LocalDate
 
 // Like R, but C
@@ -69,17 +74,17 @@ object C {
     const val permissions_row = "permissions_screen_row"
     const val permissions_continue = "permissions_screen_continue"
 
-    const val profile_title = "profile_screen_title"
-    const val profile_avatar = "profile_screen_avatar"
-    const val profile_photo = "profile_screen_photo"
-    const val profile_name = "profile_screen_name"
-    const val profile_email = "profile_screen_email"
-    const val profile_back = "profile_screen_back"
-    const val profile_location_sharing_row = "profile_screen_location_sharing_row"
-    const val profile_notifications_row = "profile_notifications_row"
-    const val profile_notifications_chevron = "profile_notifications_chevron"
-    const val profile_log_out = "profile_screen_log_out"
-    const val profile_signing_out_progress = "profile_screen_signing_out_progress"
+    const val profile_title = ProfileTestTags.profile_title
+    const val profile_avatar = ProfileTestTags.profile_avatar
+    const val profile_photo = ProfileTestTags.profile_photo
+    const val profile_name = ProfileTestTags.profile_name
+    const val profile_email = ProfileTestTags.profile_email
+    const val profile_back = ProfileTestTags.profile_back
+    const val profile_location_sharing_row = ProfileTestTags.profile_location_sharing_row
+    const val profile_notifications_row = ProfileTestTags.profile_notifications_row
+    const val profile_notifications_chevron = ProfileTestTags.profile_notifications_chevron
+    const val profile_log_out = ProfileTestTags.profile_log_out
+    const val profile_signing_out_progress = ProfileTestTags.profile_signing_out_progress
     const val trips_screen = "trips_screen"
     const val trips_main_trip_card = "trips_main_trip_card"
     const val trips_next_activity_card = "trips_next_activity_card"
@@ -101,31 +106,31 @@ object C {
     const val trips_explored_world = "trips_explored_world"
     const val trips_profile_photo = "trips_profile_photo"
 
-    const val friends_screen = "friends_screen"
-    const val notifications_screen = "notifications_screen"
-    const val notifications_list = "notifications_list"
-    const val notifications_row_prefix = "notifications_row_"
-    const val notifications_mark_read_prefix = "notifications_mark_read_"
-    const val friends_list = "friends_list"
-    const val friends_show_more = "friends_show_more"
-    const val friends_search_scope = "friends_search_scope"
-    const val friends_loading = "friends_loading"
-    const val friends_load_error = "friends_load_error"
-    const val friends_retry = "friends_retry"
-    const val friends_photo_prefix = "friends_photo_"
-    const val friends_incoming_request_prefix = "friends_incoming_request_"
-    const val friends_accept_prefix = "friends_accept_"
-    const val friends_decline_prefix = "friends_decline_"
-    const val friends_remove_prefix = "friends_remove_"
-    const val friends_action_error = "friends_action_error"
-    const val friends_friend_row = "friends_friend_row"
-    const val friends_pending_request_row = "friends_pending_request_row"
-    const val friends_cancel_request_prefix = "friends_cancel_request_"
-    const val friends_remove_confirm_dialog = "friends_remove_confirm_dialog"
-    const val friends_remove_confirm_action = "friends_remove_confirm_action"
-    const val friends_remove_dismiss_action = "friends_remove_dismiss_action"
-    const val friends_empty_state = "friends_empty_state"
-    const val friends_add_friend = "friends_add_friend"
+    const val friends_screen = FriendsTestTags.friends_screen
+    const val notifications_screen = NotificationsTestTags.notifications_screen
+    const val notifications_list = NotificationsTestTags.notifications_list
+    const val notifications_row_prefix = NotificationsTestTags.notifications_row_prefix
+    const val notifications_mark_read_prefix = NotificationsTestTags.notifications_mark_read_prefix
+    const val friends_list = FriendsTestTags.friends_list
+    const val friends_show_more = FriendsTestTags.friends_show_more
+    const val friends_search_scope = FriendsTestTags.friends_search_scope
+    const val friends_loading = FriendsTestTags.friends_loading
+    const val friends_load_error = FriendsTestTags.friends_load_error
+    const val friends_retry = FriendsTestTags.friends_retry
+    const val friends_photo_prefix = FriendsTestTags.friends_photo_prefix
+    const val friends_incoming_request_prefix = FriendsTestTags.friends_incoming_request_prefix
+    const val friends_accept_prefix = FriendsTestTags.friends_accept_prefix
+    const val friends_decline_prefix = FriendsTestTags.friends_decline_prefix
+    const val friends_remove_prefix = FriendsTestTags.friends_remove_prefix
+    const val friends_action_error = FriendsTestTags.friends_action_error
+    const val friends_friend_row = FriendsTestTags.friends_friend_row
+    const val friends_pending_request_row = FriendsTestTags.friends_pending_request_row
+    const val friends_cancel_request_prefix = FriendsTestTags.friends_cancel_request_prefix
+    const val friends_remove_confirm_dialog = FriendsTestTags.friends_remove_confirm_dialog
+    const val friends_remove_confirm_action = FriendsTestTags.friends_remove_confirm_action
+    const val friends_remove_dismiss_action = FriendsTestTags.friends_remove_dismiss_action
+    const val friends_empty_state = FriendsTestTags.friends_empty_state
+    const val friends_add_friend = FriendsTestTags.friends_add_friend
     const val trip_overview_members = "trip_overview_members"
     const val trip_overview_invite = "trip_overview_invite"
     const val trip_overview_places = "trip_overview_places"
@@ -177,29 +182,30 @@ object C {
     const val trip_members_removing = "trip_members_removing"
     const val create_trip_discard_confirm = "create_trip_discard_confirm"
     const val vote_discard_confirm = "vote_discard_confirm"
-    const val friends_search = "friends_search"
-    const val friends_search_back = "friends_search_back"
-    const val friends_directory_query = "friends_directory_query"
-    const val friends_directory_results = "friends_directory_results"
-    const val friends_directory_loading = "friends_directory_loading"
-    const val friends_directory_retry = "friends_directory_retry"
-    const val friends_directory_relationship_retry = "friends_directory_relationship_retry"
-    const val friends_directory_send_prefix = "friends_directory_send_"
-    const val friends_directory_user_prefix = "friends_directory_user_"
-    const val friends_directory_send_error = "friends_directory_send_error"
-    const val friends_directory_dismiss_error = "friends_directory_dismiss_error"
-    const val profile_log_out_confirm = "profile_screen_log_out_confirm"
-    const val profile_delete_account = "profile_screen_delete_account"
-    const val delete_account_screen = "delete_account_screen"
-    const val delete_account_close = "delete_account_close"
-    const val delete_account_delete = "delete_account_delete"
-    const val delete_account_keep = "delete_account_keep"
-    const val delete_account_confirm = "delete_account_confirm"
-    const val delete_account_progress = "delete_account_progress"
-    const val delete_account_error = "delete_account_error"
-    const val friends_avatar_prefix = "friends_avatar_"
-    const val friends_view_map_prefix = "friends_view_map_"
-    const val friends_shared_trip_prefix = "friends_shared_trip_"
+    const val friends_search = FriendsTestTags.friends_search
+    const val friends_search_back = FriendsTestTags.friends_search_back
+    const val friends_directory_query = FriendsTestTags.friends_directory_query
+    const val friends_directory_results = FriendsTestTags.friends_directory_results
+    const val friends_directory_loading = FriendsTestTags.friends_directory_loading
+    const val friends_directory_retry = FriendsTestTags.friends_directory_retry
+    const val friends_directory_relationship_retry =
+        FriendsTestTags.friends_directory_relationship_retry
+    const val friends_directory_send_prefix = FriendsTestTags.friends_directory_send_prefix
+    const val friends_directory_user_prefix = FriendsTestTags.friends_directory_user_prefix
+    const val friends_directory_send_error = FriendsTestTags.friends_directory_send_error
+    const val friends_directory_dismiss_error = FriendsTestTags.friends_directory_dismiss_error
+    const val profile_log_out_confirm = ProfileTestTags.profile_log_out_confirm
+    const val profile_delete_account = ProfileTestTags.profile_delete_account
+    const val delete_account_screen = ProfileTestTags.delete_account_screen
+    const val delete_account_close = ProfileTestTags.delete_account_close
+    const val delete_account_delete = ProfileTestTags.delete_account_delete
+    const val delete_account_keep = ProfileTestTags.delete_account_keep
+    const val delete_account_confirm = ProfileTestTags.delete_account_confirm
+    const val delete_account_progress = ProfileTestTags.delete_account_progress
+    const val delete_account_error = ProfileTestTags.delete_account_error
+    const val friends_avatar_prefix = FriendsTestTags.friends_avatar_prefix
+    const val friends_view_map_prefix = FriendsTestTags.friends_view_map_prefix
+    const val friends_shared_trip_prefix = FriendsTestTags.friends_shared_trip_prefix
 
     const val trip_history_screen = "trip_history_screen"
     const val trip_history_card_prefix = "trip_history_card_"
@@ -208,7 +214,7 @@ object C {
     const val trip_history_error = "trip_history_error"
     const val trip_history_back = "trip_history_back"
     const val trip_history_explored = "trip_history_explored"
-    const val trip_history_world_map = "trip_history_world_map"
+    const val trip_history_world_map = HeatmapTestTags.trip_history_world_map
     const val trips_history_button = "trips_history_button"
     const val trips_join_button = "trips_join_button"
     const val invite_sheet = "invite_sheet"
@@ -276,7 +282,7 @@ object C {
     const val direct_invite_refresh = "direct_invite_refresh"
     const val incoming_invites_screen = "incoming_invites_screen"
     const val incoming_invites_list = "incoming_invites_list"
-    const val incoming_invites_profile = "incoming_invites_profile"
+    const val incoming_invites_profile = ProfileTestTags.incoming_invites_profile
     const val incoming_invites_row_prefix = "incoming_invites_row_"
     const val incoming_invites_accept_prefix = "incoming_invites_accept_"
     const val incoming_invites_decline_prefix = "incoming_invites_decline_"
@@ -284,12 +290,12 @@ object C {
     const val incoming_invites_retry = "incoming_invites_retry"
     const val incoming_invites_dismiss = "incoming_invites_dismiss"
     const val trip_history_retry = "trip_history_retry"
-    const val heatmap_screen = "heatmap_screen"
-    const val heatmap_back = "heatmap_back"
-    const val heatmap_empty = "heatmap_empty"
-    const val heatmap_loading = "heatmap_loading"
-    const val heatmap_error = "heatmap_error"
-    const val heatmap_country_prefix = "heatmap_country_"
+    const val heatmap_screen = HeatmapTestTags.heatmap_screen
+    const val heatmap_back = HeatmapTestTags.heatmap_back
+    const val heatmap_empty = HeatmapTestTags.heatmap_empty
+    const val heatmap_loading = HeatmapTestTags.heatmap_loading
+    const val heatmap_error = HeatmapTestTags.heatmap_error
+    const val heatmap_country_prefix = HeatmapTestTags.heatmap_country_prefix
 
     const val trip_map_map = "trip_map_map"
     const val trip_map_compass = "trip_map_compass"
@@ -331,58 +337,58 @@ object C {
     const val trip_map_activity_directions = "trip_map_activity_directions"
     const val trip_map_stop_close = "trip_map_stop_close"
     const val trip_map_legend = "trip_map_legend"
-    const val photos_screen = "photos_screen"
-    const val photos_title = "photos_title"
-    const val photos_banner = "photos_banner"
-    const val photos_summary = "photos_summary"
-    const val photos_progress = "photos_progress"
-    const val photos_failed_banner = "photos_failed_banner"
-    const val photos_retry_all = "photos_retry_all"
-    const val photos_empty = "photos_empty"
-    const val photos_take_photo = "photos_take_photo"
-    const val photos_item_prefix = "photos_item_"
-    const val photos_status_prefix = "photos_status_"
-    const val photos_retry_prefix = "photos_retry_"
-    const val photos_add_from_gallery = "photos_add_from_gallery"
-    const val photos_importing = "photos_importing"
-    const val photos_import_cancel = "photos_import_cancel"
-    const val photos_filters = "photos_filters"
-    const val photos_filter_all = "photos_filter_all"
-    const val photos_filter_day_prefix = "photos_filter_day_"
-    const val photos_uploaded_prefix = "photos_uploaded_"
-    const val photos_gallery_loading = "photos_gallery_loading"
-    const val photos_gallery_error = "photos_gallery_error"
-    const val photos_pending_error = "photos_pending_error"
-    const val photos_pending_retry = "photos_pending_retry"
-    const val photos_gallery_retry = "photos_gallery_retry"
+    const val photos_screen = PhotosTestTags.photos_screen
+    const val photos_title = PhotosTestTags.photos_title
+    const val photos_banner = PhotosTestTags.photos_banner
+    const val photos_summary = PhotosTestTags.photos_summary
+    const val photos_progress = PhotosTestTags.photos_progress
+    const val photos_failed_banner = PhotosTestTags.photos_failed_banner
+    const val photos_retry_all = PhotosTestTags.photos_retry_all
+    const val photos_empty = PhotosTestTags.photos_empty
+    const val photos_take_photo = PhotosTestTags.photos_take_photo
+    const val photos_item_prefix = PhotosTestTags.photos_item_prefix
+    const val photos_status_prefix = PhotosTestTags.photos_status_prefix
+    const val photos_retry_prefix = PhotosTestTags.photos_retry_prefix
+    const val photos_add_from_gallery = PhotosTestTags.photos_add_from_gallery
+    const val photos_importing = PhotosTestTags.photos_importing
+    const val photos_import_cancel = PhotosTestTags.photos_import_cancel
+    const val photos_filters = PhotosTestTags.photos_filters
+    const val photos_filter_all = PhotosTestTags.photos_filter_all
+    const val photos_filter_day_prefix = PhotosTestTags.photos_filter_day_prefix
+    const val photos_uploaded_prefix = PhotosTestTags.photos_uploaded_prefix
+    const val photos_gallery_loading = PhotosTestTags.photos_gallery_loading
+    const val photos_gallery_error = PhotosTestTags.photos_gallery_error
+    const val photos_pending_error = PhotosTestTags.photos_pending_error
+    const val photos_pending_retry = PhotosTestTags.photos_pending_retry
+    const val photos_gallery_retry = PhotosTestTags.photos_gallery_retry
 
-    const val photo_viewer = "photo_viewer"
-    const val photo_viewer_image = "photo_viewer_image"
-    const val photo_viewer_close = "photo_viewer_close"
-    const val photo_viewer_caption = "photo_viewer_caption"
-    const val photo_viewer_previous = "photo_viewer_previous"
-    const val photo_viewer_next = "photo_viewer_next"
-    const val photo_viewer_position = "photo_viewer_position"
+    const val photo_viewer = PhotosTestTags.photo_viewer
+    const val photo_viewer_image = PhotosTestTags.photo_viewer_image
+    const val photo_viewer_close = PhotosTestTags.photo_viewer_close
+    const val photo_viewer_caption = PhotosTestTags.photo_viewer_caption
+    const val photo_viewer_previous = PhotosTestTags.photo_viewer_previous
+    const val photo_viewer_next = PhotosTestTags.photo_viewer_next
+    const val photo_viewer_position = PhotosTestTags.photo_viewer_position
 
-    const val camera_rationale_sheet = "camera_rationale_sheet"
-    const val camera_rationale_continue = "camera_rationale_continue"
-    const val camera_rationale_not_now = "camera_rationale_not_now"
-    const val camera_denied_sheet = "camera_denied_sheet"
-    const val camera_denied_got_it = "camera_denied_got_it"
-    const val camera_blocked_sheet = "camera_blocked_sheet"
-    const val camera_blocked_open_settings = "camera_blocked_open_settings"
-    const val camera_blocked_not_now = "camera_blocked_not_now"
+    const val camera_rationale_sheet = PhotosTestTags.camera_rationale_sheet
+    const val camera_rationale_continue = PhotosTestTags.camera_rationale_continue
+    const val camera_rationale_not_now = PhotosTestTags.camera_rationale_not_now
+    const val camera_denied_sheet = PhotosTestTags.camera_denied_sheet
+    const val camera_denied_got_it = PhotosTestTags.camera_denied_got_it
+    const val camera_blocked_sheet = PhotosTestTags.camera_blocked_sheet
+    const val camera_blocked_open_settings = PhotosTestTags.camera_blocked_open_settings
+    const val camera_blocked_not_now = PhotosTestTags.camera_blocked_not_now
 
-    const val photo_preview = "photo_preview"
-    const val photo_preview_image = "photo_preview_image"
-    const val photo_preview_close = "photo_preview_close"
-    const val photo_preview_offline = "photo_preview_offline"
-    const val photo_preview_from_gallery = "photo_preview_from_gallery"
-    const val photo_preview_note = "photo_preview_note"
-    const val photo_preview_save = "photo_preview_save"
-    const val photo_preview_retake = "photo_preview_retake"
-    const val photo_preview_error = "photo_preview_error"
-    const val photo_preview_date_unknown = "photo_preview_date_unknown"
-    const val photo_preview_location = "photo_preview_location"
+    const val photo_preview = PhotosTestTags.photo_preview
+    const val photo_preview_image = PhotosTestTags.photo_preview_image
+    const val photo_preview_close = PhotosTestTags.photo_preview_close
+    const val photo_preview_offline = PhotosTestTags.photo_preview_offline
+    const val photo_preview_from_gallery = PhotosTestTags.photo_preview_from_gallery
+    const val photo_preview_note = PhotosTestTags.photo_preview_note
+    const val photo_preview_save = PhotosTestTags.photo_preview_save
+    const val photo_preview_retake = PhotosTestTags.photo_preview_retake
+    const val photo_preview_error = PhotosTestTags.photo_preview_error
+    const val photo_preview_date_unknown = PhotosTestTags.photo_preview_date_unknown
+    const val photo_preview_location = PhotosTestTags.photo_preview_location
   }
 }

@@ -17,27 +17,20 @@ fun ExploredWorldRoute(
     sharedOwner: ViewModelStoreOwner,
     onBackClick: () -> Unit,
 ) {
-  val heatmapViewModel: TravelHeatmapViewModel =
-      viewModel(
-          viewModelStoreOwner = sharedOwner,
-          factory = TravelHeatmapViewModel.factory(countryCounts),
-      )
-
   val historyViewModel: TripHistoryViewModel =
       viewModel(
           viewModelStoreOwner = sharedOwner,
           factory = TripHistoryViewModel.factory(tripRepository),
       )
 
-  val heatmapState by heatmapViewModel.uiState.collectAsStateWithLifecycle()
-
   val historyState by historyViewModel.uiState.collectAsStateWithLifecycle()
 
   val completedTripCount = (historyState as? TripHistoryUiState.Success)?.trips?.size
 
-  ExploredWorldScreen(
-      uiState = heatmapState,
+  ExploredWorldRoute(
+      countryCounts = countryCounts,
       completedTripCount = completedTripCount,
       onBackClick = onBackClick,
+      owner = sharedOwner,
   )
 }
